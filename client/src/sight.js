@@ -75,6 +75,15 @@ const HALO_A = 0.22, HALO_IN = 0.3, CORE_R = 0.26, CORE_A = 1.6, SPIKE_K = 0.06;
 // stand over the spirit's darkened, cooled view) and SPIKE_W for its COL_W (the widest, m, and the width per sqrt(m) of height)
 const SPIKE_LUM = 1.1, SPIKE_W = [4, 0.6];
 const OLD = { haloA: 0.55, haloIn: 0.5, coreR: 0.42, coreA: 0.75, px: 13 };   // the orb before (legacyMarks)
+// The mark comes and goes (owner, 2026-11-14: "animate in and animate out the dot and the column above it"). Each lit prey
+// animal keeps a progress mk, 0..1, up over MARK_IN s while it is held and down over MARK_OUT s at the end of the hold (the
+// hold's last MARK_OUT s, so a mark is gone when it was before: PREY_HOLD after the line closes). Coming in, the dot swells
+// over the first DOT_PART of it, a little over its size and brighter for a moment (POP_SIZE, POP_LUM, dying at POP_DECAY
+// a second), and the column rises out of the ground from COL_FROM on, a thread that thickens as it grows (its width is
+// its height's root). Going out is the same backward: the column sinks into the dot, then the dot closes. One curve both
+// ways, so a line that opens again mid-way turns the mark round without a jump. A group's column follows its furthest-on member.
+const MARK_IN = 0.5, MARK_OUT = 0.35, DOT_PART = 0.45, COL_FROM = 0.2, POP_SIZE = 0.45, POP_LUM = 0.9, POP_DECAY = 5;
+const ease = u => u * u * (3 - 2 * u);
 const TAU = Math.PI * 2;
 
 export class Sight {
@@ -95,14 +104,15 @@ export class Sight {
   }
   // the far marks: a dot per lit prey animal in its species' colour, a few pixels across at any distance (see the header)
   makeMarks() {
-    const geo = new THREE.BufferGeometry(), pos = new Float32Array(MARK_CAP * 3), col = new Float32Array(MARK_CAP * 4);
+    const geo = new THREE.BufferGeometry(), pos = new Float32Array(MARK_CAP * 3), col = new Float32Array(MARK_CAP * 4), size = new Float32Array(MARK_CAP).fill(1);
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('aCol', new THREE.BufferAttribute(col, 4).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1).setUsage(THREE.DynamicDrawUsage));   // the dot's size over MARK_PX (its coming and going)
     geo.setDrawRange(0, 0);
     const mat = new THREE.ShaderMaterial({
       uniforms: { uPx: { value: MARK_PX * Math.min(2, window.devicePixelRatio || 1) }, uHaloA: { value: HALO_A }, uHaloIn: { value: HALO_IN }, uCoreR: { value: CORE_R }, uCoreA: { value: CORE_A } },
-      vertexShader: `attribute vec4 aCol; uniform float uPx; varying vec4 vCol;
-void main() { vCol = aCol; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = uPx; }`,
+      vertexShader: `attribute vec4 aCol; attribute float aSize; uniform float uPx; varying vec4 vCol;
+void main() { vCol = aCol; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = uPx * aSize; }`,
       fragmentShader: `uniform float uHaloA, uHaloIn, uCoreR, uCoreA; varying vec4 vCol;
 void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r = length(p);
   float halo = smoothstep(1.0, uHaloIn, r) * uHaloA, core = smoothstep(uCoreR, 0.0, r) * uCoreA;   // the dim halo, the bright heart
@@ -111,7 +121,7 @@ void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r = length(p);
       transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     });
     const points = new THREE.Points(geo, mat); points.frustumCulled = false; points.renderOrder = 12; points.name = 'prey in sight, far';
-    return { points, geo, pos, col };
+    return { points, geo, pos, col, size };
   }
   // the player's species: whom it hunts and who hunts it (both ways), and its vision of each species
   setSpecies(code) {
@@ -256,7 +266,7 @@ void main() { gl_FragColor = vec4(uSoul * (vSpot * ${SPOT_GAIN.toFixed(2)}), 1.0
     const t0 = performance.now(), A = this.animals, f = this.flight, P = f.pos, cam = this.camera;
     if (A.observer !== this.code) this.setSpecies(A.observer);
     this.t += dt; const t = this.t;
-    if (!this.prey.size && !this.hunters.size) { this.draw(); return; }
+    if (!this.prey.size && !this.hunters.size) { this.draw(dt); return; }
     this.indexTrees();
     const E = cam.position, inv = cam.matrixWorldInverse, me = P.y + (this.ground?.on && this.ground.S?.shoulder ? this.ground.S.shoulder * (this.ground.size || 1) : EYE), v = this.v;
     const list = A.list, N = list.length, r0 = N ? (this.rot || 0) % N : 0; this.budget = TEST_BUDGET;
@@ -301,28 +311,33 @@ void main() { gl_FragColor = vec4(uSoul * (vSpot * ${SPOT_GAIN.toFixed(2)}), 1.0
     }
     this.pruneT -= dt;
     if (this.pruneT <= 0) { this.pruneT = 2; for (const [id, e] of this.track) if (t - e.at > 2) this.track.delete(id); }
-    this.draw();
+    this.draw(dt);
     this.ms += (performance.now() - t0 - this.ms) * 0.05;
   }
   // the spotted bodies into the highlight meshes, the intensity in the matrix's element [3]
-  draw() {
+  draw(dt = 0) {
     const A = this.animals, t = this.t, counts = new Map(), M = this.marks, E = this.camera.position; let nm = 0, ns = 0;
     const SG = this.spikeGeo, sp = SG.attributes.aPos.array, sc = SG.attributes.aColor.array, sh = SG.attributes.aH.array, H = A.heights, groups = this._groups; groups.clear();
     const colH = this.colH ||= soulColumnHeights(A), legacy = this.legacyMarks;
-    const spike = (x, z, k, i, dd) => { if (ns >= MARK_CAP) return; const c = rarityColor(A.rarity[k], this._c); sp[ns * 3] = x; sp[ns * 3 + 1] = H.atXZ(x, z); sp[ns * 3 + 2] = z; sc[ns * 3] = c.r * i; sc[ns * 3 + 1] = c.g * i; sc[ns * 3 + 2] = c.b * i; sh[ns] = Math.max(colH[k] || 1, dd * SPIKE_K); ns++; };
+    // a column: up u of its height (its coming and going), as bright as i, a little dimmer while it is short
+    const spike = (x, z, k, i, dd, u) => { if (ns >= MARK_CAP || !(u > 0)) return; i *= Math.min(1, u * 2.5); const c = rarityColor(A.rarity[k], this._c); sp[ns * 3] = x; sp[ns * 3 + 1] = H.atXZ(x, z); sp[ns * 3 + 2] = z; sc[ns * 3] = c.r * i; sc[ns * 3 + 1] = c.g * i; sc[ns * 3 + 2] = c.b * i; sh[ns] = Math.max(colH[k] || 1, dd * SPIKE_K) * u; ns++; };
     for (const e of this.track.values()) {
-      const a = e.a, held = Math.max(e.spotUntil, e.seesUntil) - t; if (held <= 0 || a.gone || a.culled || a.slot < 0) continue;
+      const a = e.a, held = Math.max(e.spotUntil, e.seesUntil) - t; if (held <= 0 || a.gone || a.culled || a.slot < 0) { e.mk = 0; continue; }
       const k = a.sp, quarry = this.prey.has(k);
       let i = Math.min(1, held / (quarry && e.seesUntil <= t ? PREY_FADE : FADE_T));
       if (quarry && nm < MARK_CAP && e.ty !== undefined) {   // the far mark: a dot of its colour (see the header)
         const dd = Math.hypot(a.x - E.x, e.ty - E.y, a.z - E.z), w = Math.min(1, Math.max(0, (dd - MARK_NEAR) / (MARK_FULL - MARK_NEAR)));
-        if (w > 0) {
-          M.pos[nm * 3] = a.x; M.pos[nm * 3 + 1] = e.ty; M.pos[nm * 3 + 2] = a.z;
-          const c = rarityColor(A.rarity[k], this._c); M.col[nm * 4] = c.r; M.col[nm * 4 + 1] = c.g; M.col[nm * 4 + 2] = c.b; M.col[nm * 4 + 3] = i * w * (a === this.focus ? 1.4 : 1); nm++;
+        // its coming and going (MARK_IN's note): the progress, the dot's part of it and the column's, the moment's swell
+        const mk0 = e.mk || 0, mk = e.mk = Math.min(1, Math.max(0, mk0 + (held > MARK_OUT ? dt / MARK_IN : -dt / MARK_OUT)));
+        if (mk0 <= 0 && mk > 0) e.pop = 1; else e.pop = (e.pop || 0) * Math.exp(-POP_DECAY * dt);
+        const dot = ease(Math.min(1, mk / DOT_PART)), col = ease(Math.max(0, (mk - COL_FROM) / (1 - COL_FROM)));
+        if (w > 0 && dot > 0) {
+          M.pos[nm * 3] = a.x; M.pos[nm * 3 + 1] = e.ty; M.pos[nm * 3 + 2] = a.z; M.size[nm] = dot * (1 + POP_SIZE * e.pop);
+          const c = rarityColor(A.rarity[k], this._c); M.col[nm * 4] = c.r; M.col[nm * 4 + 1] = c.g; M.col[nm * 4 + 2] = c.b; M.col[nm * 4 + 3] = dot * (1 + POP_LUM * e.pop) * w * (a === this.focus ? 1.4 : 1); nm++;
           if (!legacy) {   // its spike: alone, or its group's one at the centre of the group's lit members
             const g = a.group;
-            if (g) { let q = groups.get(g); if (!q) groups.set(g, q = { x: 0, z: 0, n: 0, k, i: 0, dd: 0 }); q.x += a.x; q.z += a.z; q.n++; q.i = Math.max(q.i, i * w); q.dd = Math.max(q.dd, dd); }
-            else spike(a.x, a.z, k, i * w * (a === this.focus ? 1.4 : 1), dd);
+            if (g) { let q = groups.get(g); if (!q) groups.set(g, q = { x: 0, z: 0, n: 0, k, i: 0, dd: 0, u: 0 }); q.x += a.x; q.z += a.z; q.n++; q.i = Math.max(q.i, w); q.dd = Math.max(q.dd, dd); q.u = Math.max(q.u, col); }
+            else spike(a.x, a.z, k, w * (a === this.focus ? 1.4 : 1), dd, col);
           }
         }
       }
@@ -338,12 +353,12 @@ void main() { gl_FragColor = vec4(uSoul * (vSpot * ${SPOT_GAIN.toFixed(2)}), 1.0
       const bend = m.geometry.attributes.aBend, srcB = A.bend?.[k]; if (bend && srcB) bend.array.set(srcB.subarray(a.slot * 4, a.slot * 4 + 4), n * 4);
       counts.set(k, n + 1);
     }
-    for (const q of groups.values()) spike(q.x / q.n, q.z / q.n, q.k, q.i, q.dd);
+    for (const q of groups.values()) spike(q.x / q.n, q.z / q.n, q.k, q.i, q.dd, q.u);
     SG.instanceCount = ns; this.spikes.visible = ns > 0;
     if (ns) for (const name of ['aPos', 'aColor', 'aH']) SG.attributes[name].needsUpdate = true;
     { const u = M.points.material.uniforms, o = legacy ? OLD : null; u.uHaloA.value = o ? o.haloA : HALO_A; u.uHaloIn.value = o ? o.haloIn : HALO_IN; u.uCoreR.value = o ? o.coreR : CORE_R; u.uCoreA.value = o ? o.coreA : CORE_A; u.uPx.value = (o ? o.px : MARK_PX) * Math.min(2, window.devicePixelRatio || 1); }
     M.geo.setDrawRange(0, nm); M.points.visible = nm > 0;
-    if (nm) { M.geo.attributes.position.needsUpdate = true; M.geo.attributes.aCol.needsUpdate = true; }
+    if (nm) { M.geo.attributes.position.needsUpdate = true; M.geo.attributes.aCol.needsUpdate = true; M.geo.attributes.aSize.needsUpdate = true; }
     for (const [k, m] of this.meshes) {
       const n = counts.get(k) || 0; m.count = n; m.visible = n > 0;
       if (n) { m.instanceMatrix.needsUpdate = true; for (const name of ['aAnim', 'aAnim2', 'aClip', 'aBend']) if (m.geometry.attributes[name]) m.geometry.attributes[name].needsUpdate = true; }

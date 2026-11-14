@@ -9921,3 +9921,30 @@ Aaron: "Yes, do it" (to "Shall I make the hawk's catch a real, drawn death next?
   average was 45 to 60 throughout, so nothing here is a frame rate.
 - **Not seen**: a mirror page; a player hawk's dive or strike at a squirrel; the grab after the stoop has ended; the
   catch from a first-person view; a squirrel outrunning the hawk; any person.
+
+## 2026-11-14: a lit prey animal's mark comes and goes (client/src/sight.js)
+
+Aaron: "The spotting targets via light effect is really nice! Is there any way to animate in and animate out the dot
+and the column above it". Until now the dot and the column appeared whole in one frame and faded by brightness alone
+over the hold's last 0.3 s.
+
+- **One progress per lit prey animal** (`e.mk`, 0 to 1): up over `MARK_IN` 0.5 s while it is held, down over
+  `MARK_OUT` 0.35 s. The way out is the hold's last 0.35 s, so a mark is gone when it was before (`PREY_HOLD` 0.5 s
+  after the line closes); nothing that asks `inSight` or `litPrey` changes.
+- **Coming in**: the dot swells over the first 45% of it, a little over its size and brighter for a moment (`POP_SIZE`
+  0.45, `POP_LUM` 0.9, dying at 5 a second: measured, the dot peaks near 1.2 times its size about 0.2 s in), and the
+  column rises out of the ground from 20% on. Its width is its height's root, so it starts as a thread and thickens.
+- **Going out** is the same curve backward: the column sinks into the dot, then the dot closes. One curve both ways,
+  so a line of sight that opens again mid-way turns the mark round without a jump.
+- **A group's one column** follows its furthest-on member. The body's own highlight is as it was.
+- **How**: the dots' points take a size per point (`aSize`, a third attribute on a two-attribute shader); the column's
+  height and strength are the instance values already there. No new draw, no new texture. The numbers are mine, by eye
+  from stills; no one has watched it move.
+- **Seen** on the home tile as a red-tail from 72 m up (a worktree server, the pane hidden, frames driven by a
+  MessageChannel pump at about 20 to 30 a second, the canvas captured each frame; the line of sight closed and opened
+  by stubbing `visibility`): a squirrel's mark at 253 m and one at 268 m went 0 to 1 in 0.5 s (the column 0 to 17 m)
+  and 1 to 0 in 0.35 s; in the stills the dot swells, then the column rises, and on the way out the column sinks to
+  the dot and the dot closes. Marks of prey that see the player stay through the stub (their own 5 s hold), as before.
+  `legacyMarks` still draws. No shader error in the console.
+- **Not seen**: it in motion at a real frame rate; a group's column coming and going (no covey was lit in the captured
+  runs); the marks from a ground predator's eye; any person.
