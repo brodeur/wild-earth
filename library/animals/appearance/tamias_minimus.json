@@ -1,0 +1,122 @@
+{
+ "format": 2,
+ "code": "tamias_minimus",
+ "scientific": "Tamias minimus",
+ "common": "least chipmunk",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "gray"
+   ],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "black",
+      "white"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "dark brown"
+   ],
+   "markings": []
+  },
+  "flanks": {
+   "colours": [
+    "reddish-brown"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "grayish white",
+    "orangish-brown",
+    "grayish-white"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "dark"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "cream"
+     ]
+    }
+   ]
+  },
+  "tail": {
+   "colours": [
+    "orange-brown",
+    "pale brown"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 12,
+ "dropped": {
+  "no body word": 1,
+  "regional": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Least_chipmunk",
+   "title": "Least chipmunk",
+   "revision": 1377205466,
+   "facts": 9
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Tamias_minimus/",
+   "title": "ADW: Tamias minimus",
+   "facts": 3
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body gray with black, white stripes; back dark brown; flanks reddish-brown; belly and underparts grayish white, orangish-brown, grayish-white; head dark stripes; neck cream stripes; tail orange-brown, pale brown",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "bushy",
+    "long"
+   ],
+   "length_m": [
+    0.0905,
+    0.1025
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": [
+   0.185,
+   0.222
+  ],
+  "total_m": null,
+  "mass_kg": [
+   0.042,
+   0.053
+  ]
+ }
+}

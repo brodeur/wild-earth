@@ -5044,6 +5044,295 @@
     "score": 0.589,
     "fails": []
    }
+  },
+  "urocitellus_armatus": {
+   "kind": "rodent",
+   "glb": "client/assets/fauna/urocitellus_armatus.glb",
+   "jobs": [
+    "library/animals/jobs/urocitellus_armatus/01a2202e-d47f-7540-baaa-dde1b5f2ddf0",
+    "library/animals/jobs/urocitellus_armatus/01a22035-526b-72a9-854e-2d905288a925",
+    "library/animals/jobs/urocitellus_armatus/01a22036-a208-705c-8f6e-3cff3df71aa1",
+    "library/animals/jobs/urocitellus_armatus/01a22039-454a-75dc-a2b0-e2a5d5988a0b"
+   ],
+   "credits": 30,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_rodent.py",
+   "tile": "utm12n_557_4964",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/urocitellus_armatus/01a22039-454a-75dc-a2b0-e2a5d5988a0b",
+    "glb_sha1": "649559abffc3adccb015a699842c255a7f341eb0",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "photo",
+       "mode": "refine",
+       "rule_photo": "commons_145139991",
+       "photo": "commons_145139991",
+       "use": "texture",
+       "photo_usable": true,
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   },
+   "recolour": [
+    {
+     "at": "2026-11-28T03:33:00+00:00",
+     "job": "library/animals/jobs/urocitellus_armatus/01a22036-a208-705c-8f6e-3cff3df71aa1",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 1.0,
+      "fails": [],
+      "off": {}
+     },
+     "kept": "new",
+     "error": null,
+     "texture_prompt": "Natural coat colours of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. The coat plain and even, finely grizzled, the same all along the back and the flanks. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours."
+    }
+   ],
+   "photo": [
+    {
+     "at": "2026-11-28T03:34:13+00:00",
+     "mode": "texture",
+     "job": "library/animals/jobs/urocitellus_armatus/01a22039-454a-75dc-a2b0-e2a5d5988a0b",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 1.0,
+      "fails": [],
+      "features": {}
+     },
+     "kept": "new",
+     "reference": {
+      "source": "wikimedia commons",
+      "id": "commons_145139991",
+      "licence": "CC BY 2.0",
+      "author": "lwolfartist",
+      "attribution": "lwolfartist, CC BY 2.0, via Wikimedia Commons (File:Uinta ground squirrel grizzly and wolf discovery center 7.24.23 DSC 8028 1.jpg)",
+      "page": "https://commons.wikimedia.org/wiki/File:Uinta_ground_squirrel_grizzly_and_wolf_discovery_center_7.24.23_DSC_8028_1.jpg",
+      "photo_page": null,
+      "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Uinta_ground_squirrel_grizzly_and_wolf_discovery_center_7.24.23_DSC_8028_1.jpg/1280px-Uinta_ground_squirrel_grizzly_and_wolf_discovery_center_7.24.23_DSC_8028_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+     },
+     "error": null
+    }
+   ],
+   "reference": {
+    "source": "wikimedia commons",
+    "id": "commons_145139991",
+    "licence": "CC BY 2.0",
+    "author": "lwolfartist",
+    "attribution": "lwolfartist, CC BY 2.0, via Wikimedia Commons (File:Uinta ground squirrel grizzly and wolf discovery center 7.24.23 DSC 8028 1.jpg)",
+    "page": "https://commons.wikimedia.org/wiki/File:Uinta_ground_squirrel_grizzly_and_wolf_discovery_center_7.24.23_DSC_8028_1.jpg",
+    "photo_page": null,
+    "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Uinta_ground_squirrel_grizzly_and_wolf_discovery_center_7.24.23_DSC_8028_1.jpg/1280px-Uinta_ground_squirrel_grizzly_and_wolf_discovery_center_7.24.23_DSC_8028_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   }
+  },
+  "marmota_flaviventris": {
+   "kind": "rodent",
+   "glb": "client/assets/fauna/marmota_flaviventris.glb",
+   "jobs": [
+    "library/animals/jobs/marmota_flaviventris/01a2203a-1c4a-703a-baa6-acf5dfc86e74",
+    "library/animals/jobs/marmota_flaviventris/01a2203b-ba31-721f-90ac-5fefb843d371"
+   ],
+   "credits": 15,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_rodent.py",
+   "tile": "utm12n_557_4964",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/marmota_flaviventris/01a2203b-ba31-721f-90ac-5fefb843d371",
+    "glb_sha1": "846076cef0ed539c01fb3fe252287c5302e59986",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   }
+  },
+  "sylvilagus_nuttallii": {
+   "kind": "rodent",
+   "glb": "client/assets/fauna/sylvilagus_nuttallii.glb",
+   "jobs": [
+    "library/animals/jobs/sylvilagus_nuttallii/01a2203d-c08a-76b9-b30b-77a7597e32aa",
+    "library/animals/jobs/sylvilagus_nuttallii/01a2203e-795f-740d-9a88-ce6837c67836",
+    "library/animals/jobs/sylvilagus_nuttallii/01a2203f-3b6a-707e-ba1c-9b98d770d0bc"
+   ],
+   "credits": 20,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_rodent.py",
+   "tile": "utm12n_557_4964",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/sylvilagus_nuttallii/01a2203f-3b6a-707e-ba1c-9b98d770d0bc",
+    "glb_sha1": "32985c6a8d4295da53eb8c7cabeec41130cacbda",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   }
+  },
+  "tamias_minimus": {
+   "kind": "rodent",
+   "glb": "client/assets/fauna/tamias_minimus.glb",
+   "jobs": [
+    "library/animals/jobs/tamias_minimus/01a2203d-37d3-7096-b805-c8e80fce12ea",
+    "library/animals/jobs/tamias_minimus/01a22043-449c-7436-b87b-4e3a0e28d30b"
+   ],
+   "credits": 10,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_rodent.py",
+   "tile": "utm12n_557_4964",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/tamias_minimus/01a22043-449c-7436-b87b-4e3a0e28d30b",
+    "glb_sha1": "4f4379005b668541b036582e0e0dd702a49ee187",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.913,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.913,
+    "fails": []
+   }
   }
  },
  "acceptance_rule": {

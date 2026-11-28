@@ -510,6 +510,11 @@
    ],
    "known": [],
    "family": "Sciuridae",
+   "model": {
+    "path": "fauna/urocitellus_armatus.glb",
+    "kind": "rodent",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -750,6 +755,11 @@
    ],
    "known": [],
    "family": "Sciuridae",
+   "model": {
+    "path": "fauna/marmota_flaviventris.glb",
+    "kind": "rodent",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -864,6 +874,11 @@
    ],
    "known": [],
    "family": "Leporidae",
+   "model": {
+    "path": "fauna/sylvilagus_nuttallii.glb",
+    "kind": "rodent",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -980,6 +995,11 @@
    ],
    "known": [],
    "family": "Sciuridae",
+   "model": {
+    "path": "fauna/tamias_minimus.glb",
+    "kind": "rodent",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,

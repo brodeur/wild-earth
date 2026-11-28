@@ -1033,7 +1033,7 @@ function installFauna(fauna, owner) {
     // bird stands with its wings folded and flies on its own flight cards, one model for the ground and the air, so
     // the slot is drawn as any other drawn bird's (no swap, no lift) and the raven's machine poses it (extra()).
     const M = f.model, KD = DRAWN[K];
-    if (M && typeof M === 'object' && (M.kind === 'quadruped' || M.kind === 'bird' || M.kind === 'reptile' || M.kind === 'snake') && typeof M.path === 'string' && (!KD?.hybrid || M.kind === 'bird')) {
+    if (M && typeof M === 'object' && (M.kind === 'quadruped' || M.kind === 'bird' || M.kind === 'reptile' || M.kind === 'snake' || M.kind === 'rodent') && typeof M.path === 'string' && (!KD?.hybrid || M.kind === 'bird')) {
       const tpl = faunaTemplate(KD?.load, f), skin = M.skin !== false, lod0 = (KD?.lod || [30, 90]).map(r => r * sc);
       const l0 = clampN(lod0[0], 4, 120), l1 = clampN(lod0[1], l0 * 1.5, 360);
       DRAWN[d] = { name: f.code, param: f.code, load: () => loadFaunaModel(M.path, tpl, { skin, hwi: f.hand_wing_index, family: f.family }).then(m => tintedTiers(m, f.tint)), lod: [l0, l1], planar: !!(KD ? KD.planar : sK.planar), fauna: tpl };

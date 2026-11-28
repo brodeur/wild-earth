@@ -1,0 +1,67 @@
+{
+  "species": "tamias_minimus",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a2203d-37d3-7096-b805-c8e80fce12ea",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild Least chipmunk (Tamias minimus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the tail straight out behind, clear of the ground and of the hind legs. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+    "ai_model": "meshy-6-lite",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild Least chipmunk (Tamias minimus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the tail straight out behind, clear of the ground and of the hind legs. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 5,
+  "balance_before": 3040,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:40:12+00:00",
+    "created_at": "2026-11-28T03:40:13+00:00",
+    "started_at": "2026-11-28T03:40:13+00:00",
+    "finished_at": "2026-11-28T03:40:37+00:00",
+    "downloaded": "2026-11-28T03:40:39+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a2203d-37d3-7096-b805-c8e80fce12ea",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795837213927,
+    "started_at": 1795837213936,
+    "finished_at": 1795837237203,
+    "expires_at": null,
+    "consumed_credits": 5,
+    "task_error": null
+  },
+  "credits_charged": 5,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 883044,
+      "sha256": "b7d3f52dc7c400cf49eadb06d90e292fd4de53191d75e511b38037edb4d99c9d",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2203d-37d3-7096-b805-c8e80fce12ea/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 93751,
+      "sha256": "1ad8106e68d5b07cf932a5771a4bef883d07da85e377a76e90c5d92e4c15504b",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2203d-37d3-7096-b805-c8e80fce12ea/output/preview.png"
+    }
+  ],
+  "balance_after": 3035
+}

@@ -1570,9 +1570,81 @@
    },
    "generator": "pipeline/stills.py",
    "fauna": true
+  },
+  "urocitellus_armatus": {
+   "file": "urocitellus_armatus.webp",
+   "width": 109,
+   "height": 46,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 39,
+   "pose": "standing",
+   "template": "groundSquirrel",
+   "bytes": 1524,
+   "source": {
+    "model": "fauna/urocitellus_armatus.glb",
+    "sha": "48b7d20d98bafdb1",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "marmota_flaviventris": {
+   "file": "marmota_flaviventris.webp",
+   "width": 165,
+   "height": 74,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 64,
+   "pose": "standing",
+   "template": "groundSquirrel",
+   "bytes": 3200,
+   "source": {
+    "model": "fauna/marmota_flaviventris.glb",
+    "sha": "0fb6183dc1a42e19",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "sylvilagus_nuttallii": {
+   "file": "sylvilagus_nuttallii.webp",
+   "width": 67,
+   "height": 64,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 57,
+   "pose": "standing",
+   "template": "rabbit",
+   "bytes": 1754,
+   "source": {
+    "model": "fauna/sylvilagus_nuttallii.glb",
+    "sha": "919ca0f4897187e5",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "tamias_minimus": {
+   "file": "tamias_minimus.webp",
+   "width": 63,
+   "height": 31,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 26,
+   "pose": "standing",
+   "template": "vole",
+   "bytes": 994,
+   "source": {
+    "model": "fauna/tamias_minimus.glb",
+    "sha": "dedf931c9b302c7d",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
   }
  },
- "total_bytes": 1345020,
+ "total_bytes": 1352492,
  "stand_ins": {
   "acanthis_flammea": {
    "file": "cyanocitta_stelleri.webp",
@@ -3092,17 +3164,6 @@
    "foot_px": 77,
    "px_per_m": 122.43
   },
-  "marmota_flaviventris": {
-   "file": "otospermophilus_beecheyi.webp",
-   "kin": "otospermophilus_beecheyi",
-   "scale": 1.774,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 108,
-   "height": 53,
-   "foot_px": 47,
-   "px_per_m": 151.071
-  },
   "martes_caurina": {
    "file": "urocyon_cinereoargenteus.webp",
    "kin": "urocyon_cinereoargenteus",
@@ -4324,17 +4385,6 @@
    "foot_px": 61,
    "px_per_m": 247.461
   },
-  "sylvilagus_nuttallii": {
-   "file": "sylvilagus_bachmani.webp",
-   "kin": "sylvilagus_bachmani",
-   "scale": 1.026,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 65,
-   "height": 67,
-   "foot_px": 61,
-   "px_per_m": 261.209
-  },
   "tachycineta_albiventer": {
    "file": "cyanocitta_stelleri.webp",
    "kin": "cyanocitta_stelleri",
@@ -4378,17 +4428,6 @@
    "height": 84,
    "foot_px": 77,
    "px_per_m": 545.825
-  },
-  "tamias_minimus": {
-   "file": "sciurus_griseus.webp",
-   "kin": "sciurus_griseus",
-   "scale": 0.609,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 122,
-   "height": 84,
-   "foot_px": 77,
-   "px_per_m": 440.066
   },
   "tamias_quadrimaculatus": {
    "file": "microtus_californicus.webp",
@@ -4643,17 +4682,6 @@
    "foot_px": 165,
    "px_per_m": 302.142
   },
-  "urocitellus_armatus": {
-   "file": "sciurus_griseus.webp",
-   "kin": "sciurus_griseus",
-   "scale": 1.003,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 122,
-   "height": 84,
-   "foot_px": 77,
-   "px_per_m": 267.198
-  },
   "vireo_cassinii": {
    "file": "cyanocitta_stelleri.webp",
    "kin": "cyanocitta_stelleri",
@@ -4746,6 +4774,6 @@
  "stills_pipeline": {
   "generator": "pipeline/stills.py + client/tools/opening_sprites.html (?job=, headless Chrome)",
   "render_version": "1",
-  "updated": "2026-11-28T02:10:58Z"
+  "updated": "2026-11-28T03:50:57Z"
  }
 }

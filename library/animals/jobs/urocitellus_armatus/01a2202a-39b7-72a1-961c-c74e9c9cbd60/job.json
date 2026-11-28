@@ -1,0 +1,67 @@
+{
+  "species": "urocitellus_armatus",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a2202a-39b7-72a1-961c-c74e9c9cbd60",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild Uinta ground squirrel (Urocitellus armatus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still on all four feet on flat ground in a side-on neutral pose: the back level, the belly clear of the ground, all four legs under the body with clear gaps between them and all four feet flat on the ground, the head forward and level, mouth closed, the short tail behind, clear of the hind legs; not sitting up, not crouching, not running; nothing but the four feet touches the ground. Tail short, about 6 cm. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+    "ai_model": "latest",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild Uinta ground squirrel (Urocitellus armatus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still on all four feet on flat ground in a side-on neutral pose: the back level, the belly clear of the ground, all four legs under the body with clear gaps between them and all four feet flat on the ground, the head forward and level, mouth closed, the short tail behind, clear of the hind legs; not sitting up, not crouching, not running; nothing but the four feet touches the ground. Tail short, about 6 cm. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 20,
+  "balance_before": 3150,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:19:27+00:00",
+    "created_at": "2026-11-28T03:19:30+00:00",
+    "started_at": "2026-11-28T03:19:30+00:00",
+    "finished_at": "2026-11-28T03:20:27+00:00",
+    "downloaded": "2026-11-28T03:20:38+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a2202a-39b7-72a1-961c-c74e9c9cbd60",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795835970706,
+    "started_at": 1795835970717,
+    "finished_at": 1795836027378,
+    "expires_at": null,
+    "consumed_credits": 20,
+    "task_error": null
+  },
+  "credits_charged": 20,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 2081588,
+      "sha256": "f1da6ae5ba3b5d53502db5e37a205b09a3fcf58ac38429619d31c73b526cd93d",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2202a-39b7-72a1-961c-c74e9c9cbd60/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 118621,
+      "sha256": "34d8e49767a559b5165a7edd0c4c7831ad7323d706cecd6c7b1512447601f459",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2202a-39b7-72a1-961c-c74e9c9cbd60/output/preview.png"
+    }
+  ],
+  "balance_after": 3130
+}

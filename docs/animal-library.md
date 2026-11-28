@@ -141,7 +141,8 @@ it (adopted 2026-10-25 for the scrub-jay, quail and squirrel):
   wings.
 - **Rodent:** body (hindquarters), CHEST (7; pivot at the lumbar: flexes with the bound, rises to sit up),
   head and fore legs (children of the chest), hind legs, tail and TAIL_TIP (8; child of the tail: a lagged wave
-  and an extra curl on pose).
+  and an extra curl on pose). A tile's own rodents and rabbits are built for it by `tools/build_rodent.py`
+  ("The rodent build", 2026-11-27).
 
 The parent chain is one level: a child's own rotation first, then its parent's about the parent's pivot (read
 from the GLB's `extras.rig`). A second per-instance vec4, `aAnim2`, carries what the four floats cannot: wing bow
@@ -1023,3 +1024,111 @@ put on the slot, a colony summoned on the tile (`scratch/lamar-models/test_roden
 - **So the group is not routed.** Ground squirrel, marmot, beaver, muskrat, chipmunk and cottontail keep their
   stand-ins. What they need is a generic build for the rodent part rig (the kin's own template: chest, sit-up,
   tail tip), as `tools/build_bird.py` is for the bird templates; the cottontail the same for the rabbit's rig.
+
+### The rodent build: a generic build for the rodent part rig (2026-11-27)
+
+Aaron approved the build the test above asked for. `tools/build_rodent.py` is the fifth generic build, beside the
+quadruped's, the bird's, the reptile's and the snake's: a species whose trait card's body plan is `rodent` or
+`lagomorph` goes from a generated mesh to a model the client draws on the rodent part rig (body, CHEST about the
+lumbar, the head and the fore pair its children, the hind pair, TAIL and TAIL_TIP where a tail is traced), with no
+skin and no clips. The client gives it its kin's own rodent template (`animalModels.js faunaTemplate`: the ground
+squirrel's, the vole's, the deer mouse's, the rabbit's), so the kin's machine drives it as it drives the hand-built
+animal: the colony's sentinel bolt upright, the bound, the dive down a burrow, the runways, the rabbit's sit and
+bolt. Nothing in the build is per species: every cut is a proportion of the mesh's own length, depth and width
+(the leg line 0.18 up the trunk's depth, the lumbar a fifth of the way from the hips to the shoulders, the neck 0.6
+of the way from the nose to the shoulders), the size is the card's mass at a fur envelope's density (420 kg/m3,
+fitted on the hand builds' meshes and their field-guide lengths), the colour is the texture's palette.
+
+**The route** (`pipeline/fauna_models.py rodent_route`): a mammal of those body plans whose slot's machine is the
+animal's own life: its archetype one of the rodent machines' own (`ground colony`, `small rodent`, `hopper`), and
+the animal no more than 2.5 times its kin's length. That leaves out two of Lamar's:
+
+- **American beaver** (archetype `large rodent`, fauna_slots' fallback "a large rodent on a ground squirrel's
+  body", 3.3 ground squirrels long) and **muskrat** (3.8 deer mice long): the rig could carry the body and a flat
+  or long tail, but what makes them themselves is the water, and no rodent machine swims, dives or keeps a lodge.
+  A model of their own would be a beaver posted as a sentinel on dry ground. They stay stand-ins, nothing spent;
+  what they need is a water machine, not a mesh.
+
+**The preview check** (`rodent_gate`) stands in for the pose gate and the shape gate, which judge a four-legged
+animal's skeleton and its horns and tail on the quadruped rig. It measures two things on the untextured preview,
+before the refine is paid:
+
+- *the pose*, by the build itself run to a scratch file. It refuses: no feet on the floor in four quadrants; the
+  fore feet not ahead of the hind; a pair of feet more than 12% of the length apart along the body (a stride); the
+  belly on the floor between the feet; the back sloping more than 40 degrees from the hips to the shoulders
+  (sitting up or rearing: the sentinel's pose, which the rig makes itself); a fore body that cannot be set level;
+  no leg at the leg line on a side; a head under 1% or over 35% of the mesh, legs under 0.5% or over 30%.
+- *the shape*: the tail the build traced against the head and body, refused when it is more than 1.6 times the
+  described ratio and 0.05 over it, or over a quarter where the description only says short (the four-legged
+  animals' rule). A head and body described as long as the whole animal is the total read twice, and is taken as
+  the total less the tail.
+
+It does not judge the likeness (no photographs are compared; the acceptance rule's likeness stage is the
+quadrupeds'), the ears, or a tail the build could not trace (a bushy tail thicker than 0.45 of the trunk stays with
+the body: it is drawn, not measured and not flicked).
+
+**Proved free first**, on the five rodent meshes on disk (the Olympic marmot's is no longer there):
+
+| mesh | the build | against the hand-built |
+|---|---|---|
+| California ground squirrel, 3 jobs | 2 build, the half-sitting one refused (back 52 degrees) | 0.418 m long at 0.6 kg, the hand-built 0.43; sitting up, 68 edges stretched over 2 cm (worst 4.7 cm), the hand-built 126 (8.7 cm); no tail traced (bushy) |
+| California vole | builds | 0.175 m, the hand-built 0.169; tail traced |
+| western gray squirrel | builds | no tail traced (an S over the back) |
+
+In the lineup the built ground squirrel sits bolt upright and bounds as the hand-built one beside it, and the vole
+on the vole's template; put on the Uinta ground squirrel's slot on the tile, the colony posted it as a sentinel at a
+burrow's mouth and ran it to a burrow on an alarm (captures in the lane's shared notes:
+`rodent_build_free_proof_*`, `rodent_build_free_world_test_*`). Two faults found and fixed on the way: a paw
+reached forward under the chin was tagged head (the legs are now what joins each foot below the leg line), and
+the tiers took their parts from vertex groups a collapse had averaged, which tore the neck when the chest rose
+(each tier's vertex now takes the nearest full-mesh vertex's part).
+
+**What the paid previews taught** (all four rules, none a species' constant):
+
+- *A pose named is a pose given.* Asked to stand "not sitting up, not crouching", the Uinta ground squirrel's
+  three previews came mid-stride, sitting on its haunches and half reared. The prompt now only says what is
+  wanted, as a field guide's plate draws a rodent: on all fours in profile, the back one level line.
+- *A ground squirrel stands with its fore body raised.* Its next three came on all fours with the hindquarters
+  low and the back rising 23 to 27 degrees to the shoulders: its own stance. The build now sets such a mesh
+  level (12 to 40 degrees) with the rig's own parts run backwards: the fore body turned down about the lumbar,
+  the head turned back to the pitch it was modelled with, the fore legs carried down upright and shortened to the
+  floor. One of the two reads right levelled and is the model; the other's fore legs became a slab and it was
+  rejected by eye.
+- *Feet close together are still feet.* The feet finder cut a strip from the midline to keep a tail on the floor
+  out, and lost the least chipmunk's feet under it. Left and right are now split by a 1.2% gap, and a tail lying
+  on the floor is told by nothing of the body standing over it.
+- *A coat described with no markings is asked for plain.* The Uinta ground squirrel's texture came twice with a
+  golden-mantled ground squirrel's white side stripe, and the colour check, which reads colours by region,
+  passed both. The texture prompt now says "plain and even" where no marking is described; it did not stop the
+  stripe, and the species' reference photo as the texture reference did (plain, pale grey).
+- *The lite preview model is enough for a rodent.* At 1,300 to 2,400 triangles the latest model's finer surface
+  is decimated away; all four models are from 5-credit previews.
+
+**The run**: four of Lamar's rodents and its rabbit have a model of their own, for 165 credits.
+
+| species | jobs | credits | verdict |
+|---|---|---|---|
+| Uinta ground squirrel | 3 latest previews (01a22029, 01a2202a, 01a2202b): a stride, sitting, a tail 0.54 of the head and body; 3 lite previews (01a2202d slab fore legs when levelled, 01a2202e-20da reared 41 degrees, 01a2202e-d47f levelled 23 degrees: the mesh); 2 text refines (01a22035, 01a22036: striped); the photo refine 01a22039 | 105 | served: plain pale grey, paler than the animal |
+| yellow-bellied marmot | lite preview 01a2203a, refine 01a2203b | 15 | served; its tail is thin and 0.49 of the head and body (a marmot's is a short brush: inside the gate's tolerance, wrong to the eye) |
+| least chipmunk | 3 lite previews (01a2203c-54e1 passes, unused; 01a2203c-c87d a tail for feet, refused; 01a2203d levelled 15 degrees: the mesh), refine 01a22043 | 25 | served: striped; plump for a chipmunk |
+| mountain cottontail | 2 lite previews (01a2203d-c08a legs 44% of the mesh, refused; 01a2203e: the mesh), refine 01a2203f | 20 | served; it stands where a rabbit crouches, and its alert sit rears the fore body with the paws lifted |
+| American beaver, muskrat | none | 0 | stand-ins: the route's reason above |
+
+The Uinta ground squirrel's texture is made from a photograph: lwolfartist, CC BY 2.0, via Wikimedia Commons
+(recorded in the registry and beside the job); like the badger's and the meadowlark's, it is not yet shown in the
+game's credits panel.
+
+On the tile (captures in the shared notes: `world_uinta_ground_squirrel_sentinel_and_run_to_burrow.jpg`,
+`world_marmot_sentinel_and_burrow.jpg`, `world_cottontail_and_chipmunk.jpg`, `lineup_four_rodents_idle_situp_run.jpg`):
+the Uinta ground squirrels' colony feeds, hops, posts a sentinel bolt upright at a burrow's mouth and runs for
+the burrows on an alarm; the marmot stands sentinel on its mound and goes down its burrow. The tile now draws 36
+of its 43 slots on a model of their own; the seven stand-ins are the flicker (withheld), the beaver, the muskrat,
+the two voles, the jumping mouse and the spotted frog.
+
+*Not checked*: the cottontail's sit and bolt and the chipmunk's runways in the world (one still each, standing);
+the far tiers; a real session's frame rate with the four; Aaron's eye. Sizes are by the card's mass at the
+envelope density, and three are off their described lengths: the least chipmunk's card gives 135 g where its
+description gives 42 to 53 g (built 24 cm with its tail, described 18.5 to 22); the Uinta ground squirrel's card
+mass is its family's (head and body built 30 cm, described nearer 23); the cottontail comes 24 cm in the head and
+body where 31 to 39 is described (the density was fitted on squirrels and a vole; the hand-built brush rabbit
+beside it is the same size).

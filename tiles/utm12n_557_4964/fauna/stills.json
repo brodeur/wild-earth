@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-11-28T02:10:58Z",
+ "generated": "2026-11-28T03:50:57Z",
  "generator": "pipeline/stills.py",
  "note": "Per fauna.json slot: the still its chip shows (client/assets/opening/<file>) and how it was made (model: its own model rendered; stand_in: its kin's still; tinted: its kin's body tinted; static: the client's own species; missing: none, the chip shows the kin's still or a glyph).",
  "chips": {
@@ -33,9 +33,8 @@
    "how": "model"
   },
   "urocitellus_armatus": {
-   "file": "otospermophilus_beecheyi.webp",
-   "how": "stand_in",
-   "kin": "otospermophilus_beecheyi"
+   "file": "urocitellus_armatus.webp",
+   "how": "model"
   },
   "vulpes_vulpes": {
    "file": "vulpes_vulpes.webp",
@@ -51,9 +50,8 @@
    "kin": "otospermophilus_beecheyi"
   },
   "marmota_flaviventris": {
-   "file": "otospermophilus_beecheyi.webp",
-   "how": "stand_in",
-   "kin": "otospermophilus_beecheyi"
+   "file": "marmota_flaviventris.webp",
+   "how": "model"
   },
   "ondatra_zibethicus": {
    "file": "peromyscus_maniculatus.webp",
@@ -61,9 +59,8 @@
    "kin": "peromyscus_maniculatus"
   },
   "sylvilagus_nuttallii": {
-   "file": "sylvilagus_bachmani.webp",
-   "how": "stand_in",
-   "kin": "sylvilagus_bachmani"
+   "file": "sylvilagus_nuttallii.webp",
+   "how": "model"
   },
   "microtus_montanus": {
    "file": "peromyscus_maniculatus.webp",
@@ -71,9 +68,8 @@
    "kin": "peromyscus_maniculatus"
   },
   "tamias_minimus": {
-   "file": "microtus_californicus.webp",
-   "how": "stand_in",
-   "kin": "microtus_californicus"
+   "file": "tamias_minimus.webp",
+   "how": "model"
   },
   "zapus_princeps": {
    "file": "peromyscus_maniculatus.webp",
@@ -189,12 +185,14 @@
   }
  },
  "rendered": [
-  "ambystoma_mavortium",
-  "pica_hudsonia"
+  "marmota_flaviventris",
+  "sylvilagus_nuttallii",
+  "tamias_minimus",
+  "urocitellus_armatus"
  ],
  "failed": {},
  "counts": {
-  "model": 32,
-  "stand_in": 11
+  "model": 36,
+  "stand_in": 7
  }
 }

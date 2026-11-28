@@ -10296,3 +10296,34 @@ bison and wolf, spending nothing.
   open footage is plentiful.
 - **Weak**: one animal a species; the animals' sizes assumed; the bison's sides by the model's vote; no ground truth;
   the searches stopped early for want of disk.
+
+## 2026-11-27: The rodent build: a generic build for the rodent part rig, and four of Lamar's on it (tools/build_rodent.py; pipeline/fauna_models.py; docs/animal-library.md "The rodent build")
+
+Aaron approved the build ("Yes, start it") after the four-legged build was tried on a ground squirrel and laid its
+sentinel flat.
+
+- **Decided**: a fifth generic build, for a trait card's body plan `rodent` or `lagomorph`: parts for the client's
+  rodent rig from the mesh's own proportions, no per-species constants, on the kin's own template so the kin's
+  machine drives it (sentinel, bound, dive, the rabbit's sit). `model.kind` is `rodent`.
+- **Decided**: the route takes a slot only where the rodent machine is the animal's own life (its archetype one of
+  the three rodent machines', and no more than 2.5 times its kin's length). The beaver and the muskrat are left
+  stand-ins by that rule: the rig could carry them, the machines cannot swim. Nothing was spent on them.
+- **Decided**: a check on the untextured preview (`rodent_gate`) in place of the pose and shape gates: the build
+  itself for the pose, the traced tail against the described one for the shape. It does not judge likeness.
+- **Decided, from what the previews did**: the pose prompt says only what is wanted (a pose named to rule it out
+  was the pose given); the build sets level a mesh whose fore body is raised 12 to 40 degrees (a ground squirrel's
+  own stance), using the rig's parts backwards; feet close under the midline count as feet; a coat described with
+  no markings is asked for plain. Each is a rule in the build or the prompt, proved free on the paid meshes
+  before any more was spent.
+- **Decided**: lite previews (5 credits) for rodents: at their triangle counts the latest model's surface is
+  decimated away. All four models came from them.
+- **Result**: Uinta ground squirrel (105 credits, textured from its reference photo after two text textures came
+  striped), yellow-bellied marmot (15), least chipmunk (25), mountain cottontail (20): 165 credits, the lane 955 of
+  its 1,500. The tile draws 36 of 43 slots on their own models.
+- **Weak, and said**: the marmot's tail is thin and long inside the gate's tolerance; the ground squirrel is paler
+  than the animal; the cottontail stands where a rabbit crouches; bushy tails are not traced, so not flicked; sizes
+  are by the card's mass and three are off their described lengths (the chipmunk and the ground squirrel long,
+  the cottontail short); the
+  colour check passed a striped Uinta ground squirrel twice (it reads colours by region, not a pattern nobody
+  described); one of two levelled previews had to be rejected by eye, which no measure caught.
+- **Not checked**: the cottontail's sit and bolt and the chipmunk's runways in the world; far tiers; Aaron's eye.

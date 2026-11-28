@@ -1,0 +1,72 @@
+{
+  "species": "marmota_flaviventris",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a2203b-ba31-721f-90ac-5fefb843d371",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a2203a-1c4a-703a-baa6-acf5dfc86e74",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural coat colours and markings of a wild adult Yellow-bellied marmot (Marmota flaviventris) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, yellow-brown, tawny with dark bands; back reddish-brown, black, light-grey tan; belly and underparts bright yellow, orange with yellow, white patches; head white with white patches; neck bright yellow, yellow with buffy yellowish patches with white spots; legs yellowish, dark brown, buffy; tail buffy, reddish, black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural coat colours and markings of a wild adult Yellow-bellied marmot (Marmota flaviventris) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, yellow-brown, tawny with dark bands; back reddish-brown, black, light-grey tan; belly and underparts bright yellow, orange with yellow, white patches; head white with white patches; neck bright yellow, yellow with buffy yellowish patches with white spots; legs yellowish, dark brown, buffy; tail buffy, reddish, black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/marmota_flaviventris/01a2203a-1c4a-703a-baa6-acf5dfc86e74",
+  "estimated_credits": 10,
+  "balance_before": 3060,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:38:34+00:00",
+    "created_at": "2026-11-28T03:38:36+00:00",
+    "started_at": "2026-11-28T03:38:36+00:00",
+    "finished_at": "2026-11-28T03:38:53+00:00",
+    "downloaded": "2026-11-28T03:39:03+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a2203b-ba31-721f-90ac-5fefb843d371",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795837116745,
+    "started_at": 1795837116760,
+    "finished_at": 1795837133899,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 3521124,
+      "sha256": "efd5bed20568b343b5396e693a97823f1e6e6cb0d3d95a290ed2319114c0bcb9",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2203b-ba31-721f-90ac-5fefb843d371/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 4979728,
+      "sha256": "0e1629c62252f63645ca15253aa1804e3f4f1f90e0f16ae06e84ee8ed18e8f9d",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2203b-ba31-721f-90ac-5fefb843d371/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 101817,
+      "sha256": "b6930f3ff95d765887a65acdd6a6f5e3052489ee2e172d581b44f04ad0992adb",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2203b-ba31-721f-90ac-5fefb843d371/output/preview.png"
+    }
+  ],
+  "balance_after": 3050
+}
