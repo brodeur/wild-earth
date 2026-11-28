@@ -10272,3 +10272,27 @@ assets, stop any loading in progresss and zoom back out to a higher perspective.
   a group's invite or `startWith`; a follow Join's veil (`mp.step`, a path this does not touch); reduced motion;
   `tools/home_zoom_check.mjs` and `tools/mp/visibility.mjs`, which call `choose` and may expect the old timing; any
   person.
+
+## 2026-11-27: Gait from video, a probe: video judges the engine before it feeds it (docs/gait-from-video.md; scratch/gait-from-video; the engine untouched)
+
+Aaron asked whether we could "build our own motion extraction pipeline from source videos of species". Tested on elk,
+bison and wolf, spending nothing.
+
+- **Decided for the probe**: 2D keypoints from side-on footage, not a 3D lift. The animal shape models (SMAL and its
+  relatives) are non-commercial; so, read from its model card, are DeepLabCut's SuperAnimal weights ("for academic,
+  non-commercial purposes only"). Used instead: ViTPose+ base (Apache-2.0; its animal data AP-10K CC BY 4.0, APT-36K
+  MIT) and RT-DETR (Apache-2.0) for the box.
+- **The measure trusts no left or right from the model** (it swaps them between frames): a pair's paw points are pooled,
+  footprints found on the ground with the camera's pan taken out, and dealt to two feet in turn. So it is a walk and
+  trot measure; a gallop needs another.
+- **Found**: period and stride length to a few per cent, lags to about 0.03, duty factor only to 0.05 to 0.1, stride to
+  stride variation not at all at 24 to 30 fps. Usable open footage: 4 clips of about 120, 3 of 9 species-and-gait
+  cells, no gallop.
+- **Against the engine**: what it takes from the gait diagrams holds (footfall order, duty factor, the hoofed walkers'
+  nod); what it takes from allometry is 16 to 25 % off in these three animals (the walk's strides too short and quick,
+  the trot's too long and slow), and the wolf paced.
+- **Proposed, not decided** (Aaron's call): no pipeline stage; a table of measured clips as a judge of the engine; rules
+  before species' numbers (a cadence curve per gait; the walk's stride cap); video for the idle layer's rates, where
+  open footage is plentiful.
+- **Weak**: one animal a species; the animals' sizes assumed; the bison's sides by the model's vote; no ground truth;
+  the searches stopped early for want of disk.
