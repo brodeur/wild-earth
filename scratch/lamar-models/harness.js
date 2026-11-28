@@ -1,8 +1,9 @@
 // Browser harness for the Lamar Valley models lane (2026-11-27; not part of the client). Load after the world is ready:
 //   const s = document.createElement('script'); s.src = '/scratch/lamar-models/harness.js?v=' + Date.now(); document.head.append(s);
 // Summons a species near the spirit, parks an own camera beside the nearest one and posts the canvas to
-// scratch/lamar-models/receiver.py (POST http://127.0.0.1:8796/?name=...).
+// scratch/lamar-models/receiver.py (POST http://127.0.0.1:8813/?name=...).
 window.__lm = (() => {
+  const wait = ms => window.__frames ? window.__frames(ms / 1000) : new Promise(r => setTimeout(r, ms));
   const we = window.__we, A = we.animals, SP = A.speciesList(), H = we.tile.heights;
   const cam = we.camera.clone();
   const codeOf = a => SP[a.sp]?.code;
@@ -21,7 +22,7 @@ window.__lm = (() => {
   }
   async function save(name, code, dist, h, ang) {
     const s = shot(code, dist, h, ang); if (!s) return 'none';
-    const r = await fetch(`http://127.0.0.1:8796/?name=${encodeURIComponent(name)}`, { method: 'POST', body: s.data });
+    const r = await fetch(`http://127.0.0.1:8813/?name=${encodeURIComponent(name)}`, { method: 'POST', body: s.data });
     return (await r.text()) + ' ' + JSON.stringify(s.a);
   }
   // the species' drawn model's radius (its nearest tier's bounding sphere), for the camera's distance
@@ -31,11 +32,11 @@ window.__lm = (() => {
   }
   // summon the species at (x, z) with the spirit `back` m short of it, wait, and save a still of the one nearest the spot:
   // the camera 5 radii off its side, a little above its middle
-  async function cap(name, code, x, z, { back = 8, wait = 2500, ang = 1.25, k = 5, up = 0.35, pick = null } = {}) {
+  async function cap(name, code, x, z, { back = 8, wait: waitMs = 2500, ang = 1.25, k = 5, up = 0.35, pick = null } = {}) {
     at(x - back * 0.7, z + back * 0.7, 2.2);
-    await new Promise(r => setTimeout(r, 500));
+    await wait(500);
     A.clearSummoned(); const fresh = A.summon(code, back, { x, z }) || [];
-    await new Promise(r => setTimeout(r, wait));
+    await wait(waitMs);
     let list = A.list.filter(a => codeOf(a) === code); if (!list.length) return `${code}: none summoned`;
     if (pick) list = list.filter(pick).length ? list.filter(pick) : list;
     const a = list.sort((p, q) => ((p.x - x) ** 2 + (p.z - z) ** 2) - ((q.x - x) ** 2 + (q.z - z) ** 2))[0];
@@ -44,8 +45,8 @@ window.__lm = (() => {
     cam.aspect = we.camera.aspect; cam.fov = 30; cam.near = 0.03; cam.far = we.camera.far; cam.updateProjectionMatrix();
     cam.position.set(cx, Math.max(a.y + R * (0.5 + up), H.atXZ(cx, cz) + 0.05), cz); cam.lookAt(a.x, a.y + R * 0.5, a.z); cam.updateMatrixWorld();
     we.renderer.render(we.scene, cam);
-    const r = await fetch(`http://127.0.0.1:8796/?name=${encodeURIComponent(name)}`, { method: 'POST', body: we.renderer.domElement.toDataURL('image/jpeg', 0.86) });
+    const r = await fetch(`http://127.0.0.1:8813/?name=${encodeURIComponent(name)}`, { method: 'POST', body: we.renderer.domElement.toDataURL('image/jpeg', 0.86) });
     return `${await r.text()} n=${list.length} fresh=${fresh.length} R=${R.toFixed(2)} state=${a.state} y-ground=${(a.y - H.atXZ(a.x, a.z)).toFixed(1)}`;
   }
-  return { at, summon, shot, save, near, cam, codeOf, radius, cap };
+  return { at, summon, shot, save, near, cam, codeOf, radius, cap, wait };
 })();

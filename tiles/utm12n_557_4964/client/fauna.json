@@ -1295,6 +1295,12 @@
    "hand_wing_index": 24.6,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/pica_hudsonia.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     1,

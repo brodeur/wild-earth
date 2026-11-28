@@ -1534,9 +1534,27 @@
    },
    "generator": "pipeline/stills.py",
    "fauna": true
+  },
+  "pica_hudsonia": {
+   "file": "pica_hudsonia.webp",
+   "width": 103,
+   "height": 73,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 66,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 1480,
+   "source": {
+    "model": "fauna/pica_hudsonia.glb",
+    "sha": "5587e4445eb118c7",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
   }
  },
- "total_bytes": 1342722,
+ "total_bytes": 1345020,
  "stand_ins": {
   "acanthis_flammea": {
    "file": "cyanocitta_stelleri.webp",
@@ -3661,17 +3679,6 @@
    "foot_px": 59,
    "px_per_m": 642.686
   },
-  "pica_hudsonia": {
-   "file": "corvus_corax.webp",
-   "kin": "corvus_corax",
-   "scale": 0.528,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 179,
-   "height": 162,
-   "foot_px": 153,
-   "px_per_m": 507.576
-  },
   "pica_nuttalli": {
    "file": "corvus_corax.webp",
    "kin": "corvus_corax",
@@ -4732,6 +4739,6 @@
  "stills_pipeline": {
   "generator": "pipeline/stills.py + client/tools/opening_sprites.html (?job=, headless Chrome)",
   "render_version": "1",
-  "updated": "2026-11-28T01:35:08Z"
+  "updated": "2026-11-28T02:10:58Z"
  }
 }

@@ -10019,3 +10019,19 @@ what is weak are in docs/animal-library.md.
 
 Not checked: phones, two browsers, the near bar's chips with the new stills, the models in motion beyond what the
 captures show.
+
+## 2026-11-27: a slot on a two-model kin takes its own bird model; a standing bird's legs trail in flight (the black-billed magpie; client/src/animals.js, animalModels.js; pipeline/fauna_models.py)
+
+Aaron, on the twelve Lamar species with no build: "Yes, build the routes". The magpie's kin is the raven, drawn by a
+standing mesh and a procedural flier swapped at take-off, and `installFauna` gave such a slot no model.
+
+- **Chosen: the slot's own bird model replaces both of the kin's.** A pipeline bird is one model that stands and
+  flies (its flight cards fold on pose), so the slot is drawn like any other drawn bird and the raven's machine poses
+  it. Rejected: making the slot a pair too (its own standing mesh, the raven's flier scaled and tinted in the air): a
+  magpie would turn into a small black raven at every take-off, which is the thing being fixed.
+- **Chosen: the legs trail back in flight by a rig constant the loader sets for a tile's own standing birds**, not
+  by a change to the hand-built templates (their legs are short and were never the problem). It applies to every
+  pipeline bird that stands, including the eighteen modelled earlier today.
+- The corvids on the raven's machine go to the perching build (`BIRD_BUILD`). 30 credits; the magpie is served.
+
+Not checked: a magpie carrying, a player in its body, a phone, two browsers.

@@ -220,9 +220,11 @@ class Named(unittest.TestCase):   # a paid run for the species named (the home t
         said = []
         fauna = {"slots": [{"code": "sciurus_niger", "common": "Fox squirrel", "archetype": "tree squirrel"},
                            {"code": "branta_canadensis", "common": "Canada goose", "archetype": "waterbird", "bird": True, "kin": "mergus_merganser"},
-                           {"code": "pica_hudsonia", "common": "Black-billed magpie", "archetype": "walking corvid", "bird": True}]}
-        got = fm.named_slots(fauna, ["lynx_rufus", "branta_canadensis", "sciurus_niger", "pica_hudsonia", "no_such_animal"], log=said.append)
-        self.assertEqual([s["code"] for s in got], ["lynx_rufus", "branta_canadensis"])
+                           {"code": "pica_hudsonia", "common": "Black-billed magpie", "archetype": "walking corvid", "bird": True},
+                           {"code": "rana_luteiventris", "common": "Columbia spotted frog", "archetype": "amphibian"}]}
+        got = fm.named_slots(fauna, ["lynx_rufus", "branta_canadensis", "sciurus_niger", "pica_hudsonia", "rana_luteiventris", "no_such_animal"], log=said.append)
+        self.assertEqual([s["code"] for s in got], ["lynx_rufus", "branta_canadensis", "pica_hudsonia"])
+        self.assertEqual(got[2]["build_archetype"], "perch")   # (a corvid on the raven's pair of models has a build: one model of its own)
         self.assertEqual(got[0]["scientific"], "Lynx rufus")
         self.assertTrue(fm.quadruped(got[0], fm._traits("lynx_rufus")))
         self.assertEqual(got[1]["kin"], "mergus_merganser")   # the tile's own slot, whole
@@ -230,8 +232,8 @@ class Named(unittest.TestCase):   # a paid run for the species named (the home t
         self.assertEqual(got[1]["build_archetype"], "water")
         self.assertNotIn("build_archetype", got[0])
         self.assertTrue(all(s["why"] == "named" for s in got))
-        # a slot no generic build takes (a rodent, a walking corvid on the raven's two models) is left out before any credits
-        self.assertEqual([w.split(":")[0] for w in said], ["sciurus_niger", "pica_hudsonia", "no_such_animal"])
+        # a slot no generic build takes (a rodent, a frog) is left out before any credits
+        self.assertEqual([w.split(":")[0] for w in said], ["sciurus_niger", "rana_luteiventris", "no_such_animal"])
 
 
 class SecondTry(unittest.TestCase):   # the bobcat named again after its refusal (2026-11-13)
@@ -435,3 +437,4 @@ class WingBar(unittest.TestCase):
         self.assertIn("lines", {p for _, c, p in f if c == "yellow"})
         self.assertNotIn("bars", {p for _, _, p in f})
         self.assertIn(("wings", "black", "bars"), facts("Adults are brown with black bars on the back and wings."))
+

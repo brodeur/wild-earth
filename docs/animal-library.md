@@ -953,3 +953,32 @@ older than their models and which this lane left alone.
 photographs. Their attribution is in `library/animals/models.json` and each job's `reference.json`, as for the
 earlier photo-made models (the pronghorn's mesh, the terciopelo's pattern), and the game's credits
 panel, which is built from a tile's manifest, shows none of them.
+
+### The missing routes, 1: a corvid on the raven's pair of models (the black-billed magpie, 2026-11-27)
+
+Aaron, asked whether the lane should build the routes the twelve lacked: "Yes, build the routes". The magpie first, the
+second most-recorded wrong body on the tile (876 records, drawn as a raven at half size).
+
+- **Why it had none.** The raven is drawn by two models, a standing mesh and a procedural flier swapped at touchdown
+  and take-off (`DRAWN[RV].hybrid`), and `installFauna` gave a slot on such a kin no model of its own.
+- **The rule now** (`client/src/animals.js installFauna`, `extra`, `carryPoint`): a slot on a two-model kin takes its
+  own model when that model is a bird's. A pipeline bird stands with its wings folded and flies on its own flight
+  cards, so it is one model for the ground and the air: drawn as any other drawn bird's, no swap and no lift. The
+  raven's machine poses it; its second pose vector carries a bird template's values (a barely bowed glide, the tail a
+  little spread in the air) in place of the ground raven's (wing flick, head yaw, hop). In the pipeline the corvids on
+  the raven's machine (`walking corvid`, `corvid`) take the perching build.
+- **A standing bird's legs in flight** (`animalModels.js`, `rig_legTuck`, set by `loadFaunaModel` for a tile's own
+  standing birds): the build needs the legs straight down and apart to find them, and in the air they hung there, on
+  every pipeline bird that stands. They now trail back under the tail as the wings open (pose to 0) and stop
+  swinging with the beat. Seen in the lineup's flap and glide on the magpie, nutcracker, bluebird, meadowlark, goose
+  and sandpiper (standing and walking unchanged), and on the magpie soaring over the tile.
+- **The run.** One preview, one refine: 30 credits, the build's gate and the colour check passed, served. In the
+  lineup and on the tile it is a magpie: black head and breast, white belly and shoulders, blue-green wings, the long
+  tail (`scratch/lamar-models/lineup_magpie_and_tiger_salamander.jpg`, `world_magpie_and_tiger_salamander.jpg`).
+- **What stands in for a gate that does not judge this body.** No likeness gate judges a bird. What judged the magpie:
+  the build on the untextured preview (two legs, a neck, a tail found), the colour check against the description, and
+  the eye, in the lineup and on the tile, on the ground and in the air.
+- **Weak.** Its flight cards are the folded wing's black, where a magpie's open wing shows white primaries. The raven's
+  machine soars it at 50 to 150 m as it soars ravens, higher than magpies fly. Not seen: a magpie carrying food, a
+  player in a magpie's body, the swap of the raven itself after the change (the raven's own path is not touched: the
+  rule adds a case and takes none away, and the tile's ravens drew as before in the same session).

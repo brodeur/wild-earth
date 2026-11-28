@@ -20,6 +20,6 @@ window.__montage = async (name, species, { cols = 4, view = null, motion = null,
     g.fillStyle = '#000'; g.font = '15px sans-serif';
     g.fillText(`${row?.cfg?.label || sp}${c ? '' : ' (not drawn)'}`, x + 6, y + cellH + 18);
   });
-  const r = await fetch(`http://127.0.0.1:8796/?name=${encodeURIComponent(name)}`, { method: 'POST', body: out.toDataURL('image/jpeg', 0.88) });
+  const r = await fetch(`http://127.0.0.1:8813/?name=${encodeURIComponent(name)}`, { method: 'POST', body: out.toDataURL('image/jpeg', 0.88) });
   return (await r.text()) + ' ' + stills.map(s => s[0] + (s[1] ? '' : '!')).join(',');
 };

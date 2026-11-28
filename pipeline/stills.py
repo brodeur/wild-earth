@@ -222,6 +222,7 @@ def render(items: list[dict], timeout_s: float | None = None) -> tuple[dict, dic
             # nothing looked for on the local network (2026-11-27: another lane's headless Chrome made macOS ask Aaron to
             # let it find devices; every URL here is 127.0.0.1)
             "--disable-features=MediaRouter,DialMediaRouteProvider", "--disable-background-networking",
+            "--disk-cache-size=1", "--media-cache-size=1",   # (and nothing cached on a full disk)
             "--remote-debugging-port=0"]   # (a debugging port keeps the headless browser open on its page)
     if sys.platform == "darwin":
         args.append("--use-angle=metal")

@@ -106,13 +106,16 @@ PREVIEW_COST = {"latest": 20, "meshy-6-lite": 5}
 PREDATOR_KG = 15.0
 # A bird slot's archetype (pipeline/fauna_slots.py kin_for) -> the build's (tools/build_bird.py --archetype): the client
 # template its kin is drawn with. The corvids' kin (the raven) is drawn by two models, a standing one and a procedural
-# flier (animals.js DRAWN hybrid), which a fauna model does not replace: none (the corvid and the walking corvid). A
+# flier (animals.js DRAWN hybrid); a fauna bird model replaces both (the corvid and the walking corvid, 2026-11-27). A
 # shorebird stands on the heron's template (its kin).
 # A woodpecker has none either (2026-11-27, the northern flicker: built standing as a perching bird, it is drawn by the
 # hairy woodpecker's machine, which pitches the body nose up against a trunk about its feet, and a standing mesh's long
 # legs then stick out from the bark; a clinging build with the feet at the belly is not written).
 BIRD_BUILD = {"soaring scavenger": "soar", "soaring raptor": "soar", "gull": "soar", "wading bird": "wade", "shorebird": "wade", "waterbird": "water",
-              "ground bird": "ground", "perching bird": "perch", "night perching bird": "perch", "kingfisher": "perch"}
+              "ground bird": "ground", "perching bird": "perch", "night perching bird": "perch", "kingfisher": "perch",
+              # (2026-11-27, the black-billed magpie) the corvids on the raven's machine: the client now gives such a slot
+              # its own bird model, one model standing and flying, in place of the raven's pair (animals.js installFauna)
+              "walking corvid": "perch", "corvid": "perch"}
 SCAVENGER_KG = 1.0
 # A reptile slot's archetype (pipeline/fauna_slots.py kin_for, reptile_group) -> tools/build_reptile.py --archetype: a
 # sprawler (the crocodilians and lizards: belly low, four legs splayed beyond the flanks, the tail on the ground) or a

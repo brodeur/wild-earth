@@ -1,0 +1,28 @@
+note: library/animals/pica_hudsonia.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3790 credits
+submitted 01a21fdf-cac2-7605-80b7-2eaefb9c804a; job folder library/animals/jobs/pica_hudsonia/01a21fdf-cac2-7605-80b7-2eaefb9c804a
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 34%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+pica_hudsonia: preview 01a21fdf-cac2-7605-80b7-2eaefb9c804a passes the build's gate
+note: library/animals/pica_hudsonia.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3770 credits
+submitted 01a21fe0-a74b-721c-b5a2-8d6716426405; job folder library/animals/jobs/pica_hudsonia/01a21fe0-a74b-721c-b5a2-8d6716426405
+  IN_PROGRESS 0%
+  IN_PROGRESS 19%
+  IN_PROGRESS 34%
+  IN_PROGRESS 69%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+pica_hudsonia: modelled after 1 attempt(s), 30 credits
+{"spent": 30, "balance_after": 3720, "modelled": 1}
+exit 0
+sync: 7 file(s) copied to the main checkout

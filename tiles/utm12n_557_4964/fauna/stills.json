@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-11-28T01:35:08Z",
+ "generated": "2026-11-28T02:10:58Z",
  "generator": "pipeline/stills.py",
  "note": "Per fauna.json slot: the still its chip shows (client/assets/opening/<file>) and how it was made (model: its own model rendered; stand_in: its kin's still; tinted: its kin's body tinted; static: the client's own species; missing: none, the chip shows the kin's still or a glyph).",
  "chips": {
@@ -94,9 +94,8 @@
    "how": "model"
   },
   "pica_hudsonia": {
-   "file": "corvus_corax.webp",
-   "how": "stand_in",
-   "kin": "corvus_corax"
+   "file": "pica_hudsonia.webp",
+   "how": "model"
   },
   "aquila_chrysaetos": {
    "file": "aquila_chrysaetos.webp",
@@ -190,10 +189,12 @@
    "kin": "plethodon_vehiculum"
   }
  },
- "rendered": [],
+ "rendered": [
+  "pica_hudsonia"
+ ],
  "failed": {},
  "counts": {
-  "model": 30,
-  "stand_in": 13
+  "model": 31,
+  "stand_in": 12
  }
 }
