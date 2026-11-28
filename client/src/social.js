@@ -5,7 +5,7 @@ import { loadStills, stillOf, stillsReady } from './stills.js';
 // social panel"): one panel in two parts.
 //
 // The account card: the player's wisp ringed green while friends can see them (grey while appearing offline), the
-// display name, "@handle · sharing your place" (or "online", or "appearing offline"), and a menu: "Friends see" (My
+// display name, "@handle" (and " · online" or " · appearing offline" when the place is not shared), and a menu: "Friends see" (My
 // place, Just online, Nothing: the hub's presence tile, online, hidden), Change display name, Blocked people (the hub's
 // blocked list, each with Unblock) and Sign out.
 //
@@ -106,7 +106,9 @@ const I = {
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
 };
 const PRESENCE = [['tile', 'My place'], ['online', 'Just online'], ['hidden', 'Nothing']];
-const PRESENCE_LINE = { tile: 'sharing your place', online: 'online', hidden: 'appearing offline' };
+// What the card says after the handle: nothing when the place is shared (Aaron, 2026-11-27: "The words "Sharing your
+// place" can be removed"), so the line is the handle alone.
+const PRESENCE_LINE = { tile: '', online: 'online', hidden: 'appearing offline' };
 
 export class Social {
   // hub: a connected (or connecting) Hub; placeName(tileId) -> the place's name for a friend's presence; onSignOut();
@@ -287,9 +289,10 @@ export class Social {
     if (!you) { card.innerHTML = `<p class="so-note">${connected ? '' : 'connecting to the hub…'}</p>`; return; }
     const pres = ['tile', 'online', 'hidden'].includes(you.presence) ? you.presence : 'tile';
     const focusMenu = this.menuOpen && card.contains(document.activeElement);
+    const line = connected ? PRESENCE_LINE[pres] : 'connecting…';
     card.innerHTML = `
       <span class="so-me ${connected && pres !== 'hidden' ? 'lit' : ''}">${av(you.id, 36)}</span>
-      <span class="so-mecol"><b class="so-myname">${esc(you.display || you.name)}</b><small>@${esc(you.name)} · ${connected ? PRESENCE_LINE[pres] : 'connecting…'}</small></span>
+      <span class="so-mecol"><b class="so-myname">${esc(you.display || you.name)}</b><small>@${esc(you.name)}${line ? ` · ${line}` : ''}</small></span>
       <button type="button" class="so-ghost so-menubtn" data-act="menu" aria-label="Account menu" aria-haspopup="menu" aria-expanded="${this.menuOpen}">${I.dots}</button>
       ${this.menuOpen ? `<div class="so-menu" role="menu">
         <div class="so-seg-wrap"><span class="so-cap" id="soSeeCap">Friends see</span>

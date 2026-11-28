@@ -9948,3 +9948,55 @@ over the hold's last 0.3 s.
   `legacyMarks` still draws. No shader error in the console.
 - **Not seen**: it in motion at a real frame rate; a group's column coming and going (no covey was lit in the captured
   runs); the marks from a ground predator's eye; any person.
+
+## 2026-11-27: the start screen tidied: place labels on hover only, no list heading, Layers at the centre's bottom right (client/src/title.js, client/title.css, client/src/social.js)
+
+Aaron: "The place labels should not appear unless you hover over the place card or place pin. The words "Sharing
+your place" can be removed. "Most active" "in view / everywhere" can be removed. The layers button can move to the
+bottom right of the center column."
+
+- **Place labels.** None at rest (there were up to 24, the busiest first). One shows at a time: the label beside the
+  dot of the place the pointer is on, whether on its dot (within 16 px), on its row in the list, or on the label
+  itself, which is still a button that chooses the place. It goes when the pointer leaves. The plain name that used to
+  follow a hovered dot whose label had no room (`.tt-dotname`) is gone: the label is that name now.
+  - **Keyboard**: a row with the keyboard's focus on it or in it (a territory's link) counts as hovered, when the
+    focus is one the browser shows (`:focus-visible`). So Tab shows each place's label in turn, and a row a mouse
+    clicked does not hold its label. Escape from a chosen place gives the focus back to its row, so that label shows
+    until the focus moves; the X clicked with a mouse does not.
+  - **Touch** (my choice; nothing hovers there): the label shows while a finger presses a dot (within 26 px) or a
+    row, and for 2.6 s after a tap chose the place (`TAP_LABEL_MS`), so it is seen at all. A press that becomes a drag
+    drops it and chooses nothing. A finger no longer leaves a hover behind where it lifted.
+  - **A chosen place's own label** can show (its dot hovered, or just chosen by a finger), in the white the label
+    always had for the chosen place; the place's bar and title are as they were.
+  - **The Layers menu's names are not these labels.** Town names and waters and peaks are drawn by the map
+    (mapGlobe.js `restyle`); the place labels are the screen's own buttons. Both toggles work as before.
+- **"Sharing your place".** The account card's line is the handle alone when the place is shared ("@handle"); "@handle
+  · online" and "@handle · appearing offline" are unchanged. The "Friends see" choices (My place, Just online,
+  Nothing) never printed those words and are unchanged.
+- **The list's heading and mode button** are gone, with their styles; the rows follow the search box at the column's
+  own gap. The list behaves as before: every place at first, the places in view once the earth is dragged or zoomed
+  in or a search flies somewhere, the most active first.
+  - **The way back to every place** was the button. Now it is the wheel: zoomed back out to the whole earth (the
+    distance the screen starts at, `ALT0`, or farther), the list is every place again; a drag after that narrows it
+    again. One side effect: zooming out from the first view no longer narrows the list.
+  - **On a phone there is no way back** short of a reload: the screen has no pinch zoom, so a drag narrows the list to
+    the facing side for good. The empty list's line still says "Zoom out, or search." Left for Aaron: pinch zoom, or
+    every place when none is in view.
+- **Layers** sits at the bottom right of the space the earth has between the places and the right column
+  (`--we-fr`), 16 px from the column and level with its bottom (24 px); its menu opens upward with its right edge on
+  the button's. On a phone it is at the right edge over the credits' two lines, and the menu is as narrow as its words
+  so it opens clear of the places' column. It still fades when a place is chosen. The mini-map and the chat are not
+  on this screen.
+- **Seen** in a headless Chrome on a worktree server (port 8791, a local hub, a test account), at 1280 x 800 with a
+  mouse and 375 x 812 with touch, signed out and in, no place chosen and one chosen: no label at rest; the label by a
+  hovered dot, a hovered row, the label itself, Tab onto a row and into its link; gone when the pointer or the focus
+  leaves; a finger's press on a dot and on a row, the 2.6 s after the tap, a press turned drag. A dot, a row and a
+  finger's tap each choose the place; Escape and the X let it go. The list: 18 places, 16 after a drag, none zoomed in
+  on open sea, 18 again zoomed out, 15 after another drag. Layers: the button the topmost thing where it stands, the
+  menu inside the window, both toggles kept across a reload at both widths. The account line in all three presences.
+  The console's only errors are ones main has too (the 401 of a signed-out `/api/hub/me`, two files a tile lacks).
+  Captures: `scratch/start-screen-tidy/` in the worktree (not committed).
+- **Not seen**: a real phone or a real touch screen (the touch was Chrome's emulation); Safari or Firefox; a screen
+  reader; friends' faces on a label (the test account has no friends); the screen with no hub (Explore); a window
+  between 721 and about 950 px wide beyond one look at 900, where the open menu overlaps the list's edge by 12 px;
+  any person.

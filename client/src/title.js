@@ -26,9 +26,11 @@ export { latLonToXYZ };
 // from the left and the social column from the right together (sideIn). Signed in, the sun swings round, the map comes up over the
 // earth (mapGlobe.js: OpenStreetMap's map from OpenFreeMap's vector tiles, draped on the globe, a globe from space and a
 // map at a few kilometres), a dot marks each built tile, and the places are listed on the left with a search box at the
-// top: first every place, the most active first ("Most active", "everywhere"); once the player drags or zooms the earth,
-// the places in view, the most active first ("in view"); each row names the friends there with their wisps (friendsAt),
-// as the labels on the map do. The search finds a built place by name at once and
+// top: first every place, the most active first; once the player drags or zooms the earth, the places in view, the most
+// active first; zoomed back out to the whole earth, every place again (setMode; no heading and no button: Aaron,
+// 2026-11-27). Each row names the friends there with their wisps (friendsAt), as a place's label on the map does: the
+// label shows only while the pointer is over the place's dot or its row, or a row has the keyboard's focus, or a finger
+// has just pressed or chosen it (syncPlaces). The search finds a built place by name at once and
 // anywhere on earth through Photon (geocode.js); a place found outside the built tiles is flown to and pinned.
 //
 // The view: the camera looks at a point on the earth (the earth turned so the point faces it: yaw and pitch, the pitch
@@ -37,7 +39,7 @@ export { latLonToXYZ };
 // panel (the camera's view offset). A drag moves the map under the pointer, with inertia; the wheel zooms toward the
 // pointer.
 //
-// Choosing a place (a row, a label on the map or a dot) flies to it: 10,000 ft above the ground south of the tile looking
+// Choosing a place (a row, a dot or the label beside a dot) flies to it: 10,000 ft above the ground south of the tile looking
 // north across it, the list sliding away and an X in its place (back: the list returns), the tile's square outlined on
 // the ground and framed in the stage (stageArea: the width left of the right column, from under the place's bar at the
 // top to the viewport's bottom), the place's title in that bar beside the X (its name and players' pill, its
@@ -110,9 +112,10 @@ const GUEST_TIP = 'Log in or sign up to start';
 const GUEST_COUNTS_MS = 20000;   // a signed-out visitor's place counts, asked of the hub this often
 const reducedMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const DOT_LIFT = 0.004;                                    // the dots stand off the surface from space, on it up close
-const HOVER_PX = 16;
+const HOVER_PX = 16, PRESS_PX = 26;                         // how near a dot the pointer hovers it, and a finger presses it
+const TAP_LABEL_MS = 2600;                                 // a place's label stays this long after a finger pressed or chose it (nothing hovers on a touch screen)
 const FLING_MAX = 3;                                       // rad/s: the fastest a released drag keeps the earth turning
-const LIST_MAX = 60, LABEL_MAX = 24;
+const LIST_MAX = 60;
 const AVATARS_MAX = 6;
 // The build's steps (main.js buildSteps, w.next) with rough weights of their time, for the bar: a step's start is its share
 const STEPS = [['atmosphere', 1], ['weather', 1], ['terrain', 10], ['sky', 1], ['vegetation', 12], ['impostors', 10], ['grass', 6], ['water', 4], ['rocks', 2],
@@ -321,7 +324,7 @@ export class TitleScreen {
     this.alt = ALT0; this.altGoal = ALT0; this.flying = null;
     this.sun = [...SUN_CRESCENT]; this.mapFade = 0; this.offX = null; this.landed = false; this.reserveRight = true;
     this.tweens = []; this.time = 0; this.last = this.bornMs = performance.now();
-    this.px = -1; this.py = -1; this.listKey = '';
+    this.px = -1; this.py = -1; this.listKey = ''; this.press = null; this.tap = null; this.byTouch = false;
     this._v = new THREE.Vector3(); this._w = new THREE.Vector3(); this._q = new THREE.Quaternion(); this._size = new THREE.Vector2(); this._cc = new THREE.Color(); this._e = new THREE.Euler();
     this._ray = new THREE.Raycaster(); this._ndc = new THREE.Vector2(); this._sph = new THREE.Sphere(new THREE.Vector3(), 1); this._m = new THREE.Matrix4();
     this.geo = new Geocoder();
@@ -360,11 +363,9 @@ export class TitleScreen {
         <button type="button" class="tt-loginpill" aria-expanded="false" hidden>Log in or sign up</button>
         <div class="tt-labels" aria-hidden="true"></div>
         <div class="tt-ring"></div>
-        <div class="tt-dotname" hidden></div>
         <div class="tt-pin" hidden>${PIN_ICON}<span></span></div>
         <aside class="tt-places" aria-label="places">
           <label class="tt-search">${SEARCH_ICON}<input type="search" placeholder="Search any place on earth" autocomplete="off" spellcheck="false" maxlength="120" aria-label="search any place on earth"><button type="button" class="tt-sclear" aria-label="clear the search" hidden>×</button></label>
-          <div class="tt-head"><h2 class="tt-mode">Most active</h2><button type="button" class="tt-modebtn"></button></div>
           <div class="tt-rows" role="list"></div>
           <div class="tt-found" role="list" hidden></div>
           <p class="tt-empty" hidden></p>
@@ -412,7 +413,6 @@ export class TitleScreen {
       pill.onclick = () => { const on = !this.wrap.classList.contains('gate-open'); this.wrap.classList.toggle('gate-open', on); pill.setAttribute('aria-expanded', String(on)); if (on) this.$('.tt-gate input')?.focus({ preventScroll: true }); };
     }
     this.$('.tt-invite').onclick = e => { if (this.sel && this.onInvite) this.onInvite(this.sel, e.currentTarget); };
-    this.$('.tt-modebtn').onclick = () => this.setMode(this.mode === 'global' ? 'visible' : 'global');
     // the X: back to the places (the list returns, the place is let go and the earth flies back out); Escape does it too
     this.$('.tt-back').onclick = () => this.back();
     const people = this.$('.pc-people');
@@ -423,21 +423,20 @@ export class TitleScreen {
       el.innerHTML = `<span class="tt-rtop"><span class="tt-rname">${esc(p.name)}</span><span class="tt-rpill">${pillHTML(0)}</span></span><span class="tt-rterr"></span><span class="tt-rcount"><span class="tt-faces"></span><span class="tt-rwho"></span></span>`;
       el.querySelector('.tt-rterr').addEventListener('click', e => { if (e.target.closest('a')) e.stopPropagation(); });   // a territory's link opens Native Land, not the place
       el.querySelector('.tt-rterr').addEventListener('keydown', e => { if (e.target.closest('a')) e.stopPropagation(); });
-      el.addEventListener('click', () => this.choose(p.id));
+      el.addEventListener('click', () => { this.tapped(p.id); this.choose(p.id); });
       el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.choose(p.id); } });
       el.addEventListener('pointerenter', () => { this.hotRow = p.id; });
       el.addEventListener('pointerleave', () => { if (this.hotRow === p.id) this.hotRow = null; });
       p.el = el;
       const lb = document.createElement('button');
       lb.type = 'button'; lb.className = 'tt-label'; lb.tabIndex = -1; lb.innerHTML = `<span class="tt-lname">${esc(p.name)}</span><span class="tt-faces"></span>`;
-      lb.addEventListener('click', () => this.choose(p.id));
+      lb.addEventListener('click', () => { this.tapped(p.id); this.choose(p.id); });
       lb.addEventListener('pointerenter', () => { this.hotRow = p.id; });
       lb.addEventListener('pointerleave', () => { if (this.hotRow === p.id) this.hotRow = null; });
       p.label = lb; this.$('.tt-labels').append(lb);
     }
     this.wireSearch();
     this.wirePointer();
-    this.setMode('global');
     this.renderBar();
   }
 
@@ -471,7 +470,7 @@ export class TitleScreen {
   }
   renderFound() {
     const box = this.$('.tt-found'), rows = this.$('.tt-rows'), f = this.found;
-    box.hidden = !f; rows.hidden = !!f; this.$('.tt-head').hidden = !!f;
+    box.hidden = !f; rows.hidden = !!f;
     this.$('.tt-empty').hidden = true;
     if (!f) { this.listKey = ''; return; }
     box.innerHTML = '';
@@ -517,9 +516,19 @@ export class TitleScreen {
     this.setMode('visible');
   }
 
+  // The place whose dot is within r px of a screen point (the nearest), or null: the dots' places on screen are syncPlaces's.
+  dotAt(x, y, r = HOVER_PX) {
+    let id = null, best = r * r;
+    for (const p of this.places) { if (!p.near) continue; const d = (p.sx - x) ** 2 + (p.sy - y) ** 2; if (d < best) { best = d; id = p.id; } }
+    return id;
+  }
+  // A finger chose a place (its row, its dot or its label): the label stays up a moment, since nothing hovers there.
+  tapped(id) { if (this.byTouch) this.tap = { id, until: performance.now() + TAP_LABEL_MS }; }
   // The drag moves the map (inertia on release), a still click on a dot chooses it, the wheel zooms toward the pointer.
+  // A finger has no hover: its press on a dot shows the place's label and its still tap chooses the place (press, tapped).
   wirePointer() {
     const w = this.wrap;
+    w.addEventListener('pointerdown', e => { this.byTouch = e.pointerType === 'touch'; }, true);
     w.addEventListener('pointerdown', e => {
       if (e.button || e.target.closest('button, input, a, .tt-places, .tt-gate, .tt-pcard, .tt-bar')) return;
       if (this.phase !== 'lit' || this.begun || !this.landed) return;
@@ -533,11 +542,12 @@ export class TitleScreen {
         return;
       }
       this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, t: performance.now() };
+      this.press = e.pointerType === 'touch' ? this.dotAt(e.clientX, e.clientY, PRESS_PX) : null;
       w.setPointerCapture(e.pointerId); this.vyaw = this.vpitch = 0; this.stopFlight(); this.anchor = null;
       e.preventDefault();
     });
     w.addEventListener('pointermove', e => {
-      this.px = e.clientX; this.py = e.clientY;
+      if (e.pointerType !== 'touch') { this.px = e.clientX; this.py = e.clientY; }
       if (!this.drag && this.ring && e.pointerType !== 'touch') {
         const over = this.sel && !this.begun && !e.target.closest('button, input, a, .tt-places, .tt-gate, .tt-bar') ? this.ring.hit(e.clientX, e.clientY) : null;
         this.ring.hover(over); this.wrap.classList.toggle('overbody', !!over);
@@ -555,7 +565,7 @@ export class TitleScreen {
       this.yaw += dx * ky; this.pitch = clamp(this.pitch + dy * kp, -PITCH_MAX, PITCH_MAX);
       this.vyaw = clamp(lerp(this.vyaw, dx * ky / dt, 0.4), -FLING_MAX, FLING_MAX); this.vpitch = clamp(lerp(this.vpitch, dy * kp / dt, 0.4), -FLING_MAX, FLING_MAX);
       d.x = e.clientX; d.y = e.clientY; d.t = now; d.moved += Math.hypot(dx, dy);
-      if (d.moved > 4) { w.classList.add('dragging'); this.setMode('visible'); }
+      if (d.moved > 4) { w.classList.add('dragging'); this.press = null; this.setMode('visible'); }
     });
     const up = e => {
       const b = this.bodyDrag;
@@ -568,7 +578,8 @@ export class TitleScreen {
       }
       const d = this.drag; if (!d || d.id !== e.pointerId) return;
       this.drag = null; w.classList.remove('dragging');
-      if (d.moved <= 4) { this.vyaw = this.vpitch = 0; if (this.hover && this.phase === 'lit') this.choose(this.hover); }
+      const at = e.pointerType === 'touch' ? this.press : this.hover; this.press = null;
+      if (d.moved <= 4) { this.vyaw = this.vpitch = 0; if (at && this.phase === 'lit' && e.type === 'pointerup') { this.tapped(at); this.choose(at); } }
       else if (performance.now() - d.t > 90) { this.vyaw = this.vpitch = 0; }   // held still before the release: no fling
     };
     w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
@@ -582,7 +593,7 @@ export class TitleScreen {
       this.altGoal = clamp(this.altGoal * k, ALT_MIN, ALT_MAX);
       const hit = this.pick(e.clientX, e.clientY);   // the point under the pointer stays under it while the zoom eases
       this.anchor = hit ? { x: e.clientX, y: e.clientY, p: hit.clone(), until: performance.now() + 700 } : null;
-      this.setMode('visible');
+      this.setMode(this.altGoal >= ALT0 ? 'global' : 'visible');   // zoomed back out to the whole earth: every place again
     }, { passive: false });
   }
   // Radians of yaw and pitch per pixel of drag: the ground under the pointer follows it; from space, a turn of the globe.
@@ -722,7 +733,7 @@ export class TitleScreen {
     if (!this.wrap.classList.contains('listed')) {
       this.wrap.classList.add('listed');
       this.syncPlaces(innerWidth, innerHeight, 0);   // the rows in their order before they are measured
-      items.push(...this.root.querySelectorAll('.tt-search, .tt-head, .tt-rows > .tt-row, .tt-layers, .tt-attrib'));
+      items.push(...this.root.querySelectorAll('.tt-search, .tt-rows > .tt-row, .tt-layers, .tt-attrib'));
     }
     if (this.guest) items.push(...this.root.querySelectorAll('.tt-loginpill:not([hidden]), .tt-gate .ac-modal, .tt-gate .ac-modal > :not(form), .tt-gate .ac-form > *'));
     else if (!html.classList.contains('tt-side')) {
@@ -930,13 +941,13 @@ export class TitleScreen {
   }
 
   // ---- the list ------------------------------------------------------------------------------------------------------
-  // 'global': every place, the most active first; 'visible': the places in view, the most active first.
+  // 'global': every place, the most active first; 'visible': the places in view, the most active first. Every place at
+  // first; the places in view once the earth is dragged or zoomed in, or a search flies somewhere; every place again when
+  // the wheel zooms back out to the whole earth (ALT0, the distance the screen starts at). No heading and no button says
+  // which (Aaron, 2026-11-27: "Most active" and "in view / everywhere" "can be removed").
   setMode(m) {
-    if (this.mode === m && this.$('.tt-modebtn').textContent) return;
+    if (this.mode === m) return;
     this.mode = m; this.listKey = '';
-    this.$('.tt-mode').textContent = 'Most active';
-    this.$('.tt-modebtn').textContent = m === 'global' ? 'everywhere' : 'in view';
-    this.$('.tt-modebtn').title = m === 'global' ? 'listing every place: list the places in view' : 'listing the places in view: list every place';
   }
 
   // ---- the hub's counts ---------------------------------------------------------------------------------------------
@@ -1359,7 +1370,11 @@ export class TitleScreen {
       p.onScreen = p.near && p.sx >= 0 && p.sx <= W && p.sy >= 0 && p.sy <= H;
       if (p.near && this.px >= 0 && !this.drag) { const d = (p.sx - this.px) ** 2 + (p.sy - this.py) ** 2; if (d < best) { best = d; hover = p.id; } }
     }
-    const hot = this.hotRow || hover;
+    // the place the pointer is on: its row or its label (hotRow), its dot (hover; a finger's press), else the row the
+    // keyboard's focus is on or in (a territory's link), when the focus is one that shows (:focus-visible, so a row a mouse
+    // clicked does not count), while the list is up
+    const fe = !this.sel && document.activeElement, focused = (fe && fe.matches?.(':focus-visible') && fe.closest('.tt-row')?.dataset.tile) || null;
+    const hot = this.hotRow || hover || this.press || focused || null;
     if (hot !== this.hot) {
       this.hot = hot;
       this.places.forEach((p, i) => this.dotHot.setX(i, p.id === hot ? 1 : 0)); this.dotHot.needsUpdate = true;
@@ -1367,24 +1382,15 @@ export class TitleScreen {
       this.wrap.classList.toggle('overdot', !!hover);
     }
     this.hover = hover;
-    // the labels on the map: the chosen and the busiest first, none over another; none during Start's dive
-    // with a place chosen, none in the rings' space or under the stage (the place's title and the buttons are there)
-    const st = this.sel && this.stage, fa = st && this.focusArea(W, H), clear = p => !st || (p.sy < st.b - 6 && !(p.sx > fa.l && p.sx < fa.r && p.sy > fa.t - 20 && p.sy < fa.b));
-    const boxes = [], order = this.places.filter(p => p.onScreen && p.id !== this.sel && clear(p)).sort((a, b) => (b.id === this.sel) - (a.id === this.sel) || b.count - a.count || a.name.localeCompare(b.name));
-    const shown = new Set();
-    if (!this.begun) for (const p of order) {
-      if (shown.size >= LABEL_MAX) break;
-      const w = p.label.offsetWidth || p.name.length * 7 + 16, h = 22, x0 = p.sx + 10, y0 = p.sy - h / 2;
-      if (boxes.some(b => x0 < b[2] && x0 + w > b[0] && y0 < b[3] && y0 + h > b[1])) continue;
-      boxes.push([x0 - 14, y0, x0 + w, y0 + h]); shown.add(p);
-    }
+    // the labels on the map (Aaron, 2026-11-27: "The place labels should not appear unless you hover over the place card or
+    // place pin"): none at rest; the one beside the dot of the place the pointer is on (hot), or, on a touch screen, of the
+    // place a finger just pressed or chose (tap, for TAP_LABEL_MS); none during Start's dive
+    if (this.tap && performance.now() > this.tap.until) this.tap = null;
+    const named = this.begun ? null : this.byId[hot || this.tap?.id] || null;
     for (const p of this.places) {
-      const on = shown.has(p); p.label.classList.toggle('on', on);
+      const on = p === named && p.onScreen; p.label.classList.toggle('on', on);
       if (on) p.label.style.transform = `translate(${p.sx.toFixed(1)}px, ${p.sy.toFixed(1)}px)`;
     }
-    const name = this.$('.tt-dotname');
-    if (hover && !shown.has(this.byId[hover])) { const p = this.byId[hover]; name.hidden = false; name.textContent = p.name; name.style.transform = `translate(${p.sx.toFixed(0)}px, ${p.sy.toFixed(0)}px)`; }
-    else name.hidden = true;
     // the pin of a place found anywhere
     const pin = this.$('.tt-pin');
     if (this.pin && !this.begun) { const [x, y, near] = project(this.pin.p, 1); pin.hidden = !near; pin.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
