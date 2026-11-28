@@ -1,11 +1,11 @@
 {
- "format": 1,
+ "format": 2,
  "code": "sturnella_neglecta",
  "scientific": "Sturnella neglecta",
  "common": "western meadowlark",
  "sex": "either",
  "regions": {
-  "body": {
+  "upperparts": {
    "colours": [
     "brown"
    ],
@@ -13,13 +13,6 @@
     {
      "pattern": "streaks",
      "colours": [
-      "black"
-     ]
-    },
-    {
-     "pattern": "bands",
-     "colours": [
-      "light brown",
       "black"
      ]
     }
@@ -38,20 +31,54 @@
     "black"
    ],
    "markings": []
+  },
+  "head": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "bill",
+     "colours": [
+      "light brown",
+      "black"
+     ]
+    },
+    {
+     "pattern": "bands",
+     "colours": [
+      "light brown",
+      "black"
+     ]
+    }
+   ]
   }
  },
- "facts": 9,
+ "facts": 11,
  "dropped": {},
  "sources": [
   {
    "url": "https://en.wikipedia.org/wiki/Western_meadowlark",
    "title": "Western meadowlark",
    "revision": 1366152409,
-   "facts": 9
+   "facts": 11
   }
  ],
- "retrieved": "2026-11-06",
+ "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body brown with black streaks with light brown, black bands; flanks white, black; belly and underparts yellow, black"
+ "summary": "back brown with black streaks; flanks white, black; belly and underparts yellow, black; head light brown, black bill with light brown, black bands",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
 }

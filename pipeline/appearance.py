@@ -74,7 +74,7 @@ GROUND_MIN = 0.12     # where markings are described, at least this share of the
 # ---- colours: the words a description uses, as an sRGB guess for a natural animal colour ----
 BASE = {
     "black": "1c1b1a", "blackish": "2b2724", "dark": "33302c", "charcoal": "3a3a3a", "sooty": "35322f",
-    "grey": "8a8a88", "gray": "8a8a88", "greyish": "8f8d88", "grayish": "8f8d88", "slate": "5c6168", "silver": "b4b4b2",
+    "grey": "8a8a88", "gray": "8a8a88", "greyish": "8f8d88", "grayish": "8f8d88", "slate": "5c6168", "slaty": "5c6168", "silver": "b4b4b2",
     "silvery": "b4b4b2", "ash": "9a9894", "ashy": "9a9894", "white": "efeeea", "whitish": "e2dfd6", "ivory": "ece4d0",
     "cream": "e6d8b4", "creamy": "e6d8b4", "buff": "d4b688", "buffy": "d4b688", "tan": "c4a070", "fawn": "c6a27a",
     "sandy": "d2b48a", "beige": "d4c3a0", "tawny": "c2964e", "khaki": "b4a272", "straw": "dcc890", "ochre": "c49a3c",
@@ -103,14 +103,18 @@ PATTERN = {"spot": "spots", "spots": "spots", "spotted": "spots", "spotting": "s
            "mottling": "mottling", "speckled": "speckles", "speckles": "speckles", "chevrons": "chevrons", "marks": "marks",
            "markings": "marks", "border": "marks", "borders": "marks",
            "tuft": "tuft", "tufts": "tuft", "tip": "tip", "tipped": "tip", "mask": "mask", "dappling": "dappling",
-           "crossbands": "bands", "cross-bands": "bands"}
+           "crossbands": "bands", "cross-bands": "bands",
+           # (2026-11-27, the Lamar birds: "a distinctive white mark near their chin" gave the Canada goose a white neck)
+           "mark": "marks", "wingbar": "bars", "wingbars": "bars", "streaking": "streaks", "streaked": "streaks",
+           "crescent": "patches", "crescents": "patches", "epaulet": "patches", "epaulets": "patches",
+           "epaulette": "patches", "epaulettes": "patches", "slashes": "marks"}
 REGION = {
     "head": "head", "face": "head", "facial": "head", "muzzle": "head", "snout": "head", "ear": "head", "ears": "head",
-    "crown": "head", "forehead": "head", "cheek": "head", "cheeks": "head", "chin": "head", "lips": "head", "bill": "head",
-    "beak": "head", "lappets": "head", "ossicones": "head", "nape": "neck", "neck": "neck", "throat": "neck",
+    "crown": "head", "forehead": "head", "cheek": "head", "cheeks": "head", "chin": "head", "lips": "head", "bill": "bill",
+    "beak": "bill", "mandible": "bill", "mandibles": "bill", "cere": "bill", "shield": "bill", "lappets": "head", "ossicones": "head", "nape": "neck", "neck": "neck", "throat": "neck",
     "throats": "neck", "mane": "neck", "manes": "neck", "ruff": "neck", "shoulders": "neck", "crest": "upperparts", "back": "upperparts",
     "backs": "upperparts", "upperparts": "upperparts", "above": "upperparts", "dorsal": "upperparts", "dorsum": "upperparts",
-    "mantle": "upperparts", "carapace": "upperparts", "shell": "upperparts", "scutes": "upperparts", "rump": "upperparts",
+    "mantle": "upperparts", "carapace": "upperparts", "shell": "upperparts", "scutes": "upperparts", "rump": "rump",
     "flanks": "flanks", "flank": "flanks", "sides": "flanks", "belly": "underparts", "underbelly": "underparts",
     "bellies": "underparts", "underparts": "underparts", "underside": "underparts", "undersides": "underparts", "below": "underparts",
     "ventral": "underparts", "chest": "underparts", "chests": "underparts", "breast": "underparts", "abdomen": "underparts",
@@ -122,33 +126,53 @@ REGION = {
     "patterned": "body", "coloured": "body", "colored": "body", "background": "body", "colouration": "body", "coloration": "body", "overall": "body",
 }
 ORDER = ["body", "upperparts", "flanks", "underparts", "head", "neck", "legs", "tail", "wings"]
+# A bill and a rump are read as places of their own and stored as a marking of the head and of the back (2026-11-27, the
+# Lamar birds: a coot's white bill made its head white, a spotted sandpiper's orange bill its head orange, a cliff
+# swallow's orange rump its back orange): the colour stays among those the region may wear, and is no ground colour of it
+PART_OF = {"bill": "head", "rump": "upperparts"}
 COLOUR_RE = "|".join(sorted(BASE, key=len, reverse=True))
 PHRASE = re.compile(rf"\b(?:(?:{'|'.join(MODS)}|off|almost|nearly)[\s-]+)*(?:(?:{COLOUR_RE})(?:-|\s(?=(?:{COLOUR_RE})\b)))*"
                     rf"(?:{COLOUR_RE})\b(?!-coloured\s+(?:{COLOUR_RE}))")
 YOUNG = re.compile(r"\b(juveniles?|young|cubs?|chicks?|foals?|calf|calves|hatchlings?|newborns?|newly born|natal|neonates?|"
-                   r"immatures?|subadults?|kittens?|pups?|infants?|nestlings?|fledglings?)\b", re.I)
-ADULTS_TOO = re.compile(r"\badults\b|\byoung adults?\b", re.I)
-AGE_CHANGE = re.compile(r"\bfades?\s+to\b|\btend to fade\b|\bwith age\b|\bmature adults\b|\bbecom\w*\b|\bturns?\b|\bold age\b", re.I)
-MORPH = re.compile(r"\b(variet\w*|occasional\w*|sometimes|rarely|some individuals|morphs?|melanis\w*|leucis\w*|albin\w*|panthers?|captiv\w*|hybrids?|aberrant|domestic\w*)\b", re.I)
+                   r"immatures?|subadults?|kittens?|pups?|infants?|nestlings?|fledglings?|goslings?|ducklings?|hatch(?:es|ed)?)\b", re.I)
+ADULTS_TOO = re.compile(r"(?<!like )(?<!than )(?<!as in )(?<!similar to )(?<!resemble )(?<!resembles )(?<!of )\badults\b|\byoung adults?\b", re.I)   # ("like adults", "typical of adults": the young compared, not the adults described)
+AGE_CHANGE = re.compile(r"\bfades?\s+to\b|\btend to fade\b|\bwith (?:the )?age\b|\bmature adults\b|\bbecom\w*\b|\bturns?\b|\bold age\b"
+                        # a plumage of one season or one year of a bird's life is not the adult's as it is seen (2026-11-27:
+                        # the red-winged blackbird's first-winter and moulting males gave the male beige, rust and salmon)
+                        r"|\bfirst[- ](?:winter|year|summer|fall|autumn)\b|\b(?:winter|eclipse|basic|fresh fall|fresh autumn) plumage\b"
+                        r"|\bnon-?breeding\b|\bmou?lt\w*\b|\btransition\w*\b|\bdisappears?\b|\bwears? (?:off|away|out)\b", re.I)
+MORPH = re.compile(r"\b(variet\w*|variants?|(?:colou?r|dark|light|pale|rufous|black|white|red|gr[ae]y|blue|brown|melanistic)[- ](?:phase|form)s?|occasional\w*|sometimes|rarely|some individuals|morphs?|melanis\w*|leucis\w*|albin\w*|panthers?|captiv\w*|hybrids?|aberrant|domestic\w*)\b", re.I)
 REGIONAL = re.compile(r"\b(subspecies|populations?|climates?|peninsula|arabian|india|regions|habitats?|forests?|deserts?)\b|\bin (?:the )?(?:more )?"
-                      r"(?:north|south|east|west|central)\w*\b|\b(?:north|south|east|west)\w*\s+african\b", re.I)
+                      r"(?:north|south|east|west|central)\w*\b|\b(?:north|south|east|west)\w*\s+african\b"
+                      r"|\b(?!e\. ?g\.|i\. ?e\.)[a-z]\. ?[a-z]\. ?[a-z]{3,}\b", re.I)   # (a subspecies by its initials: P. g. altus)
 OTHER_TAXA = re.compile(r"\b(unlike|confused with|other species|related species|similar species|distinguish\w* from|"
                         r"compared|than (?:those|that) of|relationship|genus|family|also called|also known|known as|"
-                        r"literally means|species of)\b", re.I)
+                        r"literally means|species of|that species|differs? from)\b", re.I)
 # a colour that names another animal ("the gray wolf", "golden jackals", "red foxes"; 2026-11-12: the coyote's comparisons
 # with wolves gave its body gray): not a body colour
 ANIMAL_NOUN = re.compile(r"\s*(?:wol(?:f|ves)|jackals?|fox(?:es)?|bears?|deer|squirrels?|kangaroos?|lynx|bobcats?|eagles?|hawks?)\b")
+ANIMALS = r"(?:wolves|jackals|foxes|bears|deer|squirrels|kangaroos|lynxes|bobcats|eagles|hawks)"
+# a colour in another animal's name ("the red-tailed hawk", "white-tailed deer", "a yellow-bellied marmot"; 2026-11-27: a
+# Swainson's hawk compared with the red-tailed hawk got red wings): a colour hyphened to a part word that is followed by
+# a name, not by a body word or a marking ("black-tipped tail", "white-edged feathers" stay)
+NAMED_FOR = re.compile(r"-(?:tailed|winged|backed|bellied|headed|billed|footed|legged|throated|necked|crowned|shouldered|"
+                       r"breasted|eyed|eared|sided|faced|rumped|capped|naped|fronted|cheeked|shafted|collared|chinned|"
+                       r"browed|vented|tipped|striped|spotted|banded|barred)\s+([a-z]+(?:-[a-z]+)*)")
 PAST = re.compile(r"\b(had|were)\b", re.I)
 # the eyes and the nose: their colour is not the coat's
-SMALL_PART = r"\b(?:eyes?|iris|irises|pupils?|noses?|nostrils?)\b"
+SMALL_PART = r"\b(?:eyes?|eyelids?|iris|irises|pupils?|noses?|nostrils?)\b"
 # a sentence that goes on about the animals of the sentence before ("A few melanistic bobcats have been sighted ... They
 # appear black", 2026-11-12): dropped with it when that one was about a colour form, the young or another animal
 CARRIES = re.compile(r"(?:They|These|Those|Such)\b")
-CARRIED = ("morph", "young", "other taxa")
+CARRIES_THEIR = re.compile(r"Their\b")   # after the young or the female only: "Immature birds have ... Their bare parts are dull grey"
+CARRIED = ("morph", "young", "other taxa", "female")   # (2026-11-27: "Females ... They are grayish-brown", the mountain bluebird)
 NONBODY = re.compile(r"\b(secret\w*|eggs?|eggshells?|glands?|sweat|milk|dung|faeces|feces|tongue|teeth|blood|sunscreen|"
                      r"urine|nests?|horns?|tusks?|ivory|poaching|meat)\b", re.I)
 FEMALE = re.compile(r"\b(females?|female's|cows|hens?|does|ewes?)\b", re.I)
 MALE = re.compile(r"\b(males?|male's|bulls?|cocks?|stags?)\b", re.I)
+# the text describes the male (then the female-only sentences are dropped); (2026-11-27: "The adult male is iridescent
+# black", the brown-headed cowbird, was not seen as one, and the female's dull grey became the male's body)
+MALE_TEXT = r"\b(the male's|males are|adult males?|the males?|male has|males have|male is)"
 SECTION = re.compile(r"descr|charact|appear|physical|^fur$|plumage|colou?r|mane|morpholog|^anatomy$", re.I)
 
 
@@ -299,6 +323,8 @@ def _keep(s: str, sci: str, male_text: bool) -> str | None:
             return name
     if re.match(r"(?:The|A|An)\s+[A-Z][a-z]+", s):   # another taxon is the subject (The Gyps vultures ...): ours was named "it"
         return "other taxa"
+    if re.match(rf"[A-Z][a-z]+ {ANIMALS}\b", s):   # a named form is the subject ("Cross foxes have ... a black stripe down the back")
+        return "morph"
     for g, e in re.findall(r"\b([A-Z][a-z]+) ([a-z]{3,})\b", s):
         if g.lower() != sci.split()[0].lower() and f"{g} {e}" not in sci and re.search(rf"\(\s*{g} {e}", s):
             return "other taxa"
@@ -310,6 +336,8 @@ def _keep(s: str, sci: str, male_text: bool) -> str | None:
 def _strip_names(s: str, names: list[str]) -> str:
     """The species' own names out of a sentence (a blue wildebeest is not blue, a lappet-faced vulture's name is no face)."""
     for n in sorted({n for n in names if n}, key=len, reverse=True):
+        if n.endswith("f"):   # wolf, wolves
+            s = re.sub(rf"\b{re.escape(n[:-1])}ves\b", "it", s, flags=re.I)
         s = re.sub(rf"\b{re.escape(n)}(?:es|s)?\b", "it", s, flags=re.I)
     return s
 
@@ -318,20 +346,48 @@ def _tokens(clause: str) -> list[tuple[int, str]]:
     return [(m.start(), m.group(0).lower()) for m in re.finditer(r"[A-Za-z]+(?:-[A-Za-z]+)*", clause)]
 
 
+def _reg(w: str) -> str | None:
+    """The region a body word names; a plural the table lacks by its singular ("their breasts are white", "their heads
+    are striped": 2026-11-27, the cliff swallow's breast and the meadowlark's head were read as the whole body)."""
+    return REGION.get(w) or (REGION.get(w[:-1]) if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else None)
+
+
+# "the upper parts", "the under side": one body word (2026-11-27: the meadowlark's "upper parts are mostly brown" was the body's)
+_UPPER = re.compile(r"\bupper[- ]?(?:parts|side|surface)\b", re.I)
+_UNDER = re.compile(r"\b(?:under|lower)[- ]?(?:parts|side|surface)\b", re.I)
+
+
+def _one_word(s: str) -> str:
+    return _UNDER.sub("underparts", _UPPER.sub("upperparts", s))
+
+
+# where a colour is said to lie, after it: "a cream or white color on their belly and rump", "brown-grey feathers on their
+# dorsal region", "bright white on their face, throat, chest and belly" (2026-11-27: these went to the body words before
+# the colour, the Canada goose's back cream and the spotted sandpiper's back and wings bright white)
+_PLACED = re.compile(rf"^(?:[\s,]*(?:or|and|to)?\s*(?:(?:{'|'.join(MODS)})\s+)*(?:{COLOUR_RE})(?:ish)?\b)*(?:-colou?red)?[\s,]*"
+                     r"(?:(?:colou?r|colou?ration|hue|tinge|feathers|plumage|fur|hair|pelage)\s+)?(?:on|along|across|over)\s+")
+
+
 def _region_hits(clause: str) -> list[tuple[int, str]]:
     """(position, region) of the body words in a clause; "the underside of the wings" is the wings'."""
-    clause = re.sub(r"\b(underside|undersides|underparts|surfaces?|insides?|parts?|portions?|tips?|base|edges?|sides)\s+of\s+(?:the\s+|its\s+|their\s+)?",
+    clause = re.sub(r"\b(underside|undersides|underparts|upperparts|surfaces?|insides?|parts?|portions?|tips?|base|edges?|sides)\s+of\s+(?:the\s+|its\s+|their\s+)?",
                     lambda m: " " * len(m.group(0)), clause, flags=re.I)
     out = []
     for pos, w in _tokens(clause):
         for part in w.split("-"):
-            r = REGION.get(part)
+            r = _reg(part)
             if part in ("above", "below") and not re.match(r"(above|below)\s*(?:[,.;]|and\b|with\b|$)", clause[pos:], re.I):
                 continue   # "a white band above both eyes" is no upper side
             if r and not (part in ("back", "backs") and re.match(r"(back|backs)\s+of\b", clause[pos:], re.I)):
                 out.append((pos, r))
                 break
     return out
+
+
+def _named_for(after: str) -> bool:
+    """The text after a colour makes it part of another animal's name ("-tailed hawk"; NAMED_FOR)."""
+    m = NAMED_FOR.match(after)
+    return bool(m) and not _reg(m.group(1)) and not _pattern(m.group(1))
 
 
 def _pattern(w: str) -> str | None:
@@ -368,11 +424,26 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
     (sentence, why dropped | facts) for --explain."""
     out, dropped = [], {}
     before = None   # why the sentence before was dropped
+    hers = False    # the text is on the female (the male is the one described): until a sentence names the male or the adults
     for s in _sentences(text):
-        s2 = _strip_names(s, names)
+        s2 = _one_word(_strip_names(s, names))
         why = _keep(s2, sci, male_text)
-        if not why and before in CARRIED and CARRIES.match(s2):
+        if not why and before in CARRIED and (CARRIES.match(s2) or (before in ("young", "female") and CARRIES_THEIR.match(s2))):
             why = before
+        # (2026-11-27: the red-winged blackbird's account goes on about the female for sentences that never say "female":
+        # "The shoulder spots appear mottled and are brown and yellow"; the sex a text is on holds until it names the other)
+        # and so does a plumage named with a colon, the head of a list of a bird's plumages: "Juvenile plumage: ... The
+        # shoulder spots appear mottled and are brown and yellow" (a young animal named in passing does not: the cheetah's
+        # account goes from its cubs back to the adult's ears and tail without saying so)
+        back = MALE.search(s2) or re.search(r"\badults?\b|\bboth sexes\b", s2, re.I) or re.match(r"(?:\w+,\s*)?(?:the\s+)?it\b", s2, re.I)
+        if why == "female" or (male_text and why and FEMALE.search(s2) and not MALE.search(s2)):
+            hers = "female"
+        elif why in ("young", "age change") and re.search(r"\bplumage\b[^.:]*:", s2, re.I):
+            hers = "young"
+        elif back and not why:
+            hers = False
+        elif hers and not why and (male_text or hers == "young"):
+            why = hers
         before = why
         if not PHRASE.search(s.lower()):
             continue
@@ -387,7 +458,16 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
         n0 = len(out)
         sid = abs(hash(s2)) % 10 ** 8
         male = bool(MALE.search(s2))
-        clauses = re.split(r",\s*(?=(?:the\s+)?(?:fe)?males?\b)|;|,\s*while\s|\swhile\s|,\s*whereas\s|,?\s+but\s|,?\s+with\s|\s+and\s+(?=an?\s)|,\s+and\s+(?=an?\s)", s2)
+        # the strong breaks first (2026-11-27): what a part says of the female or of the young goes with all its "with ..."
+        # ("whereas females ... are predominantly brown ... with barring" left the hen harrier's male brown bars; "while
+        # juveniles are pink with a slight cinnamon hue" the cliff swallow's adults pink legs)
+        clauses = []
+        for part in re.split(r",\s*(?=(?:the\s+)?(?:fe)?males?\b)|;|,\s*while\s|\swhile\s|,\s*whereas\s|\swhereas\s|,?\s+but\s", s2):
+            if male_text and FEMALE.search(part) and not MALE.search(part):
+                continue
+            if YOUNG.search(part) and not ADULTS_TOO.search(part) and part is not s2:
+                continue
+            clauses += re.split(r",?\s+with\s|\s+and\s+(?=an?\s)|,\s+and\s+(?=an?\s)", part)
         prev = None
         for ci, cl in enumerate(clauses):
             if male_text and FEMALE.search(cl) and not MALE.search(cl):
@@ -398,11 +478,11 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
             # the subject's own shape (2026-11-12: a cougar's "the muzzle stripes, the area behind ears, and the tip of tail
             # are black" was read as a black head and a black tail): "the tip of the tail" is the tail's tip, and a body
             # word followed by a pattern word ("muzzle stripes", "tail tip") is that region's marking, not its ground
-            tipped = {REGION[m.group(1).lower()] for m in re.finditer(r"\btips?\s+of\s+(?:the\s+|its\s+|their\s+)?([A-Za-z]+)", cl)
-                      if REGION.get(m.group(1).lower())}
+            tipped = {_reg(m.group(1).lower()) for m in re.finditer(r"\btips?\s+of\s+(?:the\s+|its\s+|their\s+)?([A-Za-z]+)", cl)
+                      if _reg(m.group(1).lower())}
             toks = _tokens(cl)
-            marked = [(p1, REGION[w1], _pattern(w2)) for (p1, w1), (_, w2) in zip(toks, toks[1:])
-                      if REGION.get(w1) and REGION[w1] != "body" and _pattern(w2)]
+            marked = [(p1, _reg(w1), _pattern(w2)) for (p1, w1), (_, w2) in zip(toks, toks[1:])
+                      if _reg(w1) and _reg(w1) != "body" and _pattern(w2)]
             phrases = [(m.start(), m.end(), m.group(0)) for m in PHRASE.finditer(low)]
             # a colour word capitalised mid-sentence is a name (Orange River, Red List); "green eyes" is no body colour
             # (nor is "a pinkish nose": 2026-11-12, the cougar's nose read as its body's colour)
@@ -410,10 +490,12 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
             # are yellow", "the nose is pinkish-red": the eyes or the nose the subject before the verb, no body word after)
             phrases = [p for p in phrases if not (p[0] > 0 and cl[p[0]].isupper()) and colour_lab(p[2]) is not None
                        and not re.match(rf"\s*(?:(?!{SMALL_PART})[a-z]+(?:-[a-z]+)*\s+)?{SMALL_PART}", low[p[1]:])
-                       and not ANIMAL_NOUN.match(low[p[1]:])]
+                       and not ANIMAL_NOUN.match(low[p[1]:]) and not _named_for(low[p[1]:])]
             if not phrases:
                 if regs:
                     prev = _specific(r for _, r in regs)
+                elif re.match(rf"\s*(?:the|its|their|both)?\s*(?:[a-z]+\s+)?{SMALL_PART}", low):
+                    prev = ["_small"]   # "The upper eyelids are touched with a narrow border of white feathers"
                 continue
             last = None
             for k, (a, b, ph) in enumerate(phrases):
@@ -429,15 +511,21 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
                 if small and verb and small[-1] < verb.start() and not any(p >= lo + small[-1] for p, _ in win_b):
                     continue
                 subj = _specific(r for p, r in win_b if not verb or p < lo + verb.start()) if win_b else []
+                after = re.sub(r"^-colou?red\b", "", after)   # "rich red-coloured cheeks": the cheeks', not a "coloured" body
                 nxt = _next_word(after)
+                # a colour, a place word, a marking: "black malar streaks", "a white wing patch" (the marking's colour)
+                if not _pattern(nxt) and not _reg(nxt) and nxt and _pattern(_next_word(after, 2)) and \
+                        re.match(rf"\s*{re.escape(nxt)}\s+{re.escape(_next_word(after, 2))}\b", after):
+                    after = after.replace(nxt, "", 1); nxt = _next_word(after)
                 # a region word between the colour and a pattern word is the marking's place, not the colour's ground: "a
                 # yellow dorsal stripe" (2026-11-06: the garter snake's stripe colour was read as its back's)
-                reg_mark = REGION.get(nxt) and nxt not in ("body", "coat", "skin", "fur", "scales") and _pattern(_next_word(after, 2))
+                # (not "white flanks streaked with black": a body word and then a participle says the flanks are white)
+                reg_mark = _reg(nxt) and _reg(nxt) != "body" and _pattern(_next_word(after, 2)) and not _next_word(after, 2).endswith("ed")
                 if _pattern(nxt) or reg_mark:
                     pat = _pattern(nxt) or _pattern(_next_word(after, 2))
                     near = [(p, r) for p, r in regs if p >= b]   # the marking's place: the nearest body word after it
                     near = [r for p, r in near if p <= near[0][0] + 25] if near else []
-                    rr = ([REGION[nxt]] if reg_mark else []) or _specific(near) or subj or last or prev or ["body"]
+                    rr = ([_reg(nxt)] if reg_mark else []) or _specific(near) or subj or last or prev or ["body"]
                     if pat in ("tip", "tuft") and set(rr) <= {"body"}:
                         rr = ["tail"]
                     for r in rr:
@@ -446,8 +534,23 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
                     continue
                 if ph.strip() == "dark":   # bare "dark" is only a marking's colour
                     continue
-                if REGION.get(nxt) or REGION.get(nxt.split("-")[0]):
-                    rr = [REGION.get(nxt) or REGION[nxt.split("-")[0]]]
+                # (the colours a clause gives as alternatives lie where the last of them is said to: "a cream or white
+                # color on their belly", "from pale yellowish red to deep reddish brown on the upper parts")
+                placed = _PLACED.match(low[b:])
+                stop = next((q[0] for q in phrases if q[0] >= b + placed.end()), len(cl)) if placed else 0
+                on = _specific(r for p, r in regs if b + placed.end() <= p < stop) if placed else []
+                if on:   # "... on their belly and rump"
+                    rr = on
+                elif _reg(nxt) or _reg(nxt.split("-")[0]):
+                    rr = [_reg(nxt) or _reg(nxt.split("-")[0])]
+                    # "the mane is ... tinged with yellow, rust, and black hairs": the mane's hairs (a coat, a fur or a
+                    # plumage is the whole body's: "Except for the head, it is covered with a grizzled, brown ... coat")
+                    if rr == ["body"] and nxt in ("hair", "hairs", "feathers", "scales"):
+                        rr = subj or last or prev or rr
+                    # "their long black head and neck": the colour is both's
+                    m2 = re.match(rf"[^a-z]*{re.escape(nxt)}\s+and\s+(?:the\s+|its\s+|their\s+)?([a-z]+)\b", after)
+                    if m2 and _reg(m2.group(1)) and _reg(m2.group(1)) not in rr + ["body"]:
+                        rr.append(_reg(m2.group(1)))
                 elif pats and pats[0][0] < a and not subj:
                     for r in (last or prev or ["body"]):
                         out.append({"region": r, "colours": [ph], "pattern": pats[0][1], "male": male, "alt": f"{sid}.{ci}"})
@@ -463,6 +566,14 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
                 last = rr
             if regs:
                 prev = _specific(r for _, r in regs)
+                if len(prev) > 1:   # "long, pointed bills and their heads are striped with ... bands": the bands are the head's
+                    prev = [r for r in prev if r not in PART_OF] or prev
+        out[n0:] = [f for f in out[n0:] if f["region"] != "_small"]
+        for f in out[n0:]:   # a bill, a rump: a marking of the head, of the back (PART_OF)
+            if f["region"] in PART_OF:
+                part = f["region"]
+                f["region"] = PART_OF[part]
+                f["pattern"] = part; f.pop("alt", None)   # (a spot on the bill is the bill's, too small to ask a model for)
         if trace is not None:
             trace.append((s2, out[n0:]))
     return out, dropped
@@ -562,7 +673,7 @@ def research(code: str, sci: str, common: str | None = None, refresh: bool = Fal
         names.append(srcs[0]["title"])
     def gather(sources):
         text_all = " ".join(t for s in sources for _, t in s["sections"])
-        male_text = bool(re.search(r"\b(the male's|males are|adult males|the males|male has|males have)\b[^.]*\b(" + COLOUR_RE + r")\b", text_all, re.I))
+        male_text = bool(re.search(MALE_TEXT + r"\b[^.]*\b(" + COLOUR_RE + r")\b", text_all, re.I))
         facts, used, dropped = [], [], {}
         for s in sources:
             n0 = len(facts)
@@ -904,7 +1015,7 @@ def _dist(L: np.ndarray, specs: tuple) -> np.ndarray:
 ALLOW = {"upperparts": ["body", "neck", "flanks"], "flanks": ["body", "upperparts", "underparts"], "underparts": ["body", "flanks"],
          "head": ["body", "neck"], "legs": ["body"], "tail": ["body"], "wings": ["body", "upperparts"]}
 BODY_SIDES = ("upperparts", "flanks")          # where the whole body's markings are looked for, together
-UNMARKED = ("lines", "mask", "rings", "marks")  # patterns too fine or too local to require by area
+UNMARKED = ("lines", "mask", "rings", "marks", "bill", "rump")  # patterns too fine or too local to require by area (and the bill and the rump, PART_OF)
 # a body lying on the ground (tools/build_snake.py's rig kind): the faces facing down are against the ground, unseen from
 # any eye above it, so they are not judged (iteration 8: the accepted garter snake's grey belly, described yellow)
 GROUND_BODIES = {"snake"}

@@ -1,0 +1,96 @@
+{
+ "format": 2,
+ "code": "nucifraga_columbiana",
+ "scientific": "Nucifraga columbiana",
+ "common": "clark's nutcracker",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "white",
+    "gray"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [
+    "gray"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "gray"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "gray"
+   ],
+   "markings": [
+    {
+     "pattern": "bill",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "tail": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "black"
+   ],
+   "markings": [
+    {
+     "pattern": "patches",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 13,
+ "dropped": {
+  "no body word": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Clark%27s_nutcracker",
+   "title": "Clark's nutcracker",
+   "revision": 1370744881,
+   "facts": 8
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Nucifraga_columbiana/",
+   "title": "ADW: Nucifraga columbiana",
+   "facts": 5
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body white, gray; back gray; belly and underparts gray; head gray with black bill; tail black; wings black with white patches",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

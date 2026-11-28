@@ -1,0 +1,87 @@
+{
+ "format": 2,
+ "code": "cinclus_mexicanus",
+ "scientific": "Cinclus mexicanus",
+ "common": "american dipper",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "slaty",
+    "grey"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "brown",
+    "gray"
+   ],
+   "markings": [
+    {
+     "pattern": "bill",
+     "colours": [
+      "black",
+      "yellow"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "brown",
+    "gray"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "yellow"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "almost black"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "almost black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 11,
+ "dropped": {
+  "morph": 2,
+  "age change": 2
+ },
+ "sources": [
+  {
+   "url": "https://animaldiversity.org/accounts/Cinclus_mexicanus/",
+   "title": "ADW: Cinclus mexicanus",
+   "facts": 11
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body slaty, grey; head brown, gray with black, yellow bill; neck brown, gray; legs yellow; tail almost black; wings almost black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

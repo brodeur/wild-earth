@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "code": "circus_cyaneus",
  "scientific": "Circus cyaneus",
  "common": "hen harrier",
@@ -9,40 +9,32 @@
    "colours": [
     "grey",
     "white",
-    "black",
-    "gray"
+    "black"
    ],
-   "markings": [
-    {
-     "pattern": "bars",
-     "colours": [
-      "brown"
-     ]
-    }
-   ]
+   "markings": []
   },
   "upperparts": {
    "colours": [
     "grey",
-    "white"
+    "white",
+    "gray"
    ],
-   "markings": []
+   "markings": [
+    {
+     "pattern": "rump",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
   },
   "underparts": {
    "colours": [
     "white",
     "grey",
-    "buff",
     "black"
    ],
-   "markings": [
-    {
-     "pattern": "bars",
-     "colours": [
-      "brown"
-     ]
-    }
-   ]
+   "markings": []
   },
   "wings": {
    "colours": [
@@ -52,9 +44,9 @@
    "markings": []
   }
  },
- "facts": 16,
+ "facts": 14,
  "dropped": {
-  "young": 5,
+  "young": 6,
   "no body word": 1,
   "female": 1
  },
@@ -63,7 +55,7 @@
    "url": "https://en.wikipedia.org/wiki/Hen_harrier",
    "title": "Hen harrier",
    "revision": 1383342684,
-   "facts": 12
+   "facts": 10
   },
   {
    "url": "https://animaldiversity.org/accounts/Circus_cyaneus/",
@@ -71,8 +63,26 @@
    "facts": 4
   }
  ],
- "retrieved": "2026-11-06",
+ "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body grey, white, black, gray with brown bars; back grey, white; belly and underparts white, grey, buff, black with brown bars; wings grey, black"
+ "summary": "body grey, white, black; back grey, white, gray with white rump; belly and underparts white, grey, black; wings grey, black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": [
+    0.193,
+    0.258
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
 }

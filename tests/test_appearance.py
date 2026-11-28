@@ -218,14 +218,20 @@ class Prompt(unittest.TestCase):
 class Named(unittest.TestCase):   # a paid run for the species named (the home tile's bobcat, 2026-11-12)
     def test_a_tile_slot_or_a_four_legged_trait_card(self):
         said = []
-        fauna = {"slots": [{"code": "sciurus_niger", "common": "Fox squirrel", "archetype": "tree squirrel"}]}
-        got = fm.named_slots(fauna, ["lynx_rufus", "sciurus_niger", "no_such_animal"], log=said.append)
-        self.assertEqual([s["code"] for s in got], ["lynx_rufus", "sciurus_niger"])
+        fauna = {"slots": [{"code": "sciurus_niger", "common": "Fox squirrel", "archetype": "tree squirrel"},
+                           {"code": "branta_canadensis", "common": "Canada goose", "archetype": "waterbird", "bird": True, "kin": "mergus_merganser"},
+                           {"code": "pica_hudsonia", "common": "Black-billed magpie", "archetype": "walking corvid", "bird": True}]}
+        got = fm.named_slots(fauna, ["lynx_rufus", "branta_canadensis", "sciurus_niger", "pica_hudsonia", "no_such_animal"], log=said.append)
+        self.assertEqual([s["code"] for s in got], ["lynx_rufus", "branta_canadensis"])
         self.assertEqual(got[0]["scientific"], "Lynx rufus")
         self.assertTrue(fm.quadruped(got[0], fm._traits("lynx_rufus")))
-        self.assertEqual(got[1]["archetype"], "tree squirrel")   # the tile's own slot, whole
+        self.assertEqual(got[1]["kin"], "mergus_merganser")   # the tile's own slot, whole
+        # (2026-11-27) and its build, as choose() gives it: a named bird is built as a bird, not as a four-legged animal
+        self.assertEqual(got[1]["build_archetype"], "water")
+        self.assertNotIn("build_archetype", got[0])
         self.assertTrue(all(s["why"] == "named" for s in got))
-        self.assertIn("no_such_animal", said[0])
+        # a slot no generic build takes (a rodent, a walking corvid on the raven's two models) is left out before any credits
+        self.assertEqual([w.split(":")[0] for w in said], ["sciurus_niger", "pica_hudsonia", "no_such_animal"])
 
 
 class SecondTry(unittest.TestCase):   # the bobcat named again after its refusal (2026-11-13)
@@ -334,3 +340,64 @@ class Iteration8(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LamarBirds(unittest.TestCase):
+    """The reading rules of 2026-11-27 (the Lamar Valley birds' descriptions, before any credits)."""
+
+    def test_a_bill_is_not_the_heads_colour(self):
+        f = facts("Adults have a short, thick, white bill and white frontal shield, which usually has a reddish-brown spot "
+                  "near the top of the bill between the eyes.")
+        self.assertEqual({(r, p) for r, _, p in f}, {("head", "bill")})
+        self.assertIn(("head", "orange", "bill"), facts("Adults have short yellowish legs and an orange bill with a dark tip."))
+
+    def test_a_colour_before_two_body_words_is_both(self):
+        f = facts("Canada geese can be identified by their long black head and neck, and their bill, which has a distinctive "
+                  "white mark near their chin.")
+        self.assertIn(("head", "black", None), f)
+        self.assertIn(("neck", "black", None), f)
+        self.assertNotIn(("neck", "white", None), f)
+        self.assertIn(("head", "white", "marks"), f)
+
+    def test_a_colour_lies_where_it_is_said_to(self):
+        f = facts("Their plumage has varying shades of brown-grey feathers on their dorsal region, and typically a cream or "
+                  "white color on their belly and rump.")
+        self.assertIn(("upperparts", "brown-grey", None), f)
+        self.assertIn(("underparts", "cream", None), f)
+        self.assertIn(("upperparts", "white", "rump"), f)
+        self.assertNotIn(("upperparts", "cream", None), f)
+        f = facts("It is brown to olive gray on its crown, nape, back and wings, and bright white on its face, throat, chest and belly.")
+        self.assertIn(("underparts", "bright white", None), f)
+        self.assertNotIn(("wings", "bright white", None), f)
+
+    def test_a_colour_in_another_animals_name(self):
+        self.assertEqual(facts("However, it has a slightly longer wingspan, with more slender, elongated wings, than the red-tailed hawk."), set())
+        self.assertIn(("tail", "black", "tip"), facts("It has a long black-tipped tail."))
+
+    def test_the_female_holds_until_the_male_is_named(self):
+        f = facts("The adult male is iridescent black with a brown head. The adult female is dull grey with a pale throat. "
+                  "The shoulder spots appear mottled and are brown and yellow. Males have a black bill.", male=True)
+        self.assertEqual(f, {("body", "black", None), ("head", "brown", None), ("head", "black", "bill")})
+
+    def test_the_young_and_the_female_go_with_their_whole_part(self):
+        f = facts("The legs and feet are both brown in adults while juveniles are pink with a slight cinnamon hue.")
+        self.assertEqual(f, {("legs", "brown", None)})
+        f = facts("Males are mostly grey and white with black wingtips, whereas females are predominantly brown with barred tails.", male=True)
+        self.assertNotIn("brown", {c for _, c, _ in f})
+
+    def test_a_plumage_of_one_season_is_not_the_adults(self):
+        self.assertEqual(facts("Other sources describe the male's first winter plumage as follows: all plumage greenish-black with beige and rust edges."), set())
+        self.assertEqual(facts("Non-breeding birds do not have the spotted underparts and have light yellow legs."), set())
+
+    def test_plural_body_words_and_upper_parts(self):
+        self.assertIn(("underparts", "white", None), facts("Their breasts are white or cream-colored."))
+        self.assertIn(("upperparts", "brown", None), facts("Their upper parts are mostly brown, but also have black streaks."))
+        self.assertIn(("head", "rich red", None), facts("They have a characteristic white forehead and rich red-coloured cheeks."))
+
+    def test_a_named_form_is_not_the_animal(self):
+        self.assertEqual(facts("Cross foxes have reddish brown fur with a black stripe down the back and another across the shoulders.",
+                               names=("red fox",)), set())
+
+    def test_the_manes_hairs_are_the_manes(self):
+        f = facts("The mane is typically brownish and tinged with yellow, rust, and black hairs.")
+        self.assertIn(("neck", "rust", None), f)

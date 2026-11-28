@@ -1,0 +1,74 @@
+{
+ "format": 2,
+ "code": "sialia_currucoides",
+ "scientific": "Sialia currucoides",
+ "common": "mountain bluebird",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "bright turquoise-blue"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [
+    "bright turquoise-blue",
+    "blue"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "white",
+    "blue",
+    "pale white"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "blue"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 7,
+ "dropped": {
+  "female": 5,
+  "age change": 2,
+  "other taxa": 2
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Mountain_bluebird",
+   "title": "Mountain bluebird",
+   "revision": 1386654857,
+   "facts": 4
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Sialia_currucoides/",
+   "title": "ADW: Sialia currucoides",
+   "facts": 3
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body bright turquoise-blue; back bright turquoise-blue, blue; belly and underparts white, blue, pale white; neck blue",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

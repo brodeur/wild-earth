@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "code": "falco_sparverius",
  "scientific": "Falco sparverius",
  "common": "american kestrel",
@@ -47,9 +47,17 @@
    "colours": [
     "white",
     "bluish-gray",
+    "blue-gray",
     "black"
    ],
-   "markings": []
+   "markings": [
+    {
+     "pattern": "marks",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
   },
   "neck": {
    "colours": [
@@ -69,10 +77,15 @@
    "colours": [
     "rufous",
     "white tip",
-    "rufous tip",
-    "black"
+    "rufous tip"
    ],
    "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "black"
+     ]
+    },
     {
      "pattern": "bars",
      "colours": [
@@ -88,7 +101,7 @@
    "markings": []
   }
  },
- "facts": 25,
+ "facts": 26,
  "dropped": {
   "regional": 1,
   "female": 3
@@ -103,11 +116,31 @@
   {
    "url": "https://animaldiversity.org/accounts/Falco_sparverius/",
    "title": "ADW: Falco sparverius",
-   "facts": 4
+   "facts": 5
   }
  ],
- "retrieved": "2026-11-06",
+ "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "back rufous; flanks white with black spots; belly and underparts white with black spots with black bars; head white, bluish-gray, black; neck white, orangish with black spots; tail rufous, white tip, rufous tip, black with dark black bars; wings blue-gray"
+ "summary": "back rufous; flanks white with black spots; belly and underparts white with black spots with black bars; head white, bluish-gray, blue-gray, black with black marks; neck white, orangish with black spots; tail rufous, white tip, rufous tip with black bands with dark black bars; wings blue-gray",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": [
+    0.11,
+    0.15
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
 }

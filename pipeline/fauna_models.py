@@ -85,6 +85,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -99,6 +100,9 @@ BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Bl
 NODE = os.environ.get("NODE", str(Path.home() / ".nvm/versions/node/v24.13.0/bin/node"))
 PY = [sys.executable]
 COST = {"preview": 20, "refine": 10, "image": 30}
+# the preview's price by Meshy's model (tools/meshy_generate.py pricing): the lite model's mesh costs 5 where the latest
+# model's costs 20 (--preview-model; the refine is 10 on either)
+PREVIEW_COST = {"latest": 20, "meshy-6-lite": 5}
 PREDATOR_KG = 15.0
 # A bird slot's archetype (pipeline/fauna_slots.py kin_for) -> the build's (tools/build_bird.py --archetype): the client
 # template its kin is drawn with. The corvids' kin (the raven) is drawn by two models, a standing one and a procedural
@@ -301,6 +305,8 @@ def prompts(slot: dict, place: str) -> tuple[str, str]:
 def _prompts(slot: dict, place: str) -> tuple[str, str]:
     t = _traits(slot["code"])
     common = (slot.get("common") or t.get("common") or slot["code"]).strip()
+    # a group named in brackets after the name is the record's, not the animal's ("Canada goose (canadensis group)", 2026-11-27)
+    common = re.sub(r"\s*\([^)]*\)", "", common).strip() or common
     sci = slot.get("scientific") or t.get("scientific") or slot["code"].replace("_", " ").capitalize()
     if is_snake(slot):
         # the pose the snake build needs: the whole body on the ground, stretched out in one gentle S (the build traces it
@@ -565,11 +571,14 @@ def paid_previews(code: str) -> list[Path]:
     return sorted((p for p in out if p.name not in used), key=lambda d: d.stat().st_mtime, reverse=True)
 
 
-def gate(code: str, preview: Path, tile_id: str) -> tuple[bool, str]:
-    """A snake's build on its untextured preview (the colours neutral), to a scratch file: whether the refine is worth paying."""
+def gate(code: str, preview: Path, tile_id: str, bird: str | None = None, reptile: str | None = None, snake: bool = True) -> tuple[bool, str]:
+    """A snake's, a bird's or a reptile's build on its untextured preview (the colours neutral), to a scratch file:
+    whether the refine is worth paying. (2026-11-27, the Lamar birds: a bird's preview went to its refine unbuilt, so one
+    standing with its legs together cost 30 credits where the build could have said so at 20; of the library's 22 bird
+    meshes on disk, made before the pipeline's pose prompt, the bird build refuses 8.)"""
     import tempfile
     with tempfile.TemporaryDirectory(prefix=f"gate_{code}_") as d:
-        return build(code, preview, tile_id, snake=True, out=Path(d) / f"{code}.glb")
+        return build(code, preview, tile_id, bird=bird, reptile=reptile, snake=snake and not (bird or reptile), out=Path(d) / f"{code}.glb")
 
 
 def shape_gate(code: str, preview: Path, tile_id: str) -> dict:
@@ -1453,12 +1462,20 @@ def named_slots(fauna: dict, codes: list[str], log=print) -> list[dict]:
             s = {"code": code, "common": t.get("common"), "scientific": t.get("scientific"), "mass_kg": t.get("mass_kg")}
             if not quadruped(s, t):
                 log(f"{code}: no slot on the tile and no four-legged trait card: left out"); continue
-        out.append({**s, "why": "named"})
+        # the slot's build, as choose() gives it (2026-11-27: a bird named with --codes carried none and would have been
+        # built as a four-legged animal after its preview and refine were paid); a slot no generic build takes is left
+        # out and said, before any credits
+        arch = "snake" if is_snake(s) else reptile_build(s) or bird_build(s)
+        if not arch and not quadruped(s, _traits(code)):
+            log(f"{code}: no generic build for it ({s.get('archetype') or 'no archetype'}, body plan "
+                f"{_traits(code).get('body_plan') or '?'}): left out"); continue
+        out.append({**s, "why": "named", **({"build_archetype": arch} if arch else {})})
     return out
 
 
 def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: str = "all", attempts: int = 2,
-        codes: list[str] | None = None) -> dict:
+        codes: list[str] | None = None, preview_model: str = "latest") -> dict:
+    cost_pv = PREVIEW_COST[preview_model]
     tdir = ROOT / "tiles" / tile_id
     fauna = json.loads((tdir / "client" / "fauna.json").read_text())
     place = place_name(tile_id)
@@ -1508,7 +1525,7 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
         for attempt in range(1, attempts + 1 + len(unrefined)):
             pv = unrefined.pop(0) if unrefined else None
             bal = balance()
-            need = (0 if pv else COST["preview"]) + COST["refine"]
+            need = (0 if pv else cost_pv) + COST["refine"]
             if bal is None or bal - need < reserve or spent + need > budget:
                 row["stopped"] = f"balance {bal}, spent {spent}: the next job would cross the reserve or the budget"
                 break
@@ -1516,10 +1533,10 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
             if pv:
                 row["jobs"].append({"mode": "preview", "dir": str(pv.relative_to(ROOT)), "reused": True})
             else:
-                pv = _meshy("generate", "--species", code, "--mode", "preview", "--prompt", mesh, "--ai-model", "latest",
+                pv = _meshy("generate", "--species", code, "--mode", "preview", "--prompt", mesh, "--ai-model", preview_model,
                             "--topology", "triangle", "--target-polycount", "30000", "--should-remesh", "true",
                             "--maintainer", "agent (Claude) for Aaron Brodeur, world pipeline")
-                spent += COST["preview"]; row["credits"] += COST["preview"]
+                spent += cost_pv; row["credits"] += cost_pv
                 if not pv:
                     row["jobs"].append({"mode": "preview", "ok": False}); continue
                 row["jobs"].append({"mode": "preview", "dir": str(pv.relative_to(ROOT))})
@@ -1535,8 +1552,8 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
                 print(f"{code}: preview {pv.name} {'has the described shape' if sg['ok'] else 'fails the shape gate: ' + '; '.join(sg['why'])}", flush=True)
                 if not sg["ok"]:
                     continue
-            if snk:   # the gate: the build on the untextured preview, before the refine is paid
-                ok, log = gate(code, pv, tile_id)
+            if snk or bird or rept:   # the gate: the build on the untextured preview, before the refine is paid
+                ok, log = gate(code, pv, tile_id, bird, rept, snk)
                 row.setdefault("gate", []).append({"preview": str(pv.relative_to(ROOT)), "ok": ok, "log": log.splitlines()[-3:]})
                 print(f"{code}: preview {pv.name} {'passes' if ok else 'fails'} the build's gate" + ("" if ok else f": {log.splitlines()[-1] if log else ''}"), flush=True)
                 if not ok:
@@ -1636,6 +1653,7 @@ def main() -> None:
     ap.add_argument("--why", default="")
     ap.add_argument("--procedural", action="store_true", help="build the snakes named with --codes procedurally (tools/build_snake_proc.py, no credits), judge and serve by the rule, then stop")
     ap.add_argument("--codes", default="", help="comma-separated species codes for --rebuild, --check or --recolour (--recolour re-refines these even if they pass)")
+    ap.add_argument("--preview-model", choices=tuple(PREVIEW_COST), default="latest", help="Meshy's model for the previews of a run (the lite model's cost 5, the latest's 20)")
     a = ap.parse_args()
     codes = [c.strip() for c in a.codes.split(",") if c.strip()] or None
     if a.judge:
@@ -1667,7 +1685,7 @@ def main() -> None:
     if a.recolour:
         led = recolour_library(a.tile, a.budget, a.reserve, codes, a.dry_run)
         print(json.dumps({k: led[k] for k in ("spent", "balance_after")})); return
-    led = run(a.tile, a.budget, a.reserve, a.max, a.dry_run, a.kind, a.attempts, codes)
+    led = run(a.tile, a.budget, a.reserve, a.max, a.dry_run, a.kind, a.attempts, codes, a.preview_model)
     print(json.dumps({k: led[k] for k in ("spent", "balance_after", "modelled")}))
 
 

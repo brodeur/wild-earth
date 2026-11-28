@@ -1,0 +1,3653 @@
+{
+ "format": 2,
+ "code": "procyon_lotor",
+ "scientific": "Procyon lotor",
+ "plan": "quadruped",
+ "retrieved": "2026-11-27",
+ "near": {
+  "tile": "utm12n_557_4964",
+  "lat_lon": [
+   44.87170382948747,
+   -110.2150509268848
+  ],
+  "km": 300
+ },
+ "by": "pipeline/reference_photos.py",
+ "licences": "CC0, CC BY or CC BY-SA only, each photo's own",
+ "chosen": "commons_5028944",
+ "candidates": [
+  {
+   "source": "wikimedia commons",
+   "id": "commons_5028944",
+   "licence": "CC BY-SA 3.0",
+   "author": "Ttrimm",
+   "attribution": "Ttrimm, CC BY-SA 3.0, via Wikimedia Commons (File:Raccoon-10.png)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon-10.png",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Raccoon-10.png/500px-Raccoon-10.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Raccoon-10.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_5028944/photo.png",
+   "score": {
+    "total": 0.167,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.242,
+    "band_px": 6.52,
+    "clear": 0.79,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 1.0,
+    "spread": 9.9,
+    "lean": 14.5,
+    "belly_gap": 0.485,
+    "leg_zone": 0.255,
+    "leans": [
+     -14.5,
+     -17.5,
+     -7.6
+    ],
+    "lifts": [
+     0.0,
+     0.0,
+     0.026
+    ],
+    "plain": 0.176,
+    "colour": 0.937,
+    "box": [
+     0.212,
+     0.151,
+     0.89,
+     0.973
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": true,
+    "local": 0.75
+   },
+   "file_large": "pipeline/_cache/references/procyon_lotor/commons_5028944_large/photo.png",
+   "file_crop": "pipeline/_cache/references/procyon_lotor/commons_5028944_crop/reference.png"
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_407660845",
+   "licence": "CC BY 4.0",
+   "author": "anguspritchard",
+   "attribution": "(c) anguspritchard, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/229645256",
+   "photo_page": "https://www.inaturalist.org/photos/407660845",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/407660845/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/407660845/large.jpeg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_407660845/photo.jpg",
+   "score": {
+    "total": 0.032,
+    "whole": 0.665,
+    "single": 1.0,
+    "aspect": 1.604,
+    "band_px": 3.19,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.36,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.12,
+    "spread": 10.6,
+    "lean": 28.2,
+    "belly_gap": 0.781,
+    "leg_zone": 0.342,
+    "leans": [
+     33.5,
+     22.9
+    ],
+    "lifts": [
+     0.0,
+     0.04
+    ],
+    "plain": 0.193,
+    "colour": 1.0,
+    "box": [
+     0.0,
+     0.402,
+     0.637,
+     0.7
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_140881346",
+   "licence": "CC BY-SA 4.0",
+   "author": "Composite: Di (they-them)Raccoon: RhododendritesHat: Kelsey KeelyPresents: Juliescribbles",
+   "attribution": "Composite: Di (they-them)Raccoon: RhododendritesHat: Kelsey KeelyPresents: Juliescribbles, CC BY-SA 4.0, via Wikimedia Commons (File:Christmas raccoon.png)",
+   "page": "https://commons.wikimedia.org/wiki/File:Christmas_raccoon.png",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Christmas_raccoon.png/500px-Christmas_raccoon.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Christmas_raccoon.png/1280px-Christmas_raccoon.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_140881346/photo.png",
+   "score": {
+    "total": 0.005,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.411,
+    "band_px": 5.83,
+    "clear": 0.848,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.086,
+    "side": 0.765,
+    "legs": 0.575,
+    "stance": 0.045,
+    "spread": 37.0,
+    "lean": 16.4,
+    "belly_gap": 0.253,
+    "leg_zone": 0.189,
+    "leans": [
+     2.1,
+     -34.9
+    ],
+    "lifts": [
+     0.04,
+     0.0
+    ],
+    "plain": 0.211,
+    "colour": 0.822,
+    "box": [
+     0.118,
+     0.084,
+     0.956,
+     0.842
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_574746371",
+   "licence": "CC0 1.0",
+   "author": "John Gaskin",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/318034208",
+   "photo_page": "https://www.inaturalist.org/photos/574746371",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/574746371/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/574746371/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_574746371/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.528,
+    "band_px": 8.51,
+    "clear": 0.624,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.356,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 26.0,
+    "belly_gap": 0.625,
+    "leg_zone": 0.472,
+    "leans": [
+     26.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.27,
+    "colour": 0.957,
+    "box": [
+     0.268,
+     0.368,
+     0.43,
+     0.509
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_72349533",
+   "licence": "CC0 1.0",
+   "author": "Laura Holloway",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/45622710",
+   "photo_page": "https://www.inaturalist.org/photos/72349533",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/72349533/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/72349533/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_72349533/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.835,
+    "aspect": 1.164,
+    "band_px": 19.35,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.922,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 35.3,
+    "belly_gap": 1.0,
+    "leg_zone": 0.569,
+    "leans": [
+     35.3
+    ],
+    "lifts": [
+     0.011
+    ],
+    "plain": 0.258,
+    "colour": 1.0,
+    "box": [
+     0.472,
+     0.488,
+     0.614,
+     0.651
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_72349566",
+   "licence": "CC0 1.0",
+   "author": "Laura Holloway",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/45622710",
+   "photo_page": "https://www.inaturalist.org/photos/72349566",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/72349566/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/72349566/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_72349566/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.577,
+    "aspect": 1.46,
+    "band_px": 14.28,
+    "clear": 0.143,
+    "size": 0.0,
+    "solid": 0.763,
+    "head_end": 0.333,
+    "side": 1.0,
+    "legs": 0.074,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 25.0,
+    "belly_gap": 0.315,
+    "leg_zone": 0.179,
+    "leans": [
+     -25.0
+    ],
+    "lifts": [
+     0.004
+    ],
+    "plain": 0.275,
+    "colour": 1.0,
+    "box": [
+     0.074,
+     0.216,
+     0.258,
+     0.384
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_96387643",
+   "licence": "CC BY 4.0",
+   "author": "Cody Stricker",
+   "attribution": "(c) Cody Stricker, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/60287687",
+   "photo_page": "https://www.inaturalist.org/photos/96387643",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/96387643/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/96387643/large.jpeg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_96387643/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 2.727,
+    "band_px": 2.65,
+    "clear": 1.0,
+    "size": 0.88,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.192,
+    "stance": 0.0,
+    "spread": 65.7,
+    "lean": 0.0,
+    "belly_gap": 0.381,
+    "leg_zone": 0.143,
+    "leans": [
+     0.0,
+     65.7,
+     0.0
+    ],
+    "lifts": [
+     0.052,
+     0.0,
+     0.078
+    ],
+    "plain": 0.313,
+    "colour": 1.0,
+    "box": [
+     0.29,
+     0.434,
+     0.71,
+     0.665
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_436320869",
+   "licence": "CC0 1.0",
+   "author": "John Gaskin",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/244608564",
+   "photo_page": "https://www.inaturalist.org/photos/436320869",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/436320869/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/436320869/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_436320869/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.735,
+    "aspect": 2.556,
+    "band_px": 13.97,
+    "clear": 0.169,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.478,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 0.0,
+    "belly_gap": 0.556,
+    "leg_zone": 0.278,
+    "leans": [
+     0.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.238,
+    "colour": 1.0,
+    "box": [
+     0.936,
+     0.856,
+     0.997,
+     0.874
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_554697901",
+   "licence": "CC BY 4.0",
+   "author": "Daniel J. Layton",
+   "attribution": "(c) Daniel J. Layton, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/307523649",
+   "photo_page": "https://www.inaturalist.org/photos/554697901",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/554697901/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/554697901/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_554697901/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_567480496",
+   "licence": "CC0 1.0",
+   "author": "John Gaskin",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/314201496",
+   "photo_page": "https://www.inaturalist.org/photos/567480496",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/567480496/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/567480496/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_567480496/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.867,
+    "band_px": 1.43,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.467,
+    "side": 0.335,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 14.6,
+    "belly_gap": 0.26,
+    "leg_zone": 0.291,
+    "leans": [
+     -14.6
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.305,
+    "colour": 0.782,
+    "box": [
+     0.0,
+     0.578,
+     0.488,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_567480537",
+   "licence": "CC0 1.0",
+   "author": "John Gaskin",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/314201496",
+   "photo_page": "https://www.inaturalist.org/photos/567480537",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/567480537/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/567480537/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_567480537/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.807,
+    "band_px": 2.66,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.139,
+    "side": 0.083,
+    "legs": 0.133,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 12.8,
+    "belly_gap": 0.162,
+    "leg_zone": 0.226,
+    "leans": [
+     -12.8
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.303,
+    "colour": 0.834,
+    "box": [
+     0.0,
+     0.576,
+     0.456,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_310425690",
+   "licence": "CC BY 4.0",
+   "author": "Casey H. Richart",
+   "attribution": "(c) Casey H. Richart, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/178399513",
+   "photo_page": "https://www.inaturalist.org/photos/310425690",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/310425690/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/310425690/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_310425690/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_151838057",
+   "licence": "CC BY 4.0",
+   "author": "Nicole Michel",
+   "attribution": "(c) Nicole Michel, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/91763511",
+   "photo_page": "https://www.inaturalist.org/photos/151838057",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/151838057/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/151838057/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_151838057/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.952,
+    "aspect": 0.635,
+    "band_px": 21.84,
+    "clear": 0.0,
+    "size": 0.438,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.242,
+    "stance": 0.002,
+    "spread": 36.6,
+    "lean": 29.4,
+    "belly_gap": 0.514,
+    "leg_zone": 0.149,
+    "leans": [
+     11.1,
+     47.7
+    ],
+    "lifts": [
+     0.003,
+     0.069
+    ],
+    "plain": 0.225,
+    "colour": 1.0,
+    "box": [
+     0.384,
+     0.356,
+     0.694,
+     0.63
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_151838074",
+   "licence": "CC BY 4.0",
+   "author": "Nicole Michel",
+   "attribution": "(c) Nicole Michel, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/91763511",
+   "photo_page": "https://www.inaturalist.org/photos/151838074",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/151838074/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/151838074/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_151838074/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.443,
+    "band_px": 10.66,
+    "clear": 0.445,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.589,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.188,
+    "colour": 0.788,
+    "box": [
+     0.527,
+     0.4,
+     1.0,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_717634939",
+   "licence": "CC BY 4.0",
+   "author": "Cody Stricker",
+   "attribution": "(c) Cody Stricker, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/391632986",
+   "photo_page": "https://www.inaturalist.org/photos/717634939",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/717634939/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/717634939/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_717634939/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.68,
+    "band_px": 1.28,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.134,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 36.6,
+    "belly_gap": 0.667,
+    "leg_zone": 0.227,
+    "leans": [
+     36.6
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.265,
+    "colour": 0.207,
+    "box": [
+     0.36,
+     0.294,
+     1.0,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_717635052",
+   "licence": "CC BY 4.0",
+   "author": "Cody Stricker",
+   "attribution": "(c) Cody Stricker, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/391632986",
+   "photo_page": "https://www.inaturalist.org/photos/717635052",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/717635052/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/717635052/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_717635052/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_19885584",
+   "licence": "CC0 1.0",
+   "author": "Tait Sougstad",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/13531399",
+   "photo_page": "https://www.inaturalist.org/photos/19885584",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/19885584/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/19885584/large.jpeg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_19885584/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_19885596",
+   "licence": "CC0 1.0",
+   "author": "Tait Sougstad",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/13531399",
+   "photo_page": "https://www.inaturalist.org/photos/19885596",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/19885596/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/19885596/large.jpeg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_19885596/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_302946700",
+   "licence": "CC0 1.0",
+   "author": "Tait Sougstad",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/174384392",
+   "photo_page": "https://www.inaturalist.org/photos/302946700",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/302946700/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/302946700/large.jpeg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_302946700/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_533341018",
+   "licence": "CC BY 4.0",
+   "author": "Dmitry Mozzherin",
+   "attribution": "(c) Dmitry Mozzherin, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/296210622",
+   "photo_page": "https://www.inaturalist.org/photos/533341018",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/533341018/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/533341018/large.jpg",
+   "adult": false,
+   "local": true,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_533341018/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 2.161,
+    "band_px": 2.47,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.061,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 72.6,
+    "belly_gap": 0.402,
+    "leg_zone": 0.169,
+    "leans": [
+     72.6
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.424,
+    "colour": 1.0,
+    "box": [
+     0.49,
+     0.508,
+     1.0,
+     0.744
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "legs",
+     "stance"
+    ],
+    "local": 1.0
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_38408348",
+   "licence": "CC0 1.0",
+   "author": "kent ozment",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/24833475",
+   "photo_page": "https://www.inaturalist.org/photos/38408348",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/38408348/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/38408348/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_38408348/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.773,
+    "band_px": 13.46,
+    "clear": 0.212,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.402,
+    "side": 1.0,
+    "legs": 0.817,
+    "stance": 0.0,
+    "spread": 52.0,
+    "lean": 17.3,
+    "belly_gap": 0.897,
+    "leg_zone": 0.218,
+    "leans": [
+     -43.3,
+     8.7
+    ],
+    "lifts": [
+     0.076,
+     0.0
+    ],
+    "plain": 0.242,
+    "colour": 0.917,
+    "box": [
+     0.086,
+     0.166,
+     0.884,
+     0.787
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_38408356",
+   "licence": "CC0 1.0",
+   "author": "kent ozment",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/24833475",
+   "photo_page": "https://www.inaturalist.org/photos/38408356",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/38408356/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/38408356/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_38408356/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.213,
+    "band_px": 11.41,
+    "clear": 0.382,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 33.3,
+    "belly_gap": 0.663,
+    "leg_zone": 0.291,
+    "leans": [
+     -33.3
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.237,
+    "colour": 0.956,
+    "box": [
+     0.116,
+     0.103,
+     0.946,
+     0.855
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_2679010",
+   "licence": "CC BY 4.0",
+   "author": "Michael D Fox",
+   "attribution": "(c) Michael D Fox, some rights reserved (CC BY)",
+   "page": "http://www.inaturalist.org/observations/2402257",
+   "photo_page": "https://www.inaturalist.org/photos/2679010",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/2679010/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/2679010/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_2679010/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.529,
+    "band_px": 3.56,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.483,
+    "stance": 0.635,
+    "spread": 25.3,
+    "lean": 3.2,
+    "belly_gap": 0.425,
+    "leg_zone": 0.178,
+    "leans": [
+     -9.5,
+     15.8
+    ],
+    "lifts": [
+     0.037,
+     0.0
+    ],
+    "plain": 0.208,
+    "colour": 1.0,
+    "box": [
+     0.516,
+     0.162,
+     0.718,
+     0.736
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_2679011",
+   "licence": "CC BY 4.0",
+   "author": "Michael D Fox",
+   "attribution": "(c) Michael D Fox, some rights reserved (CC BY)",
+   "page": "http://www.inaturalist.org/observations/2402257",
+   "photo_page": "https://www.inaturalist.org/photos/2679011",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/2679011/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/2679011/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_2679011/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.767,
+    "single": 0.986,
+    "aspect": 0.962,
+    "band_px": 20.49,
+    "clear": 0.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.655,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 21.7,
+    "belly_gap": 0.704,
+    "leg_zone": 0.307,
+    "leans": [
+     -21.7
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.743,
+    "colour": 1.0,
+    "box": [
+     0.148,
+     0.082,
+     0.906,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_292820239",
+   "licence": "CC BY-SA 4.0",
+   "author": "kiwikki",
+   "attribution": "(c) kiwikki, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/168927910",
+   "photo_page": "https://www.inaturalist.org/photos/292820239",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/292820239/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/292820239/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_292820239/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.521,
+    "single": 1.0,
+    "aspect": 0.618,
+    "band_px": 12.75,
+    "clear": 0.271,
+    "size": 1.0,
+    "solid": 0.618,
+    "head_end": 1.0,
+    "side": 0.0,
+    "legs": 1.0,
+    "stance": 0.05,
+    "spread": 24.9,
+    "lean": 22.3,
+    "belly_gap": 0.755,
+    "leg_zone": 0.278,
+    "leans": [
+     9.9,
+     34.8
+    ],
+    "lifts": [
+     0.128,
+     0.0
+    ],
+    "plain": 0.622,
+    "colour": 1.0,
+    "box": [
+     0.315,
+     0.0,
+     0.931,
+     0.748
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_292820257",
+   "licence": "CC BY-SA 4.0",
+   "author": "kiwikki",
+   "attribution": "(c) kiwikki, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/168927910",
+   "photo_page": "https://www.inaturalist.org/photos/292820257",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/292820257/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/292820257/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_292820257/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.462,
+    "band_px": 7.59,
+    "clear": 0.701,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.185,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 20.0,
+    "belly_gap": 0.545,
+    "leg_zone": 0.264,
+    "leans": [
+     20.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.764,
+    "colour": 1.0,
+    "box": [
+     0.627,
+     0.288,
+     1.0,
+     0.894
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_115673384",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gordon Johnston",
+   "attribution": "(c) Gordon Johnston, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/71083736",
+   "photo_page": "https://www.inaturalist.org/photos/115673384",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/115673384/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/115673384/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_115673384/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.768,
+    "band_px": 3.16,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.19,
+    "side": 1.0,
+    "legs": 0.8,
+    "stance": 0.0,
+    "spread": 48.4,
+    "lean": 10.5,
+    "belly_gap": 0.653,
+    "leg_zone": 0.216,
+    "leans": [
+     -58.5,
+     -10.5,
+     -10.1
+    ],
+    "lifts": [
+     0.065,
+     0.011,
+     0.0
+    ],
+    "plain": 0.871,
+    "colour": 0.999,
+    "box": [
+     0.212,
+     0.214,
+     0.866,
+     0.743
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_115673395",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gordon Johnston",
+   "attribution": "(c) Gordon Johnston, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/71083736",
+   "photo_page": "https://www.inaturalist.org/photos/115673395",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/115673395/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/115673395/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_115673395/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.849,
+    "band_px": 11.69,
+    "clear": 0.36,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.373,
+    "legs": 0.096,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 11.2,
+    "belly_gap": 0.841,
+    "leg_zone": 0.197,
+    "leans": [
+     -11.2
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.169,
+    "colour": 1.0,
+    "box": [
+     0.21,
+     0.078,
+     0.853,
+     0.78
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_99060982",
+   "licence": "CC0 1.0",
+   "author": "dherrera13",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/61872423",
+   "photo_page": "https://www.inaturalist.org/photos/99060982",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/99060982/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/99060982/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_99060982/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.022,
+    "band_px": 3.29,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.216,
+    "side": 0.806,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 38.1,
+    "belly_gap": 0.694,
+    "leg_zone": 0.269,
+    "leans": [
+     38.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.222,
+    "colour": 0.996,
+    "box": [
+     0.232,
+     0.069,
+     0.6,
+     0.549
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_270199728",
+   "licence": "CC BY 4.0",
+   "author": "Sascha Nunheim",
+   "attribution": "(c) Sascha Nunheim, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/156270033",
+   "photo_page": "https://www.inaturalist.org/photos/270199728",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/270199728/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/270199728/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_270199728/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.552,
+    "single": 1.0,
+    "aspect": 0.664,
+    "band_px": 15.55,
+    "clear": 0.038,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.184,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.378,
+    "colour": 0.997,
+    "box": [
+     0.312,
+     0.0,
+     0.668,
+     0.954
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_270199738",
+   "licence": "CC BY 4.0",
+   "author": "Sascha Nunheim",
+   "attribution": "(c) Sascha Nunheim, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/156270033",
+   "photo_page": "https://www.inaturalist.org/photos/270199738",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/270199738/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/270199738/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_270199738/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.574,
+    "band_px": 10.08,
+    "clear": 0.494,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.279,
+    "side": 0.43,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 3.1,
+    "belly_gap": 0.186,
+    "leg_zone": 0.298,
+    "leans": [
+     -3.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.22,
+    "colour": 1.0,
+    "box": [
+     0.524,
+     0.367,
+     0.672,
+     0.534
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_505478753",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gordon Johnston",
+   "attribution": "(c) Gordon Johnston, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/281393507",
+   "photo_page": "https://www.inaturalist.org/photos/505478753",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/505478753/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/505478753/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_505478753/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.584,
+    "band_px": 9.5,
+    "clear": 0.542,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 0.8,
+    "belly_gap": 0.505,
+    "leg_zone": 0.26,
+    "leans": [
+     -0.8
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.189,
+    "colour": 0.942,
+    "box": [
+     0.172,
+     0.07,
+     0.666,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_152599960",
+   "licence": "CC BY 4.0",
+   "author": "Justin Flint",
+   "attribution": "(c) Justin Flint, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/92187738",
+   "photo_page": "https://www.inaturalist.org/photos/152599960",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/152599960/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/152599960/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_152599960/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.397,
+    "band_px": 3.38,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 60.5,
+    "lean": 2.0,
+    "belly_gap": 0.636,
+    "leg_zone": 0.3,
+    "leans": [
+     3.5,
+     -28.7,
+     -7.5,
+     31.8
+    ],
+    "lifts": [
+     0.021,
+     0.0,
+     0.048,
+     0.1
+    ],
+    "plain": 0.274,
+    "colour": 0.999,
+    "box": [
+     0.178,
+     0.123,
+     0.988,
+     0.896
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_384390238",
+   "licence": "CC BY 4.0",
+   "author": "cello caruso-turiello",
+   "attribution": "(c) cello caruso-turiello, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/217293375",
+   "photo_page": "https://www.inaturalist.org/photos/384390238",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/384390238/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/384390238/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_384390238/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.336,
+    "single": 1.0,
+    "aspect": 1.744,
+    "band_px": 3.48,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.347,
+    "side": 1.0,
+    "legs": 0.842,
+    "stance": 0.0,
+    "spread": 65.6,
+    "lean": 10.5,
+    "belly_gap": 0.508,
+    "leg_zone": 0.221,
+    "leans": [
+     10.5,
+     -25.0,
+     40.6
+    ],
+    "lifts": [
+     0.039,
+     0.0,
+     0.035
+    ],
+    "plain": 0.268,
+    "colour": 0.988,
+    "box": [
+     0.1,
+     0.114,
+     1.0,
+     0.889
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_384390237",
+   "licence": "CC BY 4.0",
+   "author": "cello caruso-turiello",
+   "attribution": "(c) cello caruso-turiello, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/217293375",
+   "photo_page": "https://www.inaturalist.org/photos/384390237",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/384390237/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/384390237/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_384390237/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 1.751,
+    "band_px": 3.38,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.298,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 48.9,
+    "lean": 10.8,
+    "belly_gap": 0.686,
+    "leg_zone": 0.272,
+    "leans": [
+     -40.3,
+     8.6,
+     -10.8
+    ],
+    "lifts": [
+     0.016,
+     0.0,
+     0.117
+    ],
+    "plain": 0.281,
+    "colour": 0.983,
+    "box": [
+     0.1,
+     0.063,
+     1.0,
+     0.835
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_268001109",
+   "licence": "CC BY 4.0",
+   "author": "Michael",
+   "attribution": "(c) Michael, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/155070579",
+   "photo_page": "https://www.inaturalist.org/photos/268001109",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/268001109/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/268001109/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_268001109/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.526,
+    "band_px": 2.36,
+    "clear": 1.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.061,
+    "side": 0.0,
+    "legs": 0.114,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 43.8,
+    "belly_gap": 0.208,
+    "leg_zone": 0.211,
+    "leans": [
+     43.8
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.623,
+    "colour": 1.0,
+    "box": [
+     0.448,
+     0.392,
+     0.528,
+     0.506
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_31287367",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nova Patch",
+   "attribution": "(c) Nova Patch, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/20268994",
+   "photo_page": "https://www.inaturalist.org/photos/31287367",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/31287367/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/31287367/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_31287367/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.193,
+    "band_px": 8.28,
+    "clear": 0.643,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.287,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.008,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.151,
+    "colour": 1.0,
+    "box": [
+     0.238,
+     0.242,
+     0.868,
+     0.77
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_31287350",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nova Patch",
+   "attribution": "(c) Nova Patch, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/20268994",
+   "photo_page": "https://www.inaturalist.org/photos/31287350",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/31287350/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/31287350/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_31287350/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.133,
+    "band_px": 4.9,
+    "clear": 0.925,
+    "size": 0.405,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.148,
+    "colour": 1.0,
+    "box": [
+     0.298,
+     0.323,
+     0.554,
+     0.624
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_146975798",
+   "licence": "CC BY 4.0",
+   "author": "Aa A",
+   "attribution": "(c) Aa A, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/89030464",
+   "photo_page": "https://www.inaturalist.org/photos/146975798",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/146975798/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/146975798/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_146975798/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.662,
+    "band_px": 4.83,
+    "clear": 0.931,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.052,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.632,
+    "colour": 0.993,
+    "box": [
+     0.296,
+     0.043,
+     0.918,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_146975811",
+   "licence": "CC BY 4.0",
+   "author": "Aa A",
+   "attribution": "(c) Aa A, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/89030464",
+   "photo_page": "https://www.inaturalist.org/photos/146975811",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/146975811/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/146975811/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_146975811/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.996,
+    "aspect": 0.834,
+    "band_px": 22.67,
+    "clear": 0.0,
+    "size": 0.386,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.336,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 10.1,
+    "belly_gap": 0.531,
+    "leg_zone": 0.359,
+    "leans": [
+     -10.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.743,
+    "colour": 0.997,
+    "box": [
+     0.436,
+     0.593,
+     0.678,
+     0.89
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_511429796",
+   "licence": "CC BY 4.0",
+   "author": "Seb H",
+   "attribution": "(c) Seb H, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/284567196",
+   "photo_page": "https://www.inaturalist.org/photos/511429796",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/511429796/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/511429796/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_511429796/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.409,
+    "band_px": 31.62,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.134,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 16.7,
+    "belly_gap": 0.625,
+    "leg_zone": 0.227,
+    "leans": [
+     -16.7
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.178,
+    "colour": 1.0,
+    "box": [
+     0.866,
+     0.626,
+     0.884,
+     0.67
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_160237392",
+   "licence": "CC BY 4.0",
+   "author": "Aa A",
+   "attribution": "(c) Aa A, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/96449553",
+   "photo_page": "https://www.inaturalist.org/photos/160237392",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/160237392/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/160237392/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_160237392/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.592,
+    "band_px": 12.52,
+    "clear": 0.29,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.048,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 26.7,
+    "belly_gap": 0.546,
+    "leg_zone": 0.408,
+    "leans": [
+     26.7
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.66,
+    "colour": 0.969,
+    "box": [
+     0.478,
+     0.196,
+     0.775,
+     0.696
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_160237400",
+   "licence": "CC BY 4.0",
+   "author": "Aa A",
+   "attribution": "(c) Aa A, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/96449553",
+   "photo_page": "https://www.inaturalist.org/photos/160237400",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/160237400/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/160237400/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_160237400/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.955,
+    "band_px": 3.08,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.637,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 5.8,
+    "belly_gap": 0.568,
+    "leg_zone": 0.288,
+    "leans": [
+     -5.8
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.516,
+    "colour": 0.954,
+    "box": [
+     0.282,
+     0.077,
+     0.872,
+     0.921
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_459975401",
+   "licence": "CC BY 4.0",
+   "author": "Ace",
+   "attribution": "(c) Ace, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/256533854",
+   "photo_page": "https://www.inaturalist.org/photos/459975401",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/459975401/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/459975401/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/procyon_lotor/inat_459975401/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.588,
+    "aspect": 0.625,
+    "band_px": 17.63,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.136,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 11.3,
+    "belly_gap": 0.708,
+    "leg_zone": 0.229,
+    "leans": [
+     11.3
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.199,
+    "colour": 1.0,
+    "box": [
+     0.397,
+     0.412,
+     0.477,
+     0.508
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_260394",
+   "licence": "CC BY-SA 2.5",
+   "author": "Darkone",
+   "attribution": "Darkone, CC BY-SA 2.5, via Wikimedia Commons (File:Raccoon (Procyon lotor) 2.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon_(Procyon_lotor)_2.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Raccoon_%28Procyon_lotor%29_2.jpg/500px-Raccoon_%28Procyon_lotor%29_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Raccoon_%28Procyon_lotor%29_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_260394/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.999,
+    "aspect": 1.432,
+    "band_px": 30.1,
+    "clear": 0.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.136,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 28.0,
+    "belly_gap": 0.55,
+    "leg_zone": 0.229,
+    "leans": [
+     28.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.178,
+    "colour": 1.0,
+    "box": [
+     0.24,
+     0.377,
+     0.916,
+     0.936
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_260396",
+   "licence": "CC BY-SA 2.5",
+   "author": "Darkone (talk\u00a0\u00b7 contribs)",
+   "attribution": "Darkone (talk\u00a0\u00b7 contribs), CC BY-SA 2.5, via Wikimedia Commons (File:Raccoon (Procyon lotor) 3.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon_(Procyon_lotor)_3.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Raccoon_%28Procyon_lotor%29_3.jpg/500px-Raccoon_%28Procyon_lotor%29_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/9/99/Raccoon_%28Procyon_lotor%29_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_260396/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.564,
+    "band_px": 5.48,
+    "clear": 0.876,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 59.0,
+    "belly_gap": 0.681,
+    "leg_zone": 0.367,
+    "leans": [
+     59.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.214,
+    "colour": 1.0,
+    "box": [
+     0.044,
+     0.07,
+     0.948,
+     0.951
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_118193666",
+   "licence": "CC BY-SA 4.0",
+   "author": "Rhododendrites",
+   "attribution": "Rhododendrites, CC BY-SA 4.0, via Wikimedia Commons (File:Raccoon in a garbage can in Prospect Park (72564).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon_in_a_garbage_can_in_Prospect_Park_(72564).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Raccoon_in_a_garbage_can_in_Prospect_Park_%2872564%29.jpg/500px-Raccoon_in_a_garbage_can_in_Prospect_Park_%2872564%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Raccoon_in_a_garbage_can_in_Prospect_Park_%2872564%29.jpg/1280px-Raccoon_in_a_garbage_can_in_Prospect_Park_%2872564%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_118193666/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.854,
+    "aspect": 1.321,
+    "band_px": 14.85,
+    "clear": 0.096,
+    "size": 0.912,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.085,
+    "legs": 0.013,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 0.0,
+    "belly_gap": 0.117,
+    "leg_zone": 0.13,
+    "leans": [
+     0.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.536,
+    "colour": 1.0,
+    "box": [
+     0.252,
+     0.214,
+     0.68,
+     0.628
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_8849377",
+   "licence": "CC BY 3.0",
+   "author": "Korall",
+   "attribution": "Korall, CC BY 3.0, via Wikimedia Commons (File:Raccoon i Hugh Taylor Birch State Park 2.JPG)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon_i_Hugh_Taylor_Birch_State_Park_2.JPG",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Raccoon_i_Hugh_Taylor_Birch_State_Park_2.JPG/500px-Raccoon_i_Hugh_Taylor_Birch_State_Park_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Raccoon_i_Hugh_Taylor_Birch_State_Park_2.JPG/1280px-Raccoon_i_Hugh_Taylor_Birch_State_Park_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_8849377/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.053,
+    "band_px": 5.63,
+    "clear": 0.864,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.883,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 37.7,
+    "belly_gap": 0.353,
+    "leg_zone": 0.306,
+    "leans": [
+     -37.7
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.196,
+    "colour": 0.997,
+    "box": [
+     0.212,
+     0.066,
+     0.728,
+     0.802
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_8811265",
+   "licence": "CC BY 3.0",
+   "author": "Korall",
+   "attribution": "Korall, CC BY 3.0, via Wikimedia Commons (File:Racoon clinging to a tree.JPG)",
+   "page": "https://commons.wikimedia.org/wiki/File:Racoon_clinging_to_a_tree.JPG",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Racoon_clinging_to_a_tree.JPG/500px-Racoon_clinging_to_a_tree.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Racoon_clinging_to_a_tree.JPG/1280px-Racoon_clinging_to_a_tree.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_8811265/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.382,
+    "band_px": 9.69,
+    "clear": 0.526,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 4.2,
+    "belly_gap": 0.864,
+    "leg_zone": 0.321,
+    "leans": [
+     4.2
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.173,
+    "colour": 0.997,
+    "box": [
+     0.399,
+     0.09,
+     0.856,
+     0.887
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_8750150",
+   "licence": "CC BY-SA 3.0",
+   "author": "D. Gordon E. Robertson",
+   "attribution": "D. Gordon E. Robertson, CC BY-SA 3.0, via Wikimedia Commons (File:Raccoon, female after washing up.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon,_female_after_washing_up.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Raccoon%2C_female_after_washing_up.jpg/500px-Raccoon%2C_female_after_washing_up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Raccoon%2C_female_after_washing_up.jpg/1280px-Raccoon%2C_female_after_washing_up.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_8750150/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.137,
+    "band_px": 13.95,
+    "clear": 0.17,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.035,
+    "legs": 0.442,
+    "stance": 0.0,
+    "spread": 52.4,
+    "lean": 9.5,
+    "belly_gap": 0.107,
+    "leg_zone": 0.173,
+    "leans": [
+     -16.4,
+     35.9,
+     0.0,
+     36.0,
+     9.5
+    ],
+    "lifts": [
+     0.061,
+     0.0,
+     0.0,
+     0.011,
+     0.029
+    ],
+    "plain": 0.179,
+    "colour": 1.0,
+    "box": [
+     0.028,
+     0.143,
+     0.66,
+     0.953
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_92433368",
+   "licence": "CC BY-SA 4.0",
+   "author": "Deenaerrampalli",
+   "attribution": "Deenaerrampalli, CC BY-SA 4.0, via Wikimedia Commons (File:Raccoon at the Point Pelee National Park, Leamington, ON.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon_at_the_Point_Pelee_National_Park,_Leamington,_ON.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Raccoon_at_the_Point_Pelee_National_Park%2C_Leamington%2C_ON.jpg/500px-Raccoon_at_the_Point_Pelee_National_Park%2C_Leamington%2C_ON.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Raccoon_at_the_Point_Pelee_National_Park%2C_Leamington%2C_ON.jpg/1280px-Raccoon_at_the_Point_Pelee_National_Park%2C_Leamington%2C_ON.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_92433368/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.972,
+    "band_px": 10.95,
+    "clear": 0.421,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.008,
+    "side": 0.68,
+    "legs": 0.133,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 26.8,
+    "belly_gap": 0.669,
+    "leg_zone": 0.226,
+    "leans": [
+     26.8
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.353,
+    "colour": 0.986,
+    "box": [
+     0.114,
+     0.0,
+     0.742,
+     0.723
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_25616177",
+   "licence": "CC BY 3.0",
+   "author": "Jean-Pol GRANDMONT",
+   "attribution": "Jean-Pol GRANDMONT, CC BY 3.0, via Wikimedia Commons (File:0 Procyon lotor - Raton laveur commun (1).JPG)",
+   "page": "https://commons.wikimedia.org/wiki/File:0_Procyon_lotor_-_Raton_laveur_commun_(1).JPG",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/0_Procyon_lotor_-_Raton_laveur_commun_%281%29.JPG/500px-0_Procyon_lotor_-_Raton_laveur_commun_%281%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/0_Procyon_lotor_-_Raton_laveur_commun_%281%29.JPG/1280px-0_Procyon_lotor_-_Raton_laveur_commun_%281%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_25616177/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.999,
+    "aspect": 1.842,
+    "band_px": 3.68,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.683,
+    "stance": 0.0,
+    "spread": 15.0,
+    "lean": 44.0,
+    "belly_gap": 0.656,
+    "leg_zone": 0.202,
+    "leans": [
+     51.5,
+     36.5
+    ],
+    "lifts": [
+     0.032,
+     0.005
+    ],
+    "plain": 0.113,
+    "colour": 0.995,
+    "box": [
+     0.252,
+     0.255,
+     0.926,
+     0.805
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_52071078",
+   "licence": "CC BY 2.0",
+   "author": "GoToVan",
+   "attribution": "GoToVan, CC BY 2.0, via Wikimedia Commons (File:Racoon @ Stanley Park (7338343404).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Racoon_@_Stanley_Park_(7338343404).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Racoon_%40_Stanley_Park_%287338343404%29.jpg/500px-Racoon_%40_Stanley_Park_%287338343404%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Racoon_%40_Stanley_Park_%287338343404%29.jpg/1280px-Racoon_%40_Stanley_Park_%287338343404%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_52071078/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.741,
+    "band_px": 4.04,
+    "clear": 0.997,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.103,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 5.2,
+    "belly_gap": 0.376,
+    "leg_zone": 0.453,
+    "leans": [
+     -5.2
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.125,
+    "colour": 1.0,
+    "box": [
+     0.306,
+     0.327,
+     0.638,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_151967250",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jeangagnon",
+   "attribution": "Jeangagnon, CC BY-SA 4.0, via Wikimedia Commons (File:Raton laveur - 2024-07-30.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raton_laveur_-_2024-07-30.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Raton_laveur_-_2024-07-30.jpg/500px-Raton_laveur_-_2024-07-30.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Raton_laveur_-_2024-07-30.jpg/1280px-Raton_laveur_-_2024-07-30.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_151967250/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 0.993,
+    "aspect": 0.853,
+    "band_px": 14.67,
+    "clear": 0.111,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.016,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.099,
+    "colour": 0.482,
+    "box": [
+     0.154,
+     0.0,
+     0.794,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_8693028",
+   "licence": "CC BY-SA 3.0",
+   "author": "Sergey Yarmolyuk",
+   "attribution": "Sergey Yarmolyuk, CC BY-SA 3.0, via Wikimedia Commons (File:Racoon (20091106).JPG)",
+   "page": "https://commons.wikimedia.org/wiki/File:Racoon_(20091106).JPG",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Racoon_%2820091106%29.JPG/500px-Racoon_%2820091106%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Racoon_%2820091106%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_8693028/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.483,
+    "band_px": 2.54,
+    "clear": 1.0,
+    "size": 0.585,
+    "solid": 1.0,
+    "head_end": 0.53,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 15.6,
+    "lean": 32.8,
+    "belly_gap": 0.715,
+    "leg_zone": 0.259,
+    "leans": [
+     44.8,
+     29.2,
+     32.8
+    ],
+    "lifts": [
+     0.069,
+     0.0,
+     0.017
+    ],
+    "plain": 0.218,
+    "colour": 1.0,
+    "box": [
+     0.228,
+     0.427,
+     0.572,
+     0.773
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_52071105",
+   "licence": "CC BY 2.0",
+   "author": "GoToVan",
+   "attribution": "GoToVan, CC BY 2.0, via Wikimedia Commons (File:Racoon @ Stanley Park (7338482342).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Racoon_@_Stanley_Park_(7338482342).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Racoon_%40_Stanley_Park_%287338482342%29.jpg/500px-Racoon_%40_Stanley_Park_%287338482342%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Racoon_%40_Stanley_Park_%287338482342%29.jpg/1280px-Racoon_%40_Stanley_Park_%287338482342%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_52071105/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.812,
+    "band_px": 7.6,
+    "clear": 0.7,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.094,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 11.2,
+    "belly_gap": 0.088,
+    "leg_zone": 0.195,
+    "leans": [
+     -11.2
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.649,
+    "colour": 0.991,
+    "box": [
+     0.256,
+     0.105,
+     0.74,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_128961120",
+   "licence": "CC BY-SA 4.0",
+   "author": "American Lotus",
+   "attribution": "American Lotus, CC BY-SA 4.0, via Wikimedia Commons (File:RacooninIllinois.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:RacooninIllinois.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/RacooninIllinois.jpg/500px-RacooninIllinois.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/RacooninIllinois.jpg/1280px-RacooninIllinois.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_128961120/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.665,
+    "band_px": 4.9,
+    "clear": 0.925,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 8.0,
+    "belly_gap": 0.228,
+    "leg_zone": 0.743,
+    "leans": [
+     -8.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.138,
+    "colour": 0.99,
+    "box": [
+     0.415,
+     0.223,
+     0.862,
+     0.725
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_96282581",
+   "licence": "CC BY-SA 4.0",
+   "author": "Juan Cruzado Cort\u00e9s",
+   "attribution": "Juan Cruzado Cort\u00e9s, CC BY-SA 4.0, via Wikimedia Commons (File:Procyon lotor ssp. fuscipes.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Procyon_lotor_ssp._fuscipes.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Procyon_lotor_ssp._fuscipes.jpg/500px-Procyon_lotor_ssp._fuscipes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Procyon_lotor_ssp._fuscipes.jpg/1280px-Procyon_lotor_ssp._fuscipes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_96282581/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.994,
+    "aspect": 0.528,
+    "band_px": 13.87,
+    "clear": 0.177,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 18.5,
+    "belly_gap": 0.587,
+    "leg_zone": 0.275,
+    "leans": [
+     18.5
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.139,
+    "colour": 0.992,
+    "box": [
+     0.122,
+     0.168,
+     0.31,
+     0.703
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_60074105",
+   "licence": "CC BY-SA 4.0",
+   "author": "Infrogmation of New Orleans",
+   "attribution": "Infrogmation of New Orleans, CC BY-SA 4.0, via Wikimedia Commons (File:Old Jefferson Raccoon June 2017.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_Jefferson_Raccoon_June_2017.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Old_Jefferson_Raccoon_June_2017.jpg/500px-Old_Jefferson_Raccoon_June_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Old_Jefferson_Raccoon_June_2017.jpg/1280px-Old_Jefferson_Raccoon_June_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_60074105/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.0,
+    "band_px": 101.12,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.333,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.154,
+    "colour": 1.0,
+    "box": [
+     0.752,
+     0.491,
+     0.758,
+     0.499
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_66262686",
+   "licence": "CC BY-SA 4.0",
+   "author": "Isiwal",
+   "attribution": "Isiwal, CC BY-SA 4.0, via Wikimedia Commons (File:Waschb\u00e4r Procyon lotor-7318.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Waschb%C3%A4r_Procyon_lotor-7318.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Waschb%C3%A4r_Procyon_lotor-7318.jpg/500px-Waschb%C3%A4r_Procyon_lotor-7318.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Waschb%C3%A4r_Procyon_lotor-7318.jpg/1280px-Waschb%C3%A4r_Procyon_lotor-7318.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_66262686/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 1.055,
+    "band_px": 9.46,
+    "clear": 0.545,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.888,
+    "legs": 0.034,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 2.9,
+    "belly_gap": 0.491,
+    "leg_zone": 0.147,
+    "leans": [
+     2.9
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.218,
+    "colour": 0.999,
+    "box": [
+     0.276,
+     0.0,
+     0.85,
+     0.817
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_63988159",
+   "licence": "CC BY 2.0",
+   "author": "Erich Ferdinand from germany",
+   "attribution": "Erich Ferdinand from germany, CC BY 2.0, via Wikimedia Commons (File:Raccoons (3232294990).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoons_(3232294990).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Raccoons_%283232294990%29.jpg/500px-Raccoons_%283232294990%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Raccoons_%283232294990%29.jpg/1280px-Raccoons_%283232294990%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_63988159/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.925,
+    "aspect": 0.7,
+    "band_px": 4.84,
+    "clear": 0.93,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.09,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.159,
+    "colour": 0.983,
+    "box": [
+     0.292,
+     0.125,
+     0.722,
+     0.944
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_89163740",
+   "licence": "CC BY 2.0",
+   "author": "Sarah Sapp",
+   "attribution": "Sarah Sapp, CC BY 2.0, via Wikimedia Commons (File:Raccoons (15716596661).png)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoons_(15716596661).png",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Raccoons_%2815716596661%29.png/500px-Raccoons_%2815716596661%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Raccoons_%2815716596661%29.png/1280px-Raccoons_%2815716596661%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_89163740/photo.png",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.861,
+    "band_px": 2.09,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.484,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.629,
+    "colour": 1.0,
+    "box": [
+     0.252,
+     0.153,
+     0.598,
+     0.757
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_59276843",
+   "licence": "CC BY 4.0",
+   "author": "Jarek Tuszy\u0144ski",
+   "attribution": "Jarek Tuszy\u0144ski, CC BY 4.0, via Wikimedia Commons (File:Raccoons (Procyon lotor) - Northern Virginia - 4.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoons_(Procyon_lotor)_-_Northern_Virginia_-_4.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Raccoons_%28Procyon_lotor%29_-_Northern_Virginia_-_4.jpg/500px-Raccoons_%28Procyon_lotor%29_-_Northern_Virginia_-_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Raccoons_%28Procyon_lotor%29_-_Northern_Virginia_-_4.jpg/1280px-Raccoons_%28Procyon_lotor%29_-_Northern_Virginia_-_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_59276843/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.019,
+    "band_px": 6.5,
+    "clear": 0.792,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.797,
+    "legs": 0.074,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 25.2,
+    "belly_gap": 0.354,
+    "leg_zone": 0.179,
+    "leans": [
+     25.2
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.337,
+    "colour": 1.0,
+    "box": [
+     0.13,
+     0.078,
+     0.78,
+     0.834
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_89163734",
+   "licence": "CC BY 2.0",
+   "author": "Sarah Sapp",
+   "attribution": "Sarah Sapp, CC BY 2.0, via Wikimedia Commons (File:Raccoon (15532625749).png)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raccoon_(15532625749).png",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Raccoon_%2815532625749%29.png/500px-Raccoon_%2815532625749%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Raccoon_%2815532625749%29.png/1280px-Raccoon_%2815532625749%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_89163734/photo.png",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 1.511,
+    "band_px": 5.23,
+    "clear": 0.897,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.274,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.757,
+    "colour": 0.981,
+    "box": [
+     0.0,
+     0.0,
+     0.84,
+     0.835
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_4281072",
+   "licence": "CC BY-SA 3.0",
+   "author": "Gaby M\u00fcller",
+   "attribution": "Gaby M\u00fcller, CC BY-SA 3.0, via Wikimedia Commons (File:Mm am See.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Mm_am_See.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Mm_am_See.jpg/500px-Mm_am_See.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Mm_am_See.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_4281072/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.743,
+    "band_px": 5.86,
+    "clear": 0.845,
+    "size": 0.232,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 67.5,
+    "belly_gap": 0.596,
+    "leg_zone": 0.243,
+    "leans": [
+     -67.5
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.113,
+    "colour": 1.0,
+    "box": [
+     0.268,
+     0.595,
+     0.526,
+     0.799
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_111882539",
+   "licence": "CC BY-SA 4.0",
+   "author": "Nate Wessel",
+   "attribution": "Nate Wessel, CC BY-SA 4.0, via Wikimedia Commons (File:Parkdale in a nutshell.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Parkdale_in_a_nutshell.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Parkdale_in_a_nutshell.jpg/500px-Parkdale_in_a_nutshell.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Parkdale_in_a_nutshell.jpg/1280px-Parkdale_in_a_nutshell.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_111882539/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.86,
+    "band_px": 2.08,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.401,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 9.1,
+    "belly_gap": 0.386,
+    "leg_zone": 0.319,
+    "leans": [
+     9.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.14,
+    "colour": 0.997,
+    "box": [
+     0.182,
+     0.085,
+     0.576,
+     0.696
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_115600464",
+   "licence": "CC BY 2.0",
+   "author": "Canned Muffins",
+   "attribution": "Canned Muffins, CC BY 2.0, via Wikimedia Commons (File:365 084 Raccoon.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:365_084_Raccoon.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/365_084_Raccoon.jpg/500px-365_084_Raccoon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/365_084_Raccoon.jpg/1280px-365_084_Raccoon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_115600464/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.241,
+    "band_px": 20.17,
+    "clear": 0.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.071,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 17.5,
+    "belly_gap": 0.672,
+    "leg_zone": 0.332,
+    "leans": [
+     -17.5
+    ],
+    "lifts": [
+     0.002
+    ],
+    "plain": 0.46,
+    "colour": 0.937,
+    "box": [
+     0.368,
+     0.057,
+     0.872,
+     0.669
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_8845960",
+   "licence": "CC BY 3.0",
+   "author": "Korall",
+   "attribution": "Korall, CC BY 3.0, via Wikimedia Commons (File:Racoon portrait from Hugh Taylor Birch State Park.JPG)",
+   "page": "https://commons.wikimedia.org/wiki/File:Racoon_portrait_from_Hugh_Taylor_Birch_State_Park.JPG",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Racoon_portrait_from_Hugh_Taylor_Birch_State_Park.JPG/500px-Racoon_portrait_from_Hugh_Taylor_Birch_State_Park.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Racoon_portrait_from_Hugh_Taylor_Birch_State_Park.JPG/1280px-Racoon_portrait_from_Hugh_Taylor_Birch_State_Park.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_8845960/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 1.045,
+    "band_px": 14.05,
+    "clear": 0.162,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.763,
+    "colour": 0.996,
+    "box": [
+     0.268,
+     0.0,
+     0.964,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_109442081",
+   "licence": "CC BY-SA 4.0",
+   "author": "Musicaline",
+   "attribution": "Musicaline, CC BY-SA 4.0, via Wikimedia Commons (File:Raton laveur DSCF9968.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raton_laveur_DSCF9968.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Raton_laveur_DSCF9968.jpg/500px-Raton_laveur_DSCF9968.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Raton_laveur_DSCF9968.jpg/1280px-Raton_laveur_DSCF9968.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_109442081/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.859,
+    "band_px": 6.07,
+    "clear": 0.827,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.1,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 60.3,
+    "belly_gap": 0.08,
+    "leg_zone": 0.2,
+    "leans": [
+     60.3
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.188,
+    "colour": 0.997,
+    "box": [
+     0.196,
+     0.147,
+     0.634,
+     0.913
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_20835649",
+   "licence": "CC BY-SA 3.0",
+   "author": "Carlos Delgado",
+   "attribution": "Carlos Delgado, CC BY-SA 3.0, via Wikimedia Commons (File:Procyon lotor - 04.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Procyon_lotor_-_04.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Procyon_lotor_-_04.jpg/500px-Procyon_lotor_-_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Procyon_lotor_-_04.jpg/1280px-Procyon_lotor_-_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_20835649/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.353,
+    "band_px": 6.65,
+    "clear": 0.78,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.649,
+    "side": 1.0,
+    "legs": 0.225,
+    "stance": 0.0,
+    "spread": 87.1,
+    "lean": 7.1,
+    "belly_gap": 0.4,
+    "leg_zone": 0.147,
+    "leans": [
+     -36.3,
+     -24.1,
+     38.4,
+     50.8
+    ],
+    "lifts": [
+     0.016,
+     0.0,
+     0.033,
+     0.054
+    ],
+    "plain": 0.105,
+    "colour": 1.0,
+    "box": [
+     0.364,
+     0.273,
+     0.862,
+     0.826
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_109442082",
+   "licence": "CC BY-SA 4.0",
+   "author": "Musicaline",
+   "attribution": "Musicaline, CC BY-SA 4.0, via Wikimedia Commons (File:Raton laveur DSCF0010.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Raton_laveur_DSCF0010.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Raton_laveur_DSCF0010.jpg/500px-Raton_laveur_DSCF0010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Raton_laveur_DSCF0010.jpg/1280px-Raton_laveur_DSCF0010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_109442082/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.397,
+    "single": 1.0,
+    "aspect": 2.102,
+    "band_px": 4.24,
+    "clear": 0.98,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.055,
+    "legs": 0.058,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 40.6,
+    "belly_gap": 0.111,
+    "leg_zone": 0.166,
+    "leans": [
+     40.6
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.2,
+    "colour": 1.0,
+    "box": [
+     0.0,
+     0.159,
+     0.786,
+     0.721
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ],
+    "local": 0.75
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_1207714",
+   "licence": "CC BY 3.0",
+   "author": "Cary Bass-Desch\u00eanes",
+   "attribution": "Cary Bass-Desch\u00eanes, CC BY 3.0, via Wikimedia Commons (File:Procyon lotor (Common raccoon).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Procyon_lotor_(Common_raccoon).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Procyon_lotor_%28Common_raccoon%29.jpg/500px-Procyon_lotor_%28Common_raccoon%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Procyon_lotor_%28Common_raccoon%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/procyon_lotor/commons_1207714/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.309,
+    "band_px": 4.09,
+    "clear": 0.993,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.081,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 39.1,
+    "lean": 1.8,
+    "belly_gap": 0.774,
+    "leg_zone": 0.313,
+    "leans": [
+     -0.5,
+     -31.3,
+     7.8,
+     -3.0
+    ],
+    "lifts": [
+     0.133,
+     0.076,
+     0.0,
+     0.0
+    ],
+    "plain": 0.145,
+    "colour": 0.913,
+    "box": [
+     0.174,
+     0.163,
+     0.826,
+     0.827
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ],
+    "local": 0.75
+   }
+  }
+ ]
+}

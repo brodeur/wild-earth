@@ -1,0 +1,135 @@
+{
+ "format": 2,
+ "code": "urocyon_cinereoargenteus",
+ "scientific": "Urocyon cinereoargenteus",
+ "common": "gray fox",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "white",
+    "red",
+    "gray"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [
+    "reddish",
+    "black tip",
+    "gray"
+   ],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "flanks": {
+   "colours": [
+    "reddish",
+    "gray"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "white",
+    "reddish",
+    "reddish brown"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "white",
+    "black",
+    "reddish",
+    "gray",
+    "reddish brown"
+   ],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "white",
+    "reddish"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "white",
+    "reddish",
+    "reddish brown"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "white",
+    "gray",
+    "black",
+    "black tip"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 34,
+ "dropped": {
+  "other taxa": 5,
+  "no body word": 3,
+  "age change": 1,
+  "young": 1,
+  "morph": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Gray_fox",
+   "title": "Gray fox",
+   "revision": 1385790046,
+   "facts": 16
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Urocyon_cinereoargenteus/",
+   "title": "ADW: Urocyon cinereoargenteus",
+   "facts": 18
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, white, red, gray; back reddish, black tip, gray with black stripes; flanks reddish, gray; belly and underparts white, reddish, reddish brown; head white, black, reddish, gray with black stripes; neck white, reddish; legs white, reddish, reddish brown; tail white, gray, black, black tip",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": [
+    0.275,
+    0.443
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": [
+   0.76,
+   1.125
+  ]
+ }
+}

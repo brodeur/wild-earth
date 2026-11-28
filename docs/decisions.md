@@ -9948,3 +9948,36 @@ over the hold's last 0.3 s.
   `legacyMarks` still draws. No shader error in the console.
 - **Not seen**: it in motion at a real frame rate; a group's column coming and going (no covey was lit in the captured
   runs); the marks from a ground predator's eye; any person.
+
+## 2026-11-27: Lamar Valley's 32 stand-ins, phase 1 (no credits): the descriptions read right, a named bird built as a bird, a bird's preview built before its refine (pipeline/appearance.py, fauna_models.py, reference_photos.py; docs/animal-library.md)
+
+Aaron, on the Lamar Valley tile: "we have a number of animals sharing the same model. Can you run a lane to get models for
+all the given species we're running with for Lamar Valley". 32 of its 43 slots draw through a kin's model. Before any
+credits (docs/animal-library.md, "Lamar Valley's 32 stand-ins", has the ranked table and the costs):
+
+- **Chosen: say which the pipeline can build and stop there for the rest.** The generic builds take 20 of the 32 (the
+  badger, the red fox, 18 birds). Nine small mammals (body plan rodent or lagomorph: no generic build for the rodent
+  rig), the magpie (its kin the raven is two models, and the client gives such a slot none of its own) and the two
+  amphibians are left on their stand-ins with the reason. Rejected in this lane: widening `quadruped()` to rodents
+  because the four-legged build happens to take four of the five rodent meshes on disk. What a colony's sit-up and
+  dive look like on a skinned quadruped is not known, and a rig is not to be invented on the way to a spend.
+- **The reading rules, not the species.** Twenty descriptions were read from the cached sources and about half were
+  wrong where a prompt or a check would follow them (a white-necked Canada goose, a coot with a white and red head, a
+  Swainson's hawk with red wings, a red-winged blackbird spotted brown and beige). The rules were added to
+  `pipeline/appearance.py` with ten tests (`LamarBirds`); none names a species. The stored descriptions of the species already
+  served were left as they are (38 of 59 would read differently, mostly for the better: the acceptance rule's record
+  is of what was judged), and only this lane's 20 were written.
+- **A named bird carries its build.** `named_slots` gave a slot named with `--codes` no `build_archetype`, so `run` would
+  have sent a named bird to the four-legged build after paying for its preview and refine. A slot no generic build
+  takes is now left out of a named run and said (before, a named rodent went to the four-legged build unasked).
+- **The build before the refine, for birds and reptiles too.** `gate()` was the snakes'; a bird's or reptile's preview
+  is now built untextured before its refine is paid. A refused preview costs its 20, not 30.
+- **`--preview-model meshy-6-lite`** as an option, not a default: the bird build takes the lite meshes on disk as often
+  as the others, but no lite preview's refine has been bought, so its texture is unseen.
+- **The photo rule asks for the species**, not a card's subspecies (the gray fox's trinomial found no photo).
+- **The balance read 4,500** through `tools/meshy_generate.py balance`, not the 577 of the notes (2026-11-13); the
+  ledger on disk is 2,475 credits over 178 jobs, the last a bobcat preview on 2026-11-13. Nothing was spent.
+
+Not checked: any of this in the client (nothing in it changed); the lite model's refine; a rodent on the leg engine in
+the world; whether the lineup page can show a bird's fauna model (it draws fauna models only for the hero species:
+a small client change for phase 2).

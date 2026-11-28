@@ -1,0 +1,78 @@
+{
+ "format": 2,
+ "code": "euphagus_cyanocephalus",
+ "scientific": "Euphagus cyanocephalus",
+ "common": "brewer's blackbird",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "purple",
+    "bluish-green",
+    "purple-blue",
+    "green"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "purple",
+    "bluish-green"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 9,
+ "dropped": {
+  "no body word": 2,
+  "other taxa": 2,
+  "female": 1,
+  "young": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Brewer%27s_blackbird",
+   "title": "Brewer's blackbird",
+   "revision": 1385818098,
+   "facts": 6
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Euphagus_cyanocephalus/",
+   "title": "ADW: Euphagus cyanocephalus",
+   "facts": 3
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black; head purple, bluish-green, purple-blue, green; neck purple, bluish-green; legs black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "format": 2,
+ "code": "actitis_macularius",
+ "scientific": "Actitis macularius",
+ "common": "spotted sandpiper",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "brown",
+    "white"
+   ],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "brown",
+    "olive gray"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "bright white",
+    "white"
+   ],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [
+    "brown",
+    "olive gray",
+    "bright white"
+   ],
+   "markings": [
+    {
+     "pattern": "bill",
+     "colours": [
+      "orange",
+      "dark"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "brown",
+    "olive gray",
+    "bright white"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "yellowish"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "brown",
+    "olive gray"
+   ],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 21,
+ "dropped": {
+  "age change": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Spotted_sandpiper",
+   "title": "Spotted sandpiper",
+   "revision": 1386633154,
+   "facts": 7
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Actitis_macularius/",
+   "title": "ADW: Actitis macularius",
+   "facts": 14
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body brown, white with black spots; back brown, olive gray; belly and underparts bright white, white with black spots; head brown, olive gray, bright white with orange, dark bill; neck brown, olive gray, bright white; legs yellowish; wings brown, olive gray with white stripes",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}
