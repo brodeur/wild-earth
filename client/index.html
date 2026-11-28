@@ -210,7 +210,10 @@
   /* the nearby-animals bar (nearBar.js): in spirit form, the species within reach as a small toolbar at the bottom */
   #nearBar { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:5; display:flex; align-items:flex-end; gap:4px; pointer-events:none; }   /* no box: the stills stand on the world */
   #nearBar[hidden] { display:none; }
-  .nb-slot { position:relative; width:58px; height:50px; display:flex; align-items:flex-end; justify-content:center; }
+  .nb-slot { position:relative; width:58px; height:50px; display:flex; align-items:flex-end; justify-content:center; animation:nb-in .6s ease both; transition:opacity .5s ease; }
+  .nb-slot.out { opacity:0; pointer-events:none; }   /* leaving the bar: faded, then removed (nearBar.js OUT_MS) */
+  @keyframes nb-in { from { opacity:0; } to { opacity:1; } }
+  #nearBar.nb-body .nb-n { display:none; }   /* in a body the bar is what the nose has: no count (nearBar.js) */
   .nb-disc { position:absolute; left:4px; right:4px; bottom:1px; height:14px; border-radius:50%; opacity:.85;   /* the soul's glow under the feet: the species' rarity colour (nearBar.js --soul) */
     background:radial-gradient(closest-side, color-mix(in srgb, var(--soul, #fff) 70%, #fff) 0%, var(--soul, #fff) 35%, transparent 100%); }
   .nb-img { position:relative; display:block; width:auto; height:auto; max-height:40px; max-width:54px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 1px 1px #0008); }

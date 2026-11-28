@@ -53,11 +53,13 @@ import { FLIERS } from './flierControl.js';
 //
 // What is shown, and the sniff (owner, 2026-10-29: "each animal that relies on smell should have a 'Sniff' button that
 // shows all the smells. When I smell something new, the smell should flicker onto the screen and then flicker away."):
-// a scent is drawn when it is new (not smelled within FORGET s: its strand flickers on over FLICK s, blinking, holds
-// NEW_HOLD s and flickers away) and whenever the player sniffs (sniff(true): the L key or the abilities row's sniff
+// a scent is drawn when it is new (not smelled within FORGET s: its strand fades in over NEW_FADE s, holds NEW_HOLD s
+// and fades away) and whenever the player sniffs (sniff(true): the L key or the abilities row's sniff
 // slot held, or a tap for SNIFF_TAP s): then the query keeps every source in reach up to SNIFF_MAX, not the MAX_WISPS
-// strongest, and every strand shows; the hold over, the strands flicker away. Each strand carries a label at its tip
+// strongest, and every strand shows; the hold over, the strands fade away. Each strand carries a label at its tip
 // (index.html #scentLabels: the species' word, "dead" for carrion, in the rarity colour) that comes and goes with it.
+// The new scent first blinked on and off (the "flicker" above); Aaron, 2026-11-27: "When an animal smells something it
+// should fade in and out rather than flash." So it eases in and out (ease, below) and nothing blinks.
 
 // m: the reach upwind, by species code (the body's)
 const REACH = {
@@ -79,7 +81,7 @@ const SOURCE = {
 };
 const S_POW = 1.4;   // the wind's shaping of the reach: wind.js scentCarry
 const QUERY_T = 0.25, MAX_WISPS = 6, FADE = 0.5;
-const SNIFF_MAX = 24, SNIFF_TAP = 3, NEW_HOLD = 4, FORGET = 8, FLICK = 0.6;   // the sniff and the new-scent flicker (the header)
+const SNIFF_MAX = 24, SNIFF_TAP = 3, NEW_HOLD = 4, FORGET = 8, NEW_FADE = 1;   // the sniff and the new scent's fade in and out (the header)
 const SNIFF_KEY = 'KeyL';   // N is mute (sound.js)
 // the ring and the strands (m, for the deer; times the body's scale)
 const RING_R = 0.9, WISP_LEN = [0.2, 0.4], MOTES = 20, MOTE_R = 0.065;   // 2026-10-28: half again as big as first built, so a wisp reads from the chase camera
@@ -89,7 +91,7 @@ const STALE_MS = 1000;                                                 // update
 // The plants (2026-11-01, forage.js; Aaron: "They can smell nearby plants"): `plants` is a provider (main.js sets it to
 // the forage module) whose sources(x, z, reach, cb) gives the forager's food plants in reach, one source per species
 // ({ id, x, z, plant: true, name, col }, kept objects), at PLANT_K of the body's reach and PLANT_S as strong; each is
-// drawn as an animal's scent is (the same slots, flicker, sniff and labels), in the plant glow's colour with the plant's
+// drawn as an animal's scent is (the same slots, fade, sniff and labels), in the plant glow's colour with the plant's
 // name. A body with no forage this season (a lion) gets none; the squirrel's own control smells them too.
 const PLANT_K = 0.35, PLANT_S = 0.85, PLANT_WISPS = 3;
 const CARRION_WISPS = 2;   // the carcasses' own slots (Scavenge, carrion.js): a dead animal is never crowded out of the nose   // the plants' share of the reach, their strength, and their own slots beside the MAX_WISPS animals
@@ -126,8 +128,8 @@ function hashStr(s) {   // FNV-1a over an animal's id, to 0..1
   return (h >>> 0) / 4294967296;
 }
 const h11 = x => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-// the flicker: on and off over the first FLICK s of a strand's life (u s in), settling on
-const blink = u => (u < 0.06 || (u >= 0.13 && u < 0.24) || (u >= 0.3 && u < 0.43) || u >= 0.48) ? 1 : 0;
+// the fade: 0 to 1 over u in 0..1, slow at both ends (a new strand's way in, and reversed its way out)
+const ease = u => { const x = clamp(u, 0, 1); return x * x * (3 - 2 * x); };
 
 export class Scent {
   constructor({ tile, animals, flight, ground, flier, scene, camera, squirrel = null, labels = null }) {
@@ -251,7 +253,7 @@ export class Scent {
       smelled.length = w;
     }
     // the slots: a source still smelled keeps its slot; a lost one fades; a new one takes a slot that is dark or fading.
-    // Shown (want) while the player sniffs, or for NEW_HOLD s from a scent not smelled within FORGET s (the flicker)
+    // Shown (want) while the player sniffs, or for NEW_HOLD s from a scent not smelled within FORGET s (it fades in and away)
     const S = this.slots, keep = new Set(smelled.map(e => e.animal)), t = this.t, sniffing = this.sniffing;
     for (const s of S) if (s.a && !keep.has(s.a) && s.want) { s.want = 0; s.flickOut = t; s.alphaOut = s.alpha; }
     for (const e of smelled) {
@@ -262,11 +264,11 @@ export class Scent {
         s.a = e.animal; s.id = e.animal.id; s.alpha = 0; s.sv = e.strength; s.seed = hashStr(e.animal.id); s.newUntil = -1; s.flickIn = s.flickOut = -1e9;
         const dx = e.animal.x - this.head.x, dz = e.animal.z - this.head.z, l = Math.hypot(dx, dz) || 1; s.ux = dx / l; s.uz = dz / l;
         const seen = this.known.get(s.id);
-        if (seen === undefined || t - seen > FORGET) { s.newUntil = t + NEW_HOLD; s.flickIn = t; }   // new to the nose: it flickers on
+        if (seen === undefined || t - seen > FORGET) { s.newUntil = t + NEW_HOLD; s.flickIn = t; }   // new to the nose: it fades in
       }
       this.known.set(s.id, t);
       const want = sniffing || t < s.newUntil ? 1 : 0;
-      if (want && !s.want && s.flickIn < t - FLICK && t - s.flickOut < FLICK) s.flickIn = -1e9;   // sniffed mid-flicker-out: back without a blink
+      if (want && !s.want && s.flickIn < t - NEW_FADE && t - s.flickOut < NEW_FADE) s.flickIn = -1e9;   // sniffed mid-fade-out: back up from where it is
       if (!want && s.want) { s.flickOut = t; s.alphaOut = s.alpha; }
       s.want = want; s.s = e.strength; s.k = e.k; s.carrion = e.carrion; s.plant = !!e.plant;
       if (e.plant) s.col.copy(e.animal.col); else rarityColor(this.animals.rarity[e.k], s.col);
@@ -304,13 +306,13 @@ export class Scent {
     for (let i = 0; i < SNIFF_MAX; i++) {
       const s = this.slots[i], o = i * MOTES;
       if (s.a && !s.plant && (s.a.gone || (!s.a.dead && !A.alive(s.a)))) s.want = 0;   // eaten, buried or rebuilt away (a plant source stays)
-      if (s.a && s.want && !sniffing && t >= s.newUntil) { s.want = 0; s.flickOut = t; s.alphaOut = s.alpha; }   // the new scent's hold over: it flickers away
+      if (s.a && s.want && !sniffing && t >= s.newUntil) { s.want = 0; s.flickOut = t; s.alphaOut = s.alpha; }   // the new scent's hold over: it fades away
       const fi = t - s.flickIn, fo = t - s.flickOut;
-      if (s.want && fi < FLICK) s.alpha = blink(fi);                                   // flickering on
-      else if (!s.want && fo < FLICK) s.alpha = blink(FLICK - fo) * s.alphaOut;        // flickering away, then off at once
-      else if (!s.want && fo < FLICK + 1) s.alpha = 0;
+      if (s.want && fi < NEW_FADE) s.alpha = ease(fi / NEW_FADE);                              // fading in
+      else if (!s.want && fo < NEW_FADE) s.alpha = ease(1 - fo / NEW_FADE) * s.alphaOut;       // fading away from where it stood
+      else if (!s.want && fo < NEW_FADE + 1) s.alpha = 0;
       else s.alpha = s.want ? Math.min(1, s.alpha + dt / FADE) : Math.max(0, s.alpha - dt / FADE);
-      if (s.a && !s.want && s.alpha <= 0 && fo >= FLICK) s.a = s.id = null;
+      if (s.a && !s.want && s.alpha <= 0 && fo >= NEW_FADE) s.a = s.id = null;
       if (!s.a || s.alpha <= 0) { col.fill(0, o * 3, (o + MOTES) * 3); size.fill(0, o, o + MOTES); if (s.label && !s.label.hidden) s.label.hidden = true; continue; }
       any = true;
       s.sv += (s.s - s.sv) * (1 - Math.exp(-dt * 4));

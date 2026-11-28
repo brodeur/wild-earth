@@ -538,7 +538,7 @@ browser stays the renderer.
   sight.js lights a predator or prey the camera has in sight in its rarity colour for a 5 s hold (a chance per second by
   distance, motion and a line test through the ground, the near trees and shrubs and the canopy raster), and throbs one
   that has the player in sight; soundCues.js rings a heard one on the screen at its point, or at the nearest edge;
-  scent.js draws a scent only when new (it flickers in and away) or while the player sniffs (L, the slot, or the
+  scent.js draws a scent only when new (it fades in and away) or while the player sniffs (L, the slot, or the
   canids' and the lion's E), every strand with its label. Open: the chance's numbers are first guesses to tune
   (sight.js RATE, STILL..BOLT, SEES_K); one colour for "spotted" and "it sees you" (the throb tells them apart); the
   fliers' sight untried; the sniff slot untried with the pointer; a carcass's "dead" label unseen. A predator's eyes,

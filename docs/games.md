@@ -269,5 +269,5 @@ yet, so the terciopelo's squirrel row waits on that. Corcovado's small rodents w
    Done 2026-10-29: the player's senses as indicators (sight.js, soundCues.js, scent.js): a predator or prey the
    camera has in sight is lit in its rarity colour for a 5 s hold and throbs when it has the player in sight (the hunt
    panel: "spotted", "it sees you"); a heard one rings on the screen at its point or at the nearest edge; a scent is
-   drawn when new (it flickers in and away) or while the player sniffs (L, the slot, or the canids' and the lion's E),
+   drawn when new (it fades in and away) or while the player sniffs (L, the slot, or the canids' and the lion's E),
    each strand labelled. Still to do: the court and rear loops; the prey's own win.

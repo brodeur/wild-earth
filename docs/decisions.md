@@ -9948,3 +9948,32 @@ over the hold's last 0.3 s.
   `legacyMarks` still draws. No shader error in the console.
 - **Not seen**: it in motion at a real frame rate; a group's column coming and going (no covey was lit in the captured
   runs); the marks from a ground predator's eye; any person.
+
+## 2026-11-27: a new scent fades in and out; in a body the bar holds only what the nose has (client/src/scent.js, nearBar.js, main.js, index.html)
+
+Aaron: "When an animal smells something it should fade in and out rather than flash." And: "Right now when in animal
+form I continue to see the animals around as if I was in spirit form. Instead, only show the picture of an animal
+down there if I'm actively smelling it. Don't show a count."
+
+- **The scent's strand** (`scent.js`): a scent new to the nose blinked on and off four times over 0.6 s, held, and
+  blinked away (his own "flicker" of 2026-10-29). It now eases in over `NEW_FADE` (1 s, smoothstep), holds to
+  `NEW_HOLD` and eases out over 1 s from wherever it stood; `blink` is gone. The label at its tip follows the same
+  alpha. The per-mote shimmer of a faint scent is unchanged.
+- **The bar** (`nearBar.js`, `main.js`): the spirit's bar is as it was (every species within reach, a count each).
+  In a body the bar takes `scent.smelled` and shows one still per species the nose has on the air now: live animals
+  only (not carrion, not plants), no count pill (`#nearBar.nb-body .nb-n`). A body that does not smell (the birds)
+  has an empty bar. While the player sniffs the list widens as the strands do. A chip is still a button.
+  "Actively smelling" is read as the scent reaching the nose now, not only while the sniff key is held: his to
+  correct if he meant the key.
+- **Slots fade** (`index.html` `.nb-slot`, `.out`): a slot fades in over 0.6 s and, leaving, fades over 0.5 s before
+  it is removed; the ordering skips slots that are fading out so no standing slot is re-inserted (that would start
+  its fade again).
+- **A trap found by the check**: `scent.js` deletes each entry's `k` before it publishes `smelled`, so the species
+  is read from `entry.animal.sp`. The first version read `k` and left the bar empty in a body.
+- **Checked** in the home tile with the frames pumped by hand in a hidden tab: a new scent's alpha went 0, 0.07,
+  0.26, 0.50, 0.74, 0.93, 1 over the first second (largest step 0.025 a frame against 1.0 before), held to 4 s and
+  mirrored out by 5 s, its label with it. As the spirit the bar had 21 species with counts; as a coyote 5, the same
+  five `smelled` named, no count shown; sniffing, 9 and 9; back as the spirit, counts again. No slot was re-inserted
+  and no error was logged.
+- **Not seen**: either change by eye at a real frame rate (the tab was hidden, where CSS animations do not advance:
+  the slots' opacity was read after finishing the animations); a flier; a phone; two players.

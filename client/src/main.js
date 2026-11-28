@@ -1220,7 +1220,7 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
       const wd = weather.describe(), wb = $('weatherNow');
       if (wd) { const i = document.createElement('i'); i.textContent = ` · ${wd.note}`; wb.replaceChildren(wd.text, i); } else wb.textContent = '–';
       $('animalsNear').textContent = animals.describe(now);
-      nearBar.update(animals.counts, !screenOpen, quarry.target?.sp ?? -1);   // in a body too (2026-11-06: a chip selects)
+      nearBar.update(animals.counts, !screenOpen, quarry.target?.sp ?? -1, spirit.on ? null : scent.smelled);   // the spirit: every species near, counted; a body: only what its nose has now, no count (2026-11-27)
       $('over').textContent = where.text; minimap.place = where.place;
       layoutHud();
       const h = Math.floor(state.hour), mnt = Math.round((state.hour - h) * 60); $('timeLabel').textContent = `${h}:${String(mnt).padStart(2, '0')} · sun ${(sun.elevation * 180 / Math.PI).toFixed(0)}°`;
