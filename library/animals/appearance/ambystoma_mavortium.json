@@ -1,0 +1,81 @@
+{
+ "format": 2,
+ "code": "ambystoma_mavortium",
+ "scientific": "Ambystoma mavortium",
+ "common": "barred tiger salamander",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "light-grey"
+   ],
+   "markings": [
+    {
+     "pattern": "bars",
+     "colours": [
+      "yellow"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "grey",
+    "dark brown",
+    "black",
+    "grayish-black",
+    "yellow"
+   ],
+   "markings": [
+    {
+     "pattern": "bars",
+     "colours": [
+      "yellow"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 9,
+ "dropped": {
+  "young": 3
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Barred_tiger_salamander",
+   "title": "Barred tiger salamander",
+   "revision": 1344211173,
+   "facts": 4
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Ambystoma_mavortium/",
+   "title": "ADW: Ambystoma mavortium",
+   "facts": 5
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body light-grey with yellow bars; back grey, dark brown, black, grayish-black with yellow bars",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null,
+  "mass_kg": [
+   0.126,
+   0.126
+  ]
+ }
+}

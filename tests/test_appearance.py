@@ -438,3 +438,18 @@ class WingBar(unittest.TestCase):
         self.assertNotIn("bars", {p for _, _, p in f})
         self.assertIn(("wings", "black", "bars"), facts("Adults are brown with black bars on the back and wings."))
 
+
+class Amphibians(unittest.TestCase):   # the barred tiger salamander, 2026-11-27
+    def test_larvae_are_the_young_and_a_described_mass_is_read(self):
+        self.assertEqual(facts("As larvae they are dark yellow-green with light brown spots and black lateral stripes."), set())
+        src = [{"sections": [("Description", "They grow to an average of 20.3 cm and weigh an average of 126 g. "
+                                             "Hatchlings weigh 2 g.")]}]
+        self.assertEqual(ap.features_from(src, "Testus testus", [])["mass_kg"], [0.126, 0.126])
+
+    def test_a_sprawling_amphibian_takes_the_reptile_build_and_a_frog_does_not(self):
+        self.assertEqual(fm.reptile_build({"code": "ambystoma_mavortium", "archetype": "amphibian"}), "sprawl")
+        self.assertIsNone(fm.reptile_build({"code": "rana_luteiventris", "archetype": "amphibian"}))
+        self.assertEqual(fm.reptile_build({"code": "x", "archetype": "tortoise", "reptile": "walk"}), "tortoise")
+
+    def test_the_described_mass_only_where_the_cards_is_a_class_default(self):
+        self.assertIsNone(fm.described_mass("bison_bison"))   # a measured mass on its card

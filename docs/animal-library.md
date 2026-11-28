@@ -982,3 +982,44 @@ second most-recorded wrong body on the tile (876 records, drawn as a raven at ha
   machine soars it at 50 to 150 m as it soars ravens, higher than magpies fly. Not seen: a magpie carrying food, a
   player in a magpie's body, the swap of the raven itself after the change (the raven's own path is not touched: the
   rule adds a case and takes none away, and the tile's ravens drew as before in the same session).
+
+### The missing routes, 2: a sprawling amphibian on the reptile build (the barred tiger salamander, 2026-11-27)
+
+- **The rule** (`pipeline/fauna_models.py reptile_build`, `SPRAWLING_AMPHIBIANS`): an amphibian slot whose order is
+  Caudata (the salamanders and newts: a tail, four legs splayed from the flanks) takes the reptile build's sprawler,
+  the pose the build asks a lizard for, and the reptile part rig, which its kin the red-backed salamander is drawn on
+  already. The client needed nothing: a `reptile` model on any slot draws on the sprawler template, and the
+  salamanders' machine (out in cool damp air, never basking, a slow walk) poses it. A frog is not routed: no tail,
+  the hind legs folded under it, and the sprawler's build would find neither.
+- **Its size.** An amphibian's trait card carries its class's default mass, 20 g, and the builds size by mass; a tiger
+  salamander is six times that. The mass a description gives ("weigh an average of 126 g") is now read with the tail
+  and the build (`appearance.py` features `mass_kg`), and a build takes it where the card's mass is only a class
+  default (`fauna_models.described_mass`). It came out 25.5 cm long (its sources: 20 cm on average, to 36).
+- **Its description.** "As larvae they are ... dark yellow-green with light brown spots and black lateral stripes" was
+  read as the adult: larvae, tadpoles and efts are the young.
+- **The run.** Two previews (the first stood on two feet a side, the build found feet in two quadrants and refused it
+  before its refine) and one refine: 50 credits, served. Dark with bold yellow bars
+  (`scratch/lamar-models/lineup_magpie_and_tiger_salamander.jpg`, `world_magpie_and_tiger_salamander.jpg`).
+- **What stands in for a gate that does not judge this body.** As for a lizard: the build on the untextured preview
+  (four feet in four quadrants, a tail, a neck) and the colour check against the description; no likeness gate, and
+  the eye in the lineup and on the tile.
+- **Seen on the tile** with the date set to 15 June: under today's date (late November, the air below freezing) the
+  salamanders' rule keeps it under the ground and it is not drawn, which is right.
+- **Weak.** It is placed by its kin's habitats (the forest floor by a conifer's foot), and a tiger salamander is an
+  animal of ponds and open ground. None stood on the tile by its own count; the one seen was summoned.
+
+### The squirrel-sized rodents and the cottontail on the four-legged build: tried, and stopped
+
+Asked to finish the free test before routing them (a ground squirrel built as a quadruped, drawn by its colony's
+machine). Done again at close range with the frames running: the California ground squirrel's mesh built by
+`tools/build_quadruped.py` as a Uinta ground squirrel (it builds: withers 9 cm, head and body 31 cm, no tail found),
+put on the slot, a colony summoned on the tile (`scratch/lamar-models/test_rodent_on_the_leg_engine_close.jpg`).
+
+- **The sentinel does not sit up.** The colony's machine raises pose to stand a rodent-rig body bolt upright on its
+  haunches. On a skinned quadruped pose is the bedded pose: the sentinel lies flat on its belly with its legs out.
+- **Feeding and running** it is carried on very short legs that the engine's stride splays out to the sides; in
+  the stills the body lies along the ground at every state.
+- **The dive down a burrow** was not watched (the test stopped at the sit-up); the scale is right.
+- **So the group is not routed.** Ground squirrel, marmot, beaver, muskrat, chipmunk and cottontail keep their
+  stand-ins. What they need is a generic build for the rodent part rig (the kin's own template: chest, sit-up,
+  tail tip), as `tools/build_bird.py` is for the bird templates; the cottontail the same for the rabbit's rig.

@@ -2773,6 +2773,12 @@
    "role": [],
    "known": [],
    "family": "Ambystomatidae",
+   "model": {
+    "path": "fauna/ambystoma_mavortium.glb",
+    "kind": "reptile",
+    "archetype": "sprawl",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,

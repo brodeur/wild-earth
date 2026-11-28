@@ -134,7 +134,7 @@ COLOUR_RE = "|".join(sorted(BASE, key=len, reverse=True))
 PHRASE = re.compile(rf"\b(?:(?:{'|'.join(MODS)}|off|almost|nearly)[\s-]+)*(?:(?:{COLOUR_RE})(?:-|\s(?=(?:{COLOUR_RE})\b)))*"
                     rf"(?:{COLOUR_RE})\b(?!-coloured\s+(?:{COLOUR_RE}))")
 YOUNG = re.compile(r"\b(juveniles?|young|cubs?|chicks?|foals?|calf|calves|hatchlings?|newborns?|newly born|natal|neonates?|"
-                   r"immatures?|subadults?|kittens?|pups?|infants?|nestlings?|fledglings?|goslings?|ducklings?|hatch(?:es|ed)?)\b", re.I)
+                   r"immatures?|subadults?|kittens?|pups?|infants?|nestlings?|fledglings?|goslings?|ducklings?|hatch(?:es|ed)?|larvae?|larval|tadpoles?|metamorphs?|efts?)\b", re.I)
 ADULTS_TOO = re.compile(r"(?<!like )(?<!than )(?<!as in )(?<!similar to )(?<!resemble )(?<!resembles )(?<!of )\badults\b|\byoung adults?\b", re.I)   # ("like adults", "typical of adults": the young compared, not the adults described)
 AGE_CHANGE = re.compile(r"\bfades?\s+to\b|\btend to fade\b|\bwith (?:the )?age\b|\bmature adults\b|\bbecom\w*\b|\bturns?\b|\bold age\b"
                         # a plumage of one season or one year of a bird's life is not the adult's as it is seen (2026-11-27:
@@ -768,6 +768,9 @@ TAIL_WORDS = {"short": "short", "small": "short", "stubby": "short", "stub": "sh
 # words said of the whole body, and of the legs
 BUILD = re.compile(r"\b(stocky|low-slung|squat|thick-?set|heavy-set|heavily built)\b|\b(slender|slim|flattened|flat|elongated?|compact)(?=,? (?:[a-z]+,? ){0,2}(?:body|bodies|build|frame)\b)"
                    r"|\b(short|long)(?:,? (?:and )?[a-z]+){0,2} (?:legs|limbs)\b")
+# the body's mass where a source gives it ("weigh an average of 126 g", "weighs 5 to 9 kg"): the size a build takes when
+# the trait card's is only its class's default (2026-11-27, the barred tiger salamander: an amphibian's card says 20 g)
+WEIGHS = re.compile(rf"\bweigh\w*\b[^.;]{{0,40}}?({_NUM})(?:\s*(?:to|–|—|-|and)\s*({_NUM}))?\s*(kg|kilograms?|g|grams?)\b", re.I)
 PAST_F = re.compile(r"\b(had|were|existed|extinct|fossils?|pleistocene|epoch|prehistoric|ancestors?)\b", re.I)
 
 
@@ -802,6 +805,7 @@ def features_from(sources: list[dict], sci: str, names: list[str]) -> dict:
     horn = {"described": False, "words": [], "colours": []}
     tail = {"words": []}
     build: list[str] = []
+    mass: list[tuple[float, float]] = []
     for src in sources:
         for _, text in src.get("sections", []):
             for sent in _raw_sentences(text):
@@ -828,6 +832,10 @@ def features_from(sources: list[dict], sci: str, names: list[str]) -> dict:
                         if subj in ("horn", "tail", "shoulder", "total", "head_body"):
                             meas.setdefault(subj, []).append((min(a, b) * UNIT[u], max(a, b) * UNIT[u]))
                     low = cl.lower()
+                    for m in WEIGHS.finditer(low):
+                        k = 1.0 if m.group(3).startswith("k") else 0.001
+                        a, b = float(m.group(1)) * k, float(m.group(2) or m.group(1)) * k
+                        mass.append((min(a, b), max(a, b)))
                     for m in BUILD.finditer(low):
                         w = m.group(1) or m.group(2) or f"{m.group(3)} legs"
                         w = {"thick-set": "thickset", "elongate": "elongated", "slim": "slender", "flat": "flattened"}.get(w, w)
@@ -866,7 +874,8 @@ def features_from(sources: list[dict], sci: str, names: list[str]) -> dict:
         if a in build and b in build:
             build = [w for w in build if w not in (a, b)]
     return {"horns": horn, "tail": tail, "shoulder_m": rng("shoulder"), "head_body_m": rng("head_body"), "total_m": rng("total"),
-            **({"build": build} if build else {})}
+            **({"build": build} if build else {}),
+            **({"mass_kg": [round(float(np.median([a for a, _ in mass])), 4), round(float(np.median([b for _, b in mass])), 4)]} if mass else {})}
 
 
 

@@ -10035,3 +10035,20 @@ standing mesh and a procedural flier swapped at take-off, and `installFauna` gav
 - The corvids on the raven's machine go to the perching build (`BIRD_BUILD`). 30 credits; the magpie is served.
 
 Not checked: a magpie carrying, a player in its body, a phone, two browsers.
+
+## 2026-11-27: a sprawling amphibian takes the reptile build, at the mass its description gives (the barred tiger salamander); rodents are not routed through the four-legged build (pipeline/fauna_models.py, appearance.py)
+
+- **Chosen: the order decides.** Caudata go to the sprawler (a tail, four splayed legs: a lizard's pose and rig, which
+  the client already draws the kin salamander on); Anura do not. Rejected: sending every amphibian there and letting
+  the build's gate refuse the frogs at 20 credits a preview.
+- **Chosen: the described mass where the card's is a class default.** Rejected: changing the amphibians' class default
+  (one number for a 2 g red-backed salamander and a 126 g tiger salamander is the problem, not its value), and sizing
+  by a described length (the sources give lengths of larvae, neotenic forms and snout-to-vent in one paragraph; they
+  give one adult mass).
+- **Rodents and the cottontail: stopped after the free test.** A ground squirrel built as a quadruped lies flat where
+  the colony's sentinel should sit up, and its very short legs splay under the leg engine. Not adopted:
+  mapping the colony's sit-up onto the leg engine's sit for this body (a new pose path for one machine, on a body the
+  engine carries badly at any gait). They wait for a generic build on the rodent rig.
+- 50 credits (one preview refused by the build before its refine). The lane stands at 790 of its 1,500.
+
+Not checked: the salamander in a pond or by water (its kin's placement is the forest floor), a player in its body.

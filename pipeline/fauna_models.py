@@ -195,9 +195,20 @@ def quadruped(slot: dict, t: dict) -> bool:
     return not slot.get("bird") and plan == "quadruped" and cls == "mammalia"
 
 
+# the amphibians with a tail and four sprawling legs (the salamanders and newts): a sprawler's body, on the reptile build
+# and the reptile part rig (2026-11-27, the barred tiger salamander; its kin, the red-backed salamander, is drawn on that
+# rig already). A frog is no sprawler: no tail, the hind legs folded under it.
+SPRAWLING_AMPHIBIANS = {"Caudata", "Urodela"}
+
+
 def reptile_build(slot: dict) -> str | None:
-    """The build archetype of a reptile slot (REPTILE_BUILD), or None (not a reptile, or a snake)."""
-    return REPTILE_BUILD.get(slot.get("archetype") or "") if slot.get("reptile") else None
+    """The build archetype of a reptile slot (REPTILE_BUILD), or of a sprawling amphibian's ('sprawl'); None for anything
+    else, and for a snake."""
+    if slot.get("reptile"):
+        return REPTILE_BUILD.get(slot.get("archetype") or "")
+    if slot.get("archetype") == "amphibian" and ((_traits(slot.get("code") or "").get("taxonomy") or {}).get("order") in SPRAWLING_AMPHIBIANS):
+        return "sprawl"
+    return None
 
 
 def is_snake(slot: dict) -> bool:
@@ -410,18 +421,32 @@ def balance() -> int | None:
         return None
 
 
+def described_mass(code: str) -> float | None:
+    """The body mass a description gives, for a species whose trait card's mass is only its class's default (an
+    amphibian's 20 g: pipeline/fauna.py `generated.from` "class defaults" with no measured source): the middle of the
+    described range (appearance features mass_kg), or None."""
+    t = _traits(code)
+    src = (t.get("generated") or {}).get("from") or []
+    if "class defaults" not in src or any(k in " ".join(src) for k in ("eltontraits", "pantheria", "amniote", "avonet")):
+        return None
+    m = ((appearance(code, t) or {}).get("features") or {}).get("mass_kg")
+    return round((m[0] + m[1]) / 2, 4) if m else None
+
+
 def build(code: str, job: Path, tile: str, bird: str | None = None, reptile: str | None = None, snake: bool = False,
           out: Path | None = None) -> tuple[bool, str]:
     out = out or ASSETS / f"{code}.glb"
     ASSETS.mkdir(parents=True, exist_ok=True)
+    dm = described_mass(code) if (reptile or bird) else None
+    size = ["--mass", str(dm)] if dm else []
     steps = [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_snake.py"), "--", str(job), str(out), "--species", code],
     ] if snake else [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_reptile.py"), "--", str(job), str(out), "--species", code,
-         "--archetype", reptile],
+         "--archetype", reptile, *size],
     ] if reptile else [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_bird.py"), "--", str(job), str(out), "--species", code,
-         "--archetype", bird],
+         "--archetype", bird, *size],
     ] if bird else [
         # a four-legged animal is built from its job's mesh with a turned head set straight (pipeline/straighten.py)
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_quadruped.py"), "--", str(straight_source(job)), str(out), "--species", code],
@@ -1544,8 +1569,8 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
     for s in pick:
         code = s["code"]
         snk = is_snake(s)
-        bird = None if s.get("reptile") else s.get("build_archetype")
-        rept = s.get("build_archetype") if s.get("reptile") and not snk else None
+        rept = None if snk else reptile_build(s)   # (a sprawling amphibian's too: its slot has no `reptile`)
+        bird = None if snk or rept else s.get("build_archetype")
         row = {"code": code, "why": s["why"], "attempts": 0, "credits": 0, "jobs": [], "ok": model_for(code) is not None,
                **({"archetype": bird or rept or ("snake" if snk else None)} if bird or rept or snk else {})}
         ledger["species"].append(row)

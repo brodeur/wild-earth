@@ -1552,6 +1552,24 @@
    },
    "generator": "pipeline/stills.py",
    "fauna": true
+  },
+  "ambystoma_mavortium": {
+   "file": "ambystoma_mavortium.webp",
+   "width": 66,
+   "height": 19,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 13,
+   "pose": "standing",
+   "template": "sprawler",
+   "bytes": 818,
+   "source": {
+    "model": "fauna/ambystoma_mavortium.glb",
+    "sha": "3db416d9d3b66993",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
   }
  },
  "total_bytes": 1345020,
@@ -1676,17 +1694,6 @@
    "height": 84,
    "foot_px": 77,
    "px_per_m": 123.389
-  },
-  "ambystoma_mavortium": {
-   "file": "plethodon_vehiculum.webp",
-   "kin": "plethodon_vehiculum",
-   "scale": 1.882,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 29,
-   "height": 8,
-   "foot_px": 4,
-   "px_per_m": 142.402
   },
   "anhinga_anhinga": {
    "file": "mergus_merganser.webp",

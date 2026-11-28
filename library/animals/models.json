@@ -4987,6 +4987,63 @@
     "score": 0.939,
     "fails": []
    }
+  },
+  "ambystoma_mavortium": {
+   "kind": "reptile",
+   "glb": "client/assets/fauna/ambystoma_mavortium.glb",
+   "jobs": [
+    "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597",
+    "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85",
+    "library/animals/jobs/ambystoma_mavortium/01a21fe2-f1c3-76f8-81ee-e2da8a2d992c"
+   ],
+   "credits": 50,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_reptile.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "sprawl",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/ambystoma_mavortium/01a21fe2-f1c3-76f8-81ee-e2da8a2d992c",
+    "glb_sha1": "5e80dc433c6ad175b350e982dd8d31037f28b484",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.589,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.589,
+    "fails": []
+   }
   }
  },
  "acceptance_rule": {

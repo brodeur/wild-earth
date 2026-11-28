@@ -1,0 +1,141 @@
+{
+ "format": 2,
+ "code": "rana_luteiventris",
+ "scientific": "Rana luteiventris",
+ "common": "columbia spotted frog",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "green",
+    "brown",
+    "olive green",
+    "light brown",
+    "brownish-green",
+    "gold",
+    "silvery"
+   ],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "gold"
+     ]
+    },
+    {
+     "pattern": "stripes",
+     "colours": [
+      "white",
+      "yellowish"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "brown",
+    "tan",
+    "olive-green"
+   ],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    },
+    {
+     "pattern": "spots",
+     "colours": [
+      "dark black",
+      "brown"
+     ]
+    }
+   ]
+  },
+  "flanks": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "dark black",
+      "brown"
+     ]
+    }
+   ]
+  },
+  "underparts": {
+   "colours": [
+    "white",
+    "pink",
+    "yellow"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    },
+    {
+     "pattern": "spots",
+     "colours": [
+      "dark black",
+      "brown"
+     ]
+    }
+   ]
+  },
+  "tail": {
+   "colours": [
+    "gold",
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 27,
+ "dropped": {
+  "young": 1,
+  "regional": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Columbia_spotted_frog",
+   "title": "Columbia spotted frog",
+   "revision": 1347035738,
+   "facts": 10
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Rana_luteiventris/",
+   "title": "ADW: Rana luteiventris",
+   "facts": 17
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body green, brown, olive green, light brown with gold spots with white, yellowish stripes; back brown, tan, olive-green with black, dark black, brown spots; flanks dark black, brown spots; belly and underparts white, pink, yellow; legs black, dark black, brown spots; tail gold, black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

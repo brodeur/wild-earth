@@ -184,17 +184,17 @@
    "kin": "plethodon_vehiculum"
   },
   "ambystoma_mavortium": {
-   "file": "plethodon_vehiculum.webp",
-   "how": "stand_in",
-   "kin": "plethodon_vehiculum"
+   "file": "ambystoma_mavortium.webp",
+   "how": "model"
   }
  },
  "rendered": [
+  "ambystoma_mavortium",
   "pica_hudsonia"
  ],
  "failed": {},
  "counts": {
-  "model": 31,
-  "stand_in": 12
+  "model": 32,
+  "stand_in": 11
  }
 }

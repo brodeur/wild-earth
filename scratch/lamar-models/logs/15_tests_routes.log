@@ -1,0 +1,44 @@
+............................................................................................................................................................................................................................................................................................................./Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/tools/build_snake_proc.py:229: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.
+  K = float(np.trapz(width_profile(u, F) * height_profile(u, F), u))   # V = pi R^2 L K
+...s............................................................................................/Users/aaronbrodeur/Sites/wild-earth/.venv/lib/python3.9/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
+.....................WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/tmpab305ty1/s.glb 127260 bytes; lod0 1664 tris, lod1 600 tris, lod2 168 tris
+GET /data/ 404
+GET /data/hub.sqlite 404
+GET /.env 404
+GET /server.py 404
+GET /tests/ 404
+GET /client/src/ 404
+GET /client/%2e%2e/server.py 404
+GET /scratch/ 404
+HEAD /data/ 404
+HEAD /data/hub.sqlite 404
+HEAD /.env 404
+HEAD /server.py 404
+HEAD /tests/ 404
+HEAD /client/src/ 404
+HEAD /client/%2e%2e/server.py 404
+HEAD /scratch/ 404
+.GET /client/ 200
+GET /client/index.html 200
+GET /client/src/title.js 200
+GET /client/title.css 200
+GET /client/social.css 200
+.GET / 302
+.GET /client/index.html 200
+GET /client/ 200
+HEAD /client/index.html 200
+HEAD /client/ 200
+.................................................../Users/aaronbrodeur/Sites/wild-earth/.venv/lib/python3.9/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
+...../Users/aaronbrodeur/Sites/wild-earth/.venv/lib/python3.9/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
+...../Users/aaronbrodeur/Sites/wild-earth/.venv/lib/python3.9/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+  return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
+.......
+----------------------------------------------------------------------
+Ran 489 tests in 123.309s
+
+OK (skipped=1)
+water_seasons: 6 waterbodies, {'permanent': 3, 'seasonal': 2, 'dry': 1} ({'imagery': 4, 'tags': 2}), months [3, 4, 5, 6, 7, 8, 9, 10, 11]
+exit 0
