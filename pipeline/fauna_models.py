@@ -12,14 +12,18 @@ in it is per species:
             (2026-11-06), the most visible first (records x sqrt(mass)), one per build archetype (a sprawler, a
             tortoise) first; then the snakes (2026-11-06), the most visible first (records x sqrt(mass)); until the credit
             budget; the rest stay on the stand-in ladder (a model already in the library is reused at no cost by every
-            tile). --kind mammals, birds, reptiles or snakes limits a run to one;
+            tile); then the rodents and the rabbits (2026-11-27: a trait card's body plan `rodent` or `lagomorph` on
+            a rodent machine of its own, rodent_route), the most visible first. --kind mammals, birds, reptiles, snakes
+            or rodents limits a run to one;
   prompt    the mesh and texture prompts from the trait card alone (common and scientific name, the place, a fixed pose
             and framing that the generic build needs: a quadruped side-on, all four feet flat, nothing else touching
             the ground; a bird by its archetype (BIRD_BUILD): a soarer in flight with the wings spread flat, any other
             standing side-on with the wings folded and the legs apart; a reptile by its archetype (REPTILE_BUILD): a
             sprawler side-on with the belly just clear of the ground, the legs splayed beyond the flanks and the tail
             straight behind, a tortoise with its legs straight down under the shell's rim; a snake lying stretched out
-            on the ground in one gentle S, no coils, nothing of the body touching or crossing another part);
+            on the ground in one gentle S, no coils, nothing of the body touching or crossing another part; a rodent
+            or a rabbit as a field guide's plate draws one, on all fours in profile, the back one level line, the belly
+            just clear of the ground);
             The texture prompt leads with the species' described appearance (pipeline/appearance.py: colours and markings
             by body region, researched from Wikipedia and Animal Diversity Web, stored in library/animals/appearance/),
             2026-11-06: a generic "natural colours" prompt gave the leopard tortoise a brown and orange shell;
@@ -28,6 +32,8 @@ in it is per species:
             card), tools/rig_quadruped.py (skin), tools/bake_gait.mjs (gait clips); a bird: tools/build_bird.py (the
             part rig of its archetype's template, its flight cards); a reptile: tools/build_reptile.py (the reptile
             part rig); a snake: tools/build_snake.py (the body traced as a tube and straightened, the snake template);
+            a rodent or a rabbit: tools/build_rodent.py (the rodent part rig, on its kin's template; a fore body
+            raised on straight legs set level), its untextured preview through rodent_gate before the refine;
             a build that cannot find its legs (or a bird's wing root or neck, or a snake's body) is a failed attempt, and
             the slot gets one more preview (a fresh seed) before it is left a stand-in. A snake's build runs on the
             untextured preview first (the gate), so a mesh it cannot use costs no refine; a paid preview no refine was
@@ -159,6 +165,8 @@ def model_for(code: str) -> dict | None:
         return {"path": f"fauna/{code}.glb", "kind": "reptile", "archetype": e.get("archetype"), "skin": False}
     if e.get("kind") == "snake":   # the snake template (tools/build_snake.py): the body straight, bent by the client
         return {"path": f"fauna/{code}.glb", "kind": "snake", "archetype": "snake", "skin": False}
+    if e.get("kind") == "rodent":   # the rodent part rig (tools/build_rodent.py): no skin, no clips, its kin's template
+        return {"path": f"fauna/{code}.glb", "kind": "rodent", "skin": False}
     if not (ASSETS / f"{code}_clips.json").exists():
         return None
     return {"path": f"fauna/{code}.glb", "kind": e.get("kind", "quadruped"), "skin": True}
@@ -221,6 +229,46 @@ def bird_build(slot: dict) -> str | None:
     return BIRD_BUILD.get(slot.get("archetype") or "") if slot.get("bird") else None
 
 
+# The rodents and the rabbits (2026-11-27, the Lamar Valley models): a mammal whose trait card's body plan is `rodent` or
+# `lagomorph` is drawn by the client on the rodent part rig (animalModels.js: a chest that sits up about the lumbar, the
+# head and the fore pair its children, the hind pair, the tail and its tip), on its kin's template and its kin's machine
+# (the colony's sentinel bolt upright, the bound, the dive down a burrow; the runways; the rabbit's sit and bolt), and its
+# model is built for that rig by tools/build_rodent.py. A slot is taken when that machine is the animal's own life:
+# its archetype one of the rodent machines' own (not 'large rodent', fauna_slots' fallback "a large rodent on a ground
+# squirrel's body"), and the animal no more than RODENT_KIN_SCALE times its kin's length (a muskrat is 3.8 deer mice
+# long and a beaver 3.3 ground squirrels; both live in the water, and neither machine swims, dives or keeps a lodge:
+# a model of their own would be a beaver posted as a sentinel on dry ground).
+RODENT_PLANS = {"rodent", "lagomorph"}
+RODENT_ARCHETYPES = {"ground colony", "small rodent", "hopper"}
+RODENT_KIN_SCALE = 2.5
+
+
+def _plan(t: dict) -> str:
+    return (t.get("body_plan") or (t.get("locomotion") or {}).get("body_plan") or "").lower()
+
+
+def rodent_route(slot: dict) -> tuple[bool, str]:
+    """(whether the rodent build takes the slot, why not): the section's comment."""
+    t = _traits(slot.get("code") or "")
+    plan = _plan(t)
+    cls = ((t.get("taxonomy") or {}).get("class") or "").lower()
+    if plan not in RODENT_PLANS or cls != "mammalia" or slot.get("bird") or slot.get("reptile"):
+        return False, "not a rodent or a rabbit"
+    arch = slot.get("archetype")
+    if arch is not None and arch not in RODENT_ARCHETYPES:
+        return False, f"its machine is a stand-in's ({arch}), not a life the rodent rig carries"
+    sc = float(slot.get("scale") or 1)
+    if sc > RODENT_KIN_SCALE:
+        return False, (f"{sc:.1f} times its kin's length (limit {RODENT_KIN_SCALE:g}): its kin's machine is not its life "
+                       "(no machine swims, dives or keeps a lodge)")
+    return True, ""
+
+
+def rodent_build(slot: dict) -> str | None:
+    """'rodent' for a slot the rodent build takes (rodent_route), else None."""
+    return "rodent" if rodent_route(slot)[0] else None
+
+
 def choose(fauna: dict, budget: int, max_n: int = 12, kind: str = "all") -> tuple[list[dict], list[dict]]:
     """(to model, left as stand-ins), each slot with the reason. Ranked: the quadrupeds, large predators first (largest
     first), then the rest by biomass (density x mass); then the birds, scavengers and raptors first (heaviest first),
@@ -228,7 +276,7 @@ def choose(fauna: dict, budget: int, max_n: int = 12, kind: str = "all") -> tupl
     sqrt(mass): a crocodile's 151 records at 94 kg before an agama's 63 at 0.1 kg), one per build archetype (a sprawler, a
     tortoise) before any second; then the snakes by records x sqrt(mass); a slot whose model the library already has
     costs nothing and is always taken."""
-    cand, birds, reps, snakes, rest = [], [], [], [], []
+    cand, birds, reps, snakes, rods, rest = [], [], [], [], [], []
     for s in fauna.get("slots", []):
         t = _traits(s["code"])
         mass, dens = float(s.get("mass_kg") or 0), float(s.get("density_km2") or 0)
@@ -239,13 +287,17 @@ def choose(fauna: dict, budget: int, max_n: int = 12, kind: str = "all") -> tupl
             snakes.append({**s, "pred": False, "build_archetype": "snake", "visible": float(s.get("records") or 0) * mass ** 0.5})
         elif reptile_build(s) and kind in ("all", "reptiles"):
             reps.append({**s, "pred": False, "build_archetype": reptile_build(s), "visible": float(s.get("records") or 0) * mass ** 0.5})
+        elif rodent_build(s) and kind in ("all", "rodents"):
+            rods.append({**s, "pred": False, "build_archetype": "rodent", "visible": float(s.get("records") or 0) * mass ** 0.5})
         elif bird_build(s) and kind in ("all", "birds"):
             arch = s.get("archetype") or ""
             raptor = arch.startswith("soaring") or ("scavenger" in (s.get("role") or []) and mass >= SCAVENGER_KG)
             birds.append({**s, "pred": raptor, "build_archetype": bird_build(s)})
         else:
-            rest.append({**s, "why": "not a four-legged mammal, a bird, a reptile or a snake with a template (the generic builds)" if kind == "all"
-                         else f"not in this run (--kind {kind})"})
+            plan = _plan(t)
+            rest.append({**s, "why": (f"a {plan} the rodent build leaves: {rodent_route(s)[1]}" if plan in RODENT_PLANS else
+                                      "not a four-legged mammal, a bird, a reptile, a snake or a rodent with a template (the generic builds)")
+                         if kind == "all" else f"not in this run (--kind {kind})"})
     cand.sort(key=lambda s: (not s["pred"], -(s["mass_kg"] if s["pred"] else s["biomass"])))
     birds.sort(key=lambda s: (not s["pred"], -float(s.get("mass_kg") or 0)))
     first, seen = [], set()
@@ -260,12 +312,14 @@ def choose(fauna: dict, budget: int, max_n: int = 12, kind: str = "all") -> tupl
             seen.add(s["build_archetype"]); first.append(s)
     reps = first + [s for s in reps if s not in first]
     snakes.sort(key=lambda s: -s["visible"])
+    rods.sort(key=lambda s: -s["visible"])
     pick, spend = [], 0
-    for s in cand + birds + reps + snakes:
+    for s in cand + birds + reps + snakes + rods:
         have = model_for(s["code"]) is not None
         cost = 0 if have else COST["preview"] + COST["refine"]
         if have or (len(pick) < max_n and spend + cost <= budget):
-            why = "in the library" if have else ("snake by records x sqrt(mass)" if is_snake(s) else
+            why = "in the library" if have else ("rodent by records x sqrt(mass)" if s.get("build_archetype") == "rodent" else
+                                                 "snake by records x sqrt(mass)" if is_snake(s) else
                                                  "reptile by records x sqrt(mass), one per archetype first" if s.get("reptile") else
                                                  ("scavenger or raptor" if s["pred"] else "bird by mass, one per archetype first")
                                                  if s.get("build_archetype") else ("large predator" if s["pred"] else "biomass rank"))
@@ -315,6 +369,21 @@ def prompts(slot: dict, place: str) -> tuple[str, str]:
             # then "Tail short, about 15 cm", and its preview came with a long hanging tail)
             if "Tail short" in lead:
                 mesh = mesh.replace("tail hanging free clear of the legs", "the short tail a stub, held clear of the legs", 1)
+    if rodent_build(slot):   # the described tail and build in the mesh prompt, as a four-legged animal's
+        from .appearance import feature_lead
+        lead = feature_lead(appearance(slot["code"]))
+        if lead and len(mesh) + len(lead) + 1 <= 800:
+            mesh = mesh.replace(" No base,", f" {lead} No base,", 1)
+            if "Tail short" in lead:
+                mesh = mesh.replace("the tail straight out behind, clear of the ground and of the hind legs", "the short tail behind, clear of the hind legs", 1)
+        # a coat described with no markings is asked for plain (2026-11-27: the Uinta ground squirrel's first texture,
+        # asked for "coat colours and markings" with none described, came with a golden-mantled ground squirrel's
+        # white side stripe, and the colour check, which reads colours by region, passed it)
+        regs = ((appearance(slot["code"]) or {}).get("regions") or {}).values()
+        if regs and not any(r.get("markings") for r in regs):
+            out = _with_lead(tex, _lead(slot["code"])).replace("colours and markings of", "colours of", 1)
+            plain = out.replace(" Realistic, evenly lit", " The coat plain and even, finely grizzled, the same all along the back and the flanks. Realistic, evenly lit", 1)
+            return mesh, plain if len(plain) <= 800 else out
     return mesh, _with_lead(tex, _lead(slot["code"], reptile_build(slot)))
 
 
@@ -364,6 +433,24 @@ def _prompts(slot: dict, place: str) -> tuple[str, str]:
             tex = (f"Natural skin and scale colours and markings of a wild adult {common} ({sci}) as seen in {place}; "
                    "realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail "
                    "in their true colours, eyes and claws in their true colours.")
+        return mesh[:800], tex[:800]
+    if rodent_build(slot):
+        # the pose the rodent build needs (tools/build_rodent.py): standing level on four feet, the belly clear of the
+        # ground, each leg a piece of its own under the body, the tail out behind where the build can trace it. A rodent
+        # asked for with no pose comes sitting up or crouched on its belly (the library's ground squirrel previews: one
+        # of three half sitting); the client sits it up itself. No sizes (the build sizes by mass).
+        # (2026-11-27: asked to stand "not sitting up, not crouching", the Uinta ground squirrel's three previews came
+        # alert, the fore body raised on straight fore legs: the poses named were the poses given. The prompt now only
+        # says what is wanted, as a field guide's plate draws a rodent: low, level, the head in line with the back.)
+        ears = " the ears upright," if _plan(t) == "lagomorph" else ""
+        mesh = (f"A wild {common} ({sci}) of {place}, one adult, realistic anatomy and proportions, posed as in a field "
+                "guide plate: on all fours in profile, the body low and horizontal, the back one level line from the "
+                "shoulders to the rump, the head held low and forward in line with the back, the nose pointing "
+                f"forward,{ears} mouth closed, all four legs under the body with clear gaps between them, all four feet "
+                "flat on the ground, the belly just clear of the ground, the tail straight out behind, clear of the ground "
+                "and of the hind legs. No base, no ground plane, no burrow, no rocks, no props. Game-ready.")
+        tex = (f"Natural coat colours and markings of a wild adult {common} ({sci}) as seen in {place}; realistic, evenly lit "
+               "albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.")
         return mesh[:800], tex[:800]
     arch = bird_build(slot)
     if arch:
@@ -441,7 +528,9 @@ def build(code: str, job: Path, tile: str, bird: str | None = None, reptile: str
     size = ["--mass", str(dm)] if dm else []
     steps = [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_snake.py"), "--", str(job), str(out), "--species", code],
-    ] if snake else [
+    ] if snake else [   # (`reptile` carries the part build's archetype: 'rodent' is the rodent build's)
+        [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_rodent.py"), "--", str(job), str(out), "--species", code, *size],
+    ] if reptile == "rodent" else [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_reptile.py"), "--", str(job), str(out), "--species", code,
          "--archetype", reptile, *size],
     ] if reptile else [
@@ -456,11 +545,16 @@ def build(code: str, job: Path, tile: str, bird: str | None = None, reptile: str
     log = []
     for cmd in steps:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-        tail = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(("INFO", "LANDMARKS", "WROTE", "WARN", "TIER", "CLIP")) or "rror" in l or code + ":" in l]
+        tail = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(("INFO", "LANDMARKS", "WROTE", "WARN", "TIER", "CLIP", "REFUSED")) or "rror" in l or code + ":" in l]
         log += tail[-12:]
         if r.returncode or not out.exists() or ("WROTE" not in r.stdout and "WROTE" not in r.stderr):
             return False, "\n".join(log)
     return True, "\n".join(log)
+
+
+def _part_arch(kind: str | None, arch: str | None) -> str | None:
+    """build()'s `reptile` argument for a recorded (kind, archetype): a reptile's archetype, 'rodent' for a rodent."""
+    return "rodent" if kind == "rodent" else arch if kind == "reptile" else None
 
 
 def colour_check(code: str) -> dict:
@@ -555,7 +649,7 @@ def recolour(code: str, tile_id: str, refine_job: Path, tex: str, kind: str | No
     keep = Path(tempfile.mkdtemp(prefix=f"recolour_{code}_"))
     for f in _model_files(code):
         shutil.copy2(f, keep / f.name)
-    ok, log = build(code, rf, tile_id, arch if kind == "bird" else None, arch if kind == "reptile" else None, kind == "snake")
+    ok, log = build(code, rf, tile_id, arch if kind == "bird" else None, _part_arch(kind, arch), kind == "snake")
     after = colour_check(code) if ok else {"ok": False, "score": None, "fails": ["build failed"]}
     from .appearance import offs
     rec["after"] = {k: after.get(k) for k in ("ok", "score", "fails")}
@@ -630,6 +724,56 @@ def shape_gate(code: str, preview: Path, tile_id: str) -> dict:
     return {"ok": not geo, "why": geo}
 
 
+def rodent_gate(code: str, preview: Path, tile_id: str) -> dict:
+    """A rodent's or a rabbit's untextured preview, before its refine is paid: {ok, why, measured}. It stands in for the
+    pose gate and the shape gate, which judge a four-legged animal's skeleton and its horns and tail on the quadruped
+    rig. Two things are measured. The pose, by the rodent build itself (tools/build_rodent.py) run on the preview to a
+    scratch file: it refuses a mesh with no feet on the floor in four quadrants, the fore feet not ahead of the hind, a
+    pair of feet more than 12% of the length apart along the body (a stride), the belly on the floor between the feet
+    (lying or crouched), the back sloping more than 40 degrees from the hips to the shoulders (sitting up or rearing;
+    from 12 to 40 the build sets the fore body level, a ground squirrel's own stance on all fours), no leg at the leg
+    line on a side, or a head or legs out of proportion (the head 1-35% of the mesh, the legs 0.5-30%).
+    The shape, on the file it built: the tail the build traced against the head and body, refused when it is more
+    than FEATURE_TOL times the described ratio and 0.05 over it, or over SHORT_TAIL where the description only says
+    short (pipeline/appearance.py, the four-legged animals' rule). It does not judge the likeness (no photographs are
+    compared), the ears, or a tail the build could not trace (a bushy tail carried against the body stays with the
+    body and is not measured)."""
+    import tempfile
+    from .appearance import glb_extras
+    with tempfile.TemporaryDirectory(prefix=f"gate_{code}_") as d:
+        out = Path(d) / f"{code}.glb"
+        ok, log = build(code, preview, tile_id, reptile="rodent", out=out)
+        if not ok:
+            last = next((l for l in reversed(log.splitlines()) if code + ":" in l), (log.splitlines() or [""])[-1])
+            return {"ok": False, "why": ["the build refuses the mesh: " + last.split(code + ":", 1)[-1].strip()[:200]], "measured": {}}
+        ex = glb_extras(out)
+    hb, tl = float(ex.get("head_body_m") or 0), float(ex.get("tail_m") or 0)
+    rel = tl / hb if hb else 0.0
+    meas = {"head_body_m": hb, "tail_m": tl, "tail_of_head_body": round(rel, 3), "length_m": ex.get("length_m")}
+    why = rodent_shape(rel, (appearance(code) or {}).get("features") or {})
+    return {"ok": not why, "why": why, "measured": meas}
+
+
+def rodent_shape(rel: float, feats: dict) -> list[str]:
+    """The traced tail (its share of the head and body) against the description's: the reasons it is refused."""
+    from .appearance import FEATURE_TOL, SHORT_TAIL, _mid
+    tail = feats.get("tail") or {}
+    tl = _mid(tail.get("length_m"))
+    hb, tot = _mid(feats.get("head_body_m")), _mid(feats.get("total_m"))
+    # a head and body described as long as the whole animal is its total length read twice (the Uinta ground squirrel's
+    # 28-30 cm, 2026-11-27): the head and body is then the total less the tail
+    if tl and hb and tot and tot < hb + 0.5 * tl:
+        hb = None
+    hb = hb or ((tot - tl) if tl and tot else None)
+    if tl and hb and hb > tl:
+        e = tl / hb
+        if rel > e * FEATURE_TOL and rel - e > 0.05:
+            return [f"tail too long: {rel:.2f} of the head and body, described {tl:.2f} m of {hb:.2f} m ({e:.2f})"]
+    elif "short" in tail.get("words", []) and "long" not in tail.get("words", []) and rel > SHORT_TAIL:
+        return [f"tail too long: {rel:.2f} of the head and body, described short"]
+    return []
+
+
 def already_refused(e: dict | None, named: bool) -> bool:
     """A species named for a paid run whose record holds a model the rule or a verdict refused: its paid jobs were built
     and judged, so the run goes to a new preview and does not rebuild one of them (run)."""
@@ -666,8 +810,8 @@ def register(reg: dict, code: str, jobs: list[str], credits: int, attempts: int,
              reptile: str | None = None, snake: bool = False) -> None:
     fresh = registry()   # another run may have registered species since this one read the registry: merge, never overwrite
     e = fresh.setdefault("species", {}).get(code) or reg.setdefault("species", {}).get(code, {})
-    kind = "snake" if snake else "reptile" if reptile else "bird" if bird else "quadruped"
-    arch = "snake" if snake else bird or reptile
+    kind = "snake" if snake else "rodent" if reptile == "rodent" else "reptile" if reptile else "bird" if bird else "quadruped"
+    arch = "snake" if snake else None if kind == "rodent" else bird or reptile
     # the judge's verdict on the model this one replaces stays on the record, named for its model (2026-11-27: the
     # badger's new model dropped the 2026-11-06 rejection of its old one, and the rule's fit lost a recorded verdict)
     j = e.get("judge")
@@ -676,7 +820,7 @@ def register(reg: dict, code: str, jobs: list[str], credits: int, attempts: int,
     fresh["species"][code] = {"kind": kind, "glb": f"client/assets/fauna/{code}.glb", "jobs": jobs_with(e.get("jobs", []), jobs),
                               "credits": e.get("credits", 0) + credits, "attempts": e.get("attempts", 0) + attempts,
                               "built": dt.date.today().isoformat(),
-                              "build": {"snake": "tools/build_snake.py", "reptile": "tools/build_reptile.py", "bird": "tools/build_bird.py"}.get(kind, "tools/build_quadruped.py"),
+                              "build": {"snake": "tools/build_snake.py", "reptile": "tools/build_reptile.py", "bird": "tools/build_bird.py", "rodent": "tools/build_rodent.py"}.get(kind, "tools/build_quadruped.py"),
                               "tile": e.get("tile", tile_id), **({"archetype": arch} if arch else {}),
                               # the recorded verdicts and overrides name their models: they stay with the species,
                               # and so do the records of its earlier re-refines and photo jobs (what was paid, which photos)
@@ -781,7 +925,7 @@ def rebuild(tile_id: str, codes: list[str] | None = None) -> dict:
             continue
         jobs = [ROOT / j for j in e.get("jobs", []) if (ROOT / j / "job.json").exists() and json.loads((ROOT / j / "job.json").read_text()).get("mode") in ("refine", "image")]
         ok, log = build(code, jobs[-1], tile_id, e.get("archetype") if e.get("kind") == "bird" else None,
-                        e.get("archetype") if e.get("kind") == "reptile" else None, e.get("kind") == "snake") if jobs else (False, "no refine job")
+                        _part_arch(e.get("kind"), e.get("archetype")), e.get("kind") == "snake") if jobs else (False, "no refine job")
         out[code] = ok
         if ok:
             record_acceptance(code)
@@ -877,6 +1021,8 @@ def _kind_arch(code: str, slot: dict | None = None) -> tuple[str, str | None]:
         return "reptile", reptile_build(s)
     if bird_build(s):
         return "bird", bird_build(s)
+    if rodent_build(s):
+        return "rodent", None
     return "quadruped", None
 
 
@@ -940,7 +1086,7 @@ def photo_rung(code: str, tile_id: str, mode: str, slot: dict | None = None) -> 
     keep = Path(tempfile.mkdtemp(prefix=f"photo_{code}_"))
     for f in _model_files(code):
         shutil.copy2(f, keep / f.name)
-    ok, log = build(code, job, tile_id, arch if kind == "bird" else None, arch if kind == "reptile" else None, kind == "snake")
+    ok, log = build(code, job, tile_id, arch if kind == "bird" else None, _part_arch(kind, arch), kind == "snake")
     rec["build_log"] = log.splitlines()[-4:]
     after = colour_check(code) if ok else {"ok": False, "score": None, "fails": ["build failed: " + (log.splitlines()[-1] if log else "")]}
     rec["after"] = {k: after.get(k) for k in ("ok", "score", "fails")}
@@ -968,7 +1114,7 @@ def photo_rung(code: str, tile_id: str, mode: str, slot: dict | None = None) -> 
     # the registry: the new jobs, the credits, the reference; the judge's verdict stays until the judge looks again
     reg = registry()
     e = reg.setdefault("species", {}).get(code) or {}
-    build_by = {"snake": "tools/build_snake.py", "reptile": "tools/build_reptile.py", "bird": "tools/build_bird.py"}.get(kind, "tools/build_quadruped.py")
+    build_by = {"snake": "tools/build_snake.py", "reptile": "tools/build_reptile.py", "bird": "tools/build_bird.py", "rodent": "tools/build_rodent.py"}.get(kind, "tools/build_quadruped.py")
     e = {**e, "kind": kind, "glb": f"client/assets/fauna/{code}.glb", "build": build_by, "tile": e.get("tile", tile_id),
          **({"archetype": arch} if arch else {}),
          "credits": e.get("credits", 0) + rec["credits"], "attempts": e.get("attempts", 0) + 1,
@@ -1139,7 +1285,7 @@ def keep_job(code: str, job: str, why: str, tile_id: str) -> dict:
     if rel not in e.get("jobs", []) and not (ROOT / rel / "model.glb").exists():
         raise SystemExit(f"{code}: {rel} is not one of its jobs")
     kind, arch = e.get("kind"), e.get("archetype")
-    ok, log = build(code, ROOT / rel, tile_id, arch if kind == "bird" else None, arch if kind == "reptile" else None, kind == "snake")
+    ok, log = build(code, ROOT / rel, tile_id, arch if kind == "bird" else None, _part_arch(kind, arch), kind == "snake")
     if not ok:
         raise SystemExit(f"{code}: {rel} does not build: {log.splitlines()[-1] if log else ''}")
     was = (e.get("jobs") or [None])[-1]
@@ -1188,7 +1334,7 @@ def keep_job(code: str, job: str, why: str, tile_id: str) -> dict:
 # today's rule refuses, when the rule has a usable photo no mesh was made from (30).
 ACCEPT_FORMAT = 2   # 2: the likeness stage (2026-11-12)
 CHECK_FIT = ROOT / "library" / "animals" / "check_fit.json"
-BUILD_TOOL = {"snake": "build_snake.py", "reptile": "build_reptile.py", "bird": "build_bird.py", "quadruped": "build_quadruped.py"}
+BUILD_TOOL = {"snake": "build_snake.py", "reptile": "build_reptile.py", "bird": "build_bird.py", "rodent": "build_rodent.py", "quadruped": "build_quadruped.py"}
 
 
 def fitted_params() -> dict:
@@ -1547,10 +1693,10 @@ def named_slots(fauna: dict, codes: list[str], log=print) -> list[dict]:
         # the slot's build, as choose() gives it (2026-11-27: a bird named with --codes carried none and would have been
         # built as a four-legged animal after its preview and refine were paid); a slot no generic build takes is left
         # out and said, before any credits
-        arch = "snake" if is_snake(s) else reptile_build(s) or bird_build(s)
+        arch = "snake" if is_snake(s) else reptile_build(s) or bird_build(s) or rodent_build(s)
         if not arch and not quadruped(s, _traits(code)):
             log(f"{code}: no generic build for it ({s.get('archetype') or 'no archetype'}, body plan "
-                f"{_traits(code).get('body_plan') or '?'}): left out"); continue
+                f"{_traits(code).get('body_plan') or '?'}{'; ' + rodent_route(s)[1] if _plan(_traits(code)) in RODENT_PLANS else ''}): left out"); continue
         out.append({**s, "why": "named", **({"build_archetype": arch} if arch else {})})
     return out
 
@@ -1569,7 +1715,8 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
     for s in pick:
         code = s["code"]
         snk = is_snake(s)
-        rept = None if snk else reptile_build(s)   # (a sprawling amphibian's too: its slot has no `reptile`)
+        rod = None if snk else rodent_build(s)
+        rept = None if snk else reptile_build(s) or rod   # (a sprawling amphibian's too: its slot has no `reptile`; a rodent's build rides here)
         bird = None if snk or rept else s.get("build_archetype")
         row = {"code": code, "why": s["why"], "attempts": 0, "credits": 0, "jobs": [], "ok": model_for(code) is not None,
                **({"archetype": bird or rept or ("snake" if snk else None)} if bird or rept or snk else {})}
@@ -1603,7 +1750,9 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
             print(f"[dry] {code} ({s['why']}{', ' + (bird or rept or 'snake') if bird or rept or snk else ''}, {s.get('mass_kg')} kg): {mesh}\n      texture: {tex}")
             continue
         # a snake: the paid previews no refine was made from, newest first, ahead of new ones (each through the gate)
-        unrefined = paid_previews(code) if snk else []
+        # (a rodent's too, 2026-11-27: the rodent build learned to set a raised fore body level after the Uinta ground
+        # squirrel's previews were refused for it, and one of them then passed at no cost)
+        unrefined = paid_previews(code) if snk or rod else []
         for attempt in range(1, attempts + 1 + len(unrefined)):
             pv = unrefined.pop(0) if unrefined else None
             bal = balance()
@@ -1634,7 +1783,14 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
                 print(f"{code}: preview {pv.name} {'has the described shape' if sg['ok'] else 'fails the shape gate: ' + '; '.join(sg['why'])}", flush=True)
                 if not sg["ok"]:
                     continue
-            if snk or bird or rept:   # the gate: the build on the untextured preview, before the refine is paid
+            if rod:   # a rodent or a rabbit: the build and the described tail on the untextured preview (rodent_gate)
+                rg = rodent_gate(code, pv, tile_id)
+                row.setdefault("gate", []).append({"preview": str(pv.relative_to(ROOT)), **rg})
+                print(f"{code}: preview {pv.name} {'passes' if rg['ok'] else 'fails'} the rodent gate" + ("" if rg["ok"] else ": " + "; ".join(rg["why"]))
+                      + (f" (tail {rg['measured']['tail_of_head_body']} of the head and body)" if rg.get("measured") else ""), flush=True)
+                if not rg["ok"]:
+                    continue
+            elif snk or bird or rept:   # the gate: the build on the untextured preview, before the refine is paid
                 ok, log = gate(code, pv, tile_id, bird, rept, snk)
                 row.setdefault("gate", []).append({"preview": str(pv.relative_to(ROOT)), "ok": ok, "log": log.splitlines()[-3:]})
                 print(f"{code}: preview {pv.name} {'passes' if ok else 'fails'} the build's gate" + ("" if ok else f": {log.splitlines()[-1] if log else ''}"), flush=True)
@@ -1661,7 +1817,7 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
                     from .appearance import correction
                     fix = correction(c, appearance(code) or {}, "tortoise" if rept == "tortoise" else None)
                     tex2 = _with_lead(_prompts(s, place)[1], (_lead(code, rept) + " " + fix).strip()) if fix else tex
-                    rec = recolour(code, tile_id, rf, tex2, "bird" if bird else "reptile" if rept else "snake" if snk else None,
+                    rec = recolour(code, tile_id, rf, tex2, "bird" if bird else "rodent" if rod else "reptile" if rept else "snake" if snk else None,
                                    bird or rept or ("snake" if snk else None), c)
                     spent += rec["credits"]; row["credits"] += rec["credits"]; row["recolour"] = rec
                     if rec.get("kept") == "new":
@@ -1692,6 +1848,9 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
                 need = "image"
             elif ((row.get("colour_check") or {}).get("fails") or []) and (colour_check(code).get("features") or {}).get("geometry"):
                 need = "image"
+        if need and rod:   # no photo rung: a photograph's animal sits, crouches or runs, and the rodent build needs one standing level
+            row["photo"] = {"skipped": "the rodent build needs a mesh standing level on four feet; a photograph's pose is the animal's own"}
+            need = None
         if need:   # (2026-11-06: snakes too: a terciopelo's text previews came back thick, then coiled; the photo of one laid out is the better input)
             bal = balance()
             if bal is not None and bal - COST["image"] >= reserve and spent + COST["image"] <= budget:
@@ -1722,7 +1881,7 @@ def main() -> None:
     ap.add_argument("--reserve", type=int, default=300); ap.add_argument("--max", type=int, default=12)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--attempts", type=int, default=2, help="previews per species before it is left a stand-in")
-    ap.add_argument("--kind", choices=("all", "mammals", "birds", "reptiles", "snakes"), default="all", help="model only the mammals, birds, reptiles or snakes")
+    ap.add_argument("--kind", choices=("all", "mammals", "birds", "reptiles", "snakes", "rodents"), default="all", help="model only the mammals, birds, reptiles, snakes or rodents")
     ap.add_argument("--rebuild", action="store_true", help="rebuild every library model from its job (no credits), then stop")
     ap.add_argument("--check", action="store_true", help="check the library models' colours against their described appearance, then stop")
     ap.add_argument("--recolour", action="store_true", help="re-refine (10 credits each) the library models whose colours fail the check, then stop")

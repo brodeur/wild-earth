@@ -513,7 +513,7 @@ async function draftFor(key, species) {
 function makeRow(key, i) {
   const d = DRAWN[key] || null, species = d?.species || (key.includes(':') ? null : key) || key;
   const entry = d?.species && d.species !== key ? null : entries[species] || null;   // a variant row (the buck) has its own brief, no entry
-  const row = { key, species, entry, cfg: d, i, x: i * ROW_DX, plan: PLAN[species] || (entry?.body_plan === 'bird' ? 'bird' : entry?.body_plan) || (d?.slot ? ({ bird: 'bird', reptile: 'reptile', snake: 'reptile' })[d.slot.model.kind] : null) || 'quadruped',
+  const row = { key, species, entry, cfg: d, i, x: i * ROW_DX, plan: PLAN[species] || (entry?.body_plan === 'bird' ? 'bird' : entry?.body_plan) || (d?.slot ? ({ bird: 'bird', reptile: 'reptile', snake: 'reptile', rodent: 'rodent' })[d.slot.model.kind] : null) || 'quadruped',
     procName: PROC[key] || null, group: new THREE.Group(), yaw: 0, draft: null, brief: null,
     drawn: { state: d?.file || d?.loader ? 'pending' : 'none', model: null, meshes: null, bytes: null, metrics: null, msg: '' },
     proc: { model: null, mesh: null, metrics: null }, flags: [] };
@@ -654,7 +654,9 @@ function loadDrawn(row) {
   D.state = 'loading'; refresh(row);
   const t0 = performance.now();
   const slot = cfg.slot;   // a tile's slot (?tile=): its own template and wings, as animals.js installFauna loads it
-  const loader = slot ? () => AM.loadFaunaModel(cfg.file, AM.faunaTemplate(null, slot), { skin: slot.model.skin !== false, hwi: slot.hand_wing_index, family: slot.family })
+  // (its kin's loader, by this page's own table, for the template the game would give it: a rodent's is its kin's)
+  const kinLoad = slot ? AM[DRAWN[slot.kin]?.loader] || null : null;
+  const loader = slot ? () => AM.loadFaunaModel(cfg.file, AM.faunaTemplate(kinLoad, slot), { skin: slot.model.skin !== false, hwi: slot.hand_wing_index, family: slot.family })
     : cfg.fauna ? () => AM.loadFaunaModel(cfg.file, AM.faunaTemplate(null, {})) : cfg.loader && typeof AM[cfg.loader] === 'function' ? AM[cfg.loader] : null;
   const job = cfg.skinned ? loadSkinned(row)
     : loader ? Promise.all([loader(), cfg.file ? headSize(cfg.file) : null]).then(([model, bytes]) => ({ model, bytes }))

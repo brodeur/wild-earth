@@ -1,64 +1,54 @@
 {
  "tile": "utm12n_557_4964",
- "started": "2026-11-28T01:59:57+00:00",
- "budget": 90,
+ "started": "2026-11-28T03:46:42+00:00",
+ "budget": 20,
  "reserve": 300,
  "species": [
   {
-   "code": "ambystoma_mavortium",
+   "code": "tamias_minimus",
    "why": "named",
-   "attempts": 2,
-   "credits": 50,
+   "attempts": 1,
+   "credits": 10,
    "jobs": [
     {
      "mode": "preview",
-     "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597"
-    },
-    {
-     "mode": "preview",
-     "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85"
+     "dir": "library/animals/jobs/tamias_minimus/01a2203d-37d3-7096-b805-c8e80fce12ea",
+     "reused": true
     },
     {
      "mode": "refine",
-     "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe2-f1c3-76f8-81ee-e2da8a2d992c"
+     "dir": "library/animals/jobs/tamias_minimus/01a22043-449c-7436-b87b-4e3a0e28d30b"
     }
    ],
    "ok": true,
-   "archetype": "sprawl",
-   "prompt": "A wild Barred tiger salamander (Ambystoma mavortium) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still on flat ground in a side-on neutral pose, the body straight and low, the belly just clear of the ground, all four legs splayed out to the sides with bent elbows and knees and all four feet flat on the ground well out from the body, the head straight forward in line with the body, mouth closed, the tail straight out behind in line with the body, resting on the ground. No base, no ground plane, no water, no rocks, no props. Game-ready.",
-   "texture_prompt": "Natural skin and scale colours and markings of a wild adult Barred tiger salamander (Ambystoma mavortium) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body light-grey with yellow bars; back grey, dark brown, black, grayish-black with yellow bars. Realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail in their true colours, eyes and claws in their true colours.",
+   "archetype": "rodent",
+   "prompt": "A wild Least chipmunk (Tamias minimus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the tail straight out behind, clear of the ground and of the hind legs. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+   "texture_prompt": "Natural coat colours and markings of a wild adult Least chipmunk (Tamias minimus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body gray with black, white stripes; back dark brown; flanks reddish-brown; belly and underparts grayish white, orangish-brown, grayish-white; head dark stripes; neck cream stripes; tail orange-brown, pale brown. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
    "gate": [
     {
-     "preview": "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597",
-     "ok": false,
-     "log": [
-      "INFO archetype sprawl voxel 0.0073 remeshed 51462 faces 51464 vertices",
-      "INFO foot pieces (y, x, n): [(-0.758, 0.67, 1277), (-0.034, 0.818, 1349), (0.327, 0.448, 140)]",
-      "ambystoma_mavortium: feet in 2 quadrants (['FL', 'HL']), not 4 (not standing on four splayed feet?)"
-     ]
-    },
-    {
-     "preview": "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85",
+     "preview": "library/animals/jobs/tamias_minimus/01a2203d-37d3-7096-b805-c8e80fce12ea",
      "ok": true,
-     "log": [
-      "INFO tier lod1 from 101592 to 460",
-      "INFO tier lod2 from 101592 to 148",
-      "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_ambystoma_mavortium_miqkmsb1/ambystoma_mavortium.glb 62416 bytes; lod0 1280 tris, lod1 460 tris, lod2 148 tris"
-     ]
+     "why": [],
+     "measured": {
+      "head_body_m": 0.173,
+      "tail_m": 0.076,
+      "tail_of_head_body": 0.439,
+      "length_m": 0.24
+     }
     }
    ],
-   "build_log": "INFO archetype sprawl voxel 0.0066 remeshed 50796 faces 50796 vertices\nINFO foot pieces (y, x, n): [(-0.516, 0.237, 1020), (-0.515, -0.236, 1036), (0.126, -0.23, 1431), (0.127, 0.23, 1423)]\nINFO feet pieces 4 fore/hind gap 0.641 at y -0.194\nINFO legs {'HR': (3911, [-0.14, 0.119, 0.167]), 'HL': (3898, [0.14, 0.121, 0.168]), 'FR': (3399, [-0.123, -0.485, 0.194]), 'FL': (3384, [0.123, -0.485, 0.195])}\nINFO tail 10135 vertices from y 0.151\nINFO neck y -0.630, head 12.9% of the mesh, shoulders y -0.485, hips y 0.120\nLANDMARKS length 0.255 m, scale 0.1273 volume 0.06103 units mass 0.126 kg; svl 0.147 tail 0.105 belly 0.0051 back 0.0411 neck [0.0, -0.057, 0.034] pivots {'HR': [-0.018, 0.038, 0.021], 'HL': [0.018, 0.039, 0.021], 'FR': [-0.016, -0.039, 0.025], 'FL': [0.016, -0.039, 0.025]}\nINFO palette shares [0.106, 0.23, 0.045, 0.042, 0.11, 0.137, 0.091, 0.14, 0.03, 0.068] pattern 0.0404 -> tiers [('lod0', 1280), ('lod1', 460), ('lod2', 128)]\nINFO tier lod0 from 101592 to 1280\nINFO tier lod1 from 101592 to 460\nINFO tier lod2 from 101592 to 148\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/ambystoma_mavortium.glb 121624 bytes; lod0 1280 tris, lod1 460 tris, lod2 148 tris",
+   "build_log": "INFO foot pieces (y, x, n): [(-0.504, 0.088, 726), (-0.503, -0.085, 737), (0.08, 0.23, 8), (0.204, 0.173, 673), (0.205, -0.17, 655)]\nINFO feet fore y -0.503 hind y 0.202 spacing 0.705; trunk half-width 0.184 depth 0.478\nINFO belly 0.161 depth 0.528 back slope 1.8 deg; leg line z 0.256, legs outside x 0.083\nINFO neck y -0.702, lumbar y 0.061, tail from y 0.440, 6286 vertices, 0.636 long\nINFO head 7.8% of the mesh, legs 20.6%, shoulders y -0.415, hips y 0.211\nLANDMARKS length 0.24 m, scale 0.1198 volume 0.18720 units mass 0.1353 kg at 420.0 kg/m3; head-body 0.173 tail 0.076 belly 0.0193 top 0.0932 neck [0.0, -0.072, 0.062] chest [0.0, 0.02, 0.054] pivots {'FL': [0.016, -0.038, 0.031], 'FR': [-0.016, -0.037, 0.031], 'HL': [0.019, 0.038, 0.031], 'HR': [-0.019, 0.037, 0.031]}\nINFO palette shares [0.185, 0.05, 0.053, 0.051, 0.142, 0.083, 0.047, 0.101, 0.137, 0.152] pattern 0.0316 -> tiers [('lod0', 1305), ('lod1', 469), ('lod2', 130)]\nINFO tier lod0 from 103564 to 1304\nINFO tier lod1 from 103564 to 468\nINFO tier lod2 from 103564 to 130\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/tamias_minimus.glb 115424 bytes; lod0 1304 tris, lod1 468 tris, lod2 130 tris\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/tamias_minimus.glb 115424 bytes; lod0 1304 tris, lod1 468 tris, lod2 130 tris",
    "colour_check": {
     "ok": true,
-    "score": 0.589,
+    "score": 0.913,
     "fails": []
    },
    "acceptance": "accepted"
   }
  ],
  "stand_ins": [],
- "spent": 50,
- "balance_after": 3710,
+ "spent": 10,
+ "balance_after": 3005,
  "modelled": 1,
  "earlier": [
   {
@@ -2538,6 +2528,476 @@
    "stand_ins": [],
    "spent": 30,
    "balance_after": 3720,
+   "modelled": 1
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T01:59:57+00:00",
+   "budget": 90,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "ambystoma_mavortium",
+     "why": "named",
+     "attempts": 2,
+     "credits": 50,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe2-f1c3-76f8-81ee-e2da8a2d992c"
+      }
+     ],
+     "ok": true,
+     "archetype": "sprawl",
+     "prompt": "A wild Barred tiger salamander (Ambystoma mavortium) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still on flat ground in a side-on neutral pose, the body straight and low, the belly just clear of the ground, all four legs splayed out to the sides with bent elbows and knees and all four feet flat on the ground well out from the body, the head straight forward in line with the body, mouth closed, the tail straight out behind in line with the body, resting on the ground. No base, no ground plane, no water, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural skin and scale colours and markings of a wild adult Barred tiger salamander (Ambystoma mavortium) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body light-grey with yellow bars; back grey, dark brown, black, grayish-black with yellow bars. Realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail in their true colours, eyes and claws in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597",
+       "ok": false,
+       "log": [
+        "INFO archetype sprawl voxel 0.0073 remeshed 51462 faces 51464 vertices",
+        "INFO foot pieces (y, x, n): [(-0.758, 0.67, 1277), (-0.034, 0.818, 1349), (0.327, 0.448, 140)]",
+        "ambystoma_mavortium: feet in 2 quadrants (['FL', 'HL']), not 4 (not standing on four splayed feet?)"
+       ]
+      },
+      {
+       "preview": "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 101592 to 460",
+        "INFO tier lod2 from 101592 to 148",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_ambystoma_mavortium_miqkmsb1/ambystoma_mavortium.glb 62416 bytes; lod0 1280 tris, lod1 460 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO archetype sprawl voxel 0.0066 remeshed 50796 faces 50796 vertices\nINFO foot pieces (y, x, n): [(-0.516, 0.237, 1020), (-0.515, -0.236, 1036), (0.126, -0.23, 1431), (0.127, 0.23, 1423)]\nINFO feet pieces 4 fore/hind gap 0.641 at y -0.194\nINFO legs {'HR': (3911, [-0.14, 0.119, 0.167]), 'HL': (3898, [0.14, 0.121, 0.168]), 'FR': (3399, [-0.123, -0.485, 0.194]), 'FL': (3384, [0.123, -0.485, 0.195])}\nINFO tail 10135 vertices from y 0.151\nINFO neck y -0.630, head 12.9% of the mesh, shoulders y -0.485, hips y 0.120\nLANDMARKS length 0.255 m, scale 0.1273 volume 0.06103 units mass 0.126 kg; svl 0.147 tail 0.105 belly 0.0051 back 0.0411 neck [0.0, -0.057, 0.034] pivots {'HR': [-0.018, 0.038, 0.021], 'HL': [0.018, 0.039, 0.021], 'FR': [-0.016, -0.039, 0.025], 'FL': [0.016, -0.039, 0.025]}\nINFO palette shares [0.106, 0.23, 0.045, 0.042, 0.11, 0.137, 0.091, 0.14, 0.03, 0.068] pattern 0.0404 -> tiers [('lod0', 1280), ('lod1', 460), ('lod2', 128)]\nINFO tier lod0 from 101592 to 1280\nINFO tier lod1 from 101592 to 460\nINFO tier lod2 from 101592 to 148\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/ambystoma_mavortium.glb 121624 bytes; lod0 1280 tris, lod1 460 tris, lod2 148 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.589,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 50,
+   "balance_after": 3710,
+   "modelled": 1
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T03:18:13+00:00",
+   "budget": 100,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "urocitellus_armatus",
+     "why": "named",
+     "attempts": 3,
+     "credits": 60,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a22029-1cd7-749c-81d8-cf97fdfc81e3"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a2202a-39b7-72a1-961c-c74e9c9cbd60"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a2202b-5c1a-732a-a988-4de8db906f89"
+      }
+     ],
+     "ok": false,
+     "archetype": "rodent",
+     "prompt": "A wild Uinta ground squirrel (Urocitellus armatus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still on all four feet on flat ground in a side-on neutral pose: the back level, the belly clear of the ground, all four legs under the body with clear gaps between them and all four feet flat on the ground, the head forward and level, mouth closed, the short tail behind, clear of the hind legs; not sitting up, not crouching, not running; nothing but the four feet touches the ground. Tail short, about 6 cm. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/urocitellus_armatus/01a22029-1cd7-749c-81d8-cf97fdfc81e3",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: feet in 2 quadrants (['FR', 'HL']), not 4 (not standing on four feet?)"
+       ],
+       "measured": {}
+      },
+      {
+       "preview": "library/animals/jobs/urocitellus_armatus/01a2202a-39b7-72a1-961c-c74e9c9cbd60",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: the back slopes 37 degrees from the hips to the shoulders (limit 25): sitting up or rearing, not standing level"
+       ],
+       "measured": {}
+      },
+      {
+       "preview": "library/animals/jobs/urocitellus_armatus/01a2202b-5c1a-732a-a988-4de8db906f89",
+       "ok": false,
+       "why": [
+        "tail too long: 0.54 of the head and body, described 0.07 m of 0.29 m (0.22)"
+       ],
+       "measured": {
+        "head_body_m": 0.219,
+        "tail_m": 0.119,
+        "tail_of_head_body": 0.543,
+        "length_m": 0.327
+       }
+      }
+     ],
+     "photo": {
+      "skipped": "the rodent build needs a mesh standing level on four feet; a photograph's pose is the animal's own"
+     }
+    }
+   ],
+   "stand_ins": [],
+   "spent": 60,
+   "balance_after": 3110,
+   "modelled": 0
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T03:23:12+00:00",
+   "budget": 60,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "urocitellus_armatus",
+     "why": "named",
+     "attempts": 3,
+     "credits": 15,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a2202d-aa2b-7617-a6ac-48bc9be9d5b9"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a2202e-20da-7151-97ef-7a34d6f74b2d"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a2202e-d47f-7540-baaa-dde1b5f2ddf0"
+      }
+     ],
+     "ok": false,
+     "archetype": "rodent",
+     "prompt": "A wild Uinta ground squirrel (Urocitellus armatus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the short tail behind, clear of the hind legs. Tail short, about 6 cm. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/urocitellus_armatus/01a2202d-aa2b-7617-a6ac-48bc9be9d5b9",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: the back slopes 26 degrees from the hips to the shoulders (limit 25): sitting up or rearing, not standing level"
+       ],
+       "measured": {}
+      },
+      {
+       "preview": "library/animals/jobs/urocitellus_armatus/01a2202e-20da-7151-97ef-7a34d6f74b2d",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: the back slopes 41 degrees from the hips to the shoulders (limit 25): sitting up or rearing, not standing level"
+       ],
+       "measured": {}
+      },
+      {
+       "preview": "library/animals/jobs/urocitellus_armatus/01a2202e-d47f-7540-baaa-dde1b5f2ddf0",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: the back slopes 27 degrees from the hips to the shoulders (limit 25): sitting up or rearing, not standing level"
+       ],
+       "measured": {}
+      }
+     ],
+     "photo": {
+      "skipped": "the rodent build needs a mesh standing level on four feet; a photograph's pose is the animal's own"
+     }
+    }
+   ],
+   "stand_ins": [],
+   "spent": 15,
+   "balance_after": 3095,
+   "modelled": 0
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T03:31:29+00:00",
+   "budget": 20,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "urocitellus_armatus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 10,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a2202e-d47f-7540-baaa-dde1b5f2ddf0",
+       "reused": true
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/urocitellus_armatus/01a22035-526b-72a9-854e-2d905288a925"
+      }
+     ],
+     "ok": true,
+     "archetype": "rodent",
+     "prompt": "A wild Uinta ground squirrel (Urocitellus armatus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the short tail behind, clear of the hind legs. Tail short, about 6 cm. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/urocitellus_armatus/01a2202e-d47f-7540-baaa-dde1b5f2ddf0",
+       "ok": true,
+       "why": [],
+       "measured": {
+        "head_body_m": 0.297,
+        "tail_m": 0.127,
+        "tail_of_head_body": 0.428,
+        "length_m": 0.424
+       }
+      }
+     ],
+     "build_log": "INFO foot pieces (y, x, n): [(-0.569, 0.162, 724), (-0.569, -0.162, 728), (0.108, -0.167, 734), (0.108, 0.167, 746)]\nINFO feet fore y -0.569 hind y 0.108 spacing 0.677; trunk half-width 0.172 depth 0.421\nINFO belly 0.150 depth 0.453 back slope -3.3 deg; leg line z 0.231, legs outside x 0.078\nINFO neck y -0.741, lumbar y -0.027, tail from y 0.400, 7680 vertices, 0.601 long\nINFO head 5.9% of the mesh, legs 26.1%, shoulders y -0.498, hips y 0.102\nLANDMARKS length 0.424 m, scale 0.2121 volume 0.15082 units mass 0.6047 kg at 420.0 kg/m3; head-body 0.297 tail 0.127 belly 0.0317 top 0.1369 neck [0.0, -0.115, 0.103] chest [0.0, 0.036, 0.082] pivots {'FL': [0.031, -0.064, 0.049], 'FR': [-0.031, -0.064, 0.049], 'HL': [0.031, 0.064, 0.049], 'HR': [-0.032, 0.063, 0.049]}\nINFO palette shares [0.061, 0.118, 0.071, 0.075, 0.138, 0.129, 0.112, 0.079, 0.136, 0.082] pattern 0.0406 -> tiers [('lod0', 1825), ('lod1', 657), ('lod2', 182)]\nINFO tier lod0 from 103192 to 1824\nINFO tier lod1 from 103192 to 656\nINFO tier lod2 from 103192 to 182\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/urocitellus_armatus.glb 154268 bytes; lod0 1824 tris, lod1 656 tris, lod2 182 tris\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/urocitellus_armatus.glb 154268 bytes; lod0 1824 tris, lod1 656 tris, lod2 182 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 10,
+   "balance_after": 3085,
+   "modelled": 1
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "kind": "recolour",
+   "started": "2026-11-28T03:32:59+00:00",
+   "budget": 10,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "urocitellus_armatus",
+     "check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "texture_prompt": "Natural coat colours of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. The coat plain and even, finely grizzled, the same all along the back and the flanks. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+     "recolour": {
+      "at": "2026-11-28T03:33:00+00:00",
+      "before": {
+       "ok": true,
+       "score": 1.0,
+       "fails": []
+      },
+      "texture_prompt": "Natural coat colours of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. The coat plain and even, finely grizzled, the same all along the back and the flanks. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+      "credits": 10,
+      "job": "library/animals/jobs/urocitellus_armatus/01a22036-a208-705c-8f6e-3cff3df71aa1",
+      "after": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "off": {}
+      },
+      "kept": "new"
+     }
+    }
+   ],
+   "spent": 10,
+   "balance_after": 3075
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T03:36:47+00:00",
+   "budget": 45,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "marmota_flaviventris",
+     "why": "named",
+     "attempts": 1,
+     "credits": 15,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/marmota_flaviventris/01a2203a-1c4a-703a-baa6-acf5dfc86e74"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/marmota_flaviventris/01a2203b-ba31-721f-90ac-5fefb843d371"
+      }
+     ],
+     "ok": true,
+     "archetype": "rodent",
+     "prompt": "A wild Yellow-bellied marmot (Marmota flaviventris) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the short tail behind, clear of the hind legs. Tail short, about 17 cm. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult Yellow-bellied marmot (Marmota flaviventris) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, yellow-brown, tawny with dark bands; back reddish-brown, black, light-grey tan; belly and underparts bright yellow, orange with yellow, white patches; head white with white patches; neck bright yellow, yellow with buffy yellowish patches with white spots; legs yellowish, dark brown, buffy; tail buffy, reddish, black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/marmota_flaviventris/01a2203a-1c4a-703a-baa6-acf5dfc86e74",
+       "ok": true,
+       "why": [],
+       "measured": {
+        "head_body_m": 0.473,
+        "tail_m": 0.231,
+        "tail_of_head_body": 0.488,
+        "length_m": 0.666
+       }
+      }
+     ],
+     "build_log": "INFO foot pieces (y, x, n): [(-0.568, -0.149, 779), (-0.566, 0.149, 770), (0.393, -0.139, 376), (0.394, 0.139, 382)]\nINFO feet fore y -0.567 hind y 0.393 spacing 0.961; trunk half-width 0.235 depth 0.541\nINFO belly 0.136 depth 0.561 back slope 2.8 deg; leg line z 0.237, legs outside x 0.106\nINFO neck y -0.740, lumbar y 0.201, tail from y 0.420, 3095 vertices, 0.695 long\nINFO head 6.3% of the mesh, legs 21.7%, shoulders y -0.532, hips y 0.259\nLANDMARKS length 0.666 m, scale 0.3332 volume 0.21570 units mass 3.35 kg at 420.0 kg/m3; head-body 0.473 tail 0.231 belly 0.0453 top 0.235 neck [0.0, -0.201, 0.134] chest [0.0, 0.113, 0.136] pivots {'FL': [0.058, -0.132, 0.079], 'FR': [-0.058, -0.132, 0.079], 'HL': [0.063, 0.132, 0.079], 'HR': [-0.063, 0.132, 0.079]}\nINFO palette shares [0.046, 0.117, 0.066, 0.169, 0.077, 0.115, 0.152, 0.129, 0.053, 0.077] pattern 0.0264 -> tiers [('lod0', 2420), ('lod1', 871), ('lod2', 242)]\nINFO tier lod0 from 102744 to 2420\nINFO tier lod1 from 102744 to 870\nINFO tier lod2 from 102744 to 240\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/marmota_flaviventris.glb 202948 bytes; lod0 2420 tris, lod1 870 tris, lod2 240 tris\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/marmota_flaviventris.glb 202948 bytes; lod0 2420 tris, lod1 870 tris, lod2 240 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 15,
+   "balance_after": 3050,
+   "modelled": 1
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T03:39:13+00:00",
+   "budget": 45,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "tamias_minimus",
+     "why": "named",
+     "attempts": 3,
+     "credits": 15,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/tamias_minimus/01a2203c-54e1-70f1-a28c-51c7a163ece4"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/tamias_minimus/01a2203c-c87d-72ce-a944-6cb70d5f0db3"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/tamias_minimus/01a2203d-37d3-7096-b805-c8e80fce12ea"
+      }
+     ],
+     "ok": false,
+     "archetype": "rodent",
+     "prompt": "A wild Least chipmunk (Tamias minimus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the tail straight out behind, clear of the ground and of the hind legs. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult Least chipmunk (Tamias minimus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body gray with black, white stripes; back dark brown; flanks reddish-brown; belly and underparts grayish white, orangish-brown, grayish-white; head dark stripes; neck cream stripes; tail orange-brown, pale brown. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/tamias_minimus/01a2203c-54e1-70f1-a28c-51c7a163ece4",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: feet in 2 quadrants (['FR', 'HL']), not 4 (not standing on four feet?)"
+       ],
+       "measured": {}
+      },
+      {
+       "preview": "library/animals/jobs/tamias_minimus/01a2203c-c87d-72ce-a944-6cb70d5f0db3",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: no feet on the floor away from the midline"
+       ],
+       "measured": {}
+      },
+      {
+       "preview": "library/animals/jobs/tamias_minimus/01a2203d-37d3-7096-b805-c8e80fce12ea",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: no feet on the floor away from the midline"
+       ],
+       "measured": {}
+      }
+     ],
+     "photo": {
+      "skipped": "the rodent build needs a mesh standing level on four feet; a photograph's pose is the animal's own"
+     }
+    }
+   ],
+   "stand_ins": [],
+   "spent": 15,
+   "balance_after": 3035,
+   "modelled": 0
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T03:40:46+00:00",
+   "budget": 45,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "sylvilagus_nuttallii",
+     "why": "named",
+     "attempts": 2,
+     "credits": 20,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/sylvilagus_nuttallii/01a2203d-c08a-76b9-b30b-77a7597e32aa"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/sylvilagus_nuttallii/01a2203e-795f-740d-9a88-ce6837c67836"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/sylvilagus_nuttallii/01a2203f-3b6a-707e-ba1c-9b98d770d0bc"
+      }
+     ],
+     "ok": true,
+     "archetype": "rodent",
+     "prompt": "A wild Mountain cottontail (Sylvilagus nuttallii) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions, posed as in a field guide plate: on all fours in profile, the body low and horizontal, the back one level line from the shoulders to the rump, the head held low and forward in line with the back, the nose pointing forward, the ears upright, mouth closed, all four legs under the body with clear gaps between them, all four feet flat on the ground, the belly just clear of the ground, the short tail behind, clear of the hind legs. Tail short, about 5 cm. No base, no ground plane, no burrow, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult Mountain cottontail (Sylvilagus nuttallii) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body pale brown, white, grayish brown, black with cinnamon rings; back pale brown; belly and underparts white; head black tip, orange; neck orange; legs rusty, reddish brown; tail black tip, white-grey. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/sylvilagus_nuttallii/01a2203d-c08a-76b9-b30b-77a7597e32aa",
+       "ok": false,
+       "why": [
+        "the build refuses the mesh: the legs are 44.1% of the mesh (0.5-30%): not four legs under a body"
+       ],
+       "measured": {}
+      },
+      {
+       "preview": "library/animals/jobs/sylvilagus_nuttallii/01a2203e-795f-740d-9a88-ce6837c67836",
+       "ok": true,
+       "why": [],
+       "measured": {
+        "head_body_m": 0.238,
+        "tail_m": 0.035,
+        "tail_of_head_body": 0.147,
+        "length_m": 0.256
+       }
+      }
+     ],
+     "build_log": "INFO foot pieces (y, x, n): [(-0.543, -0.224, 391), (-0.542, 0.224, 394), (0.079, 0.235, 645), (0.082, -0.236, 637)]\nINFO feet fore y -0.542 hind y 0.080 spacing 0.623; trunk half-width 0.414 depth 0.904\nINFO belly 0.380 depth 0.724 back slope 1.0 deg; leg line z 0.510, legs outside x 0.186\nINFO neck y -0.725, lumbar y -0.044, tail from y 0.860, 1815 vertices, 0.276 long\nINFO head 3.7% of the mesh, legs 23.7%, shoulders y -0.446, hips y 0.391\nLANDMARKS length 0.256 m, scale 0.1281 volume 0.85572 units mass 0.7551 kg at 420.0 kg/m3; head-body 0.238 tail 0.035 belly 0.0487 top 0.2068 neck [0.0, -0.089, 0.12] chest [0.0, -0.002, 0.098] pivots {'FL': [0.034, -0.054, 0.065], 'FR': [-0.034, -0.054, 0.065], 'HL': [0.045, 0.053, 0.065], 'HR': [-0.045, 0.054, 0.065]}\nINFO palette shares [0.072, 0.099, 0.101, 0.158, 0.048, 0.105, 0.077, 0.168, 0.058, 0.113] pattern 0.0483 -> tiers [('lod0', 1902), ('lod1', 684), ('lod2', 190)]\nINFO tier lod0 from 135420 to 1902\nINFO tier lod1 from 135420 to 684\nINFO tier lod2 from 135420 to 190\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/sylvilagus_nuttallii.glb 165232 bytes; lod0 1902 tris, lod1 684 tris, lod2 190 tris\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/sylvilagus_nuttallii.glb 165232 bytes; lod0 1902 tris, lod1 684 tris, lod2 190 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 20,
+   "balance_after": 3015,
    "modelled": 1
   }
  ]

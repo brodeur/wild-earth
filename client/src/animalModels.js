@@ -816,10 +816,15 @@ const BIRD_TEMPLATE = { soar: 'hawk', perch: 'stjay', ground: 'turkey', wade: 'h
 // A reptile (model.kind 'reptile', tools/build_reptile.py: the reptile part rig, no skin) on the reptile template of its
 // build: a tortoise's shell on 'tortoise', a sprawler (the crocodilians, the lizards) on 'sprawler'.
 // A snake (model.kind 'snake', tools/build_snake.py) on the snake template.
+// A rodent (model.kind 'rodent', tools/build_rodent.py: the rodent part rig, no skin) on its kin's rodent template.
 export function faunaTemplate(kinLoad, { role, archetype, mass_kg, model } = {}) {
   const t = kinLoad?.rig;
   if (model?.kind === 'snake') return 'snake';
   if (model?.kind === 'reptile') return model.archetype === 'tortoise' ? 'tortoise' : 'sprawler';
+  // A rodent or a rabbit (model.kind 'rodent', tools/build_rodent.py: the rodent part rig, no skin; 2026-11-27) on its
+  // kin's own rodent template (a chest that sits up: the ground squirrel's sentinel, the vole's and deer mouse's sit to
+  // eat, the rabbit's haunches), whose constants the kin's machine is tuned to; else the ground squirrel's.
+  if (model?.kind === 'rodent') return RIG[t]?.k?.sit > 0 && RIG[t].k.handLag === undefined ? t : 'groundSquirrel';
   if (model?.kind === 'bird') {
     const a = BIRD_TEMPLATE[model.archetype] ? model.archetype : 'perch', k = RIG[t]?.k;
     if (k && k.handLag !== undefined && !k.ground && (k.collapse === 0) === (a === 'soar')) return t;

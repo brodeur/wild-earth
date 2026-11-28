@@ -438,6 +438,59 @@ class WingBar(unittest.TestCase):
         self.assertNotIn("bars", {p for _, _, p in f})
         self.assertIn(("wings", "black", "bars"), facts("Adults are brown with black bars on the back and wings."))
 
+class Rodents(unittest.TestCase):   # the rodent build, 2026-11-27 (tools/build_rodent.py; the Lamar Valley models)
+    def test_a_rodent_or_a_rabbit_on_its_own_machine_takes_the_rodent_build(self):
+        gs = {"code": "urocitellus_armatus", "archetype": "ground colony", "scale": 1.0}
+        self.assertEqual(fm.rodent_build(gs), "rodent")
+        self.assertEqual(fm.rodent_build({"code": "tamias_minimus", "archetype": "small rodent", "scale": 1.5}), "rodent")
+        self.assertEqual(fm.rodent_build({"code": "sylvilagus_nuttallii", "archetype": "hopper", "scale": 1.03}), "rodent")
+        self.assertEqual(fm._kind_arch("zz_no_record", gs), ("rodent", None))   # (no registry entry: by its slot)
+        self.assertIsNone(fm.rodent_build({"code": "bison_bison", "archetype": "grazer"}))   # a four-legged body plan
+        self.assertIsNone(fm.reptile_build(gs))
+
+    def test_a_stand_ins_machine_or_a_kin_far_smaller_leaves_it_a_stand_in(self):
+        ok, why = fm.rodent_route({"code": "castor_canadensis", "archetype": "large rodent", "scale": 3.3})
+        self.assertFalse(ok); self.assertIn("large rodent", why)
+        ok, why = fm.rodent_route({"code": "ondatra_zibethicus", "archetype": "small rodent", "scale": 3.76})
+        self.assertFalse(ok); self.assertIn("3.8 times its kin", why)
+        said = []
+        fauna = {"slots": [{"code": "castor_canadensis", "archetype": "large rodent", "scale": 3.3, "mass_kg": 21.8},
+                           {"code": "marmota_flaviventris", "archetype": "ground colony", "scale": 1.77, "mass_kg": 3.35}]}
+        got = fm.named_slots(fauna, ["castor_canadensis", "marmota_flaviventris"], log=said.append)
+        self.assertEqual([(s["code"], s["build_archetype"]) for s in got], [("marmota_flaviventris", "rodent")])
+        self.assertTrue(said and "castor_canadensis" in said[0] and "large rodent" in said[0])
+
+    def test_the_prompt_asks_for_the_pose_the_build_needs(self):
+        mesh, tex = fm._prompts({"code": "marmota_flaviventris", "archetype": "ground colony", "common": "yellow-bellied marmot"}, "Park County")
+        for words in ("on all fours in profile", "the back one level line", "the belly just clear of the ground", "the tail straight out behind"):
+            self.assertIn(words, mesh)
+        self.assertNotIn("sitting", mesh)   # (a pose named, even to rule it out, is a pose given: the Uinta ground squirrel's previews)
+        self.assertNotIn("ears upright", mesh)
+        self.assertIn("coat colours", tex)
+        rabbit, _ = fm._prompts({"code": "sylvilagus_nuttallii", "archetype": "hopper", "common": "mountain cottontail"}, "Park County")
+        self.assertIn("the ears upright", rabbit)
+        self.assertLessEqual(len(mesh), 800)
+
+    def test_the_traced_tail_against_the_described_one(self):
+        short = {"tail": {"words": ["short"], "length_m": [0.065, 0.065]}, "head_body_m": [0.23, 0.23]}   # 0.28 of head and body
+        self.assertEqual(fm.rodent_shape(0.30, short), [])
+        self.assertEqual(fm.rodent_shape(0.0, short), [])               # a tail the build could not trace is not judged
+        self.assertIn("tail too long", fm.rodent_shape(0.60, short)[0])
+        twice = {"tail": {"words": ["short"], "length_m": [0.065, 0.065]}, "head_body_m": [0.28, 0.303], "total_m": [0.28, 0.30]}
+        self.assertEqual(fm.rodent_shape(0.43, twice), [])              # the total read as the head and body: 0.29, not 0.22
+        self.assertIn("0.23 m (0.29)", fm.rodent_shape(0.60, twice)[0])
+        words = {"tail": {"words": ["short"], "length_m": None}}
+        self.assertEqual(fm.rodent_shape(0.2, words), [])
+        self.assertIn("described short", fm.rodent_shape(0.4, words)[0])
+        self.assertEqual(fm.rodent_shape(0.9, {"tail": {"words": ["long", "bushy"], "length_m": None}}), [])
+
+    def test_a_rodent_is_recorded_and_built_as_one(self):
+        self.assertEqual(fm._part_arch("rodent", None), "rodent")
+        self.assertEqual(fm._part_arch("reptile", "sprawl"), "sprawl")
+        self.assertIsNone(fm._part_arch("bird", "perch"))
+        self.assertEqual(fm.BUILD_TOOL["rodent"], "build_rodent.py")
+        self.assertTrue((fm.ROOT / "tools" / "build_rodent.py").exists())
+
 
 class Amphibians(unittest.TestCase):   # the barred tiger salamander, 2026-11-27
     def test_larvae_are_the_young_and_a_described_mass_is_read(self):

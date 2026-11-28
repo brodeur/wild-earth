@@ -1,0 +1,147 @@
+{
+ "format": 2,
+ "code": "marmota_flaviventris",
+ "scientific": "Marmota flaviventris",
+ "common": "yellow-bellied marmot",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "brown",
+    "yellow-brown",
+    "tawny"
+   ],
+   "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "dark"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "reddish-brown",
+    "black",
+    "light-grey tan"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "bright yellow",
+    "orange"
+   ],
+   "markings": [
+    {
+     "pattern": "patches",
+     "colours": [
+      "yellow",
+      "white"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [
+    "white"
+   ],
+   "markings": [
+    {
+     "pattern": "patches",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "bright yellow",
+    "yellow"
+   ],
+   "markings": [
+    {
+     "pattern": "patches",
+     "colours": [
+      "buffy yellowish"
+     ]
+    },
+    {
+     "pattern": "spots",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  },
+  "legs": {
+   "colours": [
+    "yellowish",
+    "dark brown",
+    "buffy"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "buffy",
+    "reddish",
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 26,
+ "dropped": {
+  "other taxa": 1,
+  "morph": 1,
+  "age change": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Yellow-bellied_marmot",
+   "title": "Yellow-bellied marmot",
+   "revision": 1381192888,
+   "facts": 18
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Marmota_flaviventris/",
+   "title": "ADW: Marmota flaviventris",
+   "facts": 8
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body brown, yellow-brown, tawny with dark bands; back reddish-brown, black, light-grey tan; belly and underparts bright yellow, orange with yellow, white patches; head white with white patches; neck bright yellow, yellow with buffy yellowish patches with white spots; legs yellowish, dark brown, buffy; tail buffy, reddish, black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "bushy",
+    "short"
+   ],
+   "length_m": [
+    0.13,
+    0.215
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": [
+   0.47,
+   0.7
+  ],
+  "mass_kg": [
+   2.95,
+   5.0
+  ]
+ }
+}

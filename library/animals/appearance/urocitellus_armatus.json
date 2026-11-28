@@ -1,0 +1,94 @@
+{
+ "format": 2,
+ "code": "urocitellus_armatus",
+ "scientific": "Urocitellus armatus",
+ "common": "uinta ground squirrel",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "brown",
+    "grayish-brown",
+    "buff"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "cinnamon"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "grey",
+    "light brown",
+    "light yellowish-brown"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "grey"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 10,
+ "dropped": {
+  "other taxa": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Uinta_ground_squirrel",
+   "title": "Uinta ground squirrel",
+   "revision": 1367213928,
+   "facts": 4
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Urocitellus_armatus/",
+   "title": "ADW: Urocitellus armatus",
+   "facts": 6
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "short"
+   ],
+   "length_m": [
+    0.065,
+    0.065
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": [
+   0.28,
+   0.303
+  ],
+  "total_m": [
+   0.28,
+   0.3
+  ],
+  "mass_kg": [
+   0.2055,
+   0.2055
+  ]
+ }
+}

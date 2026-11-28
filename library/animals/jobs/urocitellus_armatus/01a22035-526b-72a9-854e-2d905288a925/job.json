@@ -1,0 +1,72 @@
+{
+  "species": "urocitellus_armatus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22035-526b-72a9-854e-2d905288a925",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a2202e-d47f-7540-baaa-dde1b5f2ddf0",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural coat colours and markings of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural coat colours and markings of a wild adult Uinta ground squirrel (Urocitellus armatus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, grayish-brown, buff; belly and underparts cinnamon; head grey, light brown, light yellowish-brown; neck grey; tail black. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and paws in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/urocitellus_armatus/01a2202e-d47f-7540-baaa-dde1b5f2ddf0",
+  "estimated_credits": 10,
+  "balance_before": 3095,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:31:34+00:00",
+    "created_at": "2026-11-28T03:31:37+00:00",
+    "started_at": "2026-11-28T03:31:37+00:00",
+    "finished_at": "2026-11-28T03:31:53+00:00",
+    "downloaded": "2026-11-28T03:32:03+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22035-526b-72a9-854e-2d905288a925",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795836697091,
+    "started_at": 1795836697108,
+    "finished_at": 1795836713459,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 3894612,
+      "sha256": "7ec1e3a1b663990eed23790fab1c182f58326ce5dce77da7d96692f4b5347db8",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22035-526b-72a9-854e-2d905288a925/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 5615424,
+      "sha256": "bb9096b306d7e646a14cbe749cb9650a6fde158c0f7cbbc4392270a352e2396b",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22035-526b-72a9-854e-2d905288a925/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 106468,
+      "sha256": "241ffefda5dbdaec5a6068d2bed313bb8f3cef0eccef7ce17751bf2eb2fc573b",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22035-526b-72a9-854e-2d905288a925/output/preview.png"
+    }
+  ],
+  "balance_after": 3085
+}
