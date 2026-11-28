@@ -1,0 +1,2803 @@
+{
+ "tile": "utm50n_293_497",
+ "at": "2026-11-28T03:17:49Z",
+ "levels": {
+  "0": "none: a stand-in species is drawn in its place (plants) or nothing is (animals)",
+  "1": "stand-in look: another species' model with its own size and colour",
+  "2": "its own model: own crown, branching and foliage (plants) or own mesh (animals), not animated",
+  "3": "rigged and animated (animals); grown: three or more age classes and four seasons' colours (plants)",
+  "4": "full: behaviour, sound and seasonal states (animals); the ecology, habitat and relations (plants)"
+ },
+ "summary": {
+  "by_level": {
+   "0": {
+    "plants": 28,
+    "animals": 37
+   },
+   "1": {
+    "plants": 0,
+    "animals": 0
+   },
+   "2": {
+    "plants": 4,
+    "animals": 2
+   },
+   "3": {
+    "plants": 0,
+    "animals": 11
+   },
+   "4": {
+    "plants": 0,
+    "animals": 0
+   }
+  },
+  "plants": 32,
+  "animals_present": 50,
+  "animals_queued": 50,
+  "meshy_credits_queued": 1390,
+  "cards_queued": 28,
+  "stand_ins": {
+   "oncosperma_horridum": null,
+   "gaertnera_junghuhniana": null,
+   "dipterocarpus_nudus": null,
+   "cystodium_sorbifolium": null,
+   "diplazium_pallidum": null,
+   "microsorum_membranifolium": null,
+   "myrmeconauclea_strigosa": null,
+   "osmoxylon_borneense": null,
+   "ptyssiglottis_psychotriifolia": null,
+   "neckia_serrata": null,
+   "begonia_cyanescens": null,
+   "erycibe_stenophylla": null,
+   "oxyspora_beccarii": null,
+   "pinanga_tenella": null,
+   "callicarpa_involucrata": null,
+   "curculigo_racemosa": null,
+   "antidesma_neurocarpum": null,
+   "globba_atrosanguinea": null,
+   "plagiostachys_strobilifera": null,
+   "diplazium_cordifolium": null,
+   "urophyllum_arboreum": null,
+   "alocasia_scabriuscula": null,
+   "areca_minuta": null,
+   "drynaria_sparsisora": null,
+   "globba_tricolor": null,
+   "rinorea_belalongii": null,
+   "selliguea_lateritia": null,
+   "temburongia_simplex": null
+  },
+  "density": {
+   "tree": {
+    "target": 21,
+    "have": 4
+   },
+   "shrub": {
+    "target": 23,
+    "have": 0
+   },
+   "ground": {
+    "target": 26,
+    "have": 0
+   },
+   "animal": {
+    "target": 22,
+    "have": 50,
+    "with_model": 13
+   }
+  },
+  "hands": {
+   "count": 76,
+   "by_what": {
+    "a trait card": 28,
+    "a mesh": 48
+   }
+  }
+ },
+ "plants": [
+  {
+   "id": "dryobalanops_lanceolata",
+   "kind": "tree",
+   "fidelity": 2,
+   "common": "kapur paji",
+   "drawn_as": "dryobalanops_lanceolata",
+   "share": 0.2846,
+   "why_needed": [
+    "regional: a library species of borneo"
+   ]
+  },
+  {
+   "id": "macaranga_gigantea",
+   "kind": "tree",
+   "fidelity": 2,
+   "common": "giant mahang",
+   "drawn_as": "macaranga_gigantea",
+   "share": 0.2793,
+   "why_needed": [
+    "regional: a library species of borneo"
+   ]
+  },
+  {
+   "id": "shorea_leprosula",
+   "kind": "tree",
+   "fidelity": 2,
+   "common": "light red meranti",
+   "drawn_as": "shorea_leprosula",
+   "share": 0.2426,
+   "why_needed": [
+    "regional: a library species of borneo"
+   ]
+  },
+  {
+   "id": "parashorea_malaanonan",
+   "kind": "tree",
+   "fidelity": 2,
+   "common": "white seraya",
+   "drawn_as": "parashorea_malaanonan",
+   "share": 0.1935,
+   "why_needed": [
+    "regional: a library species of borneo"
+   ]
+  },
+  {
+   "id": "alocasia_scabriuscula",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 11 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "antidesma_neurocarpum",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 13 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "areca_minuta",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 11 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "begonia_cyanescens",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 15 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "callicarpa_involucrata",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 14 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "curculigo_racemosa",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 14 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "cystodium_sorbifolium",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 18 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "diplazium_cordifolium",
+   "kind": "fern",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 12 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "diplazium_pallidum",
+   "kind": "fern",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 18 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "dipterocarpus_nudus",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 22 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "drynaria_sparsisora",
+   "kind": "fern",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 11 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "erycibe_stenophylla",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 15 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "gaertnera_junghuhniana",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 34 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "globba_atrosanguinea",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 13 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "globba_tricolor",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 11 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "microsorum_membranifolium",
+   "kind": "fern",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 18 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "myrmeconauclea_strigosa",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 18 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "neckia_serrata",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 16 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "oncosperma_horridum",
+   "kind": "tree",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "canopy: records (GBIF: 2 records on the tile; height not yet screened)"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "osmoxylon_borneense",
+   "kind": "shrub",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 17 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "oxyspora_beccarii",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 15 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "pinanga_tenella",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 15 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "plagiostachys_strobilifera",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 13 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "ptyssiglottis_psychotriifolia",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 17 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "rinorea_belalongii",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 11 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "selliguea_lateritia",
+   "kind": "fern",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 11 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "temburongia_simplex",
+   "kind": "grass",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 11 records on the tile"
+   ],
+   "stand_in": null
+  },
+  {
+   "id": "urophyllum_arboreum",
+   "kind": "forb",
+   "fidelity": 0,
+   "common": null,
+   "drawn_as": null,
+   "share": 0,
+   "why_needed": [
+    "GBIF: 12 records on the tile"
+   ],
+   "stand_in": null
+  }
+ ],
+ "animals": [
+  {
+   "id": "hirundo_javanica",
+   "scientific": "Hirundo javanica",
+   "common": "pacific swallow",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 1 of its class (4% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "buceros_rhinoceros",
+   "scientific": "Buceros rhinoceros",
+   "common": "rhinoceros hornbill",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "most recorded: 2 of its class (3% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "chloropsis_cyanopogon",
+   "scientific": "Chloropsis cyanopogon",
+   "common": "lesser green leafbird",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 3 of its class (3% of the class's records)"
+   ],
+   "role": [
+    "omnivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "copsychus_malabaricus",
+   "scientific": "Copsychus malabaricus",
+   "common": "white-rumped shama",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 4 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "egretta_garzetta",
+   "scientific": "Egretta garzetta",
+   "common": "little egret/western reef-heron",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "most recorded: 5 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "anthreptes_malacensis",
+   "scientific": "Anthreptes malacensis",
+   "common": "plain-throated sunbird",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 6 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "anthreptes_simplex",
+   "scientific": "Anthreptes simplex",
+   "common": "plain sunbird",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 7 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "pycnonotus_brunneus",
+   "scientific": "Pycnonotus brunneus",
+   "common": "red-eyed bulbul",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 8 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "cyornis_turcosus",
+   "scientific": "Cyornis turcosus",
+   "common": "malaysian blue flycatcher",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 9 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "prionochilus_xanthopygius",
+   "scientific": "Prionochilus xanthopygius",
+   "common": "yellow-rumped flowerpecker",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 10 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "anorrhinus_galeritus",
+   "scientific": "Anorrhinus galeritus",
+   "common": "bushy-crested hornbill",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "most recorded: 11 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "omnivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "lonchura_fuscans",
+   "scientific": "Lonchura fuscans",
+   "common": "dusky munia",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 12 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "eurylaimus_ochromalus",
+   "scientific": "Eurylaimus ochromalus",
+   "common": "black-and-yellow broadbill",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 13 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "aegithina_viridissima",
+   "scientific": "Aegithina viridissima",
+   "common": "green iora",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 14 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "arachnothera_longirostra",
+   "scientific": "Arachnothera longirostra",
+   "common": "little spiderhunter",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 15 of its class (2% of the class's records)"
+   ],
+   "role": [
+    "omnivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "rhyticeros_undulatus",
+   "scientific": "Rhyticeros undulatus",
+   "common": "wreathed hornbill",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "most recorded: 16 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "omnivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "pycnonotus_simplex",
+   "scientific": "Pycnonotus simplex",
+   "common": "cream-vented bulbul",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 17 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "omnivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "anthracoceros_malayanus",
+   "scientific": "Anthracoceros malayanus",
+   "common": "black hornbill",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "most recorded: 18 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "orthotomus_ruficeps",
+   "scientific": "Orthotomus ruficeps",
+   "common": "ashy tailorbird",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 19 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "rubigula_erythropthalmos",
+   "scientific": "Rubigula erythropthalmos",
+   "common": "spectacled bulbul",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 20 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "omnivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "pelargopsis_capensis",
+   "scientific": "Pelargopsis capensis",
+   "common": "stork-billed kingfisher",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "predator",
+    "most recorded: 21 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "rhaphidura_leucopygialis",
+   "scientific": "Rhaphidura leucopygialis",
+   "common": "silver-rumped needletail",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 22 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "hemipus_hirundinaceus",
+   "scientific": "Hemipus hirundinaceus",
+   "common": "black-winged flycatcher-shrike",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 23 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "stachyris_erythroptera",
+   "scientific": "Stachyris erythroptera",
+   "common": "chestnut-winged babbler",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 24 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "insectivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "psilopogon_duvaucelii",
+   "scientific": "Psilopogon duvaucelii",
+   "common": "blue-eared barbet",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 25 of its class (1% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "anhinga_melanogaster",
+   "scientific": "Anhinga melanogaster",
+   "common": "oriental darter",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "spilornis_cheela",
+   "scientific": "Spilornis cheela",
+   "common": "crested serpent-eagle",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "corvus_enca",
+   "scientific": "Corvus enca",
+   "common": "slender-billed crow",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "scavenger"
+   ],
+   "role": [
+    "omnivore",
+    "scavenger"
+   ],
+   "traits": null
+  },
+  {
+   "id": "nisaetus_nanus",
+   "scientific": "Nisaetus nanus",
+   "common": "wallace's hawk-eagle",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "ardea_alba",
+   "scientific": "Ardea alba",
+   "common": "great egret",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "alcedo_meninting",
+   "scientific": "Alcedo meninting",
+   "common": "blue-eared kingfisher",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "lophotriorchis_kienerii",
+   "scientific": "Lophotriorchis kienerii",
+   "common": "rufous-bellied eagle",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "strix_leptogrammica",
+   "scientific": "Strix leptogrammica",
+   "common": "brown wood-owl",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "haliastur_indus",
+   "scientific": "Haliastur indus",
+   "common": "brahminy kite",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "scavenger"
+   ],
+   "role": [
+    "omnivore",
+    "scavenger"
+   ],
+   "traits": null
+  },
+  {
+   "id": "ketupa_ketupu",
+   "scientific": "Ketupa ketupu",
+   "common": "buffy fish-owl",
+   "kind": "bird",
+   "fidelity": 3,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "nisaetus_alboniger",
+   "scientific": "Nisaetus alboniger",
+   "common": "blyth's hawk-eagle",
+   "kind": "bird",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "predator"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  },
+  {
+   "id": "exilisciurus_exilis",
+   "scientific": "Exilisciurus exilis",
+   "common": "least pygmy squirrel",
+   "kind": "mammal",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 1 of its class (47% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "callosciurus_prevostii",
+   "scientific": "Callosciurus prevostii",
+   "common": "prevost's squirrel",
+   "kind": "mammal",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 2 of its class (20% of the class's records)"
+   ],
+   "role": [
+    "herbivore"
+   ],
+   "traits": null
+  },
+  {
+   "id": "gonocephalus_bornensis",
+   "scientific": "Gonocephalus bornensis",
+   "common": "borneo forest dragon",
+   "kind": "reptile",
+   "fidelity": 2,
+   "present": "records",
+   "why": [
+    "most recorded: 1 of its class (17% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "gekko_albofasciolatus",
+   "scientific": "Gekko albofasciolatus",
+   "common": null,
+   "kind": "reptile",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 2 of its class (11% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "gonocephalus_grandis",
+   "scientific": "Gonocephalus grandis",
+   "common": "giant forest dragon",
+   "kind": "reptile",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 3 of its class (6% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "dendrelaphis_caudolineatus",
+   "scientific": "Dendrelaphis caudolineatus",
+   "common": "striped bronzeback",
+   "kind": "reptile",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 4 of its class (5% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "tropidolaemus_subannulatus",
+   "scientific": "Tropidolaemus subannulatus",
+   "common": "north philippine temple pitviper",
+   "kind": "reptile",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 5 of its class (5% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "chaperina_fusca",
+   "scientific": "Chaperina fusca",
+   "common": "saffron-bellied frog",
+   "kind": "amphibian",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 1 of its class (11% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "polypedates_macrotis",
+   "scientific": "Polypedates macrotis",
+   "common": "dark-eared tree frog",
+   "kind": "amphibian",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 2 of its class (10% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "polypedates_otilophus",
+   "scientific": "Polypedates otilophus",
+   "common": "file-eared tree frog",
+   "kind": "amphibian",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 3 of its class (7% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "limnonectes_palavanensis",
+   "scientific": "Limnonectes palavanensis",
+   "common": "palawan wart frog",
+   "kind": "amphibian",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 4 of its class (6% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "coptocheilus_anostomus",
+   "scientific": "Coptocheilus anostomus",
+   "common": "red land snail",
+   "kind": "invertebrate",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 1 of its class (37% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "microparmarion_sallehi",
+   "scientific": "Microparmarion sallehi",
+   "common": null,
+   "kind": "invertebrate",
+   "fidelity": 0,
+   "present": "records",
+   "why": [
+    "most recorded: 2 of its class (32% of the class's records)"
+   ],
+   "role": [],
+   "traits": null
+  },
+  {
+   "id": "ophiophagus_hannah",
+   "scientific": "Ophiophagus hannah",
+   "common": "king cobra",
+   "kind": "reptile",
+   "fidelity": 2,
+   "present": "records",
+   "why": [
+    "documented range and habitat, no records on the tile (library/animals/range_listed.json): the king cobra's documented range takes in all of Borneo, Brunei included (Das et al. 2024 examined five Brunei specimens, all from Bandar Seri Begawan, 45 km from Ulu Temburong); it lives in lowland and hill rain forest, bamboo and mangrove, often near streams, from sea level to about 2,000 m; GBIF holds 10 record(s) of Ophiophagus within 150 km; the tile's 20-774 m within its 0-2000 m; ecosystem T1.1"
+   ],
+   "role": [
+    "predator"
+   ],
+   "traits": null
+  }
+ ],
+ "queue": {
+  "cards": [
+   {
+    "id": "oncosperma_horridum",
+    "kind": "tree",
+    "stand_in": null,
+    "why": [
+     "canopy: records (GBIF: 2 records on the tile; height not yet screened)"
+    ]
+   },
+   {
+    "id": "gaertnera_junghuhniana",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 34 records on the tile"
+    ]
+   },
+   {
+    "id": "dipterocarpus_nudus",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 22 records on the tile"
+    ]
+   },
+   {
+    "id": "cystodium_sorbifolium",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 18 records on the tile"
+    ]
+   },
+   {
+    "id": "diplazium_pallidum",
+    "kind": "fern",
+    "stand_in": null,
+    "why": [
+     "GBIF: 18 records on the tile"
+    ]
+   },
+   {
+    "id": "microsorum_membranifolium",
+    "kind": "fern",
+    "stand_in": null,
+    "why": [
+     "GBIF: 18 records on the tile"
+    ]
+   },
+   {
+    "id": "myrmeconauclea_strigosa",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 18 records on the tile"
+    ]
+   },
+   {
+    "id": "osmoxylon_borneense",
+    "kind": "shrub",
+    "stand_in": null,
+    "why": [
+     "GBIF: 17 records on the tile"
+    ]
+   },
+   {
+    "id": "ptyssiglottis_psychotriifolia",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 17 records on the tile"
+    ]
+   },
+   {
+    "id": "neckia_serrata",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 16 records on the tile"
+    ]
+   },
+   {
+    "id": "begonia_cyanescens",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 15 records on the tile"
+    ]
+   },
+   {
+    "id": "erycibe_stenophylla",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 15 records on the tile"
+    ]
+   },
+   {
+    "id": "oxyspora_beccarii",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 15 records on the tile"
+    ]
+   },
+   {
+    "id": "pinanga_tenella",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 15 records on the tile"
+    ]
+   },
+   {
+    "id": "callicarpa_involucrata",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 14 records on the tile"
+    ]
+   },
+   {
+    "id": "curculigo_racemosa",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 14 records on the tile"
+    ]
+   },
+   {
+    "id": "antidesma_neurocarpum",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 13 records on the tile"
+    ]
+   },
+   {
+    "id": "globba_atrosanguinea",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 13 records on the tile"
+    ]
+   },
+   {
+    "id": "plagiostachys_strobilifera",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 13 records on the tile"
+    ]
+   },
+   {
+    "id": "diplazium_cordifolium",
+    "kind": "fern",
+    "stand_in": null,
+    "why": [
+     "GBIF: 12 records on the tile"
+    ]
+   },
+   {
+    "id": "urophyllum_arboreum",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 12 records on the tile"
+    ]
+   },
+   {
+    "id": "alocasia_scabriuscula",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 11 records on the tile"
+    ]
+   },
+   {
+    "id": "areca_minuta",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 11 records on the tile"
+    ]
+   },
+   {
+    "id": "drynaria_sparsisora",
+    "kind": "fern",
+    "stand_in": null,
+    "why": [
+     "GBIF: 11 records on the tile"
+    ]
+   },
+   {
+    "id": "globba_tricolor",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 11 records on the tile"
+    ]
+   },
+   {
+    "id": "rinorea_belalongii",
+    "kind": "forb",
+    "stand_in": null,
+    "why": [
+     "GBIF: 11 records on the tile"
+    ]
+   },
+   {
+    "id": "selliguea_lateritia",
+    "kind": "fern",
+    "stand_in": null,
+    "why": [
+     "GBIF: 11 records on the tile"
+    ]
+   },
+   {
+    "id": "temburongia_simplex",
+    "kind": "grass",
+    "stand_in": null,
+    "why": [
+     "GBIF: 11 records on the tile"
+    ]
+   }
+  ],
+  "meshy": [
+   {
+    "id": "hirundo_javanica",
+    "scientific": "Hirundo javanica",
+    "common": "pacific swallow",
+    "kind": "bird",
+    "records": 51,
+    "why": [
+     "most recorded: 1 of its class (4% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "buceros_rhinoceros",
+    "scientific": "Buceros rhinoceros",
+    "common": "rhinoceros hornbill",
+    "kind": "bird",
+    "records": 43,
+    "why": [
+     "most recorded: 2 of its class (3% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "chloropsis_cyanopogon",
+    "scientific": "Chloropsis cyanopogon",
+    "common": "lesser green leafbird",
+    "kind": "bird",
+    "records": 37,
+    "why": [
+     "most recorded: 3 of its class (3% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "copsychus_malabaricus",
+    "scientific": "Copsychus malabaricus",
+    "common": "white-rumped shama",
+    "kind": "bird",
+    "records": 33,
+    "why": [
+     "most recorded: 4 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "egretta_garzetta",
+    "scientific": "Egretta garzetta",
+    "common": "little egret/western reef-heron",
+    "kind": "bird",
+    "records": 29,
+    "why": [
+     "most recorded: 5 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "ardea_herodias",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "anthreptes_malacensis",
+    "scientific": "Anthreptes malacensis",
+    "common": "plain-throated sunbird",
+    "kind": "bird",
+    "records": 28,
+    "why": [
+     "most recorded: 6 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "anthreptes_simplex",
+    "scientific": "Anthreptes simplex",
+    "common": "plain sunbird",
+    "kind": "bird",
+    "records": 27,
+    "why": [
+     "most recorded: 7 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "pycnonotus_brunneus",
+    "scientific": "Pycnonotus brunneus",
+    "common": "red-eyed bulbul",
+    "kind": "bird",
+    "records": 27,
+    "why": [
+     "most recorded: 8 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "cyornis_turcosus",
+    "scientific": "Cyornis turcosus",
+    "common": "malaysian blue flycatcher",
+    "kind": "bird",
+    "records": 27,
+    "why": [
+     "most recorded: 9 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "prionochilus_xanthopygius",
+    "scientific": "Prionochilus xanthopygius",
+    "common": "yellow-rumped flowerpecker",
+    "kind": "bird",
+    "records": 25,
+    "why": [
+     "most recorded: 10 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "anorrhinus_galeritus",
+    "scientific": "Anorrhinus galeritus",
+    "common": "bushy-crested hornbill",
+    "kind": "bird",
+    "records": 24,
+    "why": [
+     "most recorded: 11 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "lonchura_fuscans",
+    "scientific": "Lonchura fuscans",
+    "common": "dusky munia",
+    "kind": "bird",
+    "records": 23,
+    "why": [
+     "most recorded: 12 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "gonocephalus_bornensis",
+    "scientific": "Gonocephalus bornensis",
+    "common": "borneo forest dragon",
+    "kind": "reptile",
+    "records": 23,
+    "why": [
+     "most recorded: 1 of its class (17% of the class's records)"
+    ],
+    "body_plan": "reptile",
+    "rig": "reptile part rig template",
+    "estimate_credits": 25,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "eurylaimus_ochromalus",
+    "scientific": "Eurylaimus ochromalus",
+    "common": "black-and-yellow broadbill",
+    "kind": "bird",
+    "records": 22,
+    "why": [
+     "most recorded: 13 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "aegithina_viridissima",
+    "scientific": "Aegithina viridissima",
+    "common": "green iora",
+    "kind": "bird",
+    "records": 21,
+    "why": [
+     "most recorded: 14 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "arachnothera_longirostra",
+    "scientific": "Arachnothera longirostra",
+    "common": "little spiderhunter",
+    "kind": "bird",
+    "records": 21,
+    "why": [
+     "most recorded: 15 of its class (2% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "rhyticeros_undulatus",
+    "scientific": "Rhyticeros undulatus",
+    "common": "wreathed hornbill",
+    "kind": "bird",
+    "records": 20,
+    "why": [
+     "most recorded: 16 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "pycnonotus_simplex",
+    "scientific": "Pycnonotus simplex",
+    "common": "cream-vented bulbul",
+    "kind": "bird",
+    "records": 20,
+    "why": [
+     "most recorded: 17 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "anthracoceros_malayanus",
+    "scientific": "Anthracoceros malayanus",
+    "common": "black hornbill",
+    "kind": "bird",
+    "records": 19,
+    "why": [
+     "most recorded: 18 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "chaperina_fusca",
+    "scientific": "Chaperina fusca",
+    "common": "saffron-bellied frog",
+    "kind": "amphibian",
+    "records": 19,
+    "why": [
+     "most recorded: 1 of its class (11% of the class's records)"
+    ],
+    "body_plan": "amphibian",
+    "rig": "none yet: the reptile template, hopping",
+    "estimate_credits": 25,
+    "stand_in": "anaxyrus_boreas",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "orthotomus_ruficeps",
+    "scientific": "Orthotomus ruficeps",
+    "common": "ashy tailorbird",
+    "kind": "bird",
+    "records": 18,
+    "why": [
+     "most recorded: 19 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "polypedates_macrotis",
+    "scientific": "Polypedates macrotis",
+    "common": "dark-eared tree frog",
+    "kind": "amphibian",
+    "records": 18,
+    "why": [
+     "most recorded: 2 of its class (10% of the class's records)"
+    ],
+    "body_plan": "amphibian",
+    "rig": "none yet: the reptile template, hopping",
+    "estimate_credits": 25,
+    "stand_in": "anaxyrus_boreas",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "rubigula_erythropthalmos",
+    "scientific": "Rubigula erythropthalmos",
+    "common": "spectacled bulbul",
+    "kind": "bird",
+    "records": 17,
+    "why": [
+     "most recorded: 20 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "pelargopsis_capensis",
+    "scientific": "Pelargopsis capensis",
+    "common": "stork-billed kingfisher",
+    "kind": "bird",
+    "records": 16,
+    "why": [
+     "predator",
+     "most recorded: 21 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "megaceryle_alcyon",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "rhaphidura_leucopygialis",
+    "scientific": "Rhaphidura leucopygialis",
+    "common": "silver-rumped needletail",
+    "kind": "bird",
+    "records": 16,
+    "why": [
+     "most recorded: 22 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "hemipus_hirundinaceus",
+    "scientific": "Hemipus hirundinaceus",
+    "common": "black-winged flycatcher-shrike",
+    "kind": "bird",
+    "records": 15,
+    "why": [
+     "most recorded: 23 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "stachyris_erythroptera",
+    "scientific": "Stachyris erythroptera",
+    "common": "chestnut-winged babbler",
+    "kind": "bird",
+    "records": 15,
+    "why": [
+     "most recorded: 24 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "aphelocoma_californica",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "psilopogon_duvaucelii",
+    "scientific": "Psilopogon duvaucelii",
+    "common": "blue-eared barbet",
+    "kind": "bird",
+    "records": 15,
+    "why": [
+     "most recorded: 25 of its class (1% of the class's records)"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "melanerpes_formicivorus",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "gekko_albofasciolatus",
+    "scientific": "Gekko albofasciolatus",
+    "common": null,
+    "kind": "reptile",
+    "records": 15,
+    "why": [
+     "most recorded: 2 of its class (11% of the class's records)"
+    ],
+    "body_plan": "reptile",
+    "rig": "reptile part rig template",
+    "estimate_credits": 25,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "anhinga_melanogaster",
+    "scientific": "Anhinga melanogaster",
+    "common": "oriental darter",
+    "kind": "bird",
+    "records": 13,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "polypedates_otilophus",
+    "scientific": "Polypedates otilophus",
+    "common": "file-eared tree frog",
+    "kind": "amphibian",
+    "records": 13,
+    "why": [
+     "most recorded: 3 of its class (7% of the class's records)"
+    ],
+    "body_plan": "amphibian",
+    "rig": "none yet: the reptile template, hopping",
+    "estimate_credits": 25,
+    "stand_in": "anaxyrus_boreas",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "limnonectes_palavanensis",
+    "scientific": "Limnonectes palavanensis",
+    "common": "palawan wart frog",
+    "kind": "amphibian",
+    "records": 11,
+    "why": [
+     "most recorded: 4 of its class (6% of the class's records)"
+    ],
+    "body_plan": "amphibian",
+    "rig": "none yet: the reptile template, hopping",
+    "estimate_credits": 25,
+    "stand_in": "anaxyrus_boreas",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "spilornis_cheela",
+    "scientific": "Spilornis cheela",
+    "common": "crested serpent-eagle",
+    "kind": "bird",
+    "records": 10,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "buteo_jamaicensis",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "corvus_enca",
+    "scientific": "Corvus enca",
+    "common": "slender-billed crow",
+    "kind": "bird",
+    "records": 8,
+    "why": [
+     "scavenger"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "corvus_corax",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "gonocephalus_grandis",
+    "scientific": "Gonocephalus grandis",
+    "common": "giant forest dragon",
+    "kind": "reptile",
+    "records": 8,
+    "why": [
+     "most recorded: 3 of its class (6% of the class's records)"
+    ],
+    "body_plan": "reptile",
+    "rig": "reptile part rig template",
+    "estimate_credits": 25,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "exilisciurus_exilis",
+    "scientific": "Exilisciurus exilis",
+    "common": "least pygmy squirrel",
+    "kind": "mammal",
+    "records": 7,
+    "why": [
+     "most recorded: 1 of its class (47% of the class's records)"
+    ],
+    "body_plan": "rodent",
+    "rig": "rodent part rig R (animalModels.js), the hop gait for lagomorphs",
+    "estimate_credits": 30,
+    "stand_in": "sciurus_griseus",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "dendrelaphis_caudolineatus",
+    "scientific": "Dendrelaphis caudolineatus",
+    "common": "striped bronzeback",
+    "kind": "reptile",
+    "records": 7,
+    "why": [
+     "most recorded: 4 of its class (5% of the class's records)"
+    ],
+    "body_plan": "snake",
+    "rig": "none yet: a spine-wave rig",
+    "estimate_credits": 25,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "coptocheilus_anostomus",
+    "scientific": "Coptocheilus anostomus",
+    "common": "red land snail",
+    "kind": "invertebrate",
+    "records": 7,
+    "why": [
+     "most recorded: 1 of its class (37% of the class's records)"
+    ],
+    "body_plan": "gastropod",
+    "rig": "none: procedural (a body of rings and a foot wave); no Meshy needed",
+    "estimate_credits": 0,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "nisaetus_nanus",
+    "scientific": "Nisaetus nanus",
+    "common": "wallace's hawk-eagle",
+    "kind": "bird",
+    "records": 6,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "buteo_jamaicensis",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "ardea_alba",
+    "scientific": "Ardea alba",
+    "common": "great egret",
+    "kind": "bird",
+    "records": 6,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "ardea_herodias",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "tropidolaemus_subannulatus",
+    "scientific": "Tropidolaemus subannulatus",
+    "common": "north philippine temple pitviper",
+    "kind": "reptile",
+    "records": 6,
+    "why": [
+     "most recorded: 5 of its class (5% of the class's records)"
+    ],
+    "body_plan": "snake",
+    "rig": "none yet: a spine-wave rig",
+    "estimate_credits": 25,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "microparmarion_sallehi",
+    "scientific": "Microparmarion sallehi",
+    "common": null,
+    "kind": "invertebrate",
+    "records": 6,
+    "why": [
+     "most recorded: 2 of its class (32% of the class's records)"
+    ],
+    "body_plan": "gastropod",
+    "rig": "none: procedural (a body of rings and a foot wave); no Meshy needed",
+    "estimate_credits": 0,
+    "stand_in": "ariolimax_columbianus",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "alcedo_meninting",
+    "scientific": "Alcedo meninting",
+    "common": "blue-eared kingfisher",
+    "kind": "bird",
+    "records": 5,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "megaceryle_alcyon",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "lophotriorchis_kienerii",
+    "scientific": "Lophotriorchis kienerii",
+    "common": "rufous-bellied eagle",
+    "kind": "bird",
+    "records": 5,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "buteo_jamaicensis",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "strix_leptogrammica",
+    "scientific": "Strix leptogrammica",
+    "common": "brown wood-owl",
+    "kind": "bird",
+    "records": 4,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "strix_varia",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "haliastur_indus",
+    "scientific": "Haliastur indus",
+    "common": "brahminy kite",
+    "kind": "bird",
+    "records": 3,
+    "why": [
+     "scavenger"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "buteo_jamaicensis",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "ketupa_ketupu",
+    "scientific": "Ketupa ketupu",
+    "common": "buffy fish-owl",
+    "kind": "bird",
+    "records": 3,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "strix_varia",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "nisaetus_alboniger",
+    "scientific": "Nisaetus alboniger",
+    "common": "blyth's hawk-eagle",
+    "kind": "bird",
+    "records": 3,
+    "why": [
+     "predator"
+    ],
+    "body_plan": "bird",
+    "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+    "estimate_credits": 30,
+    "stand_in": "buteo_jamaicensis",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "callosciurus_prevostii",
+    "scientific": "Callosciurus prevostii",
+    "common": "prevost's squirrel",
+    "kind": "mammal",
+    "records": 3,
+    "why": [
+     "most recorded: 2 of its class (20% of the class's records)"
+    ],
+    "body_plan": "rodent",
+    "rig": "rodent part rig R (animalModels.js), the hop gait for lagomorphs",
+    "estimate_credits": 30,
+    "stand_in": "sciurus_griseus",
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   },
+   {
+    "id": "ophiophagus_hannah",
+    "scientific": "Ophiophagus hannah",
+    "common": "king cobra",
+    "kind": "reptile",
+    "records": 0,
+    "why": [
+     "documented range and habitat, no records on the tile (library/animals/range_listed.json): the king cobra's documented range takes in all of Borneo, Brunei included (Das et al. 2024 examined five Brunei specimens, all from Bandar Seri Begawan, 45 km from Ulu Temburong); it lives in lowland and hill rain forest, bamboo and mangrove, often near streams, from sea level to about 2,000 m; GBIF holds 10 record(s) of Ophiophagus within 150 km; the tile's 20-774 m within its 0-2000 m; ecosystem T1.1"
+    ],
+    "body_plan": "snake",
+    "rig": "none yet: a spine-wave rig",
+    "estimate_credits": 25,
+    "stand_in": null,
+    "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+   }
+  ]
+ },
+ "hands": [
+  {
+   "id": "oncosperma_horridum",
+   "kind": "tree",
+   "what": "a trait card",
+   "why": [
+    "canopy: records (GBIF: 2 records on the tile; height not yet screened)"
+   ]
+  },
+  {
+   "id": "gaertnera_junghuhniana",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 34 records on the tile"
+   ]
+  },
+  {
+   "id": "dipterocarpus_nudus",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 22 records on the tile"
+   ]
+  },
+  {
+   "id": "cystodium_sorbifolium",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "diplazium_pallidum",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "microsorum_membranifolium",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "myrmeconauclea_strigosa",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "osmoxylon_borneense",
+   "kind": "shrub",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 17 records on the tile"
+   ]
+  },
+  {
+   "id": "ptyssiglottis_psychotriifolia",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 17 records on the tile"
+   ]
+  },
+  {
+   "id": "neckia_serrata",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 16 records on the tile"
+   ]
+  },
+  {
+   "id": "begonia_cyanescens",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "erycibe_stenophylla",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "oxyspora_beccarii",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "pinanga_tenella",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "callicarpa_involucrata",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 14 records on the tile"
+   ]
+  },
+  {
+   "id": "curculigo_racemosa",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 14 records on the tile"
+   ]
+  },
+  {
+   "id": "antidesma_neurocarpum",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ]
+  },
+  {
+   "id": "globba_atrosanguinea",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ]
+  },
+  {
+   "id": "plagiostachys_strobilifera",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ]
+  },
+  {
+   "id": "diplazium_cordifolium",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 12 records on the tile"
+   ]
+  },
+  {
+   "id": "urophyllum_arboreum",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 12 records on the tile"
+   ]
+  },
+  {
+   "id": "alocasia_scabriuscula",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "areca_minuta",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "drynaria_sparsisora",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "globba_tricolor",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "rinorea_belalongii",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "selliguea_lateritia",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "temburongia_simplex",
+   "kind": "grass",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "hirundo_javanica",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 1 of its class (4% of the class's records)"
+   ]
+  },
+  {
+   "id": "buceros_rhinoceros",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 2 of its class (3% of the class's records)"
+   ]
+  },
+  {
+   "id": "chloropsis_cyanopogon",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 3 of its class (3% of the class's records)"
+   ]
+  },
+  {
+   "id": "copsychus_malabaricus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 4 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "egretta_garzetta",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 5 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "anthreptes_malacensis",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 6 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "anthreptes_simplex",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 7 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "pycnonotus_brunneus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 8 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "cyornis_turcosus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 9 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "prionochilus_xanthopygius",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 10 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "anorrhinus_galeritus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 11 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "lonchura_fuscans",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 12 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "gonocephalus_bornensis",
+   "kind": "reptile",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 1 of its class (17% of the class's records)"
+   ]
+  },
+  {
+   "id": "eurylaimus_ochromalus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 13 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "aegithina_viridissima",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 14 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "arachnothera_longirostra",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 15 of its class (2% of the class's records)"
+   ]
+  },
+  {
+   "id": "rhyticeros_undulatus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 16 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "pycnonotus_simplex",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 17 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "anthracoceros_malayanus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 18 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "chaperina_fusca",
+   "kind": "amphibian",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 1 of its class (11% of the class's records)"
+   ]
+  },
+  {
+   "id": "orthotomus_ruficeps",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 19 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "polypedates_macrotis",
+   "kind": "amphibian",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 2 of its class (10% of the class's records)"
+   ]
+  },
+  {
+   "id": "rubigula_erythropthalmos",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 20 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "pelargopsis_capensis",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator",
+    "most recorded: 21 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "rhaphidura_leucopygialis",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 22 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "hemipus_hirundinaceus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 23 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "stachyris_erythroptera",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 24 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "psilopogon_duvaucelii",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 25 of its class (1% of the class's records)"
+   ]
+  },
+  {
+   "id": "gekko_albofasciolatus",
+   "kind": "reptile",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 2 of its class (11% of the class's records)"
+   ]
+  },
+  {
+   "id": "anhinga_melanogaster",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "polypedates_otilophus",
+   "kind": "amphibian",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 3 of its class (7% of the class's records)"
+   ]
+  },
+  {
+   "id": "limnonectes_palavanensis",
+   "kind": "amphibian",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 4 of its class (6% of the class's records)"
+   ]
+  },
+  {
+   "id": "spilornis_cheela",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "corvus_enca",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "scavenger"
+   ]
+  },
+  {
+   "id": "gonocephalus_grandis",
+   "kind": "reptile",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 3 of its class (6% of the class's records)"
+   ]
+  },
+  {
+   "id": "exilisciurus_exilis",
+   "kind": "mammal",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 1 of its class (47% of the class's records)"
+   ]
+  },
+  {
+   "id": "dendrelaphis_caudolineatus",
+   "kind": "reptile",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 4 of its class (5% of the class's records)"
+   ]
+  },
+  {
+   "id": "nisaetus_nanus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "ardea_alba",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "tropidolaemus_subannulatus",
+   "kind": "reptile",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "most recorded: 5 of its class (5% of the class's records)"
+   ]
+  },
+  {
+   "id": "alcedo_meninting",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "lophotriorchis_kienerii",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "strix_leptogrammica",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "haliastur_indus",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "scavenger"
+   ]
+  },
+  {
+   "id": "ketupa_ketupu",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "nisaetus_alboniger",
+   "kind": "bird",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "predator"
+   ]
+  },
+  {
+   "id": "callosciurus_prevostii",
+   "kind": "mammal",
+   "what": "a mesh (Meshy ~30 credits) and its review",
+   "why": [
+    "most recorded: 2 of its class (20% of the class's records)"
+   ]
+  },
+  {
+   "id": "ophiophagus_hannah",
+   "kind": "reptile",
+   "what": "a mesh (Meshy ~25 credits) and its review",
+   "why": [
+    "documented range and habitat, no records on the tile (library/animals/range_listed.json): the king cobra's documented range takes in all of Borneo, Brunei included (Das et al. 2024 examined five Brunei specimens, all from Bandar Seri Begawan, 45 km from Ulu Temburong); it lives in lowland and hill rain forest, bamboo and mangrove, often near streams, from sea level to about 2,000 m; GBIF holds 10 record(s) of Ophiophagus within 150 km; the tile's 20-774 m within its 0-2000 m; ecosystem T1.1"
+   ]
+  }
+ ]
+}

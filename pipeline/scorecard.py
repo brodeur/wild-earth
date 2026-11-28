@@ -44,6 +44,7 @@ NAMES = {
     "utm11n_270_4180": "Yosemite", "utm12n_396_3988": "Grand Canyon", "utm12n_514_4838": "Teton",
     "utm12n_557_4964": "Lamar Valley", "utm17n_210_932": "Corcovado", "utm19s_233_8679": "Manu",
     "utm33n_412_7531": "Lofoten", "utm36s_698_9724": "Serengeti", "utm50n_582_543": "Danum Valley",
+    "utm50n_293_497": "Ulu Temburong",
 }
 
 DEFINITIONS = {

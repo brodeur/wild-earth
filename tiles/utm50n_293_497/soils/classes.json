@@ -1,0 +1,77 @@
+{
+ "encoding": "client/soils.png R = index here, G = rock_fragments_pct, B = depth_to_bedrock_cm / 10 (255 = none/unknown)",
+ "source": "soilgrids",
+ "rules": {
+  "texture": "USDA triangle from SoilGrids 2.0 sand and clay, 0-5 cm mean",
+  "modifier": "SoilGrids cfvo: gravelly >= 15 %, very gravelly >= 35 %, extremely >= 60 %",
+  "rock": "WorldCover bare / sparse (60) cells are rock outcrop, 100 % fragments, bedrock at 0",
+  "depth_to_bedrock": "unknown elsewhere (not in SoilGrids)"
+ },
+ "mapunits": {
+  "1": {
+   "muname": "clay loam",
+   "texture_class": "clay loam",
+   "texture_modifier": "none",
+   "source": "soilgrids",
+   "rock_land": false,
+   "rock_fragments_pct": 9.9,
+   "depth_to_bedrock_cm": null,
+   "bedrock_restriction": false,
+   "ph": 5.06,
+   "soc_g_kg": 126.1,
+   "fraction": 0.9292
+  },
+  "2": {
+   "muname": "clay",
+   "texture_class": "clay",
+   "texture_modifier": "none",
+   "source": "soilgrids",
+   "rock_land": false,
+   "rock_fragments_pct": 12.2,
+   "depth_to_bedrock_cm": null,
+   "bedrock_restriction": false,
+   "ph": 5.09,
+   "soc_g_kg": 186.2,
+   "fraction": 0.07
+  },
+  "3": {
+   "muname": "Water",
+   "texture_class": "water",
+   "texture_modifier": "none",
+   "source": "soilgrids",
+   "rock_land": false,
+   "rock_fragments_pct": 12.1,
+   "depth_to_bedrock_cm": null,
+   "bedrock_restriction": false,
+   "ph": 5.1,
+   "soc_g_kg": 183.2,
+   "fraction": 0.0007
+  },
+  "4": {
+   "muname": "rock outcrop",
+   "texture_class": "rock outcrop",
+   "texture_modifier": "none",
+   "source": "soilgrids",
+   "rock_land": true,
+   "rock_fragments_pct": 12.4,
+   "depth_to_bedrock_cm": 0,
+   "bedrock_restriction": true,
+   "ph": 5.04,
+   "soc_g_kg": 157.9,
+   "fraction": 0.0
+  },
+  "5": {
+   "muname": "gravelly clay loam",
+   "texture_class": "clay loam",
+   "texture_modifier": "gravelly",
+   "source": "soilgrids",
+   "rock_land": false,
+   "rock_fragments_pct": 15.0,
+   "depth_to_bedrock_cm": null,
+   "bedrock_restriction": false,
+   "ph": 5.2,
+   "soc_g_kg": 203.1,
+   "fraction": 0.0
+  }
+ }
+}

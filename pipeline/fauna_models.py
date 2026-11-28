@@ -1752,7 +1752,10 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
         # a snake: the paid previews no refine was made from, newest first, ahead of new ones (each through the gate)
         # (a rodent's too, 2026-11-27: the rodent build learned to set a raised fore body level after the Uinta ground
         # squirrel's previews were refused for it, and one of them then passed at no cost)
-        unrefined = paid_previews(code) if snk or rod else []
+        # a bird's or a reptile's too (2026-11-27, the Brunei lane: seven hornbill previews were paid and then refused by the
+        # four-legged pose gate, the named run's bug above; a bird's preview goes straight to its refine, so one left
+        # unrefined was stopped, not refused)
+        unrefined = paid_previews(code) if (snk or rod or bird or rept) else []
         for attempt in range(1, attempts + 1 + len(unrefined)):
             pv = unrefined.pop(0) if unrefined else None
             bal = balance()

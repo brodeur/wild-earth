@@ -163,6 +163,7 @@ def classify(tile: Tile) -> dict:
     from shapely.geometry import shape
     from shapely.ops import transform as shp_transform
 
+    from .fetch_hydro import is_river_area
     feats = json.loads(tile.path("hydro/waterbodies.geojson").read_text()).get("features", [])
     months, tr, crs, grid = _months(tile)
     tags = _osm_tags(tile)
@@ -172,6 +173,8 @@ def classify(tile: Tile) -> dict:
     for i, f in enumerate(feats):
         pr = f.get("properties") or {}
         if str(pr.get("ftype")) == "378":    # NHD Ice Mass: a glacier (water_seams.py), not a waterbody
+            continue
+        if is_river_area(pr):                # a mapped river area: the river's own surface (fetch_hydro.py), not a waterbody
             continue
         bid = body_id(pr, i)
         try:

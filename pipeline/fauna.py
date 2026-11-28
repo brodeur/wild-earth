@@ -11,6 +11,10 @@ within its class; every predator and scavenger; traits for those the game has no
            genus or family), activity, senses (the class's ranges scaled by size), and locomotion resolved from the
            taxon tree and the body (pipeline/locomotion.py). Marked generated: the registry holds it as behaviour data
            without a model until a mesh is adopted
+  range    an animal the tile's records lack, listed on its documented range and habitat (range_listed(); the entries are
+           a hand's decisions, each with who asked, why and its sources, in library/animals/range_listed.json): the
+           tile's centre in the entry's range box, the tile's elevations and its ecosystem group within the entry's, and
+           GBIF holding the taxon within `evidence_km` of the tile. It is listed with rule 'range' and the reason
   queue    every listed animal without an adopted mesh, with its body plan's rig template and a Meshy estimate, and the
            library animal nearest it by taxonomy (genus, family, order, class) as the stand-in recorded meanwhile
            (nothing is drawn for it yet)
@@ -151,6 +155,10 @@ def make_traits(row: dict) -> dict:
     mass = mass or TYPICAL_MASS.get(cls, 0.5)
     plan = body_plan(tax)
     length = round(0.36 * mass ** (1 / 3) * (1.6 if plan in ("snake", "fish") else 1.0), 3)   # nose to tail base, m
+    measured = row.get("size") or {}   # a measured length with its source (a range-listed entry's: range_listed)
+    if measured.get("length_m") and measured.get("source"):
+        length = round(float(measured["length_m"]), 3)
+    head = measured.get("head_length_m") if measured.get("length_m") and measured.get("source") else None
     shoulder = round(length * {"quadruped": 0.62, "rodent": 0.3, "lagomorph": 0.45, "reptile": 0.12, "snake": 0.03,
                                "amphibian": 0.2, "gastropod": 0.06, "fish": 0.0, "bird": 0.0}.get(plan, 0.4), 3)
     k = max(mass, 0.001) ** 0.2
@@ -158,7 +166,9 @@ def make_traits(row: dict) -> dict:
     rec = {"id": id_of(row["scientific"]), "scientific": row["scientific"], "common": row.get("common"), "kind": row["kind"],
            "taxonomy": {"kingdom": tax.get("kingdom"), "phylum": tax.get("phylum"), "class": cls, "order": tax.get("order"),
                         "family": tax.get("family"), "genus": tax.get("genus")},
-           "body_plan": plan, "mass_kg": round(mass, 4), "size": {"length_m": length, "shoulder_or_wingspan_m": shoulder or round(length * 1.6, 3)},
+           "body_plan": plan, "mass_kg": round(mass, 4), "size": {"length_m": length, "shoulder_or_wingspan_m": shoulder or round(length * 1.6, 3),
+                                                                   **({"length_source": measured["source"]} if measured.get("length_m") and measured.get("source") else {}),
+                                                                   **({"head_length_m": float(head)} if head else {})},
            "diet": t, "senses": senses, "rig": PLANS.get(plan, ("?", 30))[0]}
     loco = resolve(rec["id"], rec=rec)
     if plan == "gastropod" and loco:   # a slug's foot wave: millimetres a second, whatever the walkers' laws say
@@ -188,6 +198,68 @@ def _less_dogs(tile: Tile, rows: list[dict]) -> list[dict]:
             if r["records"] <= 0:
                 continue
         out.append(r)
+    return out
+
+
+RANGE_LISTED = LIB / "range_listed.json"
+
+
+def range_listed(tile: Tile, rows: list[dict]) -> list[dict]:
+    """The animals listed on this tile by documented range and habitat (library/animals/range_listed.json), as rows of
+    species/animals.json. An entry applies when the tile's centre lies in its range box, the tile's elevations overlap
+    its band, the tile's first ecosystem group is one of its `ecosystems`, and GBIF holds at least `min_records` records
+    of its `evidence_taxon` (the species, or the genus where the backbone files the records there) within `evidence_km`
+    of the tile. A species the tile's own records already list (MIN_RECORDS) needs no entry and gets none."""
+    if not RANGE_LISTED.exists():
+        return []
+    from .fetch_species import _buffer_bbox, _q
+    cx, cy = (tile.bounds_wgs84[0] + tile.bounds_wgs84[2]) / 2, (tile.bounds_wgs84[1] + tile.bounds_wgs84[3]) / 2
+    eco_p = tile.path("vegetation/ecosystem.json")
+    efg = (json.loads(eco_p.read_text()).get("groups") or [{}])[0].get("code") if eco_p.exists() else None
+    lo = hi = None
+    try:
+        import numpy as np
+        import rasterio
+        with rasterio.open(tile.path("terrain/dem.tif")) as ds:
+            z = ds.read(1, masked=True)
+            lo, hi = float(z.min()), float(z.max())
+    except Exception:   # no terrain yet: the elevation test is left out, and the row says so
+        pass
+    out = []
+    have = {id_of(r["scientific"]): r for r in rows}
+    for e in json.loads(RANGE_LISTED.read_text()).get("species", []):
+        sid = id_of(e["scientific"])
+        if (have.get(sid) or {}).get("records", 0) >= MIN_RECORDS:
+            continue
+        w, s_, e_, n = e["range"]["box_wgs84"]
+        if not (w <= cx <= e_ and s_ <= cy <= n):
+            continue
+        band = e["range"].get("elevation_m")
+        if band and lo is not None and (hi < band[0] or lo > band[1]):
+            continue
+        ecos = e["range"].get("ecosystems")
+        if ecos and efg and efg not in ecos:
+            continue
+        m = _q(None, "species/match", {"name": e.get("evidence_taxon") or e["scientific"], "strict": "true"})
+        key = m.get("usageKey") if m.get("matchType") != "NONE" else None
+        km = float(e["range"].get("evidence_km", 150))
+        near = 0
+        if key:
+            bw, bs, be, bn = _buffer_bbox(tile, km * 1000)
+            near = (_q(tile, "occurrence/search", {"decimalLatitude": f"{bs},{bn}", "decimalLongitude": f"{bw},{be}", "hasCoordinate": "true",
+                                                  "taxonKey": key, "limit": 0}) or {}).get("count", 0)
+        if near < int(e["range"].get("min_records", 1)):
+            continue
+        sp = _q(None, "species/match", {"name": e["scientific"], "strict": "true"})
+        tax = {k: sp.get(k) for k in ("kingdom", "phylum", "class", "order", "family", "genus")} if sp.get("matchType") != "NONE" else dict(e.get("taxonomy") or {})
+        why = (f"documented range and habitat, no records on the tile (library/animals/range_listed.json): {e['evidence']}; GBIF holds {near} record(s) of "
+               f"{e.get('evidence_taxon') or e['scientific']} within {km:g} km"
+               + (f"; the tile's {lo:.0f}-{hi:.0f} m within its {band[0]}-{band[1]} m" if band and lo is not None else "; elevation not tested (no terrain yet)" if band else "")
+               + (f"; ecosystem {efg}" if efg else ""))
+        out.append({"id": sid, "scientific": e["scientific"], "common": e.get("common"), "kind": e["kind"], "gbif_key": sp.get("usageKey"),
+                    "records": (have.get(sid) or {}).get("records", 0), "records_near": near, "records_near_km": km, "taxonomy": tax,
+                    "role": list(e.get("role") or []), "mass_kg": e.get("mass_kg"), "size": e.get("size"), "why": [why], "rule": "range", "listed": True,
+                    "range_listed": {"asked_by": e.get("asked_by"), "reason": e.get("reason"), "sources": e.get("sources"), "note": e.get("note")}})
     return out
 
 
@@ -227,6 +299,8 @@ def animal_research(tile: Tile) -> dict:
         if not any(r["id"] == code for r in listed):
             listed.append({"id": code, "scientific": s.get("scientific"), "common": s.get("common"), "kind": s.get("group"),
                            "records": s.get("records_buffer"), "why": ["curated and present"], "taxonomy": {}, "role": []})
+    for e in range_listed(tile, rows):   # documented range and habitat where the tile's records lack the animal (a hand's decision, recorded)
+        listed = [r for r in listed if r["id"] != e["id"]] + [e]
     generated, queue = [], []
     TRAITS.mkdir(parents=True, exist_ok=True)
     for r in listed:

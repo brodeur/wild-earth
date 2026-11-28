@@ -1,0 +1,55 @@
+{
+ "format": 2,
+ "code": "corvus_enca",
+ "scientific": "Corvus enca",
+ "common": "slender-billed crow",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "white"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "gray"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 3,
+ "dropped": {
+  "no body word": 1,
+  "other taxa": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Corvus",
+   "title": "Corvus",
+   "revision": 1387892635,
+   "facts": 3,
+   "genus": true
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, white; neck gray",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

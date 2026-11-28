@@ -1019,14 +1019,14 @@ export class GroundControl {
   updateCamera(dt) {
     const f = this.flight, cam = this.camera, C = this.S.cam, off = this._v, aim = this._w;
     const P = this.mode === 'tunnel' ? (this._pu ||= new THREE.Vector3()).set(f.pos.x, Math.max(f.pos.y, this.heights.atXZ(f.pos.x, f.pos.z)), f.pos.z)   // underground: framed from the ground over the body (dig.js xray)
-      : this.S.rig === 'snake' && this.sn?.n ? (this._pc ||= new THREE.Vector3()).set(this.sn.cx, this.sn.cy, this.sn.cz) : f.pos;   // a snake: round its body's middle (snake.js), not its head
+      : this.S.rig === 'snake' && this.sn?.n ? (this._pc ||= new THREE.Vector3()).set(this.sn.px ?? this.sn.cx, this.sn.py ?? this.sn.cy, this.sn.pz ?? this.sn.cz) : f.pos;   // a snake: round its body's middle (snake.js), not its head; reared (a hooded snake's display), toward the raised head
     const kk = f.keys, steerOnly = !!this.digging && !['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Space'].some(c => kk.has(c));   // digging, ↑ ↓ steer the slope: not a move that brings the orbit back
     f.easeOrbit(dt, f.moving() && !steerOnly, this.mode === 'tunnel' || !!this.digging);   // the drag's orbit round the body (flight.js), back behind once the keys move it; underground and digging its pitch held (the dig's aim, dig.js aimPitch)
     const rate = wrap(f.yaw - (this.camYaw ?? f.yaw)) / Math.max(dt, 1e-3); this.camYaw = f.yaw;
     if (Math.abs(rate) > 0.3) this.camSide = damp(this.camSide, -Math.sign(rate) * C.side, 1.6, dt);
     const low = this.resting ? 0.7 : 1, fly = this.mode === 'fly' ? 1.4 : 1;
     this.camUnder = damp(this.camUnder || 0, this.mode === 'tunnel' ? 1 : 0, 2, dt); const ug = 1 + 0.7 * this.camUnder;   // underground: a little higher, looking down into the ground
-    const plus = C.plus || CAM_PLUS, z = f.zoom || 1, back = (C.back + plus.back) * (1 - 0.15 * this.sit) * fly * z * (1 + 0.15 * this.camUnder), up = (C.up * CAM_RAISE + plus.up) * low * (1 + 0.3 * this.sit) * fly * z * ug, ly = f.yaw + f.look + f.orbitYaw, a = ly + this.camSide;   // z: the wheel's zoom; ly: the look's yaw (flight.js)
+    const plus = C.plus || CAM_PLUS, z = (f.zoom || 1) * (this.S.rig === 'snake' ? this.sn?.camZoom ?? 1 : 1), back = (C.back + plus.back) * (1 - 0.15 * this.sit) * fly * z * (1 + 0.15 * this.camUnder), up = (C.up * CAM_RAISE + plus.up) * low * (1 + 0.3 * this.sit) * fly * z * ug, ly = f.yaw + f.look + f.orbitYaw, a = ly + this.camSide;   // z: the wheel's zoom; ly: the look's yaw (flight.js)
     off.set(Math.sin(a) * back, up, Math.cos(a) * back);
     if (f.orbitPitch) { const r = Math.hypot(back, up), e = clamp(Math.atan2(up, back) + f.orbitPitch, -0.15, 1.4), h = r * Math.cos(e); off.set(Math.sin(a) * h, r * Math.sin(e), Math.cos(a) * h); }   // the orbit up or down round the body
     const ahead = C.look * (1 - 0.85 * Math.min(1, Math.abs(f.orbitPitch) / 0.5)), fx = -Math.sin(ly) * ahead / Math.max(C.look, 1e-6), fz = -Math.cos(ly) * ahead / Math.max(C.look, 1e-6);

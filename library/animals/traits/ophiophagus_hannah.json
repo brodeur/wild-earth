@@ -1,0 +1,112 @@
+{
+ "id": "ophiophagus_hannah",
+ "scientific": "Ophiophagus hannah",
+ "common": "king cobra",
+ "kind": "reptile",
+ "taxonomy": {
+  "kingdom": "Animalia",
+  "phylum": "Chordata",
+  "class": "Squamata",
+  "order": null,
+  "family": "Elapidae",
+  "genus": "Ophiophagus"
+ },
+ "body_plan": "snake",
+ "mass_kg": 8.0,
+ "size": {
+  "length_m": 3.3,
+  "shoulder_or_wingspan_m": 0.099,
+  "length_source": "live Sunda adults 3.1 m (Singapore) and 3.5 m (Peninsular Malaysia), Ecology Asia; the species complex averages 3.18-4 m, Wikipedia 'King cobra'; the head from Das et al. 2024's O. bungarus series (head length 16.0-76.6 mm over snout-vent lengths of 330-3,790 mm: about 2.2 % of the snout-vent length at this size)",
+  "head_length_m": 0.06
+ },
+ "diet": null,
+ "senses": {
+  "sight": {
+   "range_m": 378.9
+  },
+  "sound": {
+   "range_m": 530.5
+  },
+  "scent": {
+   "range_m": 757.9
+  }
+ },
+ "rig": "none yet: a spine-wave rig",
+ "locomotion": {
+  "code": "ophiophagus_hannah",
+  "class": "Squamata",
+  "order": null,
+  "family": "Elapidae",
+  "body_plan": "snake",
+  "mass_kg": 8.0,
+  "length_m": 3.3,
+  "hip_m": 0.099,
+  "posture": "sprawling",
+  "gaits": {
+   "walk": "sprawl",
+   "run": "sprawl-undulate"
+  },
+  "walk_mps": 0.7,
+  "trot_mps": 1.56,
+  "cruise_mps": 2.37,
+  "top_mps": 3.94,
+  "stride_hz": 3.07,
+  "stride_m": 0.51,
+  "sprint_s": 6.3,
+  "recover_s": 22.1,
+  "turn_rad_s": 1.38,
+  "turn": {
+   "on": 0.45,
+   "off": 0.2,
+   "hold": 0.35,
+   "amp": [
+    0.4,
+    0.6
+   ],
+   "hz": [
+    0.7,
+    2.4
+   ]
+  },
+  "lag": {
+   "s": 0.08,
+   "max_rad": 0.2,
+   "v": [
+    0.3,
+    1.2
+   ]
+  },
+  "bend": {
+   "spine": 1.0,
+   "lead": 0.12,
+   "lead_max": 0.25
+  },
+  "flags": {
+   "turn_bend": true
+  },
+  "flier": false,
+  "hood": {
+   "rear": 0.33,
+   "pitch": 1.4312,
+   "nape": 0.12,
+   "turn": 2.0071,
+   "from": 0.015,
+   "to": 0.11,
+   "peak": 0.2,
+   "hold": 0.55,
+   "width": 2.0,
+   "flat": 0.6
+  }
+ },
+ "generated": {
+  "by": "pipeline/fauna.py",
+  "at": "2026-11-28T01:48:13Z",
+  "from": [
+   "gbif taxonomy",
+   "amniote life-history database (species)",
+   "pipeline/locomotion.py"
+  ],
+  "note": "behaviour data without a model; review the diet, senses and size before a mesh is made"
+ },
+ "license": "CC BY-SA 4.0 (the entry); diet and mass from EltonTraits 1.0 (CC BY 4.0, credited in the tile's sources)"
+}

@@ -1,0 +1,72 @@
+{
+  "species": "anorrhinus_galeritus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22015-2f24-7225-841f-7a311382dd5b",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a2200f-ea63-77c7-8558-5adfa9a300a6",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Bushy-crested hornbill (Anorrhinus galeritus) as seen in Brunei; realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Bushy-crested hornbill (Anorrhinus galeritus) as seen in Brunei; realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/anorrhinus_galeritus/01a2200f-ea63-77c7-8558-5adfa9a300a6",
+  "estimated_credits": 10,
+  "balance_before": 3450,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T02:56:28+00:00",
+    "created_at": "2026-11-28T02:56:30+00:00",
+    "started_at": "2026-11-28T02:56:30+00:00",
+    "finished_at": "2026-11-28T02:56:59+00:00",
+    "downloaded": "2026-11-28T02:57:16+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22015-2f24-7225-841f-7a311382dd5b",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795834590769,
+    "started_at": 1795834590781,
+    "finished_at": 1795834619928,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 6298304,
+      "sha256": "a07c661396c9c776c6a649d25dfc8dfb3baa3defc2edeaa950f39f44f861f8c8",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22015-2f24-7225-841f-7a311382dd5b/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6054712,
+      "sha256": "631f132f09ac19ac10aee3b4a72cafefe8837ce2fecd3b4b649fa02fde64b4ea",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22015-2f24-7225-841f-7a311382dd5b/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 175245,
+      "sha256": "8a7a1673e118872e3251f00b4631920101529290786dd792c9a6a0e921387226",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22015-2f24-7225-841f-7a311382dd5b/output/preview.png"
+    }
+  ],
+  "balance_after": 3440
+}

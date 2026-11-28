@@ -1,0 +1,708 @@
+{
+ "rule": {
+  "water_pixel": "seasons/s2_MM.tif: NDWI (NIR from red and NDVI) > 0 or NIR < 0.04, not bright (water_seasons.py)",
+  "water": "per 20 m pixel max(frequency, fraction): frequency = wet months / observed (>= 3); fraction = its NDWI's 75th percentile over the clear months unmixed between the never-wet land within 300 m and the tile's always-wet water (median NDWI; 0.3 with under 10 such pixels); DEM slope < 0.2, DEM > 0.5 m; bilinear onto the 5 m grid, water at >= 0.5",
+  "naip": "imagery/naip.tif is RGB (no NIR band): not used",
+  "reach": "on: water within max(w/2, 10 m); near: within max(60 m, 2 w); every 10 m; on water >= 0.6, off water: near >= 0.5, else no water seen",
+  "move": "stems of DEM reaches with width >= 10 m not on water: least-cost path on the 5 m grid within 600 m of the drawn stem on ground <= 10 m over its nearest DEM line cell (water 1 + 2 exp(-d_in/6 m), land 12 x (0.4 + 0.6 min(1, d_dem/30 m))), edge ends fixed, interior ends snapped to water within 60 m, a junction on a moved stem taken as moved, smoothed 10 m; kept when on >= 0.5 and >= the old line's + 0.2; the reaches meeting a moved node bent to it over 2 |shift| + 20 m (shift <= 30 m) or extended straight to it (one per node)",
+  "nhd_dropped": "NHD-sourced stretches with width >= 10 m, no water seen, within 600 m of a moved stem's old or new line, off the tile edge: the map's pieces of a river where the imagery shows none",
+  "width": "a moved reach takes the water's median cross-section when >= 40 m and wider than drawn",
+  "side_channels": "the river's water within 250 m, off the moved ribbon (w/2 + 10 m), its skeleton's longest path >= 150 m: a reach at its measured width (source imagery)",
+  "undrawn": "water patches >= 1600 m2 beyond w/2 + 20 m of every reach and 20 m of every kept pond"
+ },
+ "stats": {
+  "months_used": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "water_cells_5m": 638,
+  "reaches_tested": 322,
+  "verdicts_before": {
+   "no water seen": 321,
+   "off water": 1
+  },
+  "verdicts_after": {
+   "no water seen": 321,
+   "off water": 1
+  },
+  "stems": 6,
+  "stems_moved": 0,
+  "reaches_moved": 0,
+  "reaches_bent": 0,
+  "reaches_extended": 0,
+  "nhd_dropped": 0,
+  "side_channels": 0,
+  "undrawn_patches": 0,
+  "undrawn_m2": 0,
+  "undrawn_by_map": {},
+  "seconds": 8.4
+ },
+ "stems": [
+  {
+   "reaches": 7,
+   "names": [
+    "Sungai Temburong"
+   ],
+   "length_m": 3784,
+   "area_km2": 47.1,
+   "width": 60.0,
+   "before": {
+    "on": 0.153,
+    "near": 0.153,
+    "samples": 380
+   },
+   "verdict": "no water seen (kept: the trace is not on the imagery's water)",
+   "after": {
+    "on": 0.162,
+    "near": 0.162,
+    "samples": 359
+   }
+  },
+  {
+   "reaches": 6,
+   "names": [
+    "Sungai Temburong"
+   ],
+   "length_m": 4231,
+   "area_km2": 18.0,
+   "width": 43.38,
+   "before": {
+    "on": 0.019,
+    "near": 0.024,
+    "samples": 425
+   },
+   "verdict": "no water seen (kept: the trace is not on the imagery's water)",
+   "after": {
+    "on": 0.017,
+    "near": 0.024,
+    "samples": 410
+   }
+  },
+  {
+   "reaches": 4,
+   "names": [
+    "Sungai Temburong"
+   ],
+   "length_m": 1932,
+   "area_km2": 0.3,
+   "width": 29.9,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 195
+   },
+   "verdict": "no water seen (kept: the trace is not on the imagery's water)",
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 189
+   }
+  },
+  {
+   "reaches": 2,
+   "names": [
+    "Sungai Temburong"
+   ],
+   "length_m": 1331,
+   "area_km2": 3.0,
+   "width": 26.53,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 135
+   },
+   "verdict": "no water seen (kept: the trace is not on the imagery's water)",
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 133
+   }
+  },
+  {
+   "reaches": 1,
+   "names": [
+    "Sungai Temburong"
+   ],
+   "length_m": 663,
+   "area_km2": 0.7,
+   "width": 60.0,
+   "before": {
+    "on": 0.279,
+    "near": 0.279,
+    "samples": 68
+   },
+   "verdict": "no water seen (kept: the trace is not on the imagery's water)",
+   "after": {
+    "on": 0.281,
+    "near": 0.281,
+    "samples": 64
+   }
+  },
+  {
+   "reaches": 1,
+   "names": [
+    "Sungai Temburong"
+   ],
+   "length_m": 185,
+   "area_km2": 0.2,
+   "width": 29.9,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 20
+   },
+   "verdict": "no water seen (kept: the trace is not on the imagery's water)",
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 20
+   }
+  }
+ ],
+ "reaches": [
+  {
+   "k": 54,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 663,
+   "before": {
+    "on": 0.279,
+    "near": 0.279,
+    "samples": 68
+   },
+   "after": {
+    "on": 0.279,
+    "near": 0.279,
+    "samples": 68
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 62,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 785,
+   "before": {
+    "on": 0.138,
+    "near": 0.138,
+    "samples": 80
+   },
+   "after": {
+    "on": 0.138,
+    "near": 0.138,
+    "samples": 80
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 74,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 1477,
+   "before": {
+    "on": 0.148,
+    "near": 0.148,
+    "samples": 149
+   },
+   "after": {
+    "on": 0.148,
+    "near": 0.148,
+    "samples": 149
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 75,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 389,
+   "before": {
+    "on": 0.5,
+    "near": 0.5,
+    "samples": 40
+   },
+   "after": {
+    "on": 0.5,
+    "near": 0.5,
+    "samples": 40
+   },
+   "verdict_before": "off water",
+   "verdict_after": "off water",
+   "moved": null
+  },
+  {
+   "k": 76,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 16,
+   "before": {
+    "on": 0.333,
+    "near": 0.333,
+    "samples": 3
+   },
+   "after": {
+    "on": 0.333,
+    "near": 0.333,
+    "samples": 3
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 77,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 824,
+   "before": {
+    "on": 0.06,
+    "near": 0.071,
+    "samples": 84
+   },
+   "after": {
+    "on": 0.06,
+    "near": 0.071,
+    "samples": 84
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 79,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 184,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 20
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 20
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 83,
+   "name": "Sungai Temburong",
+   "width": 60.0,
+   "length_m": 109,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 12
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 12
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 95,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 53,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 96,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 176,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 19
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 19
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 99,
+   "name": "Sungai Temburong",
+   "width": 43.38,
+   "length_m": 1421,
+   "before": {
+    "on": 0.049,
+    "near": 0.049,
+    "samples": 144
+   },
+   "after": {
+    "on": 0.049,
+    "near": 0.049,
+    "samples": 144
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 104,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 185,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 20
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 20
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 111,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 786,
+   "before": {
+    "on": 0.0,
+    "near": 0.05,
+    "samples": 80
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.05,
+    "samples": 80
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 121,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 477,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 49
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 49
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 134,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 1317,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 133
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 133
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 135,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 658,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 67
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 67
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 137,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 324,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 34
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 34
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 145,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 791,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 81
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 81
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 150,
+   "name": "Sungai Temburong",
+   "width": 26.53,
+   "length_m": 159,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 17
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 17
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 153,
+   "name": "Sungai Temburong",
+   "width": 26.53,
+   "length_m": 774,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 79
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 79
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 161,
+   "name": "Sungai Temburong",
+   "width": 26.53,
+   "length_m": 557,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 57
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 57
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 315,
+   "name": "Sungai Temburong",
+   "width": 26.53,
+   "length_m": 50,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 316,
+   "name": "Sungai Temburong",
+   "width": 26.53,
+   "length_m": 60,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 317,
+   "name": "Sungai Temburong",
+   "width": 26.53,
+   "length_m": 60,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 7
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 318,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 80,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 9
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 9
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 319,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 40,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 6
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 6
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 320,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 50,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 6
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 6
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  },
+  {
+   "k": 321,
+   "name": "Sungai Temburong",
+   "width": 29.9,
+   "length_m": 50,
+   "before": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 6
+   },
+   "after": {
+    "on": 0.0,
+    "near": 0.0,
+    "samples": 6
+   },
+   "verdict_before": "no water seen",
+   "verdict_after": "no water seen",
+   "moved": null
+  }
+ ],
+ "side_channels": [],
+ "nhd_dropped": [],
+ "undrawn": []
+}

@@ -199,7 +199,11 @@ class Fit(unittest.TestCase):
         # left out of the fit in turn, two accepted models are refused: the garter snake, as before, and (2026-11-27) the
         # badger's new model, whose nearest judged neighbour is its own rejected first one
         self.assertLessEqual(r["loo"]["accepted_flagged"], 2)
-        self.assertTrue(all(d["code"] == "ursus_arctos" for d in r["disagreements"]))
+        # where the rule and a verdict differ: the grizzly's two refines, and (2026-11-27, the Brunei tile) two birds whose
+        # fault the check cannot see: the bushy-crested hornbill, whose description names no colour, and the oriental
+        # darter, a heron's shape where no feature of the shape is described
+        unseen = {"ursus_arctos", "anorrhinus_galeritus", "anhinga_melanogaster"}
+        self.assertTrue(all(d["code"] in unseen for d in r["disagreements"]))
         y = np.array([p["verdict"] == "rejected" for p in r["per_model"]])
         self.assertEqual(int(y.sum()), r["rejected"])
 

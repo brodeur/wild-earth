@@ -1,0 +1,88 @@
+{
+ "format": 2,
+ "code": "ketupa_ketupu",
+ "scientific": "Ketupa ketupu",
+ "common": "buffy fish-owl",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "buff brown",
+    "tawny brown"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "yellowish brown",
+    "rich buff",
+    "blackish"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "light brown"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "yellowish"
+   ],
+   "markings": [
+    {
+     "pattern": "bars",
+     "colours": [
+      "dark brown"
+     ]
+    }
+   ]
+  },
+  "wings": {
+   "colours": [
+    "yellowish"
+   ],
+   "markings": [
+    {
+     "pattern": "bars",
+     "colours": [
+      "dark brown"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 10,
+ "dropped": {
+  "other taxa": 1,
+  "regional": 2
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Buffy_fish_owl",
+   "title": "Buffy fish owl",
+   "revision": 1379852191,
+   "facts": 10
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body buff brown, tawny brown; belly and underparts yellowish brown, rich buff, blackish; head light brown; tail yellowish with dark brown bars; wings yellowish with dark brown bars",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

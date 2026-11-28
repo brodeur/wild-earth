@@ -1,0 +1,73 @@
+{
+ "format": 2,
+ "code": "polypedates_otilophus",
+ "scientific": "Polypedates otilophus",
+ "common": "file-eared tree frog",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "lemon yellow"
+   ],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "yellowish green"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "white"
+   ],
+   "markings": [
+    {
+     "pattern": "bars",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 5,
+ "dropped": {},
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Polypedates_otilophus",
+   "title": "Polypedates otilophus",
+   "revision": 1375612855,
+   "facts": 5
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body lemon yellow with black stripes; back yellowish green; belly and underparts white with black bars",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": [
+   0.06,
+   0.06
+  ]
+ }
+}

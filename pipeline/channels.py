@@ -40,6 +40,7 @@ Writes hydro/channels.geojson (WGS84) and client/channel_depth.png (local incisi
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -51,6 +52,7 @@ from shapely.geometry import LineString, shape
 from shapely.ops import substring, transform as shp_transform
 
 from .config import TILE_SIZE_M, Tile, write_json
+from .fetch_hydro import is_river_area
 
 THRESHOLD_KM2 = 0.15        # drainage area at which a channel forms
 MIN_REACH_M = 40.0          # headwater stubs shorter than this are pruned
@@ -81,6 +83,34 @@ def water_width(area_km2: float) -> float:
 
 def bed_width(width: float) -> float:
     return 1.5 * width + 1.0
+
+
+# A mapped river area (pipeline/fetch_hydro.py is_river_area) measures the water's width: its own strip width.
+RIVER_W_MAX = 60.0      # m: the widest a mapped area's width is believed (a crudely drawn area, or a pool or an estuary mapped as river, reads wider: capped here, and the reach says so)
+RIVER_INSIDE = 0.6      # a reach takes an area's width when this share of its length lies in the area or within RIVER_NEAR_M of it
+RIVER_NEAR_M = 30.0     # (a channel routed on a 30 m surface model wanders about the mapped river)
+
+
+def strip_width(area) -> float:
+    """A river area's own width: twice its area over its perimeter (a long strip's perimeter is twice its length). It does
+    not depend on how the routed centreline crosses it (chords square to a DEM line that cuts a bend obliquely read
+    50 to 115 m on the Temburong's 27 to 43 m strips)."""
+    return 2.0 * area.area / max(area.length, 1e-6)
+
+
+def river_area_width(line, areas: list) -> tuple[float, bool] | None:
+    """The water's width for a reach from the mapped river area it runs along: (width, capped), or None when under
+    RIVER_INSIDE of its length lies in or within RIVER_NEAR_M of one area. areas: [(polygon, its buffer, strip width)]."""
+    best = None
+    for poly, near, w in areas:
+        if not line.intersects(near):
+            continue
+        share = line.intersection(near).length / max(line.length, 1e-6)
+        if share >= RIVER_INSIDE and (best is None or share > best[0]):
+            best = (share, w)
+    if best is None:
+        return None
+    return (min(best[1], RIVER_W_MAX), best[1] > RIVER_W_MAX)
 
 
 # ---------------------------------------------------------------------------
@@ -779,7 +809,7 @@ def build_channels(tile: Tile, threshold_km2: float = THRESHOLD_KM2) -> dict:
         for part in (g.geoms if g.geom_type == "MultiLineString" else [g]):
             if part.length > 0:
                 nhd.append({"line": part, "props": ft.get("properties") or {}})
-    ponds, rewilded = [], []
+    ponds, rewilded, river_areas = [], [], []
     for ft in load("hydro/waterbodies.geojson"):
         g = ft.get("geometry")
         if g:
@@ -788,11 +818,15 @@ def build_channels(tile: Tile, threshold_km2: float = THRESHOLD_KM2) -> dict:
                 g = g.buffer(0)
             if g.is_empty:
                 continue
+            if is_river_area(ft.get("properties")):   # the river's own surface: not a pond (RIVER_AREA_TYPES)
+                river_areas.append(g)
+                continue
             if rw and (ft.get("properties") or {}).get("permanent_identifier") in rw["ids"]:
                 rewilded.append((ft["properties"]["permanent_identifier"], g))
             else:
                 ponds.append(g)
     pond_union = shapely.union_all(ponds) if ponds else None
+    river_areas = [(g, g.buffer(RIVER_NEAR_M), strip_width(g)) for g in river_areas if g.area > 0]
 
     # 1. Routing: breach embankments, fill the rest, D8, with upstream area seeded at inflow points
     from rasterio.features import rasterize
@@ -997,10 +1031,17 @@ def build_channels(tile: Tile, threshold_km2: float = THRESHOLD_KM2) -> dict:
             if g.length < 1.0:
                 continue
             w = water_width(props["area_km2"])
+            extra = {}
+            if river_areas and not inw:   # a mapped river area: its own strip width, where it is wider than the rule's
+                wm = river_area_width(g, river_areas)
+                if wm is not None and wm[0] > w:
+                    extra = {"width_rule": round(w, 2), "width_source": "the mapped river area: twice its area over its perimeter"
+                             + (f", capped at {RIVER_W_MAX:g} m (the area is drawn wider than a river's strip)" if wm[1] else "")}
+                    w = wm[0]
             coords = [to_wgs(x + x0, y + y0) for x, y in g.coords]
             feats.append({"type": "Feature",
                           "geometry": {"type": "LineString", "coordinates": [[round(a, 7), round(b, 7)] for a, b in coords]},
-                          "properties": {**props, "width": round(w, 2), "bed_width": round(bed_width(w), 2),
+                          "properties": {**props, "width": round(w, 2), "bed_width": round(bed_width(w), 2), **extra,
                                          "in_waterbody": inw, "length_m": round(g.length, 1)}})
     for rc in dem_reaches:
         props = {"name": rc["name"], "fcode": rc["fcode"], "order": rc["order"], "area_km2": round(rc["area_km2"], 4),

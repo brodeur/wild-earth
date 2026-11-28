@@ -55,6 +55,7 @@ flora's, as are the crowns and their inpainting.
 | naip | | imagery.naip | Planetary Computer / USGS NAIP (PD) | CONUS; elsewhere fails loudly (next: Sentinel-2 true colour) |
 | osm | | footprint.mask | Overpass (ODbL) | global |
 | hydro, channels, rewild_hydro, water | (water lane) | streams, beds, banks, riparian zones | NHDPlus HR (PD), OSM | NHD US; OSM fallback; routing on the DEM global |
+| (a mapped river area) | | OSM `natural=water, water=river` polygons are the river's own surface, not waterbodies: no pond, dry bed or reservoir is made of them, and the reach through one takes its width from it (`fetch_hydro.py is_river_area`, `channels.py river_area_width`; 2026-11-27, Ulu Temburong) | OSM | the OSM fallback |
 | landcover | rewild_hydro | vegetation.* (EVT, EVC, EVH, BpS, habitat) | LANDFIRE (PD) | CONUS; elsewhere fails loudly (next: WorldCover + RESOLVE ecoregions, CC BY 4.0) |
 | ice | dem, landcover | terrain.ice (+ client/ice.png, terrain/ice.json) | LANDFIRE Snow-Ice, OSM natural=glacier | global (OSM), US (LANDFIRE) |
 | lidar | dem, osm, hydro, landcover | 1 m DEM (the roads' cut and fill rewilded: pipeline/unroad.py), CHM, roughness, terrain detail, micro, lidar_cover | 3DEP 1 m DEM and point clouds (PD); TNM LPC search | US where flown; missing 1 m cells filled from the 5 m DEM and corrected by the point cloud's ground; the point cloud where it reaches (`client/lidar_cover.png`), LANDFIRE's canopy and the mix's trees beyond; DEM-only without a point; not applicable outside the US |
@@ -233,6 +234,13 @@ fetched yet).
   diet from vertebrates, a scavenger a tenth or more from carrion; a name EltonTraits files differently falls back to its
   genus' and then its family's means (elk is its *Cervus elaphus*). Every predator and scavenger with 3 or more records
   on the tile is listed whatever its rank.
+- **Listed on a documented range** (2026-11-27, `pipeline/fauna.py range_listed`): an animal the tile's records lack
+  can be listed by a hand's decision recorded in `library/animals/range_listed.json`: who asked, why, the sources, the
+  range box, the elevation band, the ecosystem groups, and a taxon GBIF must hold within a stated distance of the tile.
+  The entry applies to every tile that passes, and its row in `species/animals.json` carries rule `range` and the
+  reason. It takes its slot ahead of its kind's ranking (it has no records to rank by) and the scorecard counts it as
+  ruled. The first entry is the king cobra (Aaron, for the Brunei tile). A measured length on the entry reaches the
+  trait card with its source.
 - **Licences**: EltonTraits is CC BY 4.0 (Ecological Archives' default; the record states no copyright restrictions),
   credited in the tile's sources. GBIF is read as facet counts (numbers); occurrence records stay pipeline-only
   (`for_clients: false`), and only CC0 and CC BY records place anything a client sees (the density prior, the sequoia

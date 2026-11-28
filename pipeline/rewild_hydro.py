@@ -304,6 +304,9 @@ def identify(ctx: _Ctx, osm_feats: list[dict]):
     human, kept, nhd_geoms = [], [], []
     for f in ctx.load("hydro/waterbodies.geojson"):
         pr = f["properties"]
+        from .fetch_hydro import is_river_area
+        if is_river_area(pr):   # a mapped river area is the river's surface, not a waterbody to judge (a sliver of one read as a stock pond at Ulu Temburong)
+            continue
         g = ctx.local(shape(f["geometry"]))
         if not g.is_valid:
             g = g.buffer(0)

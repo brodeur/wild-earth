@@ -65,6 +65,7 @@ from PIL import Image
 from scipy import ndimage
 from shapely.geometry import LineString, shape
 
+from .fetch_hydro import is_river_area
 from .config import TILE_SIZE_M, Tile, sha256, write_json
 from .rewild_hydro import _Ctx
 from .water_seasons import body_id, load_classes
@@ -331,6 +332,8 @@ def kept_ponds(ctx: _Ctx) -> list[dict]:
     for i, f in enumerate(ctx.load("hydro/waterbodies.geojson")):
         pr = f["properties"]
         if str(pr.get("ftype")) == "378":   # NHD Ice Mass: a glacier, not a pond (pipeline/water_seams.py: its streams)
+            continue
+        if is_river_area(pr):               # a mapped river area: the river's own surface (its reach is drawn at the area's width), not a pond
             continue
         c = classes.get(body_id(pr, i))
         if c and c["class"] == "dry":       # mapped water the imagery shows dry in every month: its bed, not a pond

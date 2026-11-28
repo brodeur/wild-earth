@@ -1132,3 +1132,29 @@ description gives 42 to 53 g (built 24 cm with its tail, described 18.5 to 22); 
 mass is its family's (head and body built 30 cm, described nearer 23); the cottontail comes 24 cm in the head and
 body where 31 to 39 is described (the density was fitted on squirrels and a vole; the hand-built brush rabbit
 beside it is the same size).
+## The king cobra and the hooded snakes (2026-11-27)
+
+The Brunei tile's king cobra (`ophiophagus_hannah`; Borneo's is the Sunda king cobra, *O. bungarus* in Das et al. 2024)
+is the third snake with a model and the second built procedurally (`tools/build_snake_proc.py`, no credits).
+
+- **Size from measurements, where the card has them.** The build's length was the amniote database's snout-vent length
+  or the family's slenderness. The elapids' 32 girths made an 8 kg king cobra 2.6 m long with a 14 cm head. A trait
+  card may now carry a measured total length and head length with their source (`size.length_m`, `length_source`,
+  `head_length_m`; here from the range-listed entry: live Sunda adults 3.1 to 3.5 m, the head about 2.2 % of the
+  snout-vent length in Das et al.'s series), and the build uses them: 3.3 m, 6.5 cm thick (Das et al.'s largest
+  midbody diameter is 6.45 cm), a 6 cm head.
+- **Pattern** from the reference photo rule's pick, Huey's CC BY 4.0 photograph (iNaturalist observation 348478386):
+  an unbanded brown adult, as large Sunda animals are. Two rule changes got there. A subject with no colour scores low
+  when the description names a hue (the first pick was a swimming snake's white wake). A dim photo's mask is cut at
+  its own valley. No openly licensed photograph within 300 km of the tile exists (one Sabah observation, the animal
+  small in the frame), so the photo is not a Bornean animal.
+- **Belly**: the description gives no underparts colour, so the neck's is used ("light yellow"): the throat is the front
+  of the belly. It is the same yellow the whole way down; a real one darkens toward the tail.
+- **The hood** comes from the tree by the snake's genus (`pipeline/locomotion.py hood_of`) and is written into the
+  file as `extras.rig.hood`; the client's snake template draws it (docs/movement.md "The hood"). A hooded snake's
+  rings are set 2.5 times as close along the part that rears, since that part bends through a right angle and its
+  sections are stretched wide. `tools/build_snake.py` (the Meshy route) writes the same block.
+- **Check** 0.76, pattern contrast 12.7, served by the rule. Tests: `tests/test_hood.py`.
+- **Open**: the back of the hood has no chevron or nape marking of its own (the pattern is the photo's body); the head
+  is the elapid template's shape; juveniles (banded) are not drawn; no hiss.
+

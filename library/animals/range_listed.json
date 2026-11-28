@@ -1,0 +1,50 @@
+{
+ "about": "Animals listed on a tile by documented range and habitat where the tile's own GBIF records lack them (pipeline/fauna.py range_listed, the animals step). Each entry is a hand's decision and says who asked, why and on what sources. An entry applies to any tile whose centre lies in its range box, whose elevations overlap its band, whose first ecosystem group (IUCN Global Ecosystem Typology, vegetation/ecosystem.json) is one of its ecosystems, and near which GBIF holds the evidence taxon (min_records within evidence_km): so the range is a claim the records still have to back, and the entry is never tile-specific. A species the tile's own records already list needs no entry and gets none from here. The row it adds to species/animals.json carries rule 'range' and this entry's reason; the scorecard counts it as ruled, not measured.",
+ "species": [
+  {
+   "scientific": "Ophiophagus hannah",
+   "common": "king cobra",
+   "kind": "reptile",
+   "role": [
+    "predator"
+   ],
+   "asked_by": "Aaron, 2026-11-27",
+   "reason": "Aaron asked for the king cobra on the Brunei tile (Ulu Temburong, utm50n_293_497). GBIF has no record of it within 10 km of that tile: the forest is little surveyed for snakes (177 squamate records in the tile's 10 km buffer, 49 species, most of them once). It is listed on its range and habitat, not on a record.",
+   "evidence": "the king cobra's documented range takes in all of Borneo, Brunei included (Das et al. 2024 examined five Brunei specimens, all from Bandar Seri Begawan, 45 km from Ulu Temburong); it lives in lowland and hill rain forest, bamboo and mangrove, often near streams, from sea level to about 2,000 m",
+   "evidence_taxon": "Ophiophagus",
+   "range": {
+    "box_wgs84": [
+     72.0,
+     -9.5,
+     127.5,
+     31.5
+    ],
+    "elevation_m": [
+     0,
+     2000
+    ],
+    "ecosystems": [
+     "T1.1",
+     "T1.2",
+     "T1.3",
+     "TF1.1",
+     "MFT1.2"
+    ],
+    "evidence_km": 150,
+    "min_records": 3
+   },
+   "size": {
+    "length_m": 3.3,
+    "head_length_m": 0.06,
+    "source": "live Sunda adults 3.1 m (Singapore) and 3.5 m (Peninsular Malaysia), Ecology Asia; the species complex averages 3.18-4 m, Wikipedia 'King cobra'; the head from Das et al. 2024's O. bungarus series (head length 16.0-76.6 mm over snout-vent lengths of 330-3,790 mm: about 2.2 % of the snout-vent length at this size)"
+   },
+   "sources": [
+    "Das, Shankar, Swamy et al. 2024, Taxonomic revision of the king cobra Ophiophagus hannah species complex, European Journal of Taxonomy 961: 1-51, CC BY 4.0, https://europeanjournaloftaxonomy.eu/index.php/ejt/article/view/2681",
+    "Wikipedia, 'King cobra' (range, habitat, size), CC BY-SA 4.0, https://en.wikipedia.org/wiki/King_cobra",
+    "Ecology Asia, king cobra (lengths of live Sunda animals; read for the figures), https://www.ecologyasia.com/verts/snakes/king_cobra.htm",
+    "GBIF occurrence search, genus Ophiophagus (the backbone files the Bornean records at the genus): counts only"
+   ],
+   "note": "Das et al. 2024 split the king cobra into four species; Borneo's is the Sunda king cobra, Ophiophagus bungarus. It is listed here under Ophiophagus hannah, the name Aaron gave and the one the amniote life-history database (its mass), Wikipedia (its described colours) and GBIF's backbone still use; the size above is the Sunda form's. Its mass is the amniote database's adult figure. Rename the entry when GBIF's backbone takes up O. bungarus."
+  }
+ ]
+}

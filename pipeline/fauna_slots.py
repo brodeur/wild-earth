@@ -557,6 +557,9 @@ def fauna_slots(tile: Tile) -> dict:
             if a["id"] not in seen_: seen_.add(a["id"]); birds.append(a)
     order = sorted((a for a in rest_ if a.get("kind") == "mammal"), key=lambda a: -visible(a)) + birds + \
         sorted((a for a in rest_ if a.get("kind") not in ("mammal", "bird")), key=lambda a: -visible(a))
+    # an animal listed on its range (pipeline/fauna.py range_listed: asked for by name, with no records on the tile to rank
+    # it by) takes its place ahead of its kind's ranking: the caps would otherwise always leave it out
+    order = [a for a in order if a.get("rule") == "range"] + [a for a in order if a.get("rule") != "range"]
     eco = tile.path("vegetation/ecosystem.json")
     efg = (json.loads(eco.read_text()).get("groups") or [{}])[0].get("code") if eco.exists() else None
     def make(a, t, kin, archetype, known):

@@ -1,0 +1,80 @@
+{
+ "format": 2,
+ "code": "psilopogon_duvaucelii",
+ "scientific": "Psilopogon duvaucelii",
+ "common": "blue-eared barbet",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "olive-green"
+   ],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [
+    "black"
+   ],
+   "markings": [
+    {
+     "pattern": "streaks",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "blue"
+   ],
+   "markings": [
+    {
+     "pattern": "streaks",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 6,
+ "dropped": {
+  "other taxa": 1,
+  "no body word": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Black-eared_barbet",
+   "title": "Black-eared barbet",
+   "revision": 1381143405,
+   "facts": 6
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body olive-green with black spots; head black with black streaks; neck blue with black streaks",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

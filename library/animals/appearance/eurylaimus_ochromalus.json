@@ -1,0 +1,120 @@
+{
+ "format": 2,
+ "code": "eurylaimus_ochromalus",
+ "scientific": "Eurylaimus ochromalus",
+ "common": "black-and-yellow broadbill",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "reddish",
+    "yellow"
+   ],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "yellow"
+     ]
+    },
+    {
+     "pattern": "bands",
+     "colours": [
+      "red"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "white",
+    "black"
+   ],
+   "markings": [
+    {
+     "pattern": "marks",
+     "colours": [
+      "yellow"
+     ]
+    }
+   ]
+  },
+  "underparts": {
+   "colours": [
+    "pink",
+    "yellow"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "bright blue",
+    "green tip",
+    "black tip"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "reddish"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "yellow",
+    "black"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "yellow"
+   ],
+   "markings": [
+    {
+     "pattern": "marks",
+     "colours": [
+      "yellow"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 22,
+ "dropped": {
+  "other taxa": 2,
+  "age change": 1,
+  "female": 2,
+  "not the body": 1,
+  "young": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Black-and-yellow_broadbill",
+   "title": "Black-and-yellow broadbill",
+   "revision": 1383668349,
+   "facts": 22
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, reddish, yellow with yellow spots with red bands; back white, black with yellow marks; belly and underparts pink, yellow; head bright blue, green tip, black tip; legs reddish; tail yellow, black; wings yellow with yellow marks",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

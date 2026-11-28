@@ -1,0 +1,44 @@
+{
+ "tile": "utm50n_293_497",
+ "version": "1",
+ "context": {
+  "centre": [
+   115.17930485348072,
+   4.539357218255436
+  ],
+  "elevation_m": 225.0,
+  "koppen": "Af",
+  "group": "tropical_wet",
+  "wcvp_area": null
+ },
+ "plots": [],
+ "rule": "pipeline/tree_cards.py choose(): plots, then named trees of open place descriptions, then the tile's most-recorded WCVP trees that reach the subcanopy; shares by tier (TIER_SHARE)",
+ "trees": [
+  {
+   "id": "oncosperma_horridum",
+   "scientific": "Oncosperma horridum",
+   "family": "Arecaceae",
+   "wcvp_lifeform": "tree",
+   "tier": "records",
+   "value": 2.0,
+   "evidence": [
+    "GBIF: 2 records on the tile; height not yet screened"
+   ],
+   "provisional": true,
+   "share": 1.0,
+   "research": false,
+   "card": false
+  }
+ ],
+ "queued": [
+  {
+   "id": "oncosperma_horridum",
+   "scientific": "Oncosperma horridum",
+   "why": "needs a research record (its height decides whether it stays)"
+  }
+ ],
+ "log": [
+  "plot vela_apaza_2024_los_amigos: not used (18950 km, 25 m apart, climate Am)"
+ ],
+ "cards_written": []
+}

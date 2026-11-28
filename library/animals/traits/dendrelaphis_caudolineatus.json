@@ -1,0 +1,98 @@
+{
+ "id": "dendrelaphis_caudolineatus",
+ "scientific": "Dendrelaphis caudolineatus",
+ "common": "striped bronzeback",
+ "kind": "reptile",
+ "taxonomy": {
+  "kingdom": "Animalia",
+  "phylum": "Chordata",
+  "class": "Squamata",
+  "order": null,
+  "family": "Colubridae",
+  "genus": "Dendrelaphis"
+ },
+ "body_plan": "snake",
+ "mass_kg": 1.359,
+ "size": {
+  "length_m": 0.638,
+  "shoulder_or_wingspan_m": 0.019
+ },
+ "diet": null,
+ "senses": {
+  "sight": {
+   "range_m": 265.8
+  },
+  "sound": {
+   "range_m": 372.1
+  },
+  "scent": {
+   "range_m": 531.6
+  }
+ },
+ "rig": "none yet: a spine-wave rig",
+ "locomotion": {
+  "code": "dendrelaphis_caudolineatus",
+  "class": "Squamata",
+  "order": null,
+  "family": "Colubridae",
+  "body_plan": "snake",
+  "mass_kg": 1.359,
+  "length_m": 0.638,
+  "hip_m": 0.191,
+  "posture": "sprawling",
+  "gaits": {
+   "walk": "sprawl",
+   "run": "sprawl-undulate"
+  },
+  "walk_mps": 0.97,
+  "trot_mps": 2.17,
+  "cruise_mps": 3.29,
+  "top_mps": 5.48,
+  "stride_hz": 4.0,
+  "stride_m": 0.54,
+  "sprint_s": 4.1,
+  "recover_s": 14.2,
+  "turn_rad_s": 3.14,
+  "turn": {
+   "on": 0.45,
+   "off": 0.2,
+   "hold": 0.35,
+   "amp": [
+    0.4,
+    0.6
+   ],
+   "hz": [
+    0.7,
+    2.4
+   ]
+  },
+  "lag": {
+   "s": 0.035,
+   "max_rad": 0.2,
+   "v": [
+    0.3,
+    1.2
+   ]
+  },
+  "bend": {
+   "spine": 1.0,
+   "lead": 0.12,
+   "lead_max": 0.25
+  },
+  "flags": {
+   "turn_bend": true
+  },
+  "flier": false
+ },
+ "generated": {
+  "by": "pipeline/fauna.py",
+  "at": "2026-11-28T01:59:42Z",
+  "from": [
+   "gbif taxonomy",
+   "amniote life-history database (species)",
+   "pipeline/locomotion.py"
+  ],
+  "note": "behaviour data without a model; review the diet, senses and size before a mesh is made"
+ },
+ "license": "CC BY-SA 4.0 (the entry); diet and mass from EltonTraits 1.0 (CC BY 4.0, credited in the tile's sources)"
+}

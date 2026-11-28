@@ -1,0 +1,734 @@
+{
+ "habitat": {
+  "1": {
+   "name": "oak_woodland",
+   "color": [
+    171,
+    150,
+    72
+   ]
+  },
+  "2": {
+   "name": "conifer_forest",
+   "color": [
+    34,
+    94,
+    58
+   ]
+  },
+  "3": {
+   "name": "mixed_forest",
+   "color": [
+    88,
+    122,
+    60
+   ]
+  },
+  "4": {
+   "name": "chaparral",
+   "color": [
+    134,
+    110,
+    92
+   ]
+  },
+  "5": {
+   "name": "grassland",
+   "color": [
+    214,
+    196,
+    120
+   ]
+  },
+  "6": {
+   "name": "riparian",
+   "color": [
+    74,
+    142,
+    118
+   ]
+  },
+  "7": {
+   "name": "water",
+   "color": [
+    70,
+    130,
+    220
+   ]
+  },
+  "8": {
+   "name": "barren",
+   "color": [
+    190,
+    185,
+    175
+   ]
+  },
+  "9": {
+   "name": "human",
+   "color": [
+    220,
+    60,
+    60
+   ]
+  }
+ },
+ "source": "world pipeline: ESA WorldCover, Meta canopy height, ERA5, SoilGrids (pipeline/landcover_global.py)",
+ "evt": {
+  "9001": {
+   "name": "T1.1 Tropical/subtropical lowland rainforests",
+   "phys": "Hardwood",
+   "group": "T1.1",
+   "habitat": "mixed_forest",
+   "color": [
+    88,
+    122,
+    60
+   ],
+   "pixels": 110796,
+   "synthetic": true
+  },
+  "9012": {
+   "name": "T4.1 Trophic savannas",
+   "phys": "Grassland",
+   "group": "T4.1",
+   "habitat": "grassland",
+   "color": [
+    214,
+    196,
+    120
+   ],
+   "pixels": 9,
+   "synthetic": true
+  },
+  "9020": {
+   "name": "T6.2 Polar/alpine cliffs, screes, outcrops and lava flows",
+   "phys": "Sparsely Vegetated",
+   "group": "T6.2",
+   "habitat": "barren",
+   "color": [
+    190,
+    185,
+    175
+   ],
+   "pixels": 5,
+   "synthetic": true
+  },
+  "9029": {
+   "name": "F2 Lakes",
+   "phys": "Open Water",
+   "group": "F2",
+   "habitat": "water",
+   "color": [
+    70,
+    130,
+    220
+   ],
+   "pixels": 79,
+   "synthetic": true
+  }
+ },
+ "bps": {
+  "9001": {
+   "name": "T1.1 Tropical/subtropical lowland rainforests",
+   "group": "Hardwood",
+   "habitat": "mixed_forest",
+   "pixels": 110796,
+   "synthetic": true
+  },
+  "9012": {
+   "name": "T4.1 Trophic savannas",
+   "group": "Grassland",
+   "habitat": "grassland",
+   "pixels": 9,
+   "synthetic": true
+  },
+  "9020": {
+   "name": "T6.2 Polar/alpine cliffs, screes, outcrops and lava flows",
+   "group": "Sparse",
+   "habitat": "barren",
+   "pixels": 5,
+   "synthetic": true
+  },
+  "9029": {
+   "name": "F2 Lakes",
+   "group": "Open Water",
+   "habitat": "water",
+   "pixels": 79,
+   "synthetic": true
+  }
+ },
+ "evc": {
+  "11": {
+   "name": "Open Water",
+   "pixels": 79
+  },
+  "31": {
+   "name": "Barren",
+   "pixels": 195
+  },
+  "110": {
+   "name": "Tree Cover = 10%",
+   "pixels": 110
+  },
+  "111": {
+   "name": "Tree Cover = 11%",
+   "pixels": 18
+  },
+  "112": {
+   "name": "Tree Cover = 12%",
+   "pixels": 21
+  },
+  "113": {
+   "name": "Tree Cover = 13%",
+   "pixels": 11
+  },
+  "114": {
+   "name": "Tree Cover = 14%",
+   "pixels": 12
+  },
+  "115": {
+   "name": "Tree Cover = 15%",
+   "pixels": 13
+  },
+  "116": {
+   "name": "Tree Cover = 16%",
+   "pixels": 9
+  },
+  "117": {
+   "name": "Tree Cover = 17%",
+   "pixels": 7
+  },
+  "118": {
+   "name": "Tree Cover = 18%",
+   "pixels": 16
+  },
+  "119": {
+   "name": "Tree Cover = 19%",
+   "pixels": 18
+  },
+  "120": {
+   "name": "Tree Cover = 20%",
+   "pixels": 19
+  },
+  "121": {
+   "name": "Tree Cover = 21%",
+   "pixels": 15
+  },
+  "122": {
+   "name": "Tree Cover = 22%",
+   "pixels": 15
+  },
+  "123": {
+   "name": "Tree Cover = 23%",
+   "pixels": 8
+  },
+  "124": {
+   "name": "Tree Cover = 24%",
+   "pixels": 17
+  },
+  "125": {
+   "name": "Tree Cover = 25%",
+   "pixels": 20
+  },
+  "126": {
+   "name": "Tree Cover = 26%",
+   "pixels": 12
+  },
+  "127": {
+   "name": "Tree Cover = 27%",
+   "pixels": 11
+  },
+  "128": {
+   "name": "Tree Cover = 28%",
+   "pixels": 21
+  },
+  "129": {
+   "name": "Tree Cover = 29%",
+   "pixels": 19
+  },
+  "130": {
+   "name": "Tree Cover = 30%",
+   "pixels": 15
+  },
+  "131": {
+   "name": "Tree Cover = 31%",
+   "pixels": 14
+  },
+  "132": {
+   "name": "Tree Cover = 32%",
+   "pixels": 25
+  },
+  "133": {
+   "name": "Tree Cover = 33%",
+   "pixels": 15
+  },
+  "134": {
+   "name": "Tree Cover = 34%",
+   "pixels": 12
+  },
+  "135": {
+   "name": "Tree Cover = 35%",
+   "pixels": 16
+  },
+  "136": {
+   "name": "Tree Cover = 36%",
+   "pixels": 23
+  },
+  "137": {
+   "name": "Tree Cover = 37%",
+   "pixels": 19
+  },
+  "138": {
+   "name": "Tree Cover = 38%",
+   "pixels": 15
+  },
+  "139": {
+   "name": "Tree Cover = 39%",
+   "pixels": 25
+  },
+  "140": {
+   "name": "Tree Cover = 40%",
+   "pixels": 32
+  },
+  "141": {
+   "name": "Tree Cover = 41%",
+   "pixels": 9
+  },
+  "142": {
+   "name": "Tree Cover = 42%",
+   "pixels": 17
+  },
+  "143": {
+   "name": "Tree Cover = 43%",
+   "pixels": 16
+  },
+  "144": {
+   "name": "Tree Cover = 44%",
+   "pixels": 29
+  },
+  "145": {
+   "name": "Tree Cover = 45%",
+   "pixels": 16
+  },
+  "146": {
+   "name": "Tree Cover = 46%",
+   "pixels": 20
+  },
+  "147": {
+   "name": "Tree Cover = 47%",
+   "pixels": 20
+  },
+  "148": {
+   "name": "Tree Cover = 48%",
+   "pixels": 35
+  },
+  "149": {
+   "name": "Tree Cover = 49%",
+   "pixels": 15
+  },
+  "150": {
+   "name": "Tree Cover = 50%",
+   "pixels": 15
+  },
+  "151": {
+   "name": "Tree Cover = 51%",
+   "pixels": 16
+  },
+  "152": {
+   "name": "Tree Cover = 52%",
+   "pixels": 30
+  },
+  "153": {
+   "name": "Tree Cover = 53%",
+   "pixels": 17
+  },
+  "154": {
+   "name": "Tree Cover = 54%",
+   "pixels": 27
+  },
+  "155": {
+   "name": "Tree Cover = 55%",
+   "pixels": 22
+  },
+  "156": {
+   "name": "Tree Cover = 56%",
+   "pixels": 32
+  },
+  "157": {
+   "name": "Tree Cover = 57%",
+   "pixels": 18
+  },
+  "158": {
+   "name": "Tree Cover = 58%",
+   "pixels": 19
+  },
+  "159": {
+   "name": "Tree Cover = 59%",
+   "pixels": 26
+  },
+  "160": {
+   "name": "Tree Cover = 60%",
+   "pixels": 39
+  },
+  "161": {
+   "name": "Tree Cover = 61%",
+   "pixels": 28
+  },
+  "162": {
+   "name": "Tree Cover = 62%",
+   "pixels": 18
+  },
+  "163": {
+   "name": "Tree Cover = 63%",
+   "pixels": 21
+  },
+  "164": {
+   "name": "Tree Cover = 64%",
+   "pixels": 43
+  },
+  "165": {
+   "name": "Tree Cover = 65%",
+   "pixels": 30
+  },
+  "166": {
+   "name": "Tree Cover = 66%",
+   "pixels": 20
+  },
+  "167": {
+   "name": "Tree Cover = 67%",
+   "pixels": 22
+  },
+  "168": {
+   "name": "Tree Cover = 68%",
+   "pixels": 33
+  },
+  "169": {
+   "name": "Tree Cover = 69%",
+   "pixels": 17
+  },
+  "170": {
+   "name": "Tree Cover = 70%",
+   "pixels": 26
+  },
+  "171": {
+   "name": "Tree Cover = 71%",
+   "pixels": 32
+  },
+  "172": {
+   "name": "Tree Cover = 72%",
+   "pixels": 37
+  },
+  "173": {
+   "name": "Tree Cover = 73%",
+   "pixels": 25
+  },
+  "174": {
+   "name": "Tree Cover = 74%",
+   "pixels": 30
+  },
+  "175": {
+   "name": "Tree Cover = 75%",
+   "pixels": 29
+  },
+  "176": {
+   "name": "Tree Cover = 76%",
+   "pixels": 47
+  },
+  "177": {
+   "name": "Tree Cover = 77%",
+   "pixels": 34
+  },
+  "178": {
+   "name": "Tree Cover = 78%",
+   "pixels": 33
+  },
+  "179": {
+   "name": "Tree Cover = 79%",
+   "pixels": 34
+  },
+  "180": {
+   "name": "Tree Cover = 80%",
+   "pixels": 58
+  },
+  "181": {
+   "name": "Tree Cover = 81%",
+   "pixels": 30
+  },
+  "182": {
+   "name": "Tree Cover = 82%",
+   "pixels": 42
+  },
+  "183": {
+   "name": "Tree Cover = 83%",
+   "pixels": 47
+  },
+  "184": {
+   "name": "Tree Cover = 84%",
+   "pixels": 57
+  },
+  "185": {
+   "name": "Tree Cover = 85%",
+   "pixels": 36
+  },
+  "186": {
+   "name": "Tree Cover = 86%",
+   "pixels": 35
+  },
+  "187": {
+   "name": "Tree Cover = 87%",
+   "pixels": 41
+  },
+  "188": {
+   "name": "Tree Cover = 88%",
+   "pixels": 74
+  },
+  "189": {
+   "name": "Tree Cover = 89%",
+   "pixels": 55
+  },
+  "190": {
+   "name": "Tree Cover = 90%",
+   "pixels": 52
+  },
+  "191": {
+   "name": "Tree Cover = 91%",
+   "pixels": 47
+  },
+  "192": {
+   "name": "Tree Cover = 92%",
+   "pixels": 91
+  },
+  "193": {
+   "name": "Tree Cover = 93%",
+   "pixels": 73
+  },
+  "194": {
+   "name": "Tree Cover = 94%",
+   "pixels": 67
+  },
+  "195": {
+   "name": "Tree Cover = 95%",
+   "pixels": 84
+  },
+  "196": {
+   "name": "Tree Cover = 96%",
+   "pixels": 133
+  },
+  "197": {
+   "name": "Tree Cover = 97%",
+   "pixels": 104
+  },
+  "198": {
+   "name": "Tree Cover = 98%",
+   "pixels": 114
+  },
+  "199": {
+   "name": "Tree Cover >= 99%",
+   "pixels": 107768
+  },
+  "370": {
+   "name": "Herb Cover = 70%",
+   "pixels": 7
+  }
+ },
+ "evh": {
+  "11": {
+   "name": "Open Water",
+   "pixels": 79
+  },
+  "31": {
+   "name": "Barren",
+   "pixels": 195
+  },
+  "101": {
+   "name": "Tree Height = 1 meter",
+   "pixels": 34
+  },
+  "102": {
+   "name": "Tree Height = 2 meters",
+   "pixels": 33
+  },
+  "103": {
+   "name": "Tree Height = 3 meters",
+   "pixels": 34
+  },
+  "104": {
+   "name": "Tree Height = 4 meters",
+   "pixels": 54
+  },
+  "105": {
+   "name": "Tree Height = 5 meters",
+   "pixels": 38
+  },
+  "106": {
+   "name": "Tree Height = 6 meters",
+   "pixels": 53
+  },
+  "107": {
+   "name": "Tree Height = 7 meters",
+   "pixels": 53
+  },
+  "108": {
+   "name": "Tree Height = 8 meters",
+   "pixels": 79
+  },
+  "109": {
+   "name": "Tree Height = 9 meters",
+   "pixels": 62
+  },
+  "110": {
+   "name": "Tree Height = 10 meters",
+   "pixels": 96
+  },
+  "111": {
+   "name": "Tree Height = 11 meters",
+   "pixels": 124
+  },
+  "112": {
+   "name": "Tree Height = 12 meters",
+   "pixels": 136
+  },
+  "113": {
+   "name": "Tree Height = 13 meters",
+   "pixels": 147
+  },
+  "114": {
+   "name": "Tree Height = 14 meters",
+   "pixels": 199
+  },
+  "115": {
+   "name": "Tree Height = 15 meters",
+   "pixels": 232
+  },
+  "116": {
+   "name": "Tree Height = 16 meters",
+   "pixels": 300
+  },
+  "117": {
+   "name": "Tree Height = 17 meters",
+   "pixels": 412
+  },
+  "118": {
+   "name": "Tree Height = 18 meters",
+   "pixels": 499
+  },
+  "119": {
+   "name": "Tree Height = 19 meters",
+   "pixels": 622
+  },
+  "120": {
+   "name": "Tree Height = 20 meters",
+   "pixels": 792
+  },
+  "121": {
+   "name": "Tree Height = 21 meters",
+   "pixels": 1046
+  },
+  "122": {
+   "name": "Tree Height = 22 meters",
+   "pixels": 1478
+  },
+  "123": {
+   "name": "Tree Height = 23 meters",
+   "pixels": 1865
+  },
+  "124": {
+   "name": "Tree Height = 24 meters",
+   "pixels": 2523
+  },
+  "125": {
+   "name": "Tree Height = 25 meters",
+   "pixels": 3431
+  },
+  "126": {
+   "name": "Tree Height = 26 meters",
+   "pixels": 4750
+  },
+  "127": {
+   "name": "Tree Height = 27 meters",
+   "pixels": 6244
+  },
+  "128": {
+   "name": "Tree Height = 28 meters",
+   "pixels": 8019
+  },
+  "129": {
+   "name": "Tree Height = 29 meters",
+   "pixels": 9604
+  },
+  "130": {
+   "name": "Tree Height = 30 meters",
+   "pixels": 10753
+  },
+  "131": {
+   "name": "Tree Height = 31 meters",
+   "pixels": 11341
+  },
+  "132": {
+   "name": "Tree Height = 32 meters",
+   "pixels": 11141
+  },
+  "133": {
+   "name": "Tree Height = 33 meters",
+   "pixels": 10110
+  },
+  "134": {
+   "name": "Tree Height = 34 meters",
+   "pixels": 8404
+  },
+  "135": {
+   "name": "Tree Height = 35 meters",
+   "pixels": 6139
+  },
+  "136": {
+   "name": "Tree Height = 36 meters",
+   "pixels": 4228
+  },
+  "137": {
+   "name": "Tree Height = 37 meters",
+   "pixels": 2665
+  },
+  "138": {
+   "name": "Tree Height = 38 meters",
+   "pixels": 1442
+  },
+  "139": {
+   "name": "Tree Height = 39 meters",
+   "pixels": 765
+  },
+  "140": {
+   "name": "Tree Height = 40 meters",
+   "pixels": 362
+  },
+  "141": {
+   "name": "Tree Height = 41 meters",
+   "pixels": 186
+  },
+  "142": {
+   "name": "Tree Height = 42 meters",
+   "pixels": 70
+  },
+  "143": {
+   "name": "Tree Height = 43 meters",
+   "pixels": 29
+  },
+  "144": {
+   "name": "Tree Height = 44 meters",
+   "pixels": 8
+  },
+  "145": {
+   "name": "Tree Height = 45 meters",
+   "pixels": 4
+  },
+  "146": {
+   "name": "Tree Height = 46 meters",
+   "pixels": 2
+  },
+  "305": {
+   "name": "Herb Height = 0.5 meter",
+   "pixels": 7
+  }
+ },
+ "evc_note": "tree cover from the canopy map; shrub (45 %) and herb (70 %) cover are typical values for the WorldCover class, not measured; open cells of a heath, shrubland or tundra group carry its dwarf-shrub cover ({'T3.3': 60, 'T3.2': 50, 'T3.1': 45, 'T6.3': 35, 'T6.4': 30})"
+}

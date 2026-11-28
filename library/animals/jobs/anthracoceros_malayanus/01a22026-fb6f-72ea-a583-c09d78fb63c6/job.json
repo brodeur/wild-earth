@@ -1,0 +1,72 @@
+{
+  "species": "anthracoceros_malayanus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22026-fb6f-72ea-a583-c09d78fb63c6",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a2200c-01ad-73d0-9f23-b560bfeac940",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_image_url": "(local file reference.png, sent as a data URI)",
+    "moderation": false
+  },
+  "prompt": null,
+  "image": null,
+  "preview_job": "library/animals/jobs/anthracoceros_malayanus/01a2200c-01ad-73d0-9f23-b560bfeac940",
+  "estimated_credits": 10,
+  "balance_before": 3190,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:15:54+00:00",
+    "created_at": "2026-11-28T03:15:55+00:00",
+    "started_at": "2026-11-28T03:15:55+00:00",
+    "finished_at": "2026-11-28T03:16:12+00:00",
+    "downloaded": "2026-11-28T03:16:22+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22026-fb6f-72ea-a583-c09d78fb63c6",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795835755784,
+    "started_at": 1795835755807,
+    "finished_at": 1795835772939,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 4677680,
+      "sha256": "a7bc3cdd850929284dd8d60c87ad79ab3a08e5295e4517b95be9ac3f41a8d8a0",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22026-fb6f-72ea-a583-c09d78fb63c6/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 5058116,
+      "sha256": "225efaf6022ff5b8300f98235e6f7f2b7a4f7fc86d8bbfcb66798bd0d42b6f28",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22026-fb6f-72ea-a583-c09d78fb63c6/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 113110,
+      "sha256": "1b9740c56a7715640f78e9cd6b40f4eaba48193a76812206d9b35799c62a3420",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22026-fb6f-72ea-a583-c09d78fb63c6/output/preview.png"
+    }
+  ],
+  "balance_after": 3180
+}

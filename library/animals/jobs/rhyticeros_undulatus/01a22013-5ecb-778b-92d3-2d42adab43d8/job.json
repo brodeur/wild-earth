@@ -1,0 +1,72 @@
+{
+  "species": "rhyticeros_undulatus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22013-5ecb-778b-92d3-2d42adab43d8",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a22007-035f-746b-b32c-6af915fed5e5",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Wreathed hornbill (Rhyticeros undulatus) as seen in Brunei. Coloured as the adult male is described: body black, reddish, bright yellow with black bands; head rufous, white, pale yellow; neck yellow, blue, white, dark reddish; legs black; tail white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Wreathed hornbill (Rhyticeros undulatus) as seen in Brunei. Coloured as the adult male is described: body black, reddish, bright yellow with black bands; head rufous, white, pale yellow; neck yellow, blue, white, dark reddish; legs black; tail white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/rhyticeros_undulatus/01a22007-035f-746b-b32c-6af915fed5e5",
+  "estimated_credits": 10,
+  "balance_before": 3470,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T02:54:29+00:00",
+    "created_at": "2026-11-28T02:54:33+00:00",
+    "started_at": "2026-11-28T02:54:33+00:00",
+    "finished_at": "2026-11-28T02:55:00+00:00",
+    "downloaded": "2026-11-28T02:55:17+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22013-5ecb-778b-92d3-2d42adab43d8",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795834473633,
+    "started_at": 1795834473645,
+    "finished_at": 1795834500232,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5567392,
+      "sha256": "6988beccb3982c84f7602862fa3424a49a77c0a212dca21f2d9c5c49124ebbbd",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22013-5ecb-778b-92d3-2d42adab43d8/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6050122,
+      "sha256": "8fe04c9bde8f00c28393f0addd96b2fc49fe1b13d4a2566a4760e585bcf98f1e",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22013-5ecb-778b-92d3-2d42adab43d8/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 132177,
+      "sha256": "6b486882d1be6bfdc95846afe2395a90dd5c10818aa0d222b4d031847d3357e8",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22013-5ecb-778b-92d3-2d42adab43d8/output/preview.png"
+    }
+  ],
+  "balance_after": 3460
+}

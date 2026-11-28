@@ -1,0 +1,743 @@
+{
+ "tile": "utm50n_293_497",
+ "started": "2026-11-28T03:11:22+00:00",
+ "budget": 40,
+ "reserve": 2400,
+ "species": [
+  {
+   "code": "ketupa_ketupu",
+   "why": "named",
+   "attempts": 1,
+   "credits": 30,
+   "jobs": [
+    {
+     "mode": "preview",
+     "dir": "library/animals/jobs/ketupa_ketupu/01a22022-d5ff-77f2-b945-390daaf36443"
+    },
+    {
+     "mode": "refine",
+     "dir": "library/animals/jobs/ketupa_ketupu/01a22024-615d-72b4-a1a3-c2170b09ffed"
+    }
+   ],
+   "ok": true,
+   "archetype": "perch",
+   "prompt": "A wild Buffy fish-owl (Ketupa ketupu) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+   "texture_prompt": "Natural plumage colours and markings of a wild adult Buffy fish-owl (Ketupa ketupu) as seen in Brunei. Coloured as the adult is described: body buff brown, tawny brown; belly and underparts yellowish brown, rich buff, blackish; head light brown; tail yellowish with dark brown bars; wings yellowish with dark brown bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+   "build_log": "INFO remeshed 101026 faces\nINFO legs: knees z 0.560 0.560, belly 0.713, feet y -0.399, split x 0.000 (gap 0.201), 10686 leg vertices\nINFO head: tip [-0.005, -0.994, 1.774], neck none, base at 0.410 along (ring 0.283 of body 0.439), pivot [0.0, -0.787, 1.737]\nINFO tail: root y 0.351 (depth; body depth 1.156), pivot [0.0, 0.351, 0.792]; head 6% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.7410 (body 0.7410) units, scale 0.2266 -> length 0.453 m, height 0.453 m, width 0.228 m\nINFO cards: span 1.105 m (1.0 M^0.39), shoulder [0.073, -0.036, 0.351]\nINFO palette shares [0.094, 0.081, 0.088, 0.215, 0.058, 0.061, 0.082, 0.094, 0.081, 0.146] pattern 0.0598 -> tiers [('lod0', 2344), ('lod1', 843), ('lod2', 234)]\nINFO loose pieces 62 joined to their nearest part\nINFO tier lod0 from 202052 to 2380 triangles with the cards\nINFO tier lod1 from 202052 to 878 triangles with the cards\nINFO tier lod2 from 202052 to 260 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/ketupa_ketupu.glb 235220 bytes; lod0 2380 tris, lod1 878 tris, lod2 260 tris",
+   "colour_check": {
+    "ok": true,
+    "score": 0.998,
+    "fails": []
+   },
+   "acceptance": "accepted"
+  }
+ ],
+ "stand_ins": [],
+ "spent": 30,
+ "balance_after": 3190,
+ "modelled": 1,
+ "earlier": [
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T02:34:27+00:00",
+   "budget": 250,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "buceros_rhinoceros",
+     "why": "named",
+     "attempts": 2,
+     "credits": 70,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/buceros_rhinoceros/01a22001-0a47-73b2-9a2f-eb5625d22b49"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/buceros_rhinoceros/01a22002-2567-769d-93f1-c4b6ef5e466b"
+      }
+     ],
+     "ok": false,
+     "prompt": "A wild Rhinoceros hornbill (Buceros rhinoceros) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Rhinoceros hornbill (Buceros rhinoceros) as seen in Brunei. Coloured as the adult male is described: body black, reddish, yellow; legs white; tail white with black bands; wings black, white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "pose": [
+      {
+       "preview": "library/animals/jobs/buceros_rhinoceros/01a22001-0a47-73b2-9a2f-eb5625d22b49",
+       "ok": false,
+       "why": [
+        "3 separate piece(s) stand on the ground where four feet should"
+       ],
+       "head_turn": 0.07,
+       "spine_bend": 0.07,
+       "stagger_fore": 0.004,
+       "stagger_hind": null,
+       "feet": 3,
+       "straightened": null
+      },
+      {
+       "preview": "library/animals/jobs/buceros_rhinoceros/01a22002-2567-769d-93f1-c4b6ef5e466b",
+       "ok": false,
+       "why": [
+        "3 separate piece(s) stand on the ground where four feet should"
+       ],
+       "head_turn": 0.12,
+       "spine_bend": 0.73,
+       "stagger_fore": 0.006,
+       "stagger_hind": null,
+       "feet": 3,
+       "straightened": null
+      }
+     ],
+     "photo": {
+      "job": "library/animals/jobs/buceros_rhinoceros/01a22005-2bbf-7398-a5a4-e80a798cfd85",
+      "kept": "old",
+      "after": {
+       "ok": false,
+       "score": null,
+       "fails": [
+        "build failed: buceros_rhinoceros: found 0 leg column(s), not 2 (legs together, or sitting?)"
+       ],
+       "features": null
+      },
+      "error": null
+     }
+    },
+    {
+     "code": "rhyticeros_undulatus",
+     "why": "named",
+     "attempts": 2,
+     "credits": 70,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/rhyticeros_undulatus/01a22006-49d0-7566-ae46-9b510adcca4e"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/rhyticeros_undulatus/01a22007-035f-746b-b32c-6af915fed5e5"
+      }
+     ],
+     "ok": false,
+     "prompt": "A wild Wreathed hornbill (Rhyticeros undulatus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Wreathed hornbill (Rhyticeros undulatus) as seen in Brunei. Coloured as the adult male is described: body black, reddish, bright yellow with black bands; head rufous, white, pale yellow; neck yellow, blue, white, dark reddish; legs black; tail white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "pose": [
+      {
+       "preview": "library/animals/jobs/rhyticeros_undulatus/01a22006-49d0-7566-ae46-9b510adcca4e",
+       "ok": false,
+       "why": [
+        "2 separate piece(s) stand on the ground where four feet should",
+        "the head is turned 87.0 degrees (limit 9.9)",
+        "the spine is bent 120.7 degrees (limit 3.5)",
+        "the head is turned 87.0 degrees, further than is straightened (limit 45)"
+       ],
+       "head_turn": 86.96,
+       "spine_bend": 120.69,
+       "stagger_fore": null,
+       "stagger_hind": null,
+       "feet": 2,
+       "straightened": null
+      },
+      {
+       "preview": "library/animals/jobs/rhyticeros_undulatus/01a22007-035f-746b-b32c-6af915fed5e5",
+       "ok": false,
+       "why": [
+        "3 separate piece(s) stand on the ground where four feet should"
+       ],
+       "head_turn": 0.07,
+       "spine_bend": 0.14,
+       "stagger_fore": 0.002,
+       "stagger_hind": null,
+       "feet": 3,
+       "straightened": null
+      }
+     ],
+     "photo": {
+      "job": "library/animals/jobs/rhyticeros_undulatus/01a22009-cb0e-71fe-8186-e090bd30a158",
+      "kept": "old",
+      "after": {
+       "ok": false,
+       "score": null,
+       "fails": [
+        "build failed: rhyticeros_undulatus: found 0 leg column(s), not 2 (legs together, or sitting?)"
+       ],
+       "features": null
+      },
+      "error": null
+     }
+    },
+    {
+     "code": "anthracoceros_malayanus",
+     "why": "named",
+     "attempts": 2,
+     "credits": 70,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/anthracoceros_malayanus/01a2200a-e966-70e6-9ef2-04cfe1c77315"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/anthracoceros_malayanus/01a2200c-01ad-73d0-9f23-b560bfeac940"
+      }
+     ],
+     "ok": true,
+     "prompt": "A wild Black hornbill (Anthracoceros malayanus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Black hornbill (Anthracoceros malayanus) as seen in Brunei. Coloured as the adult male is described: head yellowish. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "pose": [
+      {
+       "preview": "library/animals/jobs/anthracoceros_malayanus/01a2200a-e966-70e6-9ef2-04cfe1c77315",
+       "ok": false,
+       "why": [
+        "1 separate piece(s) stand on the ground where four feet should",
+        "no head found beyond the fore feet"
+       ],
+       "head_turn": null,
+       "spine_bend": null,
+       "stagger_fore": null,
+       "stagger_hind": null,
+       "feet": 1,
+       "straightened": null
+      },
+      {
+       "preview": "library/animals/jobs/anthracoceros_malayanus/01a2200c-01ad-73d0-9f23-b560bfeac940",
+       "ok": false,
+       "why": [
+        "1 separate piece(s) stand on the ground where four feet should",
+        "no head found beyond the fore feet"
+       ],
+       "head_turn": null,
+       "spine_bend": null,
+       "stagger_fore": null,
+       "stagger_hind": null,
+       "feet": 1,
+       "straightened": null
+      }
+     ],
+     "photo": {
+      "job": "library/animals/jobs/anthracoceros_malayanus/01a2200e-bb06-76d2-b177-3191c9fc9433",
+      "kept": "new",
+      "after": {
+       "ok": false,
+       "score": 0.0,
+       "fails": [
+        "head 0% matches",
+        "only 0% of the model in described colours"
+       ],
+       "features": {}
+      },
+      "error": null
+     }
+    },
+    {
+     "code": "anorrhinus_galeritus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 20,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/anorrhinus_galeritus/01a2200f-ea63-77c7-8558-5adfa9a300a6"
+      }
+     ],
+     "ok": false,
+     "prompt": "A wild Bushy-crested hornbill (Anorrhinus galeritus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Bushy-crested hornbill (Anorrhinus galeritus) as seen in Brunei; realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "pose": [
+      {
+       "preview": "library/animals/jobs/anorrhinus_galeritus/01a2200f-ea63-77c7-8558-5adfa9a300a6",
+       "ok": false,
+       "why": [
+        "3 separate piece(s) stand on the ground where four feet should",
+        "the head is turned 18.5 degrees (limit 9.9)",
+        "the spine is bent 69.7 degrees (limit 3.5)",
+        "the head is still turned 8.12 degrees after straightening (limit 3.0)",
+        "straightening changed an edge in a hundred by a factor of 2.063 (limit 2.0)"
+       ],
+       "head_turn": 18.5,
+       "spine_bend": 69.74,
+       "stagger_fore": 0.028,
+       "stagger_hind": null,
+       "feet": 3,
+       "straightened": null
+      }
+     ],
+     "stopped": "balance 3480, spent 230: the next job would cross the reserve or the budget"
+    },
+    {
+     "code": "gonocephalus_bornensis",
+     "why": "named",
+     "attempts": 0,
+     "credits": 0,
+     "jobs": [],
+     "ok": false,
+     "prompt": "A wild Borneo forest dragon (Gonocephalus bornensis) of Brunei, one adult, realistic anatomy and proportions. Standing still on flat ground in a side-on neutral pose, the body straight and low, the belly just clear of the ground, all four legs splayed out to the sides with bent elbows and knees and all four feet flat on the ground well out from the body, the head straight forward in line with the body, mouth closed, the tail straight out behind in line with the body, resting on the ground. No base, no ground plane, no water, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural skin and scale colours and markings of a wild adult Borneo forest dragon (Gonocephalus bornensis) as seen in Brunei. Coloured as the adult male is described: body brown, olive, green; back green. Realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail in their true colours, eyes and claws in their true colours.",
+     "stopped": "balance 3480, spent 230: the next job would cross the reserve or the budget"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 230,
+   "balance_after": 3480,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T02:53:46+00:00",
+   "budget": 20,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "buceros_rhinoceros",
+     "why": "named",
+     "attempts": 1,
+     "credits": 10,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/buceros_rhinoceros/01a22002-2567-769d-93f1-c4b6ef5e466b",
+       "reused": true
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/buceros_rhinoceros/01a22012-ba4c-72a0-9a46-5da357858832"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Rhinoceros hornbill (Buceros rhinoceros) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Rhinoceros hornbill (Buceros rhinoceros) as seen in Brunei. Coloured as the adult male is described: body black, reddish, yellow; legs white; tail white with black bands; wings black, white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO remeshed 86454 faces\nINFO legs: knees z 0.840 0.840, belly 1.053, feet y -0.134, split x -0.001 (gap 0.188), 8755 leg vertices\nINFO head: tip [-0.005, -0.993, 2.045], neck none, base at 0.870 along (ring 0.221 of body 0.347), pivot [-0.008, -0.278, 2.055]\nINFO tail: root y 0.666 (depth; body depth 1.312), pivot [0.0, 0.666, 1.097]; head 11% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.4054 (body 0.4054) units, scale 0.3391 -> length 0.678 m, height 0.798 m, width 0.271 m\nINFO cards: span 1.400 m (1.0 M^0.39), shoulder [0.029, 0.015, 0.632]\nINFO palette shares [0.015, 0.257, 0.171, 0.055, 0.027, 0.051, 0.036, 0.024, 0.318, 0.047] pattern 0.0407 -> tiers [('lod0', 2300), ('lod1', 828), ('lod2', 230)]\nINFO loose pieces 7 joined to their nearest part\nINFO tier lod0 from 172908 to 2336 triangles with the cards\nINFO tier lod1 from 172908 to 864 triangles with the cards\nINFO tier lod2 from 172908 to 258 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/buceros_rhinoceros.glb 195692 bytes; lod0 2336 tris, lod1 864 tris, lod2 258 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.753,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 10,
+   "balance_after": 3470,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T02:54:28+00:00",
+   "budget": 20,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "rhyticeros_undulatus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 10,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/rhyticeros_undulatus/01a22007-035f-746b-b32c-6af915fed5e5",
+       "reused": true
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/rhyticeros_undulatus/01a22013-5ecb-778b-92d3-2d42adab43d8"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Wreathed hornbill (Rhyticeros undulatus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Wreathed hornbill (Rhyticeros undulatus) as seen in Brunei. Coloured as the adult male is described: body black, reddish, bright yellow with black bands; head rufous, white, pale yellow; neck yellow, blue, white, dark reddish; legs black; tail white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO remeshed 67504 faces\nINFO legs: knees z 0.640 0.360, belly 0.664, feet y -0.094, split x 0.137 (gap 0.126), 6111 leg vertices\nINFO head: tip [-0.005, -0.993, 1.584], neck none, base at 0.770 along (ring 0.182 of body 0.287), pivot [0.001, -0.361, 1.719]\nINFO tail: root y 0.376 (depth; body depth 1.142), pivot [0.0, 0.376, 0.761]; head 10% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.2783 (body 0.2783) units, scale 0.2811 -> length 0.562 m, height 0.550 m, width 0.244 m\nINFO cards: span 0.971 m (1.0 M^0.39), shoulder [0.029, -0.033, 0.429]\nINFO palette shares [0.044, 0.125, 0.051, 0.052, 0.113, 0.079, 0.057, 0.321, 0.099, 0.058] pattern 0.0697 -> tiers [('lod0', 2459), ('lod1', 885), ('lod2', 245)]\nINFO loose pieces 6 joined to their nearest part\nINFO tier lod0 from 135008 to 2494 triangles with the cards\nINFO tier lod1 from 135008 to 920 triangles with the cards\nINFO tier lod2 from 135008 to 272 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/rhyticeros_undulatus.glb 183192 bytes; lod0 2494 tris, lod1 920 tris, lod2 272 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.9,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 10,
+   "balance_after": 3460,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T02:55:25+00:00",
+   "budget": 20,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "anthracoceros_malayanus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 10,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/anthracoceros_malayanus/01a2200c-01ad-73d0-9f23-b560bfeac940",
+       "reused": true
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/anthracoceros_malayanus/01a22014-3d56-7280-9e28-c50cc28a2ab9"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Black hornbill (Anthracoceros malayanus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Black hornbill (Anthracoceros malayanus) as seen in Brunei. Coloured as the adult male is described: head yellowish. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO remeshed 136742 faces\nINFO legs: knees z 0.260 0.820, belly 0.898, feet y 0.189, split x -0.000 (gap 0.093), 9289 leg vertices\nINFO head: tip [0.001, -1.0, 2.735], neck none, base at 1.350 along (ring 0.284 of body 0.456), pivot [-0.004, -0.096, 2.219]\nINFO tail: root y 0.749 (depth; body depth 1.674), pivot [0.0, 0.749, 1.573]; head 11% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.7281 (body 0.7281) units, scale 0.2126 -> length 0.425 m, height 0.608 m, width 0.228 m\nINFO cards: span 1.019 m (1.0 M^0.39), shoulder [0.028, -0.025, 0.444]\nINFO palette shares [0.083, 0.014, 0.09, 0.032, 0.03, 0.036, 0.315, 0.114, 0.131, 0.156] pattern 0.0445 -> tiers [('lod0', 2016), ('lod1', 725), ('lod2', 201)]\nINFO loose pieces 8 joined to their nearest part\nINFO tier lod0 from 273484 to 2052 triangles with the cards\nINFO tier lod1 from 273484 to 760 triangles with the cards\nINFO tier lod2 from 273484 to 228 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/anthracoceros_malayanus.glb 157428 bytes; lod0 2052 tris, lod1 760 tris, lod2 228 tris",
+     "colour_check": {
+      "ok": true,
+      "score": null,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 10,
+   "balance_after": 3450,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T02:56:27+00:00",
+   "budget": 20,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "anorrhinus_galeritus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 10,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/anorrhinus_galeritus/01a2200f-ea63-77c7-8558-5adfa9a300a6",
+       "reused": true
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/anorrhinus_galeritus/01a22015-2f24-7225-841f-7a311382dd5b"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Bushy-crested hornbill (Anorrhinus galeritus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Bushy-crested hornbill (Anorrhinus galeritus) as seen in Brunei; realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO remeshed 115646 faces\nINFO legs: knees z 0.660 0.660, belly 0.722, feet y -0.416, split x 0.000 (gap 0.734), 7885 leg vertices\nINFO head: tip [-0.001, -0.988, 1.261], neck none, base at 0.630 along (ring 0.350 of body 0.560), pivot [0.002, -0.639, 1.186]\nINFO tail: root y 0.194 (depth; body depth 1.549), pivot [0.0, 0.194, 0.919]; head 12% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.5221 (body 0.5221) units, scale 0.2464 -> length 0.493 m, height 0.545 m, width 0.252 m\nINFO cards: span 1.064 m (1.0 M^0.39), shoulder [0.092, -0.014, 0.279]\nINFO palette shares [0.198, 0.125, 0.141, 0.031, 0.072, 0.037, 0.106, 0.131, 0.07, 0.09] pattern 0.0506 -> tiers [('lod0', 2069), ('lod1', 744), ('lod2', 206)]\nINFO loose pieces 42 joined to their nearest part\nINFO tier lod0 from 231292 to 2104 triangles with the cards\nINFO tier lod1 from 231292 to 780 triangles with the cards\nINFO tier lod2 from 231292 to 348 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/anorrhinus_galeritus.glb 169688 bytes; lod0 2104 tris, lod1 780 tris, lod2 348 tris",
+     "colour_check": {
+      "ok": true,
+      "score": null,
+      "fails": null
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 10,
+   "balance_after": 3440,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T02:57:47+00:00",
+   "budget": 40,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "gonocephalus_bornensis",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/gonocephalus_bornensis/01a22016-66f2-712f-a00c-f2bd4eb342b7"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/gonocephalus_bornensis/01a22017-19dc-71f9-a380-c0b495590437"
+      }
+     ],
+     "ok": true,
+     "archetype": "sprawl",
+     "prompt": "A wild Borneo forest dragon (Gonocephalus bornensis) of Brunei, one adult, realistic anatomy and proportions. Standing still on flat ground in a side-on neutral pose, the body straight and low, the belly just clear of the ground, all four legs splayed out to the sides with bent elbows and knees and all four feet flat on the ground well out from the body, the head straight forward in line with the body, mouth closed, the tail straight out behind in line with the body, resting on the ground. No base, no ground plane, no water, no rocks, no props. Game-ready.",
+     "texture_prompt": "Natural skin and scale colours and markings of a wild adult Borneo forest dragon (Gonocephalus bornensis) as seen in Brunei. Coloured as the adult male is described: body brown, olive, green; back green. Realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail in their true colours, eyes and claws in their true colours.",
+     "build_log": "INFO archetype sprawl voxel 0.0080 remeshed 51782 faces 51784 vertices\nINFO foot pieces (y, x, n): [(-0.616, 0.135, 504), (-0.593, -0.273, 935), (-0.077, 0.151, 3), (0.028, 0.19, 523), (0.082, -0.273, 863)]\nINFO feet pieces 5 fore/hind gap 0.515 at y -0.335\nINFO legs {'HR': (4140, [-0.232, 0.017, 0.237]), 'FR': (3761, [-0.197, -0.472, 0.282]), 'HL': (2476, [0.116, 0.006, 0.144]), 'FL': (1969, [0.114, -0.471, 0.114])}\nINFO tail 13725 vertices from y 0.047\nINFO neck y -0.610, head 11.0% of the mesh, shoulders y -0.472, hips y 0.011\nLANDMARKS length 0.147 m, scale 0.0734 volume 0.07994 units mass 0.0316 kg; svl 0.077 tail 0.104 belly 0.0083 back 0.0461 neck [0.0, -0.028, 0.034] pivots {'HR': [-0.017, 0.018, 0.017], 'FR': [-0.014, -0.018, 0.021], 'HL': [0.008, 0.017, 0.011], 'FL': [0.008, -0.018, 0.008]}\nINFO palette shares [0.133, 0.075, 0.096, 0.122, 0.068, 0.102, 0.038, 0.106, 0.133, 0.127] pattern 0.0354 -> tiers [('lod0', 1000), ('lod1', 360), ('lod2', 120)]\nINFO tier lod0 from 103564 to 1000\nINFO tier lod1 from 103564 to 360\nINFO tier lod2 from 103564 to 120\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/gonocephalus_bornensis.glb 96764 bytes; lod0 1000 tris, lod1 360 tris, lod2 120 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 3410,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T02:59:09+00:00",
+   "budget": 40,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "ardea_alba",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/ardea_alba/01a22017-a716-7017-bf6a-dadfbacfce44"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/ardea_alba/01a22018-5f3c-7557-ab28-dec41e411388"
+      }
+     ],
+     "ok": true,
+     "archetype": "wade",
+     "prompt": "A wild Great egret (Ardea alba) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Great egret (Ardea alba) as seen in Brunei. Coloured as the adult is described: body white, blue, grey; head yellow; legs dark gray. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO colour from texture source faces 30738 archetype wade mass 1.7068\nINFO remeshed 119154 faces\nINFO legs: knees z 1.660 1.660, belly 2.521, feet y -0.240, split x 0.005 (gap 0.109), 17566 leg vertices\nINFO head: tip [0.039, -0.999, 3.32], neck dip, base at 2.030 along (ring 0.202 of body 0.473), pivot [0.043, -0.247, 2.763]\nINFO tail: root y -0.150 (depth; body depth 0.278), pivot [0.0, -0.15, 2.868]; head 21% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.8531 (body 0.8531) units, scale 0.2372 -> length 0.474 m, height 0.910 m, width 0.257 m\nINFO cards: span 1.601 m (1.3 M^0.39), shoulder [0.039, 0.003, 0.66]\nINFO palette shares [0.018, 0.072, 0.215, 0.214, 0.007, 0.084, 0.041, 0.152, 0.186, 0.012] pattern 0.0261 -> tiers [('lod0', 2185), ('lod1', 786), ('lod2', 218)]\nINFO tier lod0 from 238308 to 2220 triangles with the cards\nINFO tier lod1 from 238308 to 822 triangles with the cards\nINFO tier lod2 from 238308 to 246 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/ardea_alba.glb 170076 bytes; lod0 2220 tris, lod1 822 tris, lod2 246 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.999,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 3380,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T03:00:39+00:00",
+   "budget": 40,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "egretta_garzetta",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/egretta_garzetta/01a22019-05f2-7595-bb0c-602c17a503fc"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/egretta_garzetta/01a2201a-2217-75a5-9f7e-349039a50d50"
+      }
+     ],
+     "ok": true,
+     "archetype": "wade",
+     "prompt": "A wild Little egret/western reef-heron (Egretta garzetta) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Little egret/western reef-heron (Egretta garzetta) as seen in Brunei. Coloured as the adult is described: body white, bluish-grey, greenish-grey, greyish; head black; legs black, yellow, greenish-black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO remeshed 86350 faces\nINFO legs: knees z 1.180 1.180, belly 1.406, feet y -0.051, split x -0.019 (gap 0.278), 10575 leg vertices\nINFO head: tip [0.245, -0.998, 2.556], neck none, base at 1.830 along (ring 0.231 of body 0.364), pivot [0.006, -0.278, 2.053]\nINFO tail: root y 0.499 (depth; body depth 0.936), pivot [0.0, 0.499, 1.968]; head 22% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.4898 (body 0.4898) units, scale 0.1619 -> length 0.324 m, height 0.481 m, width 0.155 m\nINFO cards: span 0.825 m (1.3 M^0.39), shoulder [0.041, -0.012, 0.33]\nINFO palette shares [0.007, 0.079, 0.052, 0.128, 0.176, 0.139, 0.195, 0.076, 0.046, 0.104] pattern 0.0263 -> tiers [('lod0', 1595), ('lod1', 574), ('lod2', 159)]\nINFO loose pieces 21 joined to their nearest part\nINFO tier lod0 from 172700 to 1630 triangles with the cards\nINFO tier lod1 from 172700 to 610 triangles with the cards\nINFO tier lod2 from 172700 to 186 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/egretta_garzetta.glb 127184 bytes; lod0 1630 tris, lod1 610 tris, lod2 186 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 3350,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T03:02:49+00:00",
+   "budget": 40,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "haliastur_indus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/haliastur_indus/01a2201b-0349-71e8-988f-3dfc3fc54580"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/haliastur_indus/01a2201c-18a1-7610-9f7e-042fe175e443"
+      }
+     ],
+     "ok": true,
+     "archetype": "soar",
+     "prompt": "A wild Brahminy kite (Haliastur indus) of Brunei, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Brahminy kite (Haliastur indus) as seen in Brunei, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult is described: body chestnut; head white; wings black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+     "build_log": "INFO islands 1 dropped faces 0 kept 30835\nINFO colour from texture source faces 30835 archetype soar mass 0.529\nINFO remeshed 30154 faces\nINFO soar: wing root x 0.110, wrist x 0.555, semi-span 1.000, body height 0.197, tail root y -0.246, neck y -0.926, levelled 18.1 deg\nINFO size by mass at 250 kg/m3 over the body slab volume 0.0319 (body 0.0160) units, scale 0.5092 -> length 0.478 m, height 0.179 m, width 1.019 m\nINFO span 1.019 m (the span rule for a soarer, 1.4 M^0.39: 1.092 m)\nINFO palette shares [0.127, 0.059, 0.11, 0.045, 0.108, 0.128, 0.131, 0.084, 0.09, 0.118] pattern 0.0590 -> tiers [('lod0', 2225), ('lod1', 801), ('lod2', 222)]\nINFO tier lod0 from 60308 to 2224 triangles with the cards\nINFO tier lod1 from 60308 to 800 triangles with the cards\nINFO tier lod2 from 60308 to 222 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/haliastur_indus.glb 218012 bytes; lod0 2224 tris, lod1 800 tris, lod2 222 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.905,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 3320,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T03:04:34+00:00",
+   "budget": 40,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "spilornis_cheela",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/spilornis_cheela/01a2201c-9d98-7008-a283-fb83d0ef7346"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/spilornis_cheela/01a2201d-4e74-701e-a1ff-6d5d59adadee"
+      }
+     ],
+     "ok": true,
+     "archetype": "soar",
+     "prompt": "A wild Crested serpent-eagle (Spilornis cheela) of Brunei, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Crested serpent-eagle (Spilornis cheela) as seen in Brunei, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult is described: body black, dark brown; back white, black; belly and underparts white, yellowish-brown, brown with white mottling; head yellow, almost black; neck almost black; legs yellow; tail black with white bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+     "build_log": "INFO islands 1 dropped faces 0 kept 30637\nINFO colour from texture source faces 30637 archetype soar mass 0.5977\nINFO remeshed 28092 faces\nINFO soar: wing root x 0.110, wrist x 0.555, semi-span 1.000, body height 0.211, tail root y -0.258, neck y -0.870, levelled 25.0 deg\nINFO size by mass at 250 kg/m3 over the body slab volume 0.0286 (body 0.0155) units, scale 0.5359 -> length 0.526 m, height 0.157 m, width 1.072 m\nINFO span 1.072 m (the span rule for a soarer, 1.4 M^0.39: 1.145 m)\nINFO palette shares [0.092, 0.125, 0.091, 0.085, 0.105, 0.148, 0.036, 0.107, 0.112, 0.099] pattern 0.1025 -> tiers [('lod0', 3000), ('lod1', 1080), ('lod2', 300)]\nINFO tier lod0 from 56184 to 3000 triangles with the cards\nINFO tier lod1 from 56184 to 1080 triangles with the cards\nINFO tier lod2 from 56184 to 300 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/spilornis_cheela.glb 285844 bytes; lod0 3000 tris, lod1 1080 tris, lod2 300 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.995,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 3290,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T03:06:11+00:00",
+   "budget": 40,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "anhinga_melanogaster",
+     "why": "named",
+     "attempts": 1,
+     "credits": 40,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/anhinga_melanogaster/01a2201e-15e1-7778-b8e4-fbb84f60423a"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/anhinga_melanogaster/01a2201f-377d-7395-a982-74c232af9386"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/anhinga_melanogaster/01a22020-108a-73f1-995f-6db02fbb1b08"
+      }
+     ],
+     "ok": true,
+     "archetype": "water",
+     "prompt": "A wild Oriental darter (Anhinga melanogaster) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Oriental darter (Anhinga melanogaster) as seen in Brunei. Coloured as the adult is described: body black, white with yellow rings; back black; belly and underparts black with buff bands; head whitish, pale brown, yellowish, brown with white lines; neck whitish, white, black, brown with black speckles with buff bands with white lines; legs black; tail black; wings silvery. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO remeshed 82858 faces\nINFO legs: knees z 0.700 0.700, belly 0.831, feet y -0.218, split x -0.015 (gap 0.029), 5784 leg vertices\nINFO head: tip [-0.001, -1.001, 1.541], neck dip, base at 1.090 along (ring 0.169 of body 0.324), pivot [-0.001, -0.341, 1.117]\nINFO tail: root y 0.802 (depth; body depth 0.603), pivot [0.0, 0.802, 1.509]; head 12% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.1983 (body 0.1983) units, scale 0.3678 -> length 0.735 m, height 0.641 m, width 0.349 m\nINFO cards: span 1.107 m (0.95 M^0.39), shoulder [0.12, 0.039, 0.03]\nINFO palette shares [0.04, 0.017, 0.227, 0.113, 0.01, 0.036, 0.259, 0.049, 0.16, 0.088] pattern 0.0710 -> tiers [('lod0', 2698), ('lod1', 971), ('lod2', 269)]\nINFO loose pieces 66 joined to their nearest part\nINFO tier lod0 from 165716 to 2728 triangles with the cards\nINFO tier lod1 from 165716 to 1002 triangles with the cards\nINFO tier lod2 from 165716 to 372 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/anhinga_melanogaster.glb 266368 bytes; lod0 2728 tris, lod1 1002 tris, lod2 372 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.953,
+      "fails": [],
+      "off": {}
+     },
+     "recolour": {
+      "at": "2026-11-28T03:08:21+00:00",
+      "before": {
+       "ok": false,
+       "score": 1.0,
+       "fails": [
+        "underparts: no buff bands (0.0%)"
+       ]
+      },
+      "texture_prompt": "Natural plumage colours and markings of a wild adult Oriental darter (Anhinga melanogaster) as seen in Brunei. Coloured as the adult is described: body black, white with yellow rings; back black; belly and underparts black with buff bands; head whitish, pale brown, yellowish, brown with white lines; neck whitish, white, black, brown with black speckles with buff bands with white lines; legs black; tail black; wings silvery. Correct this: belly and underparts with buff bands. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+      "credits": 10,
+      "job": "library/animals/jobs/anhinga_melanogaster/01a22020-108a-73f1-995f-6db02fbb1b08",
+      "after": {
+       "ok": true,
+       "score": 0.953,
+       "fails": [],
+       "off": {}
+      },
+      "kept": "new"
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 40,
+   "balance_after": 3250,
+   "modelled": 1
+  },
+  {
+   "tile": "utm50n_293_497",
+   "started": "2026-11-28T03:09:42+00:00",
+   "budget": 40,
+   "reserve": 2400,
+   "species": [
+    {
+     "code": "pelargopsis_capensis",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/pelargopsis_capensis/01a22021-4df1-726b-89cd-79bbfe7729a9"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/pelargopsis_capensis/01a22022-03d0-75cf-b203-6cce77904bfd"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Stork-billed kingfisher (Pelargopsis capensis) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Stork-billed kingfisher (Pelargopsis capensis) as seen in Brunei. Coloured as the adult is described: back green; belly and underparts buff; head brown, olive-brown, bright red; neck buff; legs bright red; wings blue. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "build_log": "INFO remeshed 49660 faces\nINFO legs: knees z 0.560 0.560, belly 0.664, feet y 0.009, split x -0.014 (gap 0.418), 5738 leg vertices\nINFO head: tip [-0.02, -1.0, 1.421], neck none, base at 0.730 along (ring 0.170 of body 0.267), pivot [-0.02, -0.36, 1.488]\nINFO tail: root y 0.579 (depth; body depth 0.895), pivot [0.0, 0.579, 0.724]; head 9% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.2224 (body 0.2224) units, scale 0.1750 -> length 0.350 m, height 0.304 m, width 0.112 m\nINFO cards: span 0.511 m (1.0 M^0.39), shoulder [0.031, -0.032, 0.234]\nINFO palette shares [0.047, 0.007, 0.049, 0.265, 0.069, 0.04, 0.057, 0.157, 0.125, 0.185] pattern 0.0356 -> tiers [('lod0', 1401), ('lod1', 504), ('lod2', 140)]\nINFO loose pieces 7 joined to their nearest part\nINFO tier lod0 from 99320 to 1436 triangles with the cards\nINFO tier lod1 from 99320 to 540 triangles with the cards\nINFO tier lod2 from 99320 to 168 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/client/assets/fauna/pelargopsis_capensis.glb 112872 bytes; lod0 1436 tris, lod1 540 tris, lod2 168 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.586,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 3220,
+   "modelled": 1
+  }
+ ]
+}

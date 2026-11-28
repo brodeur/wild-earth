@@ -1,0 +1,4867 @@
+{
+ "tile": "utm50n_293_497",
+ "at": "2026-11-28T03:17:47Z",
+ "target": 22,
+ "listed": 50,
+ "by_kind": {
+  "bird": 36,
+  "mammal": 2,
+  "reptile": 6,
+  "amphibian": 4,
+  "invertebrate": 2
+ },
+ "meets_target": true,
+ "predators": [
+  "alcedo_meninting",
+  "anhinga_melanogaster",
+  "ardea_alba",
+  "ketupa_ketupu",
+  "lophotriorchis_kienerii",
+  "nisaetus_alboniger",
+  "nisaetus_nanus",
+  "ophiophagus_hannah",
+  "pelargopsis_capensis",
+  "spilornis_cheela",
+  "strix_leptogrammica"
+ ],
+ "scavengers": [
+  "corvus_enca",
+  "haliastur_indus"
+ ],
+ "generated_traits": [],
+ "queue": [
+  {
+   "id": "hirundo_javanica",
+   "scientific": "Hirundo javanica",
+   "common": "pacific swallow",
+   "kind": "bird",
+   "records": 51,
+   "why": [
+    "most recorded: 1 of its class (4% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "buceros_rhinoceros",
+   "scientific": "Buceros rhinoceros",
+   "common": "rhinoceros hornbill",
+   "kind": "bird",
+   "records": 43,
+   "why": [
+    "most recorded: 2 of its class (3% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "chloropsis_cyanopogon",
+   "scientific": "Chloropsis cyanopogon",
+   "common": "lesser green leafbird",
+   "kind": "bird",
+   "records": 37,
+   "why": [
+    "most recorded: 3 of its class (3% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "copsychus_malabaricus",
+   "scientific": "Copsychus malabaricus",
+   "common": "white-rumped shama",
+   "kind": "bird",
+   "records": 33,
+   "why": [
+    "most recorded: 4 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "egretta_garzetta",
+   "scientific": "Egretta garzetta",
+   "common": "little egret/western reef-heron",
+   "kind": "bird",
+   "records": 29,
+   "why": [
+    "most recorded: 5 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "ardea_herodias",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "anthreptes_malacensis",
+   "scientific": "Anthreptes malacensis",
+   "common": "plain-throated sunbird",
+   "kind": "bird",
+   "records": 28,
+   "why": [
+    "most recorded: 6 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "anthreptes_simplex",
+   "scientific": "Anthreptes simplex",
+   "common": "plain sunbird",
+   "kind": "bird",
+   "records": 27,
+   "why": [
+    "most recorded: 7 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "pycnonotus_brunneus",
+   "scientific": "Pycnonotus brunneus",
+   "common": "red-eyed bulbul",
+   "kind": "bird",
+   "records": 27,
+   "why": [
+    "most recorded: 8 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "cyornis_turcosus",
+   "scientific": "Cyornis turcosus",
+   "common": "malaysian blue flycatcher",
+   "kind": "bird",
+   "records": 27,
+   "why": [
+    "most recorded: 9 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "prionochilus_xanthopygius",
+   "scientific": "Prionochilus xanthopygius",
+   "common": "yellow-rumped flowerpecker",
+   "kind": "bird",
+   "records": 25,
+   "why": [
+    "most recorded: 10 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "anorrhinus_galeritus",
+   "scientific": "Anorrhinus galeritus",
+   "common": "bushy-crested hornbill",
+   "kind": "bird",
+   "records": 24,
+   "why": [
+    "most recorded: 11 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "lonchura_fuscans",
+   "scientific": "Lonchura fuscans",
+   "common": "dusky munia",
+   "kind": "bird",
+   "records": 23,
+   "why": [
+    "most recorded: 12 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "eurylaimus_ochromalus",
+   "scientific": "Eurylaimus ochromalus",
+   "common": "black-and-yellow broadbill",
+   "kind": "bird",
+   "records": 22,
+   "why": [
+    "most recorded: 13 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "aegithina_viridissima",
+   "scientific": "Aegithina viridissima",
+   "common": "green iora",
+   "kind": "bird",
+   "records": 21,
+   "why": [
+    "most recorded: 14 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "arachnothera_longirostra",
+   "scientific": "Arachnothera longirostra",
+   "common": "little spiderhunter",
+   "kind": "bird",
+   "records": 21,
+   "why": [
+    "most recorded: 15 of its class (2% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "rhyticeros_undulatus",
+   "scientific": "Rhyticeros undulatus",
+   "common": "wreathed hornbill",
+   "kind": "bird",
+   "records": 20,
+   "why": [
+    "most recorded: 16 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "pycnonotus_simplex",
+   "scientific": "Pycnonotus simplex",
+   "common": "cream-vented bulbul",
+   "kind": "bird",
+   "records": 20,
+   "why": [
+    "most recorded: 17 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "anthracoceros_malayanus",
+   "scientific": "Anthracoceros malayanus",
+   "common": "black hornbill",
+   "kind": "bird",
+   "records": 19,
+   "why": [
+    "most recorded: 18 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "orthotomus_ruficeps",
+   "scientific": "Orthotomus ruficeps",
+   "common": "ashy tailorbird",
+   "kind": "bird",
+   "records": 18,
+   "why": [
+    "most recorded: 19 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "rubigula_erythropthalmos",
+   "scientific": "Rubigula erythropthalmos",
+   "common": "spectacled bulbul",
+   "kind": "bird",
+   "records": 17,
+   "why": [
+    "most recorded: 20 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "pelargopsis_capensis",
+   "scientific": "Pelargopsis capensis",
+   "common": "stork-billed kingfisher",
+   "kind": "bird",
+   "records": 16,
+   "why": [
+    "predator",
+    "most recorded: 21 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "megaceryle_alcyon",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "rhaphidura_leucopygialis",
+   "scientific": "Rhaphidura leucopygialis",
+   "common": "silver-rumped needletail",
+   "kind": "bird",
+   "records": 16,
+   "why": [
+    "most recorded: 22 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "hemipus_hirundinaceus",
+   "scientific": "Hemipus hirundinaceus",
+   "common": "black-winged flycatcher-shrike",
+   "kind": "bird",
+   "records": 15,
+   "why": [
+    "most recorded: 23 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "stachyris_erythroptera",
+   "scientific": "Stachyris erythroptera",
+   "common": "chestnut-winged babbler",
+   "kind": "bird",
+   "records": 15,
+   "why": [
+    "most recorded: 24 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "aphelocoma_californica",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "psilopogon_duvaucelii",
+   "scientific": "Psilopogon duvaucelii",
+   "common": "blue-eared barbet",
+   "kind": "bird",
+   "records": 15,
+   "why": [
+    "most recorded: 25 of its class (1% of the class's records)"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "melanerpes_formicivorus",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "anhinga_melanogaster",
+   "scientific": "Anhinga melanogaster",
+   "common": "oriental darter",
+   "kind": "bird",
+   "records": 13,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "spilornis_cheela",
+   "scientific": "Spilornis cheela",
+   "common": "crested serpent-eagle",
+   "kind": "bird",
+   "records": 10,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "buteo_jamaicensis",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "corvus_enca",
+   "scientific": "Corvus enca",
+   "common": "slender-billed crow",
+   "kind": "bird",
+   "records": 8,
+   "why": [
+    "scavenger"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "corvus_corax",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "nisaetus_nanus",
+   "scientific": "Nisaetus nanus",
+   "common": "wallace's hawk-eagle",
+   "kind": "bird",
+   "records": 6,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "buteo_jamaicensis",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "ardea_alba",
+   "scientific": "Ardea alba",
+   "common": "great egret",
+   "kind": "bird",
+   "records": 6,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "ardea_herodias",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "alcedo_meninting",
+   "scientific": "Alcedo meninting",
+   "common": "blue-eared kingfisher",
+   "kind": "bird",
+   "records": 5,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "megaceryle_alcyon",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "lophotriorchis_kienerii",
+   "scientific": "Lophotriorchis kienerii",
+   "common": "rufous-bellied eagle",
+   "kind": "bird",
+   "records": 5,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "buteo_jamaicensis",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "strix_leptogrammica",
+   "scientific": "Strix leptogrammica",
+   "common": "brown wood-owl",
+   "kind": "bird",
+   "records": 4,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "strix_varia",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "haliastur_indus",
+   "scientific": "Haliastur indus",
+   "common": "brahminy kite",
+   "kind": "bird",
+   "records": 3,
+   "why": [
+    "scavenger"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "buteo_jamaicensis",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "ketupa_ketupu",
+   "scientific": "Ketupa ketupu",
+   "common": "buffy fish-owl",
+   "kind": "bird",
+   "records": 3,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "strix_varia",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "nisaetus_alboniger",
+   "scientific": "Nisaetus alboniger",
+   "common": "blyth's hawk-eagle",
+   "kind": "bird",
+   "records": 3,
+   "why": [
+    "predator"
+   ],
+   "body_plan": "bird",
+   "rig": "bird part rig (animalModels.js RIG.bird), flierControl",
+   "estimate_credits": 30,
+   "stand_in": "buteo_jamaicensis",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "exilisciurus_exilis",
+   "scientific": "Exilisciurus exilis",
+   "common": "least pygmy squirrel",
+   "kind": "mammal",
+   "records": 7,
+   "why": [
+    "most recorded: 1 of its class (47% of the class's records)"
+   ],
+   "body_plan": "rodent",
+   "rig": "rodent part rig R (animalModels.js), the hop gait for lagomorphs",
+   "estimate_credits": 30,
+   "stand_in": "sciurus_griseus",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "callosciurus_prevostii",
+   "scientific": "Callosciurus prevostii",
+   "common": "prevost's squirrel",
+   "kind": "mammal",
+   "records": 3,
+   "why": [
+    "most recorded: 2 of its class (20% of the class's records)"
+   ],
+   "body_plan": "rodent",
+   "rig": "rodent part rig R (animalModels.js), the hop gait for lagomorphs",
+   "estimate_credits": 30,
+   "stand_in": "sciurus_griseus",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "gonocephalus_bornensis",
+   "scientific": "Gonocephalus bornensis",
+   "common": "borneo forest dragon",
+   "kind": "reptile",
+   "records": 23,
+   "why": [
+    "most recorded: 1 of its class (17% of the class's records)"
+   ],
+   "body_plan": "reptile",
+   "rig": "reptile part rig template",
+   "estimate_credits": 25,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "gekko_albofasciolatus",
+   "scientific": "Gekko albofasciolatus",
+   "common": null,
+   "kind": "reptile",
+   "records": 15,
+   "why": [
+    "most recorded: 2 of its class (11% of the class's records)"
+   ],
+   "body_plan": "reptile",
+   "rig": "reptile part rig template",
+   "estimate_credits": 25,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "gonocephalus_grandis",
+   "scientific": "Gonocephalus grandis",
+   "common": "giant forest dragon",
+   "kind": "reptile",
+   "records": 8,
+   "why": [
+    "most recorded: 3 of its class (6% of the class's records)"
+   ],
+   "body_plan": "reptile",
+   "rig": "reptile part rig template",
+   "estimate_credits": 25,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "dendrelaphis_caudolineatus",
+   "scientific": "Dendrelaphis caudolineatus",
+   "common": "striped bronzeback",
+   "kind": "reptile",
+   "records": 7,
+   "why": [
+    "most recorded: 4 of its class (5% of the class's records)"
+   ],
+   "body_plan": "snake",
+   "rig": "none yet: a spine-wave rig",
+   "estimate_credits": 25,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "tropidolaemus_subannulatus",
+   "scientific": "Tropidolaemus subannulatus",
+   "common": "north philippine temple pitviper",
+   "kind": "reptile",
+   "records": 6,
+   "why": [
+    "most recorded: 5 of its class (5% of the class's records)"
+   ],
+   "body_plan": "snake",
+   "rig": "none yet: a spine-wave rig",
+   "estimate_credits": 25,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "chaperina_fusca",
+   "scientific": "Chaperina fusca",
+   "common": "saffron-bellied frog",
+   "kind": "amphibian",
+   "records": 19,
+   "why": [
+    "most recorded: 1 of its class (11% of the class's records)"
+   ],
+   "body_plan": "amphibian",
+   "rig": "none yet: the reptile template, hopping",
+   "estimate_credits": 25,
+   "stand_in": "anaxyrus_boreas",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "polypedates_macrotis",
+   "scientific": "Polypedates macrotis",
+   "common": "dark-eared tree frog",
+   "kind": "amphibian",
+   "records": 18,
+   "why": [
+    "most recorded: 2 of its class (10% of the class's records)"
+   ],
+   "body_plan": "amphibian",
+   "rig": "none yet: the reptile template, hopping",
+   "estimate_credits": 25,
+   "stand_in": "anaxyrus_boreas",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "polypedates_otilophus",
+   "scientific": "Polypedates otilophus",
+   "common": "file-eared tree frog",
+   "kind": "amphibian",
+   "records": 13,
+   "why": [
+    "most recorded: 3 of its class (7% of the class's records)"
+   ],
+   "body_plan": "amphibian",
+   "rig": "none yet: the reptile template, hopping",
+   "estimate_credits": 25,
+   "stand_in": "anaxyrus_boreas",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "limnonectes_palavanensis",
+   "scientific": "Limnonectes palavanensis",
+   "common": "palawan wart frog",
+   "kind": "amphibian",
+   "records": 11,
+   "why": [
+    "most recorded: 4 of its class (6% of the class's records)"
+   ],
+   "body_plan": "amphibian",
+   "rig": "none yet: the reptile template, hopping",
+   "estimate_credits": 25,
+   "stand_in": "anaxyrus_boreas",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "coptocheilus_anostomus",
+   "scientific": "Coptocheilus anostomus",
+   "common": "red land snail",
+   "kind": "invertebrate",
+   "records": 7,
+   "why": [
+    "most recorded: 1 of its class (37% of the class's records)"
+   ],
+   "body_plan": "gastropod",
+   "rig": "none: procedural (a body of rings and a foot wave); no Meshy needed",
+   "estimate_credits": 0,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "microparmarion_sallehi",
+   "scientific": "Microparmarion sallehi",
+   "common": null,
+   "kind": "invertebrate",
+   "records": 6,
+   "why": [
+    "most recorded: 2 of its class (32% of the class's records)"
+   ],
+   "body_plan": "gastropod",
+   "rig": "none: procedural (a body of rings and a foot wave); no Meshy needed",
+   "estimate_credits": 0,
+   "stand_in": "ariolimax_columbianus",
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  },
+  {
+   "id": "ophiophagus_hannah",
+   "scientific": "Ophiophagus hannah",
+   "common": "king cobra",
+   "kind": "reptile",
+   "records": 0,
+   "why": [
+    "documented range and habitat, no records on the tile (library/animals/range_listed.json): the king cobra's documented range takes in all of Borneo, Brunei included (Das et al. 2024 examined five Brunei specimens, all from Bandar Seri Begawan, 45 km from Ulu Temburong); it lives in lowland and hill rain forest, bamboo and mangrove, often near streams, from sea level to about 2,000 m; GBIF holds 10 record(s) of Ophiophagus within 150 km; the tile's 20-774 m within its 0-2000 m; ecosystem T1.1"
+   ],
+   "body_plan": "snake",
+   "rig": "none yet: a spine-wave rig",
+   "estimate_credits": 25,
+   "stand_in": null,
+   "status": "queued (not run): Meshy needs Aaron's go-ahead past the 1,000-credit budget"
+  }
+ ],
+ "queued_credits": 1390,
+ "animals": [
+  {
+   "gbif_key": 10332233,
+   "scientific": "Hirundo javanica",
+   "common": "pacific swallow",
+   "records": 51,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Hirundinidae",
+    "genus": "Hirundo"
+   },
+   "kind": "bird",
+   "rank_in_class": 1,
+   "share_of_class": 0.0379,
+   "id": "hirundo_javanica",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0175,
+   "why": [
+    "most recorded: 1 of its class (4% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2476004,
+   "scientific": "Buceros rhinoceros",
+   "common": "rhinoceros hornbill",
+   "records": 43,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Bucerotiformes",
+    "family": "Bucerotidae",
+    "genus": "Buceros"
+   },
+   "kind": "bird",
+   "rank_in_class": 2,
+   "share_of_class": 0.032,
+   "id": "buceros_rhinoceros",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 2.3716,
+   "why": [
+    "most recorded: 2 of its class (3% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5230729,
+   "scientific": "Chloropsis cyanopogon",
+   "common": "lesser green leafbird",
+   "records": 37,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Chloropseidae",
+    "genus": "Chloropsis"
+   },
+   "kind": "bird",
+   "rank_in_class": 3,
+   "share_of_class": 0.0275,
+   "id": "chloropsis_cyanopogon",
+   "role": [
+    "omnivore"
+   ],
+   "mass_kg": 0.022,
+   "why": [
+    "most recorded: 3 of its class (3% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2492675,
+   "scientific": "Copsychus malabaricus",
+   "common": "white-rumped shama",
+   "records": 33,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Muscicapidae",
+    "genus": "Copsychus"
+   },
+   "kind": "bird",
+   "rank_in_class": 4,
+   "share_of_class": 0.0245,
+   "id": "copsychus_malabaricus",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0292,
+   "why": [
+    "most recorded: 4 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2480876,
+   "scientific": "Egretta garzetta",
+   "common": "little egret/western reef-heron",
+   "records": 29,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Pelecaniformes",
+    "family": "Ardeidae",
+    "genus": "Egretta"
+   },
+   "kind": "bird",
+   "rank_in_class": 5,
+   "share_of_class": 0.0216,
+   "id": "egretta_garzetta",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.312,
+   "why": [
+    "most recorded: 5 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2484632,
+   "scientific": "Anthreptes malacensis",
+   "common": "plain-throated sunbird",
+   "records": 28,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Nectariniidae",
+    "genus": "Anthreptes"
+   },
+   "kind": "bird",
+   "rank_in_class": 6,
+   "share_of_class": 0.0208,
+   "id": "anthreptes_malacensis",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0113,
+   "why": [
+    "most recorded: 6 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2484635,
+   "scientific": "Anthreptes simplex",
+   "common": "plain sunbird",
+   "records": 27,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Nectariniidae",
+    "genus": "Anthreptes"
+   },
+   "kind": "bird",
+   "rank_in_class": 7,
+   "share_of_class": 0.0201,
+   "id": "anthreptes_simplex",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0089,
+   "why": [
+    "most recorded: 7 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2486149,
+   "scientific": "Pycnonotus brunneus",
+   "common": "red-eyed bulbul",
+   "records": 27,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Pycnonotidae",
+    "genus": "Pycnonotus"
+   },
+   "kind": "bird",
+   "rank_in_class": 8,
+   "share_of_class": 0.0201,
+   "id": "pycnonotus_brunneus",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 0.0288,
+   "why": [
+    "most recorded: 8 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2492436,
+   "scientific": "Cyornis turcosus",
+   "common": "malaysian blue flycatcher",
+   "records": 27,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Muscicapidae",
+    "genus": "Cyornis"
+   },
+   "kind": "bird",
+   "rank_in_class": 9,
+   "share_of_class": 0.0201,
+   "id": "cyornis_turcosus",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0212,
+   "why": [
+    "most recorded: 9 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5229961,
+   "scientific": "Prionochilus xanthopygius",
+   "common": "yellow-rumped flowerpecker",
+   "records": 25,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Dicaeidae",
+    "genus": "Prionochilus"
+   },
+   "kind": "bird",
+   "rank_in_class": 10,
+   "share_of_class": 0.0186,
+   "id": "prionochilus_xanthopygius",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 0.0076,
+   "why": [
+    "most recorded: 10 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2475930,
+   "scientific": "Anorrhinus galeritus",
+   "common": "bushy-crested hornbill",
+   "records": 24,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Bucerotiformes",
+    "family": "Bucerotidae",
+    "genus": "Anorrhinus"
+   },
+   "kind": "bird",
+   "rank_in_class": 11,
+   "share_of_class": 0.0178,
+   "id": "anorrhinus_galeritus",
+   "role": [
+    "omnivore"
+   ],
+   "mass_kg": 1.172,
+   "why": [
+    "most recorded: 11 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2493619,
+   "scientific": "Lonchura fuscans",
+   "common": "dusky munia",
+   "records": 23,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Estrildidae",
+    "genus": "Lonchura"
+   },
+   "kind": "bird",
+   "rank_in_class": 12,
+   "share_of_class": 0.0171,
+   "id": "lonchura_fuscans",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 0.0095,
+   "why": [
+    "most recorded: 12 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2484548,
+   "scientific": "Eurylaimus ochromalus",
+   "common": "black-and-yellow broadbill",
+   "records": 22,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Eurylaimidae",
+    "genus": "Eurylaimus"
+   },
+   "kind": "bird",
+   "rank_in_class": 13,
+   "share_of_class": 0.0164,
+   "id": "eurylaimus_ochromalus",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0333,
+   "why": [
+    "most recorded: 13 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2484095,
+   "scientific": "Aegithina viridissima",
+   "common": "green iora",
+   "records": 21,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Aegithinidae",
+    "genus": "Aegithina"
+   },
+   "kind": "bird",
+   "rank_in_class": 14,
+   "share_of_class": 0.0156,
+   "id": "aegithina_viridissima",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0134,
+   "why": [
+    "most recorded: 14 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2484653,
+   "scientific": "Arachnothera longirostra",
+   "common": "little spiderhunter",
+   "records": 21,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Nectariniidae",
+    "genus": "Arachnothera"
+   },
+   "kind": "bird",
+   "rank_in_class": 15,
+   "share_of_class": 0.0156,
+   "id": "arachnothera_longirostra",
+   "role": [
+    "omnivore"
+   ],
+   "mass_kg": 0.0125,
+   "why": [
+    "most recorded: 15 of its class (2% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2475916,
+   "scientific": "Rhyticeros undulatus",
+   "common": "wreathed hornbill",
+   "records": 20,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Bucerotiformes",
+    "family": "Bucerotidae",
+    "genus": "Rhyticeros"
+   },
+   "kind": "bird",
+   "rank_in_class": 16,
+   "share_of_class": 0.0149,
+   "id": "rhyticeros_undulatus",
+   "role": [
+    "omnivore"
+   ],
+   "mass_kg": 0.9269,
+   "why": [
+    "most recorded: 16 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2486137,
+   "scientific": "Pycnonotus simplex",
+   "common": "cream-vented bulbul",
+   "records": 20,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Pycnonotidae",
+    "genus": "Pycnonotus"
+   },
+   "kind": "bird",
+   "rank_in_class": 17,
+   "share_of_class": 0.0149,
+   "id": "pycnonotus_simplex",
+   "role": [
+    "omnivore"
+   ],
+   "mass_kg": 0.0251,
+   "why": [
+    "most recorded: 17 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2475989,
+   "scientific": "Anthracoceros malayanus",
+   "common": "black hornbill",
+   "records": 19,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Bucerotiformes",
+    "family": "Bucerotidae",
+    "genus": "Anthracoceros"
+   },
+   "kind": "bird",
+   "rank_in_class": 18,
+   "share_of_class": 0.0141,
+   "id": "anthracoceros_malayanus",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 1.05,
+   "why": [
+    "most recorded: 18 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2493031,
+   "scientific": "Orthotomus ruficeps",
+   "common": "ashy tailorbird",
+   "records": 18,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Cisticolidae",
+    "genus": "Orthotomus"
+   },
+   "kind": "bird",
+   "rank_in_class": 19,
+   "share_of_class": 0.0134,
+   "id": "orthotomus_ruficeps",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0081,
+   "why": [
+    "most recorded: 19 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 10896049,
+   "scientific": "Rubigula erythropthalmos",
+   "common": "spectacled bulbul",
+   "records": 17,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Pycnonotidae",
+    "genus": "Rubigula"
+   },
+   "kind": "bird",
+   "rank_in_class": 20,
+   "share_of_class": 0.0126,
+   "id": "rubigula_erythropthalmos",
+   "role": [
+    "omnivore"
+   ],
+   "mass_kg": 0.0361,
+   "why": [
+    "most recorded: 20 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5228417,
+   "scientific": "Pelargopsis capensis",
+   "common": "stork-billed kingfisher",
+   "records": 16,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Coraciiformes",
+    "family": "Alcedinidae",
+    "genus": "Pelargopsis"
+   },
+   "kind": "bird",
+   "rank_in_class": 21,
+   "share_of_class": 0.0119,
+   "id": "pelargopsis_capensis",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 0.1787,
+   "why": [
+    "predator",
+    "most recorded: 21 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5228605,
+   "scientific": "Rhaphidura leucopygialis",
+   "common": "silver-rumped needletail",
+   "records": 16,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Apodiformes",
+    "family": "Apodidae",
+    "genus": "Rhaphidura"
+   },
+   "kind": "bird",
+   "rank_in_class": 22,
+   "share_of_class": 0.0119,
+   "id": "rhaphidura_leucopygialis",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0136,
+   "why": [
+    "most recorded: 22 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2486749,
+   "scientific": "Hemipus hirundinaceus",
+   "common": "black-winged flycatcher-shrike",
+   "records": 15,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Tephrodornithidae",
+    "genus": "Hemipus"
+   },
+   "kind": "bird",
+   "rank_in_class": 23,
+   "share_of_class": 0.0112,
+   "id": "hemipus_hirundinaceus",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0102,
+   "why": [
+    "most recorded: 23 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2493420,
+   "scientific": "Stachyris erythroptera",
+   "common": "chestnut-winged babbler",
+   "records": 15,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Timaliidae",
+    "genus": "Stachyris"
+   },
+   "kind": "bird",
+   "rank_in_class": 24,
+   "share_of_class": 0.0112,
+   "id": "stachyris_erythroptera",
+   "role": [
+    "insectivore"
+   ],
+   "mass_kg": 0.0126,
+   "why": [
+    "most recorded: 24 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 7885381,
+   "scientific": "Psilopogon duvaucelii",
+   "common": "blue-eared barbet",
+   "records": 15,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Piciformes",
+    "family": "Megalaimidae",
+    "genus": "Psilopogon"
+   },
+   "kind": "bird",
+   "rank_in_class": 25,
+   "share_of_class": 0.0112,
+   "id": "psilopogon_duvaucelii",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 0.129,
+   "why": [
+    "most recorded: 25 of its class (1% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2482081,
+   "scientific": "Anhinga melanogaster",
+   "common": "oriental darter",
+   "records": 13,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Suliformes",
+    "family": "Anhingidae",
+    "genus": "Anhinga"
+   },
+   "kind": "bird",
+   "rank_in_class": 29,
+   "share_of_class": 0.0097,
+   "id": "anhinga_melanogaster",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 1.4801,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2480433,
+   "scientific": "Spilornis cheela",
+   "common": "crested serpent-eagle",
+   "records": 10,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Accipitriformes",
+    "family": "Accipitridae",
+    "genus": "Spilornis"
+   },
+   "kind": "bird",
+   "rank_in_class": 39,
+   "share_of_class": 0.0074,
+   "id": "spilornis_cheela",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 0.5977,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2482470,
+   "scientific": "Corvus enca",
+   "common": "slender-billed crow",
+   "records": 8,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Passeriformes",
+    "family": "Corvidae",
+    "genus": "Corvus"
+   },
+   "kind": "bird",
+   "rank_in_class": 52,
+   "share_of_class": 0.0059,
+   "id": "corvus_enca",
+   "role": [
+    "omnivore",
+    "scavenger"
+   ],
+   "mass_kg": 0.251,
+   "why": [
+    "scavenger"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5788505,
+   "scientific": "Nisaetus nanus",
+   "common": "wallace's hawk-eagle",
+   "records": 6,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Accipitriformes",
+    "family": "Accipitridae",
+    "genus": "Nisaetus"
+   },
+   "kind": "bird",
+   "rank_in_class": 81,
+   "share_of_class": 0.0045,
+   "id": "nisaetus_nanus",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 0.5578,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 9752617,
+   "scientific": "Ardea alba",
+   "common": "great egret",
+   "records": 6,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Pelecaniformes",
+    "family": "Ardeidae",
+    "genus": "Ardea"
+   },
+   "kind": "bird",
+   "rank_in_class": 83,
+   "share_of_class": 0.0045,
+   "id": "ardea_alba",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 1.7068,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2475494,
+   "scientific": "Alcedo meninting",
+   "common": "blue-eared kingfisher",
+   "records": 5,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Coraciiformes",
+    "family": "Alcedinidae",
+    "genus": "Alcedo"
+   },
+   "kind": "bird",
+   "rank_in_class": 84,
+   "share_of_class": 0.0037,
+   "id": "alcedo_meninting",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 0.0204,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5788511,
+   "scientific": "Lophotriorchis kienerii",
+   "common": "rufous-bellied eagle",
+   "records": 5,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Accipitriformes",
+    "family": "Accipitridae",
+    "genus": "Lophotriorchis"
+   },
+   "kind": "bird",
+   "rank_in_class": 93,
+   "share_of_class": 0.0037,
+   "id": "lophotriorchis_kienerii",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 0.799,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2497546,
+   "scientific": "Strix leptogrammica",
+   "common": "brown wood-owl",
+   "records": 4,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Strigiformes",
+    "family": "Strigidae",
+    "genus": "Strix"
+   },
+   "kind": "bird",
+   "rank_in_class": 113,
+   "share_of_class": 0.003,
+   "id": "strix_leptogrammica",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 0.97,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2480437,
+   "scientific": "Haliastur indus",
+   "common": "brahminy kite",
+   "records": 3,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Accipitriformes",
+    "family": "Accipitridae",
+    "genus": "Haliastur"
+   },
+   "kind": "bird",
+   "rank_in_class": 123,
+   "share_of_class": 0.0022,
+   "id": "haliastur_indus",
+   "role": [
+    "omnivore",
+    "scavenger"
+   ],
+   "mass_kg": 0.529,
+   "why": [
+    "scavenger"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5232234,
+   "scientific": "Ketupa ketupu",
+   "common": "buffy fish-owl",
+   "records": 3,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Strigiformes",
+    "family": "Strigidae",
+    "genus": "Ketupa"
+   },
+   "kind": "bird",
+   "rank_in_class": 138,
+   "share_of_class": 0.0022,
+   "id": "ketupa_ketupu",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 1.293,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5788510,
+   "scientific": "Nisaetus alboniger",
+   "common": "blyth's hawk-eagle",
+   "records": 3,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Aves",
+    "order": "Accipitriformes",
+    "family": "Accipitridae",
+    "genus": "Nisaetus"
+   },
+   "kind": "bird",
+   "rank_in_class": 139,
+   "share_of_class": 0.0022,
+   "id": "nisaetus_alboniger",
+   "role": [
+    "predator"
+   ],
+   "mass_kg": 0.83,
+   "why": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2437386,
+   "scientific": "Exilisciurus exilis",
+   "common": "least pygmy squirrel",
+   "records": 7,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Mammalia",
+    "order": "Rodentia",
+    "family": "Sciuridae",
+    "genus": "Exilisciurus"
+   },
+   "kind": "mammal",
+   "rank_in_class": 1,
+   "share_of_class": 0.4667,
+   "id": "exilisciurus_exilis",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 0.019,
+   "why": [
+    "most recorded: 1 of its class (47% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2437397,
+   "scientific": "Callosciurus prevostii",
+   "common": "prevost's squirrel",
+   "records": 3,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Mammalia",
+    "order": "Rodentia",
+    "family": "Sciuridae",
+    "genus": "Callosciurus"
+   },
+   "kind": "mammal",
+   "rank_in_class": 2,
+   "share_of_class": 0.2,
+   "id": "callosciurus_prevostii",
+   "role": [
+    "herbivore"
+   ],
+   "mass_kg": 0.3615,
+   "why": [
+    "most recorded: 2 of its class (20% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 9706731,
+   "scientific": "Gonocephalus bornensis",
+   "common": "borneo forest dragon",
+   "records": 23,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Squamata",
+    "order": null,
+    "family": "Agamidae",
+    "genus": "Gonocephalus"
+   },
+   "kind": "reptile",
+   "rank_in_class": 1,
+   "share_of_class": 0.1729,
+   "id": "gonocephalus_bornensis",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 1 of its class (17% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 6066672,
+   "scientific": "Gekko albofasciolatus",
+   "common": null,
+   "records": 15,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Squamata",
+    "order": null,
+    "family": "Gekkonidae",
+    "genus": "Gekko"
+   },
+   "kind": "reptile",
+   "rank_in_class": 2,
+   "share_of_class": 0.1128,
+   "id": "gekko_albofasciolatus",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 2 of its class (11% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5225865,
+   "scientific": "Gonocephalus grandis",
+   "common": "giant forest dragon",
+   "records": 8,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Squamata",
+    "order": null,
+    "family": "Agamidae",
+    "genus": "Gonocephalus"
+   },
+   "kind": "reptile",
+   "rank_in_class": 3,
+   "share_of_class": 0.0602,
+   "id": "gonocephalus_grandis",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 3 of its class (6% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2459320,
+   "scientific": "Dendrelaphis caudolineatus",
+   "common": "striped bronzeback",
+   "records": 7,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Squamata",
+    "order": null,
+    "family": "Colubridae",
+    "genus": "Dendrelaphis"
+   },
+   "kind": "reptile",
+   "rank_in_class": 4,
+   "share_of_class": 0.0526,
+   "id": "dendrelaphis_caudolineatus",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 4 of its class (5% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2443729,
+   "scientific": "Tropidolaemus subannulatus",
+   "common": "north philippine temple pitviper",
+   "records": 6,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Squamata",
+    "order": null,
+    "family": "Viperidae",
+    "genus": "Tropidolaemus"
+   },
+   "kind": "reptile",
+   "rank_in_class": 5,
+   "share_of_class": 0.0451,
+   "id": "tropidolaemus_subannulatus",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 5 of its class (5% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 5216570,
+   "scientific": "Chaperina fusca",
+   "common": "saffron-bellied frog",
+   "records": 19,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Amphibia",
+    "order": "Anura",
+    "family": "Microhylidae",
+    "genus": "Chaperina"
+   },
+   "kind": "amphibian",
+   "rank_in_class": 1,
+   "share_of_class": 0.1092,
+   "id": "chaperina_fusca",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 1 of its class (11% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2423792,
+   "scientific": "Polypedates macrotis",
+   "common": "dark-eared tree frog",
+   "records": 18,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Amphibia",
+    "order": "Anura",
+    "family": "Rhacophoridae",
+    "genus": "Polypedates"
+   },
+   "kind": "amphibian",
+   "rank_in_class": 2,
+   "share_of_class": 0.1034,
+   "id": "polypedates_macrotis",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 2 of its class (10% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2423777,
+   "scientific": "Polypedates otilophus",
+   "common": "file-eared tree frog",
+   "records": 13,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Amphibia",
+    "order": "Anura",
+    "family": "Rhacophoridae",
+    "genus": "Polypedates"
+   },
+   "kind": "amphibian",
+   "rank_in_class": 3,
+   "share_of_class": 0.0747,
+   "id": "polypedates_otilophus",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 3 of its class (7% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 2430478,
+   "scientific": "Limnonectes palavanensis",
+   "common": "palawan wart frog",
+   "records": 11,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Amphibia",
+    "order": "Anura",
+    "family": "Dicroglossidae",
+    "genus": "Limnonectes"
+   },
+   "kind": "amphibian",
+   "rank_in_class": 4,
+   "share_of_class": 0.0632,
+   "id": "limnonectes_palavanensis",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 4 of its class (6% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 10679305,
+   "scientific": "Coptocheilus anostomus",
+   "common": "red land snail",
+   "records": 7,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Mollusca",
+    "class": "Gastropoda",
+    "order": "Architaenioglossa",
+    "family": "Pupinidae",
+    "genus": "Coptocheilus"
+   },
+   "kind": "invertebrate",
+   "rank_in_class": 1,
+   "share_of_class": 0.3684,
+   "id": "coptocheilus_anostomus",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 1 of its class (37% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "gbif_key": 12172731,
+   "scientific": "Microparmarion sallehi",
+   "common": null,
+   "records": 6,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Mollusca",
+    "class": "Gastropoda",
+    "order": "Stylommatophora",
+    "family": "Ariophantidae",
+    "genus": "Microparmarion"
+   },
+   "kind": "invertebrate",
+   "rank_in_class": 2,
+   "share_of_class": 0.3158,
+   "id": "microparmarion_sallehi",
+   "role": [],
+   "mass_kg": null,
+   "why": [
+    "most recorded: 2 of its class (32% of the class's records)"
+   ],
+   "listed": true
+  },
+  {
+   "id": "ophiophagus_hannah",
+   "scientific": "Ophiophagus hannah",
+   "common": "king cobra",
+   "kind": "reptile",
+   "gbif_key": 2469850,
+   "records": 0,
+   "records_near": 10,
+   "records_near_km": 150.0,
+   "taxonomy": {
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Squamata",
+    "order": null,
+    "family": "Elapidae",
+    "genus": "Ophiophagus"
+   },
+   "role": [
+    "predator"
+   ],
+   "mass_kg": null,
+   "size": {
+    "length_m": 3.3,
+    "head_length_m": 0.06,
+    "source": "live Sunda adults 3.1 m (Singapore) and 3.5 m (Peninsular Malaysia), Ecology Asia; the species complex averages 3.18-4 m, Wikipedia 'King cobra'; the head from Das et al. 2024's O. bungarus series (head length 16.0-76.6 mm over snout-vent lengths of 330-3,790 mm: about 2.2 % of the snout-vent length at this size)"
+   },
+   "why": [
+    "documented range and habitat, no records on the tile (library/animals/range_listed.json): the king cobra's documented range takes in all of Borneo, Brunei included (Das et al. 2024 examined five Brunei specimens, all from Bandar Seri Begawan, 45 km from Ulu Temburong); it lives in lowland and hill rain forest, bamboo and mangrove, often near streams, from sea level to about 2,000 m; GBIF holds 10 record(s) of Ophiophagus within 150 km; the tile's 20-774 m within its 0-2000 m; ecosystem T1.1"
+   ],
+   "rule": "range",
+   "listed": true,
+   "range_listed": {
+    "asked_by": "Aaron, 2026-11-27",
+    "reason": "Aaron asked for the king cobra on the Brunei tile (Ulu Temburong, utm50n_293_497). GBIF has no record of it within 10 km of that tile: the forest is little surveyed for snakes (177 squamate records in the tile's 10 km buffer, 49 species, most of them once). It is listed on its range and habitat, not on a record.",
+    "sources": [
+     "Das, Shankar, Swamy et al. 2024, Taxonomic revision of the king cobra Ophiophagus hannah species complex, European Journal of Taxonomy 961: 1-51, CC BY 4.0, https://europeanjournaloftaxonomy.eu/index.php/ejt/article/view/2681",
+     "Wikipedia, 'King cobra' (range, habitat, size), CC BY-SA 4.0, https://en.wikipedia.org/wiki/King_cobra",
+     "Ecology Asia, king cobra (lengths of live Sunda animals; read for the figures), https://www.ecologyasia.com/verts/snakes/king_cobra.htm",
+     "GBIF occurrence search, genus Ophiophagus (the backbone files the Bornean records at the genus): counts only"
+    ],
+    "note": "Das et al. 2024 split the king cobra into four species; Borneo's is the Sunda king cobra, Ophiophagus bungarus. It is listed here under Ophiophagus hannah, the name Aaron gave and the one the amniote life-history database (its mass), Wikipedia (its described colours) and GBIF's backbone still use; the size above is the Sunda form's. Its mass is the amniote database's adult figure. Rename the entry when GBIF's backbone takes up O. bungarus."
+   }
+  }
+ ],
+ "all_records": [
+  {
+   "id": "hirundo_javanica",
+   "scientific": "Hirundo javanica",
+   "common": "pacific swallow",
+   "kind": "bird",
+   "records": 51,
+   "rank_in_class": 1,
+   "share_of_class": 0.0379,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "buceros_rhinoceros",
+   "scientific": "Buceros rhinoceros",
+   "common": "rhinoceros hornbill",
+   "kind": "bird",
+   "records": 43,
+   "rank_in_class": 2,
+   "share_of_class": 0.032,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "chloropsis_cyanopogon",
+   "scientific": "Chloropsis cyanopogon",
+   "common": "lesser green leafbird",
+   "kind": "bird",
+   "records": 37,
+   "rank_in_class": 3,
+   "share_of_class": 0.0275,
+   "role": [
+    "omnivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "copsychus_malabaricus",
+   "scientific": "Copsychus malabaricus",
+   "common": "white-rumped shama",
+   "kind": "bird",
+   "records": 33,
+   "rank_in_class": 4,
+   "share_of_class": 0.0245,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "egretta_garzetta",
+   "scientific": "Egretta garzetta",
+   "common": "little egret/western reef-heron",
+   "kind": "bird",
+   "records": 29,
+   "rank_in_class": 5,
+   "share_of_class": 0.0216,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "anthreptes_malacensis",
+   "scientific": "Anthreptes malacensis",
+   "common": "plain-throated sunbird",
+   "kind": "bird",
+   "records": 28,
+   "rank_in_class": 6,
+   "share_of_class": 0.0208,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "anthreptes_simplex",
+   "scientific": "Anthreptes simplex",
+   "common": "plain sunbird",
+   "kind": "bird",
+   "records": 27,
+   "rank_in_class": 7,
+   "share_of_class": 0.0201,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "pycnonotus_brunneus",
+   "scientific": "Pycnonotus brunneus",
+   "common": "red-eyed bulbul",
+   "kind": "bird",
+   "records": 27,
+   "rank_in_class": 8,
+   "share_of_class": 0.0201,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "cyornis_turcosus",
+   "scientific": "Cyornis turcosus",
+   "common": "malaysian blue flycatcher",
+   "kind": "bird",
+   "records": 27,
+   "rank_in_class": 9,
+   "share_of_class": 0.0201,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "prionochilus_xanthopygius",
+   "scientific": "Prionochilus xanthopygius",
+   "common": "yellow-rumped flowerpecker",
+   "kind": "bird",
+   "records": 25,
+   "rank_in_class": 10,
+   "share_of_class": 0.0186,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "anorrhinus_galeritus",
+   "scientific": "Anorrhinus galeritus",
+   "common": "bushy-crested hornbill",
+   "kind": "bird",
+   "records": 24,
+   "rank_in_class": 11,
+   "share_of_class": 0.0178,
+   "role": [
+    "omnivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "lonchura_fuscans",
+   "scientific": "Lonchura fuscans",
+   "common": "dusky munia",
+   "kind": "bird",
+   "records": 23,
+   "rank_in_class": 12,
+   "share_of_class": 0.0171,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "eurylaimus_ochromalus",
+   "scientific": "Eurylaimus ochromalus",
+   "common": "black-and-yellow broadbill",
+   "kind": "bird",
+   "records": 22,
+   "rank_in_class": 13,
+   "share_of_class": 0.0164,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "aegithina_viridissima",
+   "scientific": "Aegithina viridissima",
+   "common": "green iora",
+   "kind": "bird",
+   "records": 21,
+   "rank_in_class": 14,
+   "share_of_class": 0.0156,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "arachnothera_longirostra",
+   "scientific": "Arachnothera longirostra",
+   "common": "little spiderhunter",
+   "kind": "bird",
+   "records": 21,
+   "rank_in_class": 15,
+   "share_of_class": 0.0156,
+   "role": [
+    "omnivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "rhyticeros_undulatus",
+   "scientific": "Rhyticeros undulatus",
+   "common": "wreathed hornbill",
+   "kind": "bird",
+   "records": 20,
+   "rank_in_class": 16,
+   "share_of_class": 0.0149,
+   "role": [
+    "omnivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "pycnonotus_simplex",
+   "scientific": "Pycnonotus simplex",
+   "common": "cream-vented bulbul",
+   "kind": "bird",
+   "records": 20,
+   "rank_in_class": 17,
+   "share_of_class": 0.0149,
+   "role": [
+    "omnivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "anthracoceros_malayanus",
+   "scientific": "Anthracoceros malayanus",
+   "common": "black hornbill",
+   "kind": "bird",
+   "records": 19,
+   "rank_in_class": 18,
+   "share_of_class": 0.0141,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "orthotomus_ruficeps",
+   "scientific": "Orthotomus ruficeps",
+   "common": "ashy tailorbird",
+   "kind": "bird",
+   "records": 18,
+   "rank_in_class": 19,
+   "share_of_class": 0.0134,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "rubigula_erythropthalmos",
+   "scientific": "Rubigula erythropthalmos",
+   "common": "spectacled bulbul",
+   "kind": "bird",
+   "records": 17,
+   "rank_in_class": 20,
+   "share_of_class": 0.0126,
+   "role": [
+    "omnivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "pelargopsis_capensis",
+   "scientific": "Pelargopsis capensis",
+   "common": "stork-billed kingfisher",
+   "kind": "bird",
+   "records": 16,
+   "rank_in_class": 21,
+   "share_of_class": 0.0119,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "rhaphidura_leucopygialis",
+   "scientific": "Rhaphidura leucopygialis",
+   "common": "silver-rumped needletail",
+   "kind": "bird",
+   "records": 16,
+   "rank_in_class": 22,
+   "share_of_class": 0.0119,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "hemipus_hirundinaceus",
+   "scientific": "Hemipus hirundinaceus",
+   "common": "black-winged flycatcher-shrike",
+   "kind": "bird",
+   "records": 15,
+   "rank_in_class": 23,
+   "share_of_class": 0.0112,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "stachyris_erythroptera",
+   "scientific": "Stachyris erythroptera",
+   "common": "chestnut-winged babbler",
+   "kind": "bird",
+   "records": 15,
+   "rank_in_class": 24,
+   "share_of_class": 0.0112,
+   "role": [
+    "insectivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "psilopogon_duvaucelii",
+   "scientific": "Psilopogon duvaucelii",
+   "common": "blue-eared barbet",
+   "kind": "bird",
+   "records": 15,
+   "rank_in_class": 25,
+   "share_of_class": 0.0112,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "rubigula_cyaniventris",
+   "scientific": "Rubigula cyaniventris",
+   "common": "gray-bellied bulbul",
+   "kind": "bird",
+   "records": 13,
+   "rank_in_class": 26,
+   "share_of_class": 0.0097,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "hemiprocne_comata",
+   "scientific": "Hemiprocne comata",
+   "common": "whiskered treeswift",
+   "kind": "bird",
+   "records": 13,
+   "rank_in_class": 27,
+   "share_of_class": 0.0097,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "actitis_hypoleucos",
+   "scientific": "Actitis hypoleucos",
+   "common": "common sandpiper",
+   "kind": "bird",
+   "records": 13,
+   "rank_in_class": 28,
+   "share_of_class": 0.0097,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "anhinga_melanogaster",
+   "scientific": "Anhinga melanogaster",
+   "common": "oriental darter",
+   "kind": "bird",
+   "records": 13,
+   "rank_in_class": 29,
+   "share_of_class": 0.0097,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "cymbirhynchus_macrorhynchos",
+   "scientific": "Cymbirhynchus macrorhynchos",
+   "common": "black-and-red broadbill",
+   "kind": "bird",
+   "records": 13,
+   "rank_in_class": 30,
+   "share_of_class": 0.0097,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "caloramphus_fuliginosus",
+   "scientific": "Caloramphus fuliginosus",
+   "common": "brown barbet",
+   "kind": "bird",
+   "records": 12,
+   "rank_in_class": 31,
+   "share_of_class": 0.0089,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "aethopyga_siparaja",
+   "scientific": "Aethopyga siparaja",
+   "common": "crimson sunbird",
+   "kind": "bird",
+   "records": 12,
+   "rank_in_class": 32,
+   "share_of_class": 0.0089,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "psilopogon_chrysopogon",
+   "scientific": "Psilopogon chrysopogon",
+   "common": "gold-whiskered barbet",
+   "kind": "bird",
+   "records": 12,
+   "rank_in_class": 33,
+   "share_of_class": 0.0089,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "collocalia_affinis",
+   "scientific": "Collocalia affinis",
+   "common": "plume-toed swiftlet",
+   "kind": "bird",
+   "records": 12,
+   "rank_in_class": 34,
+   "share_of_class": 0.0089,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "pycnonotus_plumosus",
+   "scientific": "Pycnonotus plumosus",
+   "common": "olive-winged bulbul",
+   "kind": "bird",
+   "records": 11,
+   "rank_in_class": 35,
+   "share_of_class": 0.0082,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "hypothymis_azurea",
+   "scientific": "Hypothymis azurea",
+   "common": "black-naped monarch",
+   "kind": "bird",
+   "records": 11,
+   "rank_in_class": 36,
+   "share_of_class": 0.0082,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "orthotomus_sericeus",
+   "scientific": "Orthotomus sericeus",
+   "common": "rufous-tailed tailorbird",
+   "kind": "bird",
+   "records": 11,
+   "rank_in_class": 37,
+   "share_of_class": 0.0082,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "prionochilus_maculatus",
+   "scientific": "Prionochilus maculatus",
+   "common": "yellow-breasted flowerpecker",
+   "kind": "bird",
+   "records": 11,
+   "rank_in_class": 38,
+   "share_of_class": 0.0082,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "spilornis_cheela",
+   "scientific": "Spilornis cheela",
+   "common": "crested serpent-eagle",
+   "kind": "bird",
+   "records": 10,
+   "rank_in_class": 39,
+   "share_of_class": 0.0074,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "dicaeum_trigonostigma",
+   "scientific": "Dicaeum trigonostigma",
+   "common": "orange-bellied flowerpecker",
+   "kind": "bird",
+   "records": 10,
+   "rank_in_class": 40,
+   "share_of_class": 0.0074,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "pomatorhinus_bornensis",
+   "scientific": "Pomatorhinus bornensis",
+   "common": "sunda scimitar babbler",
+   "kind": "bird",
+   "records": 10,
+   "rank_in_class": 41,
+   "share_of_class": 0.0074,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "aerodramus_maximus",
+   "scientific": "Aerodramus maximus",
+   "common": "black-nest swiftlet",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 42,
+   "share_of_class": 0.0067,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "malacopteron_cinereum",
+   "scientific": "Malacopteron cinereum",
+   "common": "scaly-crowned babbler",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 43,
+   "share_of_class": 0.0067,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "cacomantis_merulinus",
+   "scientific": "Cacomantis merulinus",
+   "common": "plaintive cuckoo",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 44,
+   "share_of_class": 0.0067,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "rhinortha_chlorophaea",
+   "scientific": "Rhinortha chlorophaea",
+   "common": "raffles's malkoha",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 45,
+   "share_of_class": 0.0067,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "centropus_sinensis",
+   "scientific": "Centropus sinensis",
+   "common": "greater coucal",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 46,
+   "share_of_class": 0.0067,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "anthreptes_rhodolaemus",
+   "scientific": "Anthreptes rhodolaemus",
+   "common": "red-throated sunbird",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 47,
+   "share_of_class": 0.0067,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "psilopogon_henricii",
+   "scientific": "Psilopogon henricii",
+   "common": "yellow-crowned barbet",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 48,
+   "share_of_class": 0.0067,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "sitta_frontalis",
+   "scientific": "Sitta frontalis",
+   "common": "velvet-fronted nuthatch",
+   "kind": "bird",
+   "records": 9,
+   "rank_in_class": 49,
+   "share_of_class": 0.0067,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "rubigula_squamatus",
+   "scientific": "Rubigula squamatus",
+   "common": "scaly-breasted bulbul",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 50,
+   "share_of_class": 0.0059,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "hirundapus_giganteus",
+   "scientific": "Hirundapus giganteus",
+   "common": "brown-backed needletail",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 51,
+   "share_of_class": 0.0059,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "corvus_enca",
+   "scientific": "Corvus enca",
+   "common": "slender-billed crow",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 52,
+   "share_of_class": 0.0059,
+   "role": [
+    "omnivore",
+    "scavenger"
+   ],
+   "listed": true
+  },
+  {
+   "id": "arachnothera_chrysogenys",
+   "scientific": "Arachnothera chrysogenys",
+   "common": "yellow-eared spiderhunter",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 53,
+   "share_of_class": 0.0059,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "terpsiphone_paradisi",
+   "scientific": "Terpsiphone paradisi",
+   "common": "indian paradise-flycatcher",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 54,
+   "share_of_class": 0.0059,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "malacopteron_affine",
+   "scientific": "Malacopteron affine",
+   "common": "sooty-capped babbler",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 55,
+   "share_of_class": 0.0059,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "geopelia_striata",
+   "scientific": "Geopelia striata",
+   "common": "zebra dove",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 56,
+   "share_of_class": 0.0059,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "hypogramma_hypogrammicum",
+   "scientific": "Hypogramma hypogrammicum",
+   "common": "purple-naped sunbird",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 57,
+   "share_of_class": 0.0059,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "arachnothera_modesta",
+   "scientific": "Arachnothera modesta",
+   "common": "gray-breasted spiderhunter",
+   "kind": "bird",
+   "records": 8,
+   "rank_in_class": 58,
+   "share_of_class": 0.0059,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "arachnothera_everetti",
+   "scientific": "Arachnothera everetti",
+   "common": "bornean spiderhunter",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 59,
+   "share_of_class": 0.0052,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "irena_puella",
+   "scientific": "Irena puella",
+   "common": "asian fairy-bluebird",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 60,
+   "share_of_class": 0.0052,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "phylloscopus_borealis",
+   "scientific": "Phylloscopus borealis",
+   "common": "arctic warbler",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 61,
+   "share_of_class": 0.0052,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "malacopteron_magnum",
+   "scientific": "Malacopteron magnum",
+   "common": "rufous-crowned babbler",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 62,
+   "share_of_class": 0.0052,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "chrysococcyx_xanthorhynchus",
+   "scientific": "Chrysococcyx xanthorhynchus",
+   "common": "violet cuckoo",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 63,
+   "share_of_class": 0.0052,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "ceyx_erithaca",
+   "scientific": "Ceyx erithaca",
+   "common": "black-backed dwarf-kingfisher",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 64,
+   "share_of_class": 0.0052,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "iole_olivacea",
+   "scientific": "Iole olivacea",
+   "common": "buff-vented bulbul",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 65,
+   "share_of_class": 0.0052,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "passer_montanus",
+   "scientific": "Passer montanus",
+   "common": "eurasian tree sparrow",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 66,
+   "share_of_class": 0.0052,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "cuculus_micropterus",
+   "scientific": "Cuculus micropterus",
+   "common": "indian cuckoo",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 67,
+   "share_of_class": 0.0052,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "harpactes_duvaucelii",
+   "scientific": "Harpactes duvaucelii",
+   "common": "scarlet-rumped trogon",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 68,
+   "share_of_class": 0.0052,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "chalcoparia_singalensis",
+   "scientific": "Chalcoparia singalensis",
+   "common": "ruby-cheeked sunbird",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 69,
+   "share_of_class": 0.0052,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "dicaeum_minullum",
+   "scientific": "Dicaeum minullum",
+   "common": "plain flowerpecker",
+   "kind": "bird",
+   "records": 7,
+   "rank_in_class": 70,
+   "share_of_class": 0.0052,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "chloropsis_moluccensis",
+   "scientific": "Chloropsis moluccensis",
+   "common": "blue-winged leafbird",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 71,
+   "share_of_class": 0.0045,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "lacedo_pulchella",
+   "scientific": "Lacedo pulchella",
+   "common": "banded kingfisher",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 72,
+   "share_of_class": 0.0045,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "loriculus_galgulus",
+   "scientific": "Loriculus galgulus",
+   "common": "blue-crowned hanging-parrot",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 73,
+   "share_of_class": 0.0045,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "arachnothera_flavigaster",
+   "scientific": "Arachnothera flavigaster",
+   "common": "spectacled spiderhunter",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 74,
+   "share_of_class": 0.0045,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "arachnothera_crassirostris",
+   "scientific": "Arachnothera crassirostris",
+   "common": "thick-billed spiderhunter",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 75,
+   "share_of_class": 0.0045,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "pycnonotus_goiavier",
+   "scientific": "Pycnonotus goiavier",
+   "common": "yellow-vented bulbul",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 76,
+   "share_of_class": 0.0045,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "alophoixus_finschii",
+   "scientific": "Alophoixus finschii",
+   "common": "finsch's bulbul",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 77,
+   "share_of_class": 0.0045,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "gracula_religiosa",
+   "scientific": "Gracula religiosa",
+   "common": "common hill myna",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 78,
+   "share_of_class": 0.0045,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "treron_curvirostra",
+   "scientific": "Treron curvirostra",
+   "common": "thick-billed pigeon",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 79,
+   "share_of_class": 0.0045,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "harpactes_kasumba",
+   "scientific": "Harpactes kasumba",
+   "common": "red-naped trogon",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 80,
+   "share_of_class": 0.0045,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "nisaetus_nanus",
+   "scientific": "Nisaetus nanus",
+   "common": "wallace's hawk-eagle",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 81,
+   "share_of_class": 0.0045,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "eurylaimus_javanicus",
+   "scientific": "Eurylaimus javanicus",
+   "common": "banded broadbill",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 82,
+   "share_of_class": 0.0045,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "ardea_alba",
+   "scientific": "Ardea alba",
+   "common": "great egret",
+   "kind": "bird",
+   "records": 6,
+   "rank_in_class": 83,
+   "share_of_class": 0.0045,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "alcedo_meninting",
+   "scientific": "Alcedo meninting",
+   "common": "blue-eared kingfisher",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 84,
+   "share_of_class": 0.0037,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "aegithina_tiphia",
+   "scientific": "Aegithina tiphia",
+   "common": "common iora",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 85,
+   "share_of_class": 0.0037,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "ixos_malaccensis",
+   "scientific": "Ixos malaccensis",
+   "common": "streaked bulbul",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 86,
+   "share_of_class": 0.0037,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "aplonis_panayensis",
+   "scientific": "Aplonis panayensis",
+   "common": "asian glossy starling",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 87,
+   "share_of_class": 0.0037,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "pitta_granatina",
+   "scientific": "Pitta granatina",
+   "common": "garnet pitta",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 88,
+   "share_of_class": 0.0037,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "trichastoma_rostratum",
+   "scientific": "Trichastoma rostratum",
+   "common": "white-chested babbler",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 89,
+   "share_of_class": 0.0037,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "cacomantis_sonneratii",
+   "scientific": "Cacomantis sonneratii",
+   "common": "banded bay cuckoo",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 90,
+   "share_of_class": 0.0037,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "tricholestes_criniger",
+   "scientific": "Tricholestes criniger",
+   "common": "hairy-backed bulbul",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 91,
+   "share_of_class": 0.0037,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "alcippe_brunneicauda",
+   "scientific": "Alcippe brunneicauda",
+   "common": "brown fulvetta",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 92,
+   "share_of_class": 0.0037,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "lophotriorchis_kienerii",
+   "scientific": "Lophotriorchis kienerii",
+   "common": "rufous-bellied eagle",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 93,
+   "share_of_class": 0.0037,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "aethopyga_temminckii",
+   "scientific": "Aethopyga temminckii",
+   "common": "temminck's sunbird",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 94,
+   "share_of_class": 0.0037,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "leptocoma_brasiliana",
+   "scientific": "Leptocoma brasiliana",
+   "common": "van hasselt's sunbird",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 95,
+   "share_of_class": 0.0037,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "philentoma_pyrhoptera",
+   "scientific": "Philentoma pyrhoptera",
+   "common": "rufous-winged philentoma",
+   "kind": "bird",
+   "records": 5,
+   "rank_in_class": 96,
+   "share_of_class": 0.0037,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "dicaeum_dayakorum",
+   "scientific": "Dicaeum dayakorum",
+   "common": "spectacled flowerpecker",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 97,
+   "share_of_class": 0.003,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "artamus_leucorhynchos",
+   "scientific": "Artamus leucorhynchos",
+   "common": null,
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 98,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "amaurornis_phoenicurus",
+   "scientific": "Amaurornis phoenicurus",
+   "common": "white-breasted waterhen",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 99,
+   "share_of_class": 0.003,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "merops_viridis",
+   "scientific": "Merops viridis",
+   "common": "blue-throated bee-eater",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 100,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "berenicornis_comatus",
+   "scientific": "Berenicornis comatus",
+   "common": "white-crowned hornbill",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 101,
+   "share_of_class": 0.003,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "cypsiurus_balasiensis",
+   "scientific": "Cypsiurus balasiensis",
+   "common": "asian palm-swift",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 102,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "aerodramus_fuciphagus",
+   "scientific": "Aerodramus fuciphagus",
+   "common": "white-nest swiftlet",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 103,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "microhierax_fringillarius",
+   "scientific": "Microhierax fringillarius",
+   "common": "black-thighed falconet",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 104,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "motacilla_cinerea",
+   "scientific": "Motacilla cinerea",
+   "common": "gray wagtail",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 105,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "cyornis_superbus",
+   "scientific": "Cyornis superbus",
+   "common": "bornean blue flycatcher",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 106,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "muscicapa_sibirica",
+   "scientific": "Muscicapa sibirica",
+   "common": "dark-sided flycatcher",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 107,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "malacopteron_magnirostre",
+   "scientific": "Malacopteron magnirostre",
+   "common": "moustached babbler",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 108,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "treron_capellei",
+   "scientific": "Treron capellei",
+   "common": "large green-pigeon",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 109,
+   "share_of_class": 0.003,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "ducula_badia",
+   "scientific": "Ducula badia",
+   "common": "mountain imperial-pigeon",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 110,
+   "share_of_class": 0.003,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "zanclostomus_javanicus",
+   "scientific": "Zanclostomus javanicus",
+   "common": "red-billed malkoha",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 111,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "surniculus_lugubris",
+   "scientific": "Surniculus lugubris",
+   "common": "square-tailed drongo-cuckoo",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 112,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "strix_leptogrammica",
+   "scientific": "Strix leptogrammica",
+   "common": "brown wood-owl",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 113,
+   "share_of_class": 0.003,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "harpactes_diardii",
+   "scientific": "Harpactes diardii",
+   "common": "diard's trogon",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 114,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "trichixos_pyrropygus",
+   "scientific": "Trichixos pyrropygus",
+   "common": null,
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 115,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "pernis_ptilorhynchus",
+   "scientific": "Pernis ptilorhynchus",
+   "common": "oriental honey-buzzard",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 116,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "macronus_ptilosus",
+   "scientific": "Macronus ptilosus",
+   "common": "fluffy-backed tit-babbler",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 117,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "psilopogon_mystacophanos",
+   "scientific": "Psilopogon mystacophanos",
+   "common": "red-throated barbet",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 118,
+   "share_of_class": 0.003,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "hirundo_rustica",
+   "scientific": "Hirundo rustica",
+   "common": "barn swallow",
+   "kind": "bird",
+   "records": 4,
+   "rank_in_class": 119,
+   "share_of_class": 0.003,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "anthracoceros_albirostris",
+   "scientific": "Anthracoceros albirostris",
+   "common": "oriental pied-hornbill",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 120,
+   "share_of_class": 0.0022,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "meiglyptes_tristis",
+   "scientific": "Meiglyptes tristis",
+   "common": "buff-rumped woodpecker",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 121,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "psittinus_cyanurus",
+   "scientific": "Psittinus cyanurus",
+   "common": "blue-rumped parrot",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 122,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "haliastur_indus",
+   "scientific": "Haliastur indus",
+   "common": "brahminy kite",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 123,
+   "share_of_class": 0.0022,
+   "role": [
+    "omnivore",
+    "scavenger"
+   ],
+   "listed": true
+  },
+  {
+   "id": "calyptomena_viridis",
+   "scientific": "Calyptomena viridis",
+   "common": "green broadbill",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 124,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "arachnothera_robusta",
+   "scientific": "Arachnothera robusta",
+   "common": "long-billed spiderhunter",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 125,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "pycnonotus_melanoleucos",
+   "scientific": "Pycnonotus melanoleucos",
+   "common": "black-and-white bulbul",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 126,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "rhinomyias_umbratilis",
+   "scientific": "Rhinomyias umbratilis",
+   "common": "grey-chested jungle flycatcher",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 127,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "stachyris_maculata",
+   "scientific": "Stachyris maculata",
+   "common": "chestnut-rumped babbler",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 128,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "stachyris_poliocephala",
+   "scientific": "Stachyris poliocephala",
+   "common": "gray-headed babbler",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 129,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "lonchura_atricapilla",
+   "scientific": "Lonchura atricapilla",
+   "common": "chestnut munia",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 130,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "dicrurus_paradiseus",
+   "scientific": "Dicrurus paradiseus",
+   "common": "greater racket-tailed drongo",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 131,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "treron_olax",
+   "scientific": "Treron olax",
+   "common": "little green-pigeon",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 132,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "zanclostomus_curvirostris",
+   "scientific": "Zanclostomus curvirostris",
+   "common": null,
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 133,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "muscicapa_latirostris",
+   "scientific": "Muscicapa latirostris",
+   "common": "asian brown flycatcher",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 134,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "argusianus_argus",
+   "scientific": "Argusianus argus",
+   "common": "great argus",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 135,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "rhipidura_perlata",
+   "scientific": "Rhipidura perlata",
+   "common": "spotted fantail",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 136,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "rhipidura_javanica",
+   "scientific": "Rhipidura javanica",
+   "common": "malaysian pied-fantail",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 137,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "ketupa_ketupu",
+   "scientific": "Ketupa ketupu",
+   "common": "buffy fish-owl",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 138,
+   "share_of_class": 0.0022,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "nisaetus_alboniger",
+   "scientific": "Nisaetus alboniger",
+   "common": "blyth's hawk-eagle",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 139,
+   "share_of_class": 0.0022,
+   "role": [
+    "predator"
+   ],
+   "listed": true
+  },
+  {
+   "id": "pericrocotus_speciosus",
+   "scientific": "Pericrocotus speciosus",
+   "common": "scarlet minivet",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 140,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "spilopelia_chinensis",
+   "scientific": "Spilopelia chinensis",
+   "common": "spotted dove",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 141,
+   "share_of_class": 0.0022,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "philentoma_velata",
+   "scientific": "Philentoma velata",
+   "common": "maroon-breasted philentoma",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 142,
+   "share_of_class": 0.0022,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "rhabdotorrhinus_corrugatus",
+   "scientific": "Rhabdotorrhinus corrugatus",
+   "common": "wrinkled hornbill",
+   "kind": "bird",
+   "records": 3,
+   "rank_in_class": 143,
+   "share_of_class": 0.0022,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "pycnonotus_pseudosimplex",
+   "scientific": "Pycnonotus pseudosimplex",
+   "common": "cream-eyed bulbul",
+   "kind": "bird",
+   "records": 2,
+   "rank_in_class": 144,
+   "share_of_class": 0.0015,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "meiglyptes_tukki",
+   "scientific": "Meiglyptes tukki",
+   "common": "buff-necked woodpecker",
+   "kind": "bird",
+   "records": 2,
+   "rank_in_class": 145,
+   "share_of_class": 0.0015,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "blythipicus_rubiginosus",
+   "scientific": "Blythipicus rubiginosus",
+   "common": "maroon woodpecker",
+   "kind": "bird",
+   "records": 2,
+   "rank_in_class": 146,
+   "share_of_class": 0.0015,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "egretta_intermedia",
+   "scientific": "Egretta intermedia",
+   "common": "intermediate egret",
+   "kind": "bird",
+   "records": 2,
+   "rank_in_class": 147,
+   "share_of_class": 0.0015,
+   "role": [
+    "predator"
+   ],
+   "listed": false
+  },
+  {
+   "id": "chlidonias_hybrida",
+   "scientific": "Chlidonias hybrida",
+   "common": "whiskered tern",
+   "kind": "bird",
+   "records": 2,
+   "rank_in_class": 148,
+   "share_of_class": 0.0015,
+   "role": [
+    "predator"
+   ],
+   "listed": false
+  },
+  {
+   "id": "tringa_glareola",
+   "scientific": "Tringa glareola",
+   "common": "wood sandpiper",
+   "kind": "bird",
+   "records": 2,
+   "rank_in_class": 149,
+   "share_of_class": 0.0015,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "alophoixus_phaeocephalus",
+   "scientific": "Alophoixus phaeocephalus",
+   "common": "yellow-bellied bulbul",
+   "kind": "bird",
+   "records": 2,
+   "rank_in_class": 150,
+   "share_of_class": 0.0015,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "exilisciurus_exilis",
+   "scientific": "Exilisciurus exilis",
+   "common": "least pygmy squirrel",
+   "kind": "mammal",
+   "records": 7,
+   "rank_in_class": 1,
+   "share_of_class": 0.4667,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "callosciurus_prevostii",
+   "scientific": "Callosciurus prevostii",
+   "common": "prevost's squirrel",
+   "kind": "mammal",
+   "records": 3,
+   "rank_in_class": 2,
+   "share_of_class": 0.2,
+   "role": [
+    "herbivore"
+   ],
+   "listed": true
+  },
+  {
+   "id": "rhinolophus_acuminatus",
+   "scientific": "Rhinolophus acuminatus",
+   "common": "acuminate horseshoe bat",
+   "kind": "mammal",
+   "records": 1,
+   "rank_in_class": 3,
+   "share_of_class": 0.0667,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "rhinolophus_trifoliatus",
+   "scientific": "Rhinolophus trifoliatus",
+   "common": "trefoil horseshoe bat",
+   "kind": "mammal",
+   "records": 1,
+   "rank_in_class": 4,
+   "share_of_class": 0.0667,
+   "role": [
+    "insectivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "cynopterus_brachyotis",
+   "scientific": "Cynopterus brachyotis",
+   "common": "lesser short-nosed fruit bat",
+   "kind": "mammal",
+   "records": 1,
+   "rank_in_class": 5,
+   "share_of_class": 0.0667,
+   "role": [
+    "herbivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "paradoxurus_hermaphroditus",
+   "scientific": "Paradoxurus hermaphroditus",
+   "common": "asian palm civet",
+   "kind": "mammal",
+   "records": 1,
+   "rank_in_class": 6,
+   "share_of_class": 0.0667,
+   "role": [
+    "omnivore"
+   ],
+   "listed": false
+  },
+  {
+   "id": "arctogalidia_trivirgata",
+   "scientific": "Arctogalidia trivirgata",
+   "common": "small-toothed palm civet",
+   "kind": "mammal",
+   "records": 1,
+   "rank_in_class": 7,
+   "share_of_class": 0.0667,
+   "role": [
+    "predator"
+   ],
+   "listed": false
+  },
+  {
+   "id": "gonocephalus_bornensis",
+   "scientific": "Gonocephalus bornensis",
+   "common": "borneo forest dragon",
+   "kind": "reptile",
+   "records": 23,
+   "rank_in_class": 1,
+   "share_of_class": 0.1729,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "gekko_albofasciolatus",
+   "scientific": "Gekko albofasciolatus",
+   "common": null,
+   "kind": "reptile",
+   "records": 15,
+   "rank_in_class": 2,
+   "share_of_class": 0.1128,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "gonocephalus_grandis",
+   "scientific": "Gonocephalus grandis",
+   "common": "giant forest dragon",
+   "kind": "reptile",
+   "records": 8,
+   "rank_in_class": 3,
+   "share_of_class": 0.0602,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "dendrelaphis_caudolineatus",
+   "scientific": "Dendrelaphis caudolineatus",
+   "common": "striped bronzeback",
+   "kind": "reptile",
+   "records": 7,
+   "rank_in_class": 4,
+   "share_of_class": 0.0526,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "tropidolaemus_subannulatus",
+   "scientific": "Tropidolaemus subannulatus",
+   "common": "north philippine temple pitviper",
+   "kind": "reptile",
+   "records": 6,
+   "rank_in_class": 5,
+   "share_of_class": 0.0451,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "eutropis_rudis",
+   "scientific": "Eutropis rudis",
+   "common": "rough mabuya",
+   "kind": "reptile",
+   "records": 6,
+   "rank_in_class": 6,
+   "share_of_class": 0.0451,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "cyrtodactylus_pubisulcus",
+   "scientific": "Cyrtodactylus pubisulcus",
+   "common": "inger's bow-fingered gecko",
+   "kind": "reptile",
+   "records": 6,
+   "rank_in_class": 7,
+   "share_of_class": 0.0451,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "cyrtodactylus_miriensis",
+   "scientific": "Cyrtodactylus miriensis",
+   "common": "miri bent-toed gecko",
+   "kind": "reptile",
+   "records": 5,
+   "rank_in_class": 8,
+   "share_of_class": 0.0376,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "hemidactylus_frenatus",
+   "scientific": "Hemidactylus frenatus",
+   "common": "common house gecko",
+   "kind": "reptile",
+   "records": 5,
+   "rank_in_class": 9,
+   "share_of_class": 0.0376,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "gehyra_mutilata",
+   "scientific": "Gehyra mutilata",
+   "common": "stump-toed gecko",
+   "kind": "reptile",
+   "records": 4,
+   "rank_in_class": 10,
+   "share_of_class": 0.0301,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "xenochrophis_trianguligerus",
+   "scientific": "Xenochrophis trianguligerus",
+   "common": "triangle keelback",
+   "kind": "reptile",
+   "records": 4,
+   "rank_in_class": 11,
+   "share_of_class": 0.0301,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "cyrtodactylus_consobrinus",
+   "scientific": "Cyrtodactylus consobrinus",
+   "common": "(thin-) banded forest gecko",
+   "kind": "reptile",
+   "records": 4,
+   "rank_in_class": 12,
+   "share_of_class": 0.0301,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "rhabdophis_rhodomelas",
+   "scientific": "Rhabdophis rhodomelas",
+   "common": "blue-necked keelback",
+   "kind": "reptile",
+   "records": 3,
+   "rank_in_class": 13,
+   "share_of_class": 0.0226,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "aplopeltura_boa",
+   "scientific": "Aplopeltura boa",
+   "common": "blunt-headed slug snake",
+   "kind": "reptile",
+   "records": 3,
+   "rank_in_class": 14,
+   "share_of_class": 0.0226,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "psammodynastes_pulverulentus",
+   "scientific": "Psammodynastes pulverulentus",
+   "common": "common mock viper",
+   "kind": "reptile",
+   "records": 3,
+   "rank_in_class": 15,
+   "share_of_class": 0.0226,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "boiga_nigriceps",
+   "scientific": "Boiga nigriceps",
+   "common": "black-headed cat snake",
+   "kind": "reptile",
+   "records": 3,
+   "rank_in_class": 16,
+   "share_of_class": 0.0226,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "varanus_salvator",
+   "scientific": "Varanus salvator",
+   "common": "common water monitor",
+   "kind": "reptile",
+   "records": 3,
+   "rank_in_class": 17,
+   "share_of_class": 0.0226,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "craspedocephalus_borneensis",
+   "scientific": "Craspedocephalus borneensis",
+   "common": "bornean palm pit viper",
+   "kind": "reptile",
+   "records": 3,
+   "rank_in_class": 18,
+   "share_of_class": 0.0226,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "aeluroscalabotes_felinus",
+   "scientific": "Aeluroscalabotes felinus",
+   "common": "cat gecko",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 19,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "ahaetulla_prasina",
+   "scientific": "Ahaetulla prasina",
+   "common": "oriental whip snake",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 20,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "chrysopelea_paradisi",
+   "scientific": "Chrysopelea paradisi",
+   "common": "paradise tree snake",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 21,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "dasia_vittata",
+   "scientific": "Dasia vittata",
+   "common": "borneo skink",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 22,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "tropidophorus_brookei",
+   "scientific": "Tropidophorus brookei",
+   "common": "brook's keeled skink",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 23,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "draco_melanopogon",
+   "scientific": "Draco melanopogon",
+   "common": "black-barbed flying dragon",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 24,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "cyrtodactylus_ingeri",
+   "scientific": "Cyrtodactylus ingeri",
+   "common": "sabah bow-fingered gecko",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 25,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "crocodylus_porosus",
+   "scientific": "Crocodylus porosus",
+   "common": "saltwater crocodile",
+   "kind": "reptile",
+   "records": 2,
+   "rank_in_class": 26,
+   "share_of_class": 0.015,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "gekko_horsfieldii",
+   "scientific": "Gekko horsfieldii",
+   "common": "horsfield's flying gecko",
+   "kind": "reptile",
+   "records": 1,
+   "rank_in_class": 27,
+   "share_of_class": 0.0075,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "lycodon_tristrigatus",
+   "scientific": "Lycodon tristrigatus",
+   "common": "striped dwarf treesnake",
+   "kind": "reptile",
+   "records": 1,
+   "rank_in_class": 28,
+   "share_of_class": 0.0075,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "calliophis_nigrotaeniatus",
+   "scientific": "Calliophis nigrotaeniatus",
+   "common": "banded malaysian coral snake",
+   "kind": "reptile",
+   "records": 1,
+   "rank_in_class": 29,
+   "share_of_class": 0.0075,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "gekko_monarchus",
+   "scientific": "Gekko monarchus",
+   "common": "double-spotted gecko",
+   "kind": "reptile",
+   "records": 1,
+   "rank_in_class": 30,
+   "share_of_class": 0.0075,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "gekko_smithii",
+   "scientific": "Gekko smithii",
+   "common": "large forest gecko",
+   "kind": "reptile",
+   "records": 1,
+   "rank_in_class": 31,
+   "share_of_class": 0.0075,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "dogania_subplana",
+   "scientific": "Dogania subplana",
+   "common": "malayan softshell",
+   "kind": "reptile",
+   "records": 1,
+   "rank_in_class": 32,
+   "share_of_class": 0.0075,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "chaperina_fusca",
+   "scientific": "Chaperina fusca",
+   "common": "saffron-bellied frog",
+   "kind": "amphibian",
+   "records": 19,
+   "rank_in_class": 1,
+   "share_of_class": 0.1092,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "polypedates_macrotis",
+   "scientific": "Polypedates macrotis",
+   "common": "dark-eared tree frog",
+   "kind": "amphibian",
+   "records": 18,
+   "rank_in_class": 2,
+   "share_of_class": 0.1034,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "polypedates_otilophus",
+   "scientific": "Polypedates otilophus",
+   "common": "file-eared tree frog",
+   "kind": "amphibian",
+   "records": 13,
+   "rank_in_class": 3,
+   "share_of_class": 0.0747,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "limnonectes_palavanensis",
+   "scientific": "Limnonectes palavanensis",
+   "common": "palawan wart frog",
+   "kind": "amphibian",
+   "records": 11,
+   "rank_in_class": 4,
+   "share_of_class": 0.0632,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "polypedates_leucomystax",
+   "scientific": "Polypedates leucomystax",
+   "common": "common tree frog/four-lined tree frog",
+   "kind": "amphibian",
+   "records": 9,
+   "rank_in_class": 5,
+   "share_of_class": 0.0517,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "megophrys_nasuta",
+   "scientific": "Megophrys nasuta",
+   "common": "malayan horned frog",
+   "kind": "amphibian",
+   "records": 8,
+   "rank_in_class": 6,
+   "share_of_class": 0.046,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "staurois_guttatus",
+   "scientific": "Staurois guttatus",
+   "common": "black-spotted rock frog",
+   "kind": "amphibian",
+   "records": 8,
+   "rank_in_class": 7,
+   "share_of_class": 0.046,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "leptomantis_belalongensis",
+   "scientific": "Leptomantis belalongensis",
+   "common": "belalong flying frog",
+   "kind": "amphibian",
+   "records": 7,
+   "rank_in_class": 8,
+   "share_of_class": 0.0402,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "limnonectes_kuhlii",
+   "scientific": "Limnonectes kuhlii",
+   "common": "kuhl\u2019s stream frog/large-headed frog",
+   "kind": "amphibian",
+   "records": 7,
+   "rank_in_class": 9,
+   "share_of_class": 0.0402,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "rhacophorus_pardalis",
+   "scientific": "Rhacophorus pardalis",
+   "common": "harlequin tree frog",
+   "kind": "amphibian",
+   "records": 7,
+   "rank_in_class": 10,
+   "share_of_class": 0.0402,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "feihyla_kajau",
+   "scientific": "Feihyla kajau",
+   "common": "charming tree frog",
+   "kind": "amphibian",
+   "records": 5,
+   "rank_in_class": 11,
+   "share_of_class": 0.0287,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "pulchrana_signata",
+   "scientific": "Pulchrana signata",
+   "common": "variable-backed frog",
+   "kind": "amphibian",
+   "records": 5,
+   "rank_in_class": 12,
+   "share_of_class": 0.0287,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "rentapia_hosii",
+   "scientific": "Rentapia hosii",
+   "common": "asian yellow-spotted climbing toad",
+   "kind": "amphibian",
+   "records": 4,
+   "rank_in_class": 13,
+   "share_of_class": 0.023,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "abavorana_luctuosa",
+   "scientific": "Abavorana luctuosa",
+   "common": null,
+   "kind": "amphibian",
+   "records": 4,
+   "rank_in_class": 14,
+   "share_of_class": 0.023,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "leptobrachella_picta",
+   "scientific": "Leptobrachella picta",
+   "common": "painted asian toad",
+   "kind": "amphibian",
+   "records": 4,
+   "rank_in_class": 15,
+   "share_of_class": 0.023,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "ingerophrynus_divergens",
+   "scientific": "Ingerophrynus divergens",
+   "common": "crested toad",
+   "kind": "amphibian",
+   "records": 4,
+   "rank_in_class": 16,
+   "share_of_class": 0.023,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "nyctixalus_pictus",
+   "scientific": "Nyctixalus pictus",
+   "common": "white-spotted tree frog",
+   "kind": "amphibian",
+   "records": 4,
+   "rank_in_class": 17,
+   "share_of_class": 0.023,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "leptobrachium_abbotti",
+   "scientific": "Leptobrachium abbotti",
+   "common": "abbott's eastern spadefoot toad",
+   "kind": "amphibian",
+   "records": 4,
+   "rank_in_class": 18,
+   "share_of_class": 0.023,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "leptomantis_harrissoni",
+   "scientific": "Leptomantis harrissoni",
+   "common": "brown tree frog",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 19,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "zhangixalus_dulitensis",
+   "scientific": "Zhangixalus dulitensis",
+   "common": "dulit flying frog",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 20,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "glyphoglossus_flavus",
+   "scientific": "Glyphoglossus flavus",
+   "common": "borneo squat frog",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 21,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "microhyla_petrigena",
+   "scientific": "Microhyla petrigena",
+   "common": null,
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 22,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "staurois_parvus",
+   "scientific": "Staurois parvus",
+   "common": "bornean rock frog",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 23,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "staurois_latopalmatus",
+   "scientific": "Staurois latopalmatus",
+   "common": "rock skipper frog",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 24,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "limnonectes_ibanorum",
+   "scientific": "Limnonectes ibanorum",
+   "common": "rough-backed river frog",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 25,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "phrynoidis_juxtasper",
+   "scientific": "Phrynoidis juxtasper",
+   "common": "giant river toad",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 26,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "ichthyophis_asplenius",
+   "scientific": "Ichthyophis asplenius",
+   "common": "boven mahakkam caecilian",
+   "kind": "amphibian",
+   "records": 3,
+   "rank_in_class": 27,
+   "share_of_class": 0.0172,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "alcalus_baluensis",
+   "scientific": "Alcalus baluensis",
+   "common": "balu eastern frog",
+   "kind": "amphibian",
+   "records": 2,
+   "rank_in_class": 28,
+   "share_of_class": 0.0115,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "chalcorana_megalonesa",
+   "scientific": "Chalcorana megalonesa",
+   "common": "large white-lipped frog",
+   "kind": "amphibian",
+   "records": 2,
+   "rank_in_class": 29,
+   "share_of_class": 0.0115,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "kurixalus_chaseni",
+   "scientific": "Kurixalus chaseni",
+   "common": "chasen's frilled tree frog",
+   "kind": "amphibian",
+   "records": 2,
+   "rank_in_class": 30,
+   "share_of_class": 0.0115,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "coptocheilus_anostomus",
+   "scientific": "Coptocheilus anostomus",
+   "common": "red land snail",
+   "kind": "invertebrate",
+   "records": 7,
+   "rank_in_class": 1,
+   "share_of_class": 0.3684,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "microparmarion_sallehi",
+   "scientific": "Microparmarion sallehi",
+   "common": null,
+   "kind": "invertebrate",
+   "records": 6,
+   "rank_in_class": 2,
+   "share_of_class": 0.3158,
+   "role": [],
+   "listed": true
+  },
+  {
+   "id": "craspedotropis_gretathunbergae",
+   "scientific": "Craspedotropis gretathunbergae",
+   "common": "greta thunberg snail",
+   "kind": "invertebrate",
+   "records": 4,
+   "rank_in_class": 3,
+   "share_of_class": 0.2105,
+   "role": [],
+   "listed": false
+  },
+  {
+   "id": "exrhysota_brookei",
+   "scientific": "Exrhysota brookei",
+   "common": null,
+   "kind": "invertebrate",
+   "records": 2,
+   "rank_in_class": 4,
+   "share_of_class": 0.1053,
+   "role": [],
+   "listed": false
+  }
+ ],
+ "sources": [
+  "gbif (facet counts)",
+  "eltontraits"
+ ],
+ "classes": {
+  "bird": 150,
+  "mammal": 80,
+  "reptile": 5,
+  "amphibian": 30,
+  "fish": 30,
+  "invertebrate": 20
+ }
+}

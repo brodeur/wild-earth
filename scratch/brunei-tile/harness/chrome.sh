@@ -1,0 +1,3 @@
+#!/bin/bash
+# a headless Chrome for the captures (CDP 9381); no device discovery, local addresses only
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9381 --user-data-dir=/private/tmp/claude-501/-Users-aaronbrodeur-Sites-wild-earth--claude-worktrees-brunei-tile-1b09f0/e3d4d068-9f80-4a2b-b4e4-aa20c837b9e4/scratchpad/cdp/prof --window-size=1280,800 --no-first-run --no-default-browser-check --disable-features=MediaRouter,DialMediaRouteProvider --disable-background-networking --disk-cache-size=1 --media-cache-size=1 about:blank > /private/tmp/claude-501/-Users-aaronbrodeur-Sites-wild-earth--claude-worktrees-brunei-tile-1b09f0/e3d4d068-9f80-4a2b-b4e4-aa20c837b9e4/scratchpad/cdp/chrome.log 2>&1

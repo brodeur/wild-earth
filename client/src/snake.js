@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { snakeLine, SN_N } from './animalModels.js';
 import { F } from './animalNet.js';
+import * as Hood from './hood.js';   // a hooded snake's display: the fore body reared, the hood spread (the tree's hood block)
 
 // The player's snake (Aaron, 2026-11-06: "Are there any tiles where we can be a snake"): a tile's own snake (fauna.json
 // `reptile` 'snake': the western terrestrial garter snake on Lamar and Teton) played on the AI's model and template
@@ -21,6 +22,11 @@ import { F } from './animalNet.js';
 // there basking, stretched out; any move gets up, the trail first replaced by the body as drawn (a coiled snake crawls
 // out of its coil). Entering an AI snake (enter) seeds the trail with that animal's own centreline (animalModels.js
 // snakeLine: its wave, its turn, its coil), so the body taken is the one seen.
+//
+// A hooded snake (the model's rig.hood, from the tree's `hood` block: the king cobra) has its display on Q, or 1 while
+// no prey is targeted (hood.js): it stops, the fore body rears and the hood spreads (sn.hoodK, eased; the shader draws
+// it from aAnim2.w), A and D turn the raised part to face (sn.face, on the flick's channel), W creeps forward still
+// reared, and Shift W, X, or the key again lowers it. The tongue and the strike come from the raised head.
 //
 // For the group's members (bodySample.js) the body is also kept on the AI's channels (sample): its mean point and mean
 // heading (where the AI's draw centres a snake), the wave's phase and gait, the turn's C, the coil: a member's page
@@ -76,6 +82,7 @@ function state(g) {
     sn.coilTh = new Float32Array(SN_N); sn.coilY = new Float32Array(SN_N + 1); sn.line = new Float32Array(2 * (SN_N + 1));
     sn.head = new THREE.Vector3(); sn.phi = 0; sn.a = 0; sn.coilK = 0; sn.liftK = 0; sn.ext = 0; sn.hand = 1; sn.rest = null;
     sn.aiPhase = 0; sn.aiAmp = 0; sn.bend = 0; sn.tongue = 0; sn.cx = 0; sn.cy = 0; sn.cz = 0; sn.yaw = 0;
+    sn.hoodOn = false; sn.hoodK = 0; sn.face = 0; sn.faceT = 0; sn.rear = { bx: 0, bz: 0, rise: 0, face: 0 };
   }
   return sn;
 }
@@ -192,6 +199,7 @@ export function enter(g, a) {
   const sn = state(g); fit(g);
   const f = g.flight, model = g.body?.model, N = sn.nodes, size = g.size || 1;
   sn.hand = a?.hand || (Math.random() < 0.5 ? -1 : 1); sn.coilK = 0; sn.liftK = 0; sn.ext = 0; sn.a = 0; sn.rest = null; sn.tongue = 0;
+  sn.hoodOn = false; sn.hoodK = a?.hk || 0; sn.face = 0; sn.faceT = 0;   // (an AI snake taken in its display lowers from where it was)
   if (a && model) {   // the animal's own body: its wave, its turn, its coil (as its draw had it), in the world
     const line = snakeLine(model, a.phase || 0, a.amp || 0, a.pose || 0, a.e0 ?? a.bend ?? 0, a.hand || 1, sn.line);
     const cy = Math.cos(a.yaw), sy = Math.sin(a.yaw);
@@ -229,10 +237,17 @@ export function step(g, dt, k, jump, act, rest) {
     else if (sn.rest === 'bask' || sn.basking) { sn.rest = null; sn.basking = 0; }
     else { sn.rest = 'coil'; makeCoil(g, f.yaw + Math.PI); }
   }
+  // the hood (hood.js): Q, or 1 with no prey targeted, rears and spreads it; a coil (X) or a dash lowers it
+  const H = Hood.hoodOf(g.body?.model);
+  if (H && Hood.keyDown(g)) {
+    if (!sn.hoodOn) { if (sn.coilK > 0.01) bake(g); sn.rest = null; sn.basking = 0; }
+    Hood.toggle(g);
+  }
+  if (sn.hoodOn && (rest || sn.rest || (k.shift && k.fwd > 0) || !H)) Hood.toggle(g, false);
   const moving = k.fwd > 0 || k.turn !== 0;
   if (moving && (sn.rest || sn.basking)) { if (sn.coilK > 0.01) bake(g); sn.rest = null; sn.basking = 0; }
   g.resting = !!sn.rest;
-  const alert = k.shift && !k.fwd && !k.turn && !sn.rest && !sn.basking;
+  const alert = k.shift && !k.fwd && !k.turn && !sn.rest && !sn.basking && !sn.hoodOn;
   g.sit = damp(g.sit, alert ? 1 : 0, alert ? 6 : 8, dt);
   if (g.needs?.hunter && g.animals?.setStalk) g.animals.setStalk(Math.abs(g.v) < 0.02 ? 0.4 : Math.abs(g.v) < S.walk * 1.5 ? 0.55 : 1);   // a snake's stalk: still, or creeping
   // E: a strike at prey in reach (combat.js), else the tongue's flicks (the sniff: scent.js, sniffWave.js)
@@ -247,6 +262,16 @@ export function step(g, dt, k, jump, act, rest) {
   let target = k.fwd > 0 ? S.walk + ((dashing ? S.run : cruise) - S.walk) * Math.min(1, g.holdT / S.ramp) : k.turn ? S.walk : 0;
   if (sn.basking > 0) { target = S.walk; sn.basking -= Math.abs(g.v) * dt; if (sn.basking <= 0) { sn.basking = 0; sn.rest = 'bask'; } }
   if (sn.rest) target = 0;
+  // reared: A and D turn the raised part to face, as far as the hood block's turn; held past it, the body creeps round
+  // under it; W creeps forward with the head up, the raised part coming back in line
+  let faceTurn = false;
+  if (sn.hoodOn && H) {
+    if (k.fwd > 0) { target = Math.min(target, S.walk * 0.6); sn.faceT = damp(sn.faceT, 0, 2.5, dt); }
+    else if (k.turn) {
+      const want = sn.faceT + k.turn * 1.6 * dt;
+      if (Math.abs(want) <= H.turn) { sn.faceT = want; faceTurn = true; target = 0; } else { sn.faceT = clamp(want, -H.turn, H.turn); target = S.walk * 0.6; }
+    } else target = 0;
+  }
   if (g.wet) target *= 0.75;
   target *= g.needs?.slow ?? 1;
   {   // the legs: as the walkers' (groundControl), a dash lasts S.sprint s
@@ -260,7 +285,7 @@ export function step(g, dt, k, jump, act, rest) {
   // the turn: a curve no tighter than TURN_R of the body's length in radius under way, CREEP_R creeping round (A or D
   // alone: a snake turns by crawling round, the body following the head's curve)
   const rate = Math.min(S.turn, Math.max(g.v, S.walk * 0.5) / ((k.fwd > 0 ? TURN_R : CREEP_R) * sn.L));
-  if (!sn.rest) f.yaw += k.turn * rate * dt;
+  if (!sn.rest && !faceTurn) f.yaw += k.turn * rate * dt;
   if (k.fwd || k.turn) f.settleLook(dt);
   // the step: water it cannot swim stops it, a face higher than S.step is a wall; it slides down any drop
   const fx = -Math.sin(f.yaw), fz = -Math.cos(f.yaw), d = g.v * dt;
@@ -305,6 +330,8 @@ function animate(g, dt, alert) {
   sn.coilK = clamp(sn.coilK + (sn.rest === 'coil' ? dt : -dt) / COIL_T, 0, 1);
   if (sn.rest !== 'coil' && sn.coilK > 0 && sn.coilK < 1) sn.coilK = 0;   // (a coil left is baked into the trail: bake)
   sn.liftK = damp(sn.liftK, alert ? 1 : 0, 1 / LIFT_T, dt);
+  sn.hoodK = Hood.ease(sn.hoodK, sn.hoodOn && !g.wet ? 1 : 0, dt);   // (not while swimming: no ground to rear from)
+  sn.face = damp(sn.face, sn.hoodOn ? sn.faceT : 0, 6, dt);
   ps.fl *= Math.exp(-1.2 * dt);
   const flick = g.actT > 0 ? 0.25 * Math.sin(performance.now() * 0.009) + ps.fl : ps.fl;
   ps.flick = damp(ps.flick, flick, 6, dt);
@@ -332,6 +359,7 @@ function strikeStep(g, dt) {
   sn.ext = u < W ? pull * (u / W) : u < R ? pull + (T.reach - pull) * ((u - W) / (R - W)) : u < R + 0.1 ? T.reach : T.reach * Math.max(0, 1 - (u - R - 0.1) / (0.9 - R));
   sn.liftK = u < W ? u / W : u < 0.6 ? 1 : Math.max(0, 1 - (u - 0.6) / 0.4);
   g.pose.flick = damp(g.pose.flick, 0, 10, dt);
+  sn.hoodK = Hood.ease(sn.hoodK, sn.hoodOn ? Hood.STRIKE_DIP : 0, 3 * dt);   // a strike from the display: the raised part thrown down and forward with the head
   if (!T.fired && T.t >= T.hitAt) { T.fired = true; T.o.onHit?.(); }
   if (u >= 1) { g.strike = null; g.mode = 'ground'; sn.ext = 0; }
   g.spd = 0; g.inAir = false;
@@ -350,12 +378,25 @@ export function draw(g, dt) {
   g._p.set(N[0] - z0 * size * Math.sin(yawA), N[1], N[2] - z0 * size * Math.cos(yawA));
   g._e.set(0, yawA, 0, 'YXZ'); g._q.setFromEuler(g._e); g._s.setScalar(size);
   g._m.compose(g._p, g._q, g._s); g._m.toArray(m.instanceMatrix.array, 0); m.instanceMatrix.needsUpdate = true;
-  const an = m.geometry.attributes.aAnim; an.array[0] = 0; an.array[1] = 0; an.array[2] = -0.85 * sn.liftK; an.array[3] = ps.flick; an.needsUpdate = true;
-  const a2 = m.geometry.attributes.aAnim2; if (a2) { a2.array[0] = 0; a2.array[1] = sn.hand; a2.array[2] = 0; a2.array[3] = 0; a2.needsUpdate = true; }
+  // the display (hood.js): the drawn amount on the spare channel; reared, the flick's channel turns the raised part to face
+  const H = Hood.hoodOf(b.model), d = H ? sn.hoodK : 0, rk = Hood.rearK(d);
+  sn.w = H && rk > 0 ? ps.flick + (sn.face / H.turn - ps.flick) * rk : ps.flick;
+  const R = sn.rear; R.bx = R.bz = R.rise = R.face = R.x = R.y = R.z = 0;
+  if (H && d > 0) {   // where the raised head is, in the world: drawn back along the body, standing on the ground where the body leaves it
+    Hood.rear(H, sn.th, sn.Lm, Hood.neckOf(b.model), d, sn.w, R);
+    const ic = Math.min(SN_N, Math.round(H.rear * SN_N)), cy = Math.cos(yawA), sy = Math.sin(yawA);
+    R.x = (R.bx * cy + R.bz * sy) * size; R.z = (-R.bx * sy + R.bz * cy) * size; R.y = (sn.nodes[3 * ic + 1] - sn.nodes[1]) * rk + R.rise * size;
+  }
+  const an = m.geometry.attributes.aAnim; an.array[0] = 0; an.array[1] = 0; an.array[2] = -0.85 * sn.liftK * (1 - rk); an.array[3] = sn.w; an.needsUpdate = true;
+  const a2 = m.geometry.attributes.aAnim2; if (a2) { a2.array[0] = 0; a2.array[1] = sn.hand; a2.array[2] = 0; a2.array[3] = d; a2.needsUpdate = true; }
   // the AI's view of the body (sample, leave): its mean point and mean heading
   let mx = 0, my = 0, mz = 0, mt = 0;
   for (let i = 0; i < SN_N; i++) { mx += 0.5 * (N[3 * i] + N[3 * i + 3]); my += 0.5 * (N[3 * i + 1] + N[3 * i + 4]); mz += 0.5 * (N[3 * i + 2] + N[3 * i + 5]); mt += sn.th[i]; }
   sn.cx = mx / SN_N; sn.cy = my / SN_N; sn.cz = mz / SN_N; sn.yaw = mt / SN_N + yawA;   // the AI's yaw: forward +z
+  // the camera's point (groundControl updateCamera): the body's middle; reared, most of the way to the raised head and
+  // under half as far off, so the hood is seen from close behind and the threat over it
+  sn.px = sn.cx + (N[0] + R.x - sn.cx) * 0.85 * rk; sn.pz = sn.cz + (N[2] + R.z - sn.cz) * 0.85 * rk;
+  sn.py = sn.cy + (N[1] + 0.6 * R.y - sn.cy) * 0.85 * rk; sn.camZoom = 1 - 0.58 * rk;
   tongue(g);
 }
 
@@ -372,9 +413,10 @@ function tongue(g) {
   T.visible = out > 0.02;
   if (!T.visible) return;
   const N = sn.nodes, hx = N[0] - N[3], hz = N[2] - N[5], hl = Math.hypot(hx, hz) || 1;
-  const turn = g.pose.flick * (g.body?.model?.rig?.k?.flickYaw || 0.5), c = Math.cos(turn), s = Math.sin(turn);
-  const dx = (hx * c + hz * s) / hl, dz = (-hx * s + hz * c) / hl, len = 0.06 * sn.L * out, fork = 0.35 * len, lift = 0.6 * sn.rad + 0.85 * sn.liftK * 0.07 * sn.L;
-  const x0 = N[0], y0 = N[1] + lift, z0 = N[2], x1 = x0 + dx * len, y1 = y0 - 0.1 * len, z1 = z0 + dz * len;
+  const R = sn.rear, rk = Hood.rearK(sn.hoodK), size = g.size || 1;   // a reared head (hood.js rear; draw): drawn back, raised, turned to face
+  const turn = g.pose.flick * (g.body?.model?.rig?.k?.flickYaw || 0.5) * (1 - rk) + R.face, c = Math.cos(turn), s = Math.sin(turn);
+  const dx = (hx * c + hz * s) / hl, dz = (-hx * s + hz * c) / hl, len = 0.06 * sn.L * out, fork = 0.35 * len, lift = 0.6 * sn.rad + 0.85 * sn.liftK * (1 - rk) * 0.07 * sn.L + R.y;
+  const x0 = N[0] + R.x, y0 = N[1] + lift, z0 = N[2] + R.z, x1 = x0 + dx * len, y1 = y0 - 0.1 * len, z1 = z0 + dz * len;
   const px = -dz, pz = dx, a = T.geometry.attributes.position.array;
   a.set([x0, y0, z0, x1, y1, z1, x1, y1, z1, x1 + dx * fork + px * fork * 0.45, y1 - 0.15 * fork, z1 + dz * fork + pz * fork * 0.45,
     x1, y1, z1, x1 + dx * fork - px * fork * 0.45, y1 - 0.15 * fork, z1 + dz * fork - pz * fork * 0.45]);
@@ -387,9 +429,10 @@ export function hideTongue(g) { if (g.tongueMesh) g.tongueMesh.visible = false; 
 export function sample(g, out) {
   const sn = g.sn; if (!sn?.tx) return false;
   out[F.x] = sn.cx; out[F.y] = sn.cy; out[F.z] = sn.cz; out[F.yaw] = sn.yaw; out[F.pitch] = 0; out[F.roll] = 0;
-  out[F.phase] = sn.aiPhase; out[F.amp] = sn.aiAmp; out[F.pose] = sn.coilK > 0.01 ? sn.coilK : -0.8 * sn.liftK; out[F.flick] = g.pose.flick;
-  out[F.e0] = sn.bend; out[F.e1] = sn.hand; out[F.e2] = 0; out[F.e3] = 0;
-  out[F.spd] = Math.abs(g.v); out[F.state] = g.v > 0.002 ? SN_CRAWL : sn.liftK > 0.5 ? SN_ALERT : SN_BASK;
+  out[F.phase] = sn.aiPhase; out[F.amp] = sn.aiAmp; out[F.pose] = sn.coilK > 0.01 ? sn.coilK : -0.8 * sn.liftK; out[F.flick] = sn.w ?? g.pose.flick;
+  out[F.e0] = sn.bend; out[F.e1] = sn.hand; out[F.e2] = 0;
+  out[F.e3] = sn.hoodOn ? (g.mode === 'strike' ? Hood.STRIKE_DIP : 1) : 0;   // the display's target: each page eases its own drawn hood to it (hood.js ease)
+  out[F.spd] = Math.abs(g.v); out[F.state] = sn.hoodOn ? Hood.SN_DISPLAY : g.v > 0.002 ? SN_CRAWL : sn.liftK > 0.5 ? SN_ALERT : SN_BASK;
   return true;
 }
 // Where the AI takes the body back (groundControl leaveInfo): its mean point and heading (the flight's frame), its coil.
@@ -402,6 +445,8 @@ export function leave(g, o) {
 export function hudText(g) {
   const sn = g.sn || {};
   if (g.mode === 'strike') return 'striking';
+  if (sn.hoodOn) return sn.hoodK < 0.97 ? 'rearing, the hood spreading' : g.v > 0.003 ? 'advancing, reared, hood spread' : 'reared, hood spread';
+  if (sn.hoodK > 0.03) return 'lowering';
   if (sn.rest === 'coil') return sn.coilK < 1 ? 'coiling' : 'coiled';
   if (sn.basking > 0) return 'stretching out';
   if (sn.rest === 'bask') return 'basking, stretched out';
