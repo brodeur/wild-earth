@@ -9977,3 +9977,44 @@ down there if I'm actively smelling it. Don't show a count."
   and no error was logged.
 - **Not seen**: either change by eye at a real frame rate (the tab was hidden, where CSS animations do not advance:
   the slots' opacity was read after finishing the animations); a flier; a phone; two players.
+
+## 2026-11-27: a room is a chamber: low, wide, lumpy, and walked freely (client/src/digRoom.js; dig.js, digMesh.js, digCarve.js, digDen.js, digRoots.js; docs/game-dig.md "Chambers")
+
+Aaron: "When I dig and make a burrow, it is just a big sphere. I want it to be more like a chamber I can walk around.
+So it should be an oblate shape, and have irregular sides". Until now a room was carved as the ellipsoid (r, 0.8 r,
+r) about its node and the body moved through it along the graph's segments.
+
+- **The shape is a rule for every room**, not only dens: the footprint an ellipse of r a little longer one way and
+  turned by the id's hash, the height 0.38 of its width, a level floor, a low dome, the walls and roof moved by noise
+  seeded by the id (up to 0.11 r, about 0.7 r across, finer roughness on top; the floor by 0.012 r). The numbers are
+  in `docs/game-dig.md` "Chambers". They are mine, chosen from profile and eye captures of a vole and a brush rabbit
+  in their dens; Aaron has not seen them.
+- **No event or stored field changed.** A room is still a point and a radius. Every page works the shape out from the
+  node, its id and the bore of the tunnels into it. `digworld.py` validates nothing about a room's shape and was not
+  changed but for a comment. Rejected: a height or a species stored on the node (a new field in the welcome and the
+  snapshot, for what the graph already says).
+- **The height comes from the bore, because a room knows no species.** A vole's den of 16 cm radius and a rabbit's
+  nest of 11 cm need different heights, so a rule on the radius alone cannot serve both. The least height is 2.9 of
+  the bore's radius; the most is the old 0.8, so the rabbit's nest stays nearly round (it only just holds the body).
+  Rejected: widening the nest to make it oblate (its size is another lane's).
+- **The floor is a bore's radius under the node**, so a level tunnel walks in on the flat. The room's air therefore
+  sits higher about its node than the old ball's did, and its roof is still lower than the ball's: a den that did not
+  break the surface before does not now.
+- **Noise in the world's coordinates, sized by the den's planned radius.** While a den is dug the wall is carved back
+  through lumps that stay put. Rejected: noise in the room's own frame (the pattern swims as the den grows and moves).
+- **Walking is off the graph inside a finished room**, with doorways wherever a segment's centreline crosses the
+  room's surface. That rule covers what a rule on the room's own segments would miss: a den dug across an older
+  tunnel, a tunnel node swallowed by the den. A doorway takes a body walking at it and facing along its tunnel, so a
+  lap of the floor passes the doors. The AI keeps to the graph (simplest; their bodies now stand on the floor).
+- **A dig from a room starts where the body stands.** The graph needs a segment from the room's node, so the tunnel
+  begins as a short one inside the room's air. Rejected: the old start from the node (the body would jump to the
+  middle of a room it can now walk about in).
+- **Two things changed outside rooms**: S backs on past a tunnel node (it stopped at each one; walking back into a
+  chamber needed it), and two tunnels out of one room are no longer taken for a closing loop.
+- **Cost**: a den meshes in about half the time (it reaches half the chunks), a chunk costs what it did; the roots'
+  build for a big den went from under 3 ms to 3.6.
+- **Seen** on the home tile as the vole and the brush rabbit, offline, at 4 times the dig rate and 5 to 20 frames a
+  second; the walking's logic also stepped at a steady 60 a second without drawing. **Not seen**: a second player, a
+  world from the server, the real rate, an old world's rooms, any person walking it. The list is in
+  `docs/game-dig.md`.
+

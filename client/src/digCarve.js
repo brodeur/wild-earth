@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { meshChunk, PSTRIDE, T_CAP, T_ROOM, T_COLLAR, T_PIT, hFor } from './digMesh.js';
+import { roomBox } from './digRoom.js';
 
 // Dig's drawing (docs/game-dig.md "Drawing", 2026-11-04): the soil is a solid and digging removes it. Every segment,
 // room, hole and pit of the world (dig.js, unchanged) is a primitive of the carved air (digMesh.js); the surface where
 // the soil meets the air is meshed in chunks of CH m that exist only where something is dug, each with cells sized by
-// the smallest radius in it (1 cm for a vole's bore, 2 cm for a rabbit's or a room, 4 cm for a big pit; one size over
+// the smallest radius in it (1 cm for a vole's bore, 2 cm for a rabbit's or a room (by half its height: digRoom.js), 4 cm for a big pit; one size over
 // a joined component, so neighbours share their border exactly), in a Web Worker. Only the chunks a change touches are
 // meshed again. The chunks are drawn REG^3 to a region, one draw each, with the dirt's look (DIRT_FRAG) in the world
 // and the channel's glow (XRAY_FRAG) in the underground view. A hole's mouth comes out of the field: the ground and its
@@ -159,7 +160,8 @@ export class Carve {
   segPrim(s) {
     const w = this.dig.world, A = w.byId.get(s.a), B = w.byId.get(s.b); if (!A || !B) return this.drop('s:' + s.id);
     const [ax, ay, az] = this.pos(A), [bx, by, bz] = this.pos(B);
-    const ra = A.room ? (B.room ? Math.min(A.r, B.r) * 0.5 : B.r) : A.r, rb = B.room ? (A.room ? Math.min(A.r, B.r) * 0.5 : A.r) : B.r;   // a tunnel enters a room at its own bore
+    const neck = A.room && B.room ? Math.min(this.dig.wOf(A), this.dig.wOf(B)) : 0;   // room to room: a neck no deeper than their floors (they are low: digRoom.js)
+    const ra = A.room ? (B.room ? neck : B.r) : A.r, rb = B.room ? (A.room ? neck : A.r) : B.r;   // a tunnel enters a room at its own bore
     const plain = n => (!n.room && !n.hole && (n.segs.length === 2 || this.faceAt(n)) ? 1 : 0);   // a leaf drawn ahead: one group with its face
     const d = new Float32Array(PSTRIDE); d.set([T_CAP, 0, ax, ay, az, ra, bx, by, bz, rb, this.slotOf(A.id), this.slotOf(B.id), plain(A), plain(B)]);
     const r = Math.max(ra, rb), hp = hFor(Math.min(ra, rb));
@@ -175,8 +177,9 @@ export class Carve {
       this.set('f:' + id, { d, hp, margin: MK * hp, box: [Math.min(n.x, x) - r, Math.min(n.y, y) - r, Math.min(n.z, z) - r, Math.max(n.x, x) + r, Math.max(n.y, y) + r, Math.max(n.z, z) + r] });
     } else this.drop('f:' + id);
     if (n.room) {
-      const [x, y, z] = this.pos(n), r = n.r, hp = hFor(0.8 * r), d = new Float32Array(PSTRIDE); d.set([T_ROOM, 0, x, y, z, r, 0, 0, 0, 0, this.slotOf(id), this.slotOf(id), 0, 0]);
-      this.set('r:' + id, { d, hp, margin: MK * hp, box: [x - r, y - r, z - r, x + r, y + r, z + r] });
+      // a chamber (digRoom.js): its shape from the node, its id and the bore of the tunnels into it (dig.js roomOf)
+      const S = this.dig.shapeOf(n), hp = S.hp, d = new Float32Array(PSTRIDE); d.set([T_ROOM, S.seed, n.x, n.y, n.z, n.r, S.bore, S.rN, 0, 0, this.slotOf(id), this.slotOf(id), 0, 0]);
+      this.set('r:' + id, { d, hp, margin: MK * hp, box: roomBox(S) });
     } else this.drop('r:' + id);
     if (n.hole) {
       const r = n.r, top = n.y + (2 + SPOIL_K) * r + 0.06, hp = hFor(r), d = new Float32Array(PSTRIDE);

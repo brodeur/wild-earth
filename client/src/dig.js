@@ -5,6 +5,7 @@ import { GLOW_COL } from './forage.js';
 import { Carve, holeCut } from './digCarve.js';
 import { Roots } from './digRoots.js';
 import { Dens } from './digDen.js';
+import { idSeed, roomShape, roomDist, roomWall, roomFloor, roomCeil, roomBox } from './digRoom.js';
 
 // Dig: a game for the vole and the coyote (Aaron, 2026-11-02: "a new game for voles and coyotes. Dig! Voles may dig
 // tunnels at a rate of .5"/s. They can create tunnel systems, big chambers etc. coyotes may dig down at a rate of .5"/s
@@ -50,6 +51,14 @@ import { Dens } from './digDen.js';
 // soil, clears the depth and draws, on layer XR, the player's own body, a soft glow at every other animal underground,
 // and the tunnels within XR_R m as a glowing channel (the same buffers as the dirt, a cheap rim-lit shader).
 //
+// A chamber (Aaron, 2026-11-27: "more like a chamber I can walk around. So it should be an oblate shape, and have
+// irregular sides"; digRoom.js): every room node is carved wide and low on a level floor, its walls and roof lumpy by
+// its id (roomOf: the shape from the node, its id and the bore of the tunnels into it; no event changed). In a finished
+// room the player's body is off the graph: it walks the floor in two dimensions, stopped by the walls (freeStep), and a
+// doorway (where any segment's centreline crosses the room's surface: doorsOf) puts it back on that tunnel when it
+// walks into it facing along the tunnel. The dig key in a room starts a tunnel where the body stands (digFree). The AI's
+// animals keep to the graph.
+//
 // window.__weDig: `mult` multiplies the dig rate (verification), `world`, `reset()`, `stats` (update ms).
 
 const TAU = Math.PI * 2;
@@ -91,6 +100,12 @@ const SAVE_S = 2, GLOW_T = 0.25, GLOW_L = 1.0, VISIT_MS = 3600e3;   // glow fall
 // ENTER_WALK body half-lengths in on its own (any back key or the dig key takes over), eased from where it stood to the
 // tunnel's floor over ENTER_BLEND s.
 const ENTER_K = 1.75, ENTER_WALK = 3, ENTER_BLEND = 0.35;
+// A chamber walked in (freeStep): the centreline this far inside a finished room's air takes the body off the graph;
+// a doorway takes it back when its middle is as near it as the wall lets it stand and DOOR_K bores more (one overhead:
+// its half-width and DOOR_K bores from under it), walking toward the doorway (within 60 degrees: DOOR_TO) and facing
+// along the tunnel (aimDot over DOOR_COS: within 45 degrees). So a body walking round the floor along the wall passes
+// a doorway (there its heading is across the tunnel's line), and one that turns into it goes in.
+const FREE_IN = 0.012, DOOR_K = 0.75, DOOR_COS = 0.7, DOOR_TO = 0.5;
 const BULB_S = 5, PILE_S = 8, PULL_S = 1.0;   // s: eating a bulb or corm out, eating a pulled plant's heap away, pulling a herb down (rootStep)
 const HOLE_SEEK = 2.5, HIDE_S = [15, 40], SYS_CAP = 4, AI_WALK = 0.45, AI_FLEE = 1.0;
 const AI_DIG_P = 0.004, AI_DIG_MAX = 2, AI_DIG_HOLES = 40, AI_FORMS = 30;   // a calm AI vole's chance per pause of starting a burrow (the AI host), at most two at once, and none past forty holes in the world
@@ -129,7 +144,9 @@ export const DEN_R_MIN = 0.08, DEN_R_MAX = 0.4, DEN_REACH = 0.7, DEN_MAX = 200, 
 export function denPlace(n) { const D = n.den, k = D.k; n.x = D.ax + (D.x - D.ax) * k; n.y = D.ay + (D.y - D.ay) * k; n.z = D.az + (D.z - D.az) * k; n.r = D.ar + (D.r - D.ar) * k; n.gy = undefined; return n; }   // m: the longest step a dig event may make from its node (digworld.py STEP_MAX)
 export function newWorld(tile) { return { v: 1, tile, nodes: [], segs: [], pits: [], byId: new Map(), pulls: new Map() }; }
 const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-export function applyEvent(w, e) {
+// (the world's `ver` counts its applied events: what is worked out from the graph is kept until it changes)
+export function applyEvent(w, e) { const ok = applyEvent0(w, e); if (ok) w.ver = (w.ver || 0) + 1; return ok; }
+function applyEvent0(w, e) {
   const get = id => w.byId.get(id), taken = id => w.byId.has(id);
   switch (e.type) {
     case 'hole': {   // a tunnel's first node, at the surface (y one radius under the ground there); its own system
@@ -248,6 +265,37 @@ export function fromShared(tile, d) {
   return reindex(w);
 }
 function reindex(w) { w.nodes.forEach((n, i) => { n.i = i; }); w.segs.forEach((s, i) => { s.i = i; }); w.pits.forEach((p, i) => { p.i = i; }); return w; }
+
+// ---- a room's shape (digRoom.js) ---------------------------------------------------------------------
+// The rooms joined to room n through rooms only (a den off a den), n first; and the widest bore of the tunnels into
+// any of them: what the room's height and floor are set by (a room knows no species: the tunnels into it do).
+export function roomCluster(w, n) {
+  const out = [n], seen = new Set([n.id]);
+  for (let q = 0; q < out.length && out.length < 64; q++) for (const sid of out[q].segs) { const s = w.byId.get(sid), o = s && w.byId.get(s.a === out[q].id ? s.b : s.a); if (o?.room && !seen.has(o.id)) { seen.add(o.id); out.push(o); } }
+  return out;
+}
+export function roomBore(w, n) {
+  let bore = 0;
+  for (const m of roomCluster(w, n)) for (const sid of m.segs) { const s = w.byId.get(sid), o = s && w.byId.get(s.a === m.id ? s.b : s.a); if (o && !o.room && o.r > bore) bore = o.r; }
+  return bore || Math.min(R_TUBE, n.r);
+}
+const fr = Math.fround, r4 = v => Math.round(v * 1e4) / 1e4;
+// how far a room's wall leans in from its widest ring (a third of the way up) down to the floor: the floor's edge is at
+// 0.866 of the footprint (digRoom.js), less the rounded corner
+const wallLean = S => 0.134 * S.r + 0.3 * S.kf;
+const RING = Array.from({ length: 16 }, (_, i) => (i % 2 ? Math.sin : Math.cos)((i >> 1) * Math.PI / 4));   // eight points round a body's footprint (cos, sin)
+// the shape of room n as every page works it out: from its id, its place and radius (a den's as dug so far, its lumps
+// sized by its plan) and that bore, rounded as the mesher's primitives are (Float32), kept on the node until the world changes
+export function roomOf(w, n) {
+  if (n._S && n._Sv === (w.ver || 0)) return n._S;
+  const bore = roomBore(w, n), rN = n.den ? n.den.r : n.r, K = n._Sk;
+  if (!K || K[0] !== n.x || K[1] !== n.y || K[2] !== n.z || K[3] !== n.r || K[4] !== bore || K[5] !== rN) {
+    n._Sk = [n.x, n.y, n.z, n.r, bore, rN];
+    n._S = roomShape(n._seed ??= idSeed(n.id), fr(n.x), fr(n.y), fr(n.z), fr(n.r), fr(bore), fr(rN));
+  }
+  n._Sv = w.ver || 0;
+  return n._S;
+}
 
 // The dig channel of the game socket (server.py GameWorld, the hello `t: 'dig'`): one per page while a world is up,
 // whatever the body and whether or not the acorn game runs. As net.js does for the acorn game: `confirmed` is the
@@ -490,6 +538,7 @@ export class Dig {
   // by the AI host (the first page on the world's dig channel; offline, this page).
   dispatch(e, ai = false) {
     if (ai && !this.net.host && !this.local) return false;
+    if (e.type === 'room') { e.x = r4(e.x); e.y = r4(e.y); e.z = r4(e.z); e.r = r4(e.r); }   // as the server keeps them (a tenth of a millimetre): the page that made a room shapes it as every other page does
     if (!applyEvent(this.world, e)) return false;
     this.drawEvent(e);
     if (this.local) { this.dirty = true; if (this.saveT < 0) this.saveT = SAVE_S; }
@@ -501,19 +550,22 @@ export class Dig {
     const C = this.carve;
     switch (e.type) {
       case 'hole': case 'grow': case 'surface': C.touchNode(e.id); break;
-      case 'dig': C.touchNode(e.from); C.touchNode(e.id); break;
-      case 'join': C.touchNode(e.a); C.touchNode(e.b); break;
-      case 'widen': for (const id of e.ids) C.touchNode(id); break;
+      case 'dig': C.touchNode(e.from); C.touchNode(e.id); this.retouch(e.from); break;
+      case 'join': C.touchNode(e.a); C.touchNode(e.b); this.retouch(e.a, e.b); break;
+      case 'widen': for (const id of e.ids) { C.touchNode(id); const n = this.node(id); if (n?.segs) for (const sid of n.segs) this.retouch(this.otherEnd(sid, n)); } break;
       case 'pit': C.touchPit(e.id); break;
       case 'open': { this.glowT = 0; const s0 = this.node(e.segs[0]); if (s0?.a) { this.flee(this.node(s0.a).sys, this.node(s0.a)); this.dens?.opened(this.node(s0.a).sys); } break; }   // the voles of that system run
       case 'room': this.remap(e); C.syncAll(); this.checkTun(); break;
       case 'decay': C.syncAll(); this.checkTun(); break;
       case 'pull': this.forbs?.forget(e.id); break;
-      case 'den': C.touchNode(e.at); C.touchNode(e.id); this.roots.dirty = true; break;
+      case 'den': C.touchNode(e.at); C.touchNode(e.id); this.retouch(e.at); this.roots.dirty = true; break;
       case 'denk': C.touchNode(e.id); this.roots.dirty = true; break;
     }
     if (e.type !== 'visit' && e.type !== 'open' && this.roots) this.roots.dirty = true;
   }
+  // a tunnel newly into a room can change the bore its cluster's rooms are shaped by: their primitives made again
+  // (nothing is meshed again where the shape is the same)
+  retouch(...ids) { for (const id of ids) { const n = this.node(id); if (!n?.room) continue; for (const m of roomCluster(this.world, n)) this.carve.touchNode(m.id); } }
   // a whole new world (a welcome, a rebuild, a season): every primitive set again
   adopt(w) {
     this.world = w; this.ahead = null; this.glowOf.fill(0); this.carve.syncAll(); this.checkTun();
@@ -675,13 +727,19 @@ export class Dig {
     seen.add(n); q.push(n); dq.push(0);
     for (let i = 0; i < q.length; i++) {
       const m = q[i], d = dq[i];
-      for (const id of m.segs) { const o = this.node(this.otherEnd(id, m)); if (seen.has(o)) continue; const nd = d + Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z); if (nd > L) continue; seen.add(o); q.push(o); dq.push(nd); }
+      for (const id of m.segs) { const o = this.node(this.otherEnd(id, m)); if (seen.has(o)) continue; const nd = d + Math.max(0, Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z) - (m.room ? m.r : 0) - (o.room ? o.r : 0)); if (nd > L) continue; seen.add(o); q.push(o); dq.push(nd); }   // (across a room's own air is no distance: two tunnels out of one room are not a loop)
     }
     return seen;
   }
   otherEnd(segId, n) { const s = this.node(segId); return s.a === n.id ? s.b : s.a; }
   // where the player's body is along the segment (a, b, t): the centreline point and the tube's radius there
-  axisAt(T, out) { const A = this.node(T.a), B = this.node(T.b), t = T.t; out.x = A.x + (B.x - A.x) * t; out.y = A.y + (B.y - A.y) * t; out.z = A.z + (B.z - A.z) * t; out.w = A.r + (B.r - A.r) * t; return out; }
+  // (a room's end counts as its floor's depth under its node, wOf, not its radius; a body free in a chamber: where it
+  // stands, at the node's height, with half the room's height)
+  axisAt(T, out) {
+    const A = this.node(T.a), B = this.node(T.b), t = T.t;
+    if (T.free && A.room) { const P = this.gc.flight.pos; out.x = P.x; out.y = A.y; out.z = P.z; out.w = this.shapeOf(A).b; return out; }
+    const wa = this.wOf(A), wb = this.wOf(B); out.x = A.x + (B.x - A.x) * t; out.y = A.y + (B.y - A.y) * t; out.z = A.z + (B.z - A.z) * t; out.w = wa + (wb - wa) * t; return out;
+  }
   // one frame in the tunnel (groundControl mode 'tunnel'): W along the centreline the way it faces, S back, A D turn
   // on the spot, the dig key digs from a node ahead, W at a hole with nothing ahead climbs out
   tunnelStep(dt, k, rest = false) {
@@ -697,6 +755,12 @@ export class Dig {
     f.yaw += k.turn * (this.digging ? wDig : S.turn) * dt;   // digging, the body turns only as the face can carry a curve
     if (this.digging && f.orbitYaw && Math.abs(f.orbitYaw) < STEER_MAX) { const d = clamp(f.orbitYaw, -wDig * dt, wDig * dt); f.yaw += d; f.orbitYaw -= d; }   // steered by the camera's heading (see DOWN_MAX)
     let A = this.node(T.a), B = this.node(T.b);
+    // in a finished chamber the body is off the graph: it walks the floor (freeStep); the dig key there starts a tunnel
+    // where it stands (digFree: back on the graph, on that tunnel's first node)
+    if (T.a === T.b && !T.free && this.finished(A) && !(en && en.left > 0)) this.goFree(A);
+    if (T.free && !this.finished(A)) T.free = false;
+    if (T.free && dig && this.digFree(A)) { A = this.node(T.a); B = this.node(T.b); }
+    if (T.free) { this.freeStep(dt, k, rest, denOn, spec); return; }
     let L = Math.hypot(B.x - A.x, B.y - A.y, B.z - A.z);
     const aim = this.aimPitch(), c0 = L > 1e-6 ? this.aimDot(A, B, f.yaw, aim) : 1;
     const fwd = T.fwd = Math.abs(c0) < 0.02 && T.fwd !== undefined ? T.fwd : c0 >= 0;   // facing toward B (by the aim: down a shaft looking down; kept while the aim is square across it)
@@ -712,15 +776,15 @@ export class Dig {
     } else if (L <= 1e-6) atNode = B;
     // at a node: the branch nearest the way it faces (within 100 degrees), else stop; out of a hole facing no branch
     if (atNode && along !== 0 || (atNode && dig)) {
-      const n = atNode, cur = T.a === T.b ? null : (T.a === n.id ? T.b : T.a);
+      const n = atNode, cur = T.a === T.b ? null : (T.a === n.id ? T.b : T.a), back = k.fwd < 0 && !dig;
       let best = null, bc = -0.17;
       for (const id of n.segs) {
-        const o = this.node(this.otherEnd(id, n)); if (o.id === cur && n.segs.length > 1 && k.fwd > 0) continue;
+        const o = this.node(this.otherEnd(id, n)); if (o.id === cur && n.segs.length > 1 && (k.fwd > 0 || back)) continue;
         if (!o.room && o.r < (spec.fit ?? 0)) continue;   // a bore too narrow for the body
-        const c = this.aimDot(n, o, f.yaw, aim);
+        const c = back ? this.aimDot(n, o, f.yaw + Math.PI, -aim) : this.aimDot(n, o, f.yaw, aim);   // backing (2026-11-27): the branch behind it, so S backs on past a node (and into a chamber) as W walks on
         if (c > bc) { bc = c; best = o; }
       }
-      if (best && (k.fwd > 0 || (dig && !this.wantNewDig(n, f)))) { T.prev = cur ?? T.prev; T.a = n.id; T.b = best.id; T.t = 0; T.fwd = true; A = n; B = best; L = Math.hypot(B.x - A.x, B.y - A.y, B.z - A.z); }
+      if (best && (k.fwd > 0 || back || (dig && !this.wantNewDig(n, f)))) { T.prev = cur ?? T.prev; T.a = n.id; T.b = best.id; T.t = 0; T.fwd = !back; A = n; B = best; L = Math.hypot(B.x - A.x, B.y - A.y, B.z - A.z); }
       else if (n.hole && k.fwd > 0 && !dig) { this.leaveHole(n); return; }
       else if (!dig) gc.v = 0;
     }
@@ -736,6 +800,8 @@ export class Dig {
     P.set(Q.x, Q.y - Q.w * 0.85, Q.z);
     if (this.ahead && T.t >= 1 && T.b === this.ahead.id) { P.x += this.ahead.x; P.y += this.ahead.y; P.z += this.ahead.z; }   // standing at the drawn face
     if (en && en.k < 1) { en.k = Math.min(1, en.k + dt / ENTER_BLEND); P.lerpVectors(en.from, P, en.k * en.k * (3 - 2 * en.k)); }   // from where it stood
+    // walked into a finished chamber's air (the centreline FREE_IN inside it): off the graph, onto its floor
+    if (!dig && !denOn && !this.digging && !(en && en.left > 0)) { const R = this.roomAt(Q.x, Q.y, Q.z, FREE_IN); if (R) this.goFree(R); }
     // the body kept inside the bore (Aaron, 2026-11-04): spec.crawl, the crawling body's width and height at size 1 (m),
     // narrowed and lowered to fit the tube's inside (less a margin) from the floor it stands on, eased in going down
     const sq = this.squeeze ||= { x: 1, y: 1 }, cw = spec.crawl, ek = en && en.k < 1 ? en.k : 1;
@@ -792,6 +858,145 @@ export class Dig {
     this.rootNow = it;
     return it ? { score: it.score, label: it.label } : { score: 0, label: null };
   }
+  // ---- a chamber walked in (2026-11-27; digRoom.js) -----------------------------------------------------------
+  finished(n) { return !!n && !!n.room && (!n.den || n.den.k >= 1); }
+  shapeOf(n) { return roomOf(this.world, n); }
+  wOf(n) { return n.room ? this.shapeOf(n).f0 : n.r; }   // how far under a node its floor is: a tunnel's radius, a room's floor
+  stubOf(n) { return !n.room && !n.hole && n.segs.length === 1 && !!this.node(this.otherEnd(n.segs[0], n))?.room; }
+  // the finished rooms (kept until the world changes), and the one whose air holds a point by `inBy` m
+  rooms() { const w = this.world, c = this._rooms; if (c && c.w === w && c.ver === (w.ver || 0)) return c.L; const L = w.nodes.filter(n => this.finished(n)); this._rooms = { w, ver: w.ver || 0, L }; return L; }
+  roomAt(x, y, z, inBy = 0) {
+    for (const n of this.rooms()) { const S = this.shapeOf(n), R = S.a1 + S.At; if (x < S.x - R || x > S.x + R || z < S.z - R || z > S.z + R || y < S.yF - 0.02 || y > S.top + S.At) continue; if (roomDist(S, x, y, z) < -inBy) return n; }
+    return null;
+  }
+  // the rooms a body free in room R may be in: R and the finished rooms joined to it through rooms (overlapping dens
+  // are one cavity: the body walks from one into the next where their air meets)
+  freeRooms(R) { const c = this._free, w = this.world; if (c && c.w === w && c.ver === (w.ver || 0) && c.id === R.id) return c.L; const L = roomCluster(w, R).filter(n => this.finished(n)).slice(0, 12); this._free = { w, ver: w.ver || 0, id: R.id, L }; return L; }
+  // How far a body's middle at (x, z) is from where it may stand in those rooms (negative: it may). Its footprint, a
+  // disc of its half-width m, has to lie within the rooms' walls taken together at the height of its feet (where a
+  // wall has leaned in from the room's widest ring), clear of the rounded corner where wall meets floor: the worst of
+  // eight points round the disc, each by the room it is deepest in. So the waist between two dens that overlap is as
+  // wide as it is drawn, and the feet stay on the flat. Into _in: the room the middle is deepest in.
+  airIn(L, x, z, m) {
+    let g = -Infinity, cd = Infinity; this._in = null;
+    for (let j = 0; j < 8; j++) {
+      const px = x + m * RING[2 * j], pz = z + m * RING[2 * j + 1]; let d = Infinity;
+      for (const n of L) { const S = this.shapeOf(n), v = roomWall(S, px, S.yF + 0.004, pz) + 0.3 * S.kf; if (v < d) d = v; }
+      if (d > g) g = d;
+    }
+    for (const n of L) { const S = this.shapeOf(n), v = roomWall(S, x, S.yF + 0.004, z); if (v < cd) { cd = v; this._in = n; } }
+    return g;
+  }
+  floorIn(L, x, z) { let fl = null; for (const n of L) { const v = roomFloor(this.shapeOf(n), x, z); if (v !== null && (fl === null || v < fl)) fl = v; } return fl; }
+  ceilIn(L, x, z) { let c = null; for (const n of L) { const v = roomCeil(this.shapeOf(n), x, z); if (v !== null && (c === null || v > c)) c = v; } return c; }
+  // The doorways of those rooms: every place a segment's centreline crosses their surface (a tunnel into the room, an
+  // older tunnel the room was dug across, the neck between two rooms that do not overlap). { a, b (node ids, a the
+  // inside end's side), t (along a to b: just outside), x, y, z, r (the bore there) }. Kept until the world changes.
+  doorsOf(R, L) {
+    const w = this.world, c = this._doors; if (c && c.w === w && c.ver === (w.ver || 0) && c.id === R.id) return c.D;
+    const D = [], B = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], S = L.map(n => this.shapeOf(n));
+    for (const sh of S) { const b = roomBox(sh); for (let q = 0; q < 3; q++) { B[q] = Math.min(B[q], b[q]); B[q + 3] = Math.max(B[q + 3], b[q + 3]); } }
+    const air = (x, y, z) => { let d = Infinity; for (const sh of S) { const v = roomDist(sh, x, y, z); if (v < d) d = v; } return d; };
+    for (const s of w.segs) {
+      const a = w.byId.get(s.a), b = w.byId.get(s.b); if (!a || !b) continue;
+      if (Math.max(a.x, b.x) < B[0] || Math.min(a.x, b.x) > B[3] || Math.max(a.y, b.y) < B[1] || Math.min(a.y, b.y) > B[4] || Math.max(a.z, b.z) < B[2] || Math.min(a.z, b.z) > B[5]) continue;
+      const at = t => air(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t), N = 16, r = Math.min(this.wOf(a), this.wOf(b));
+      const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) || 1e-6;
+      let t0 = 0, in0 = at(0) < 0;
+      for (let i = 1; i <= N; i++) {
+        const t1 = i / N, in1 = at(t1) < 0;
+        if (in1 !== in0) {
+          let lo = t0, hi = t1; for (let q = 0; q < 10; q++) { const m = (lo + hi) / 2; if ((at(m) < 0) === in0) lo = m; else hi = m; }
+          const out = in0 ? 1 : -1, t = clamp((lo + hi) / 2 + out * 0.004 / len, 0, 1);   // (in0: the way out is toward b)
+          D.push({ a: in0 ? a.id : b.id, b: in0 ? b.id : a.id, t: in0 ? t : 1 - t, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, r });
+        }
+        t0 = t1; in0 = in1;
+      }
+    }
+    this._doors = { w, ver: w.ver || 0, id: R.id, D };
+    return D;
+  }
+  goFree(R) {
+    const T = this.tun, P = this.gc.flight.pos;
+    T.a = T.b = R.id; T.t = 1; T.prev = null; T.free = true; T.fwd = undefined; T.fy = P.y;
+    if (this.ahead) this.faceAhead(null, this.pd);
+  }
+  // One frame free in a chamber: W the way it faces and S back over the floor, A D turn (tunnelStep turned it); the
+  // walls stop it (its footprint kept inside the rooms' walls at its feet: airIn; it slides along them); a doorway
+  // walked into, facing along its tunnel (by the aim, as a branch is chosen: a shaft in the roof by looking up it),
+  // puts it back on that tunnel. A den at hand is dug from where it stands (digDen.js).
+  freeStep(dt, k, rest, denOn, spec) {
+    const gc = this.gc, f = gc.flight, P = f.pos, S = gc.S, T = this.tun, ps = gc.pose, cw = spec.crawl || [0.04, 0.058];
+    let R = this.node(T.a); const L = this.freeRooms(R);
+    const vw = Math.min(1, 0.5 * Math.sqrt(Math.max(1, S.half / 0.05))), want = denOn ? 0 : k.fwd > 0 ? vw : k.fwd < 0 ? -0.6 * vw : 0;
+    gc.v = damp(gc.v, want, Math.abs(want) < Math.abs(gc.v) ? 12 : 8, dt); if (Math.abs(gc.v) < 0.005) gc.v = 0;
+    if (k.fwd) gc.resting = false;
+    const fx = -Math.sin(f.yaw), fz = -Math.cos(f.yaw), m = 0.5 * cw[0] * gc.size;
+    // the doorways first: as near one as the wall lets it come, walking at it and facing along its tunnel
+    if (gc.v !== 0) {
+      const dir = gc.v > 0 ? 0 : Math.PI, aim = this.aimPitch() * (gc.v > 0 ? 1 : -1); let best = null, bc = DOOR_COS;
+      for (const d of this.doorsOf(R, L)) {
+        const A = this.node(d.a), B = this.node(d.b); if (!A || !B) continue;
+        if (!B.room && B.r < (spec.fit ?? 0) && !A.room && A.r < (spec.fit ?? 0)) continue;   // a bore too narrow for the body
+        const dd = Math.hypot(d.x - P.x, d.z - P.z), bore = Math.max(d.r, 0.03), SR = this.shapeOf(R); if (dd > m + wallLean(SR) + SR.At + bore * DOOR_K + 0.005) continue;
+        // how near it the body can come: a doorway in a wall is that wall's own margin away (more where the wall bulges
+        // in beside it); one overhead (a shaft down through the roof) is walked right under
+        const gap = this.airIn(L, d.x, d.z, m); if (dd > bore * DOOR_K + 0.005 + (gap > 0 ? gap : m)) continue;
+        if (dd > m && ((d.x - P.x) * fx + (d.z - P.z) * fz) * Math.sign(gc.v) < DOOR_TO * dd) continue;   // walking at it, not past it (right under one: by the aim alone)
+        const c = this.aimDot(A, B, f.yaw + dir, aim); if (c > bc) { bc = c; best = d; }
+      }
+      if (best) {
+        const en = this.enter ||= { from: new THREE.Vector3(), k: 1, left: 0 }; en.from.copy(P); en.k = 0; en.left = 0;   // eased onto the tunnel's floor
+        T.a = best.a; T.b = best.b; T.t = best.t; T.prev = null; T.free = false; T.fwd = gc.v > 0;
+        gc.animate(dt, Math.abs(gc.v), false); gc.spd = Math.abs(gc.v); gc.inAir = false;
+        return;
+      }
+    }
+    // the move, then the walls
+    const x0 = P.x, z0 = P.z, d0 = this.airIn(L, x0, z0, m);
+    let x = x0 + fx * gc.v * dt, z = z0 + fz * gc.v * dt, d = this.airIn(L, x, z, m), left = Math.abs(gc.v) * dt + 0.5 * dt;
+    for (let it = 0; it < 4 && d > 0 && left > 1e-5; it++) {
+      const e = 0.004, gx = this.airIn(L, x + e, z, m) - this.airIn(L, x - e, z, m), gz = this.airIn(L, x, z + e, m) - this.airIn(L, x, z - e, m), gl = Math.hypot(gx, gz) / (2 * e);
+      if (gl < 1e-3) break;
+      const st = Math.min(d / Math.max(gl, 0.3), left); left -= st; x -= gx / (2 * e) / gl * st; z -= gz / (2 * e) / gl * st;
+      d = this.airIn(L, x, z, m);
+    }
+    if (d > Math.max(d0, 0) + 3e-4) { x = x0; z = z0; gc.v = 0; }   // no way on: it stays (never further into a wall than it was)
+    else if (gc.v !== 0 && d0 <= 0 && Math.hypot(x - x0, z - z0) < 0.3 * Math.abs(gc.v) * dt) gc.v *= Math.exp(-14 * dt);   // head on to a wall: it slows to a stop
+    this.airIn(L, x, z, m); if (this._in && this._in !== R) { R = this._in; T.a = T.b = R.id; }   // through into the next room of the cavity
+    P.x = x; P.z = z;
+    let fl = this.floorIn(L, x, z); if (fl === null) fl = this.shapeOf(R).yF;
+    T.fy = damp(T.fy ?? fl, fl, 18, dt); P.y = T.fy;
+    // full size under the roof; lowered where the roof is low
+    const sq = this.squeeze ||= { x: 1, y: 1 }, ce = this.ceilIn(L, x, z), head = ce === null ? 1 : ce - fl;
+    sq.x = damp(sq.x, 1, 10, dt); sq.y = damp(sq.y, Math.min(1, 0.92 * head / (cw[1] * gc.size)), 10, dt);
+    this.denOn = denOn;
+    if (denOn) { this.digging = 1; gc.digging = 1; gc.actT = 0; } else { this.digging = 0; gc.digging = 0; }
+    if (rest) gc.resting = !gc.resting;
+    this.rootStep(dt, k);
+    gc.animate(dt, Math.abs(gc.v), false);
+    this.visit(R.sys, false);
+    ps.pitch = damp(ps.pitch, 0, 10, dt);
+    if (this.digging) { ps.pitch = damp(ps.pitch, 0.35 + 0.08 * Math.sin(this.time * 40), 14, dt); ps.amp = 0.45; ps.phase += dt * TAU * 9; ps.lift = 0.002 * Math.max(0, Math.sin(ps.phase * 2)); ps.flick = damp(ps.flick, 0.6 + 0.3 * Math.sin(this.time * 31), 12, dt); }
+    gc.spd = Math.abs(gc.v); gc.inAir = false;
+  }
+  // The dig key in a chamber: a tunnel from where the body stands. The world's tunnels are a graph, so it starts as a
+  // short segment from the room's node to a new node under the body (inside the room's air: nothing drawn changes),
+  // or takes up a dead end already there; the dig then goes on from that node as any tunnel's face. true: the body is
+  // on the graph again.
+  digFree(R) {
+    const gc = this.gc, P = gc.flight.pos, T = this.tun, spec = DIGGERS[gc.code] || DIGGERS.microtus_californicus, r = spec.r, y = P.y + r;
+    let n = null, bd = r * r;
+    for (const o of this.world.nodes) { if (o.room || o.hole || o.segs.length !== 1 || o.sys !== R.sys) continue; const d2 = (o.x - P.x) ** 2 + (o.y - y) ** 2 + (o.z - P.z) ** 2; if (d2 < bd) { bd = d2; n = o; } }
+    if (!n) {
+      const id = this.newId(), seg = this.newId();
+      if (Math.hypot(P.x - R.x, y - R.y, P.z - R.z) > STEP_MAX - 0.01 || !this.dispatch({ type: 'dig', from: R.id, id, seg, x: P.x, y, z: P.z, ...(r !== R_TUBE ? { r } : {}) })) return false;
+      n = this.node(id);
+    }
+    const o = this.node(this.otherEnd(n.segs[0], n));
+    T.a = o.id; T.b = n.id; T.t = 1; T.prev = null; T.free = false; T.fwd = true; this.pd.face = 0;
+    return true;
+  }
   // X underground: the body rests (its crouch); a burrower's X at the dead end of its tunnel digs the nest out round it
   // (a room of spec.nest)
   restAt(n, spec) {
@@ -803,8 +1008,9 @@ export class Dig {
   // tunnel: groundControl draw)
   floorAt(x, z) {
     const T = this.tun, A = T && this.node(T.a), B = T && this.node(T.b); if (!A || !B) return this.gc.flight.pos.y;
-    const dx = B.x - A.x, dz = B.z - A.z, l2 = dx * dx + dz * dz, t = l2 > 1e-8 ? clamp(((x - A.x) * dx + (z - A.z) * dz) / l2, -1, 2) : 0, tr = clamp(t, 0, 1);
-    return A.y + (B.y - A.y) * (l2 > 1e-8 ? t : 0) - (A.r + (B.r - A.r) * tr) * 0.85;
+    if (T.free && A.room) return this.floorIn(this.freeRooms(A), x, z) ?? this.gc.flight.pos.y;   // a chamber's own floor
+    const dx = B.x - A.x, dz = B.z - A.z, l2 = dx * dx + dz * dz, t = l2 > 1e-8 ? clamp(((x - A.x) * dx + (z - A.z) * dz) / l2, -1, 2) : 0, tr = clamp(t, 0, 1), wa = this.wOf(A), wb = this.wOf(B);
+    return A.y + (B.y - A.y) * (l2 > 1e-8 ? t : 0) - (wa + (wb - wa) * tr) * 0.85;
   }
   // the player's aim pitch (see DOWN_MAX): the arrows' slope while it holds (keyAim), else the orbit camera's pitch off
   // its set-up, as a slope; + the flight's own pitch
@@ -824,6 +1030,7 @@ export class Dig {
   }
   // a dig from node n goes a new way when the body faces no existing segment within BEND of it (else it walks on)
   wantNewDig(n, f) {
+    if (this.stubOf(n)) return true;   // the start of a tunnel out of a chamber (digFree): its only segment is the way back into the room's air
     const d = this.digDir(n, f.yaw, this.aimPitch(), this.pd), w = this.world;
     for (const id of n.segs) { const o = this.node(this.otherEnd(id, n)); const dx = o.x - n.x, dy = o.y - n.y, dz = o.z - n.z, l = Math.hypot(dx, dy, dz) || 1e-6; if ((dx * d.x + dy * d.y + dz * d.z) / l > Math.cos(BEND)) return false; }
     return true;
@@ -936,12 +1143,12 @@ export class Dig {
   }
   // (x, y, z) inside the tunnels by `margin` m: within some segment's tube of the nodes given
   inside(x, y, z, nodes, margin) {
-    for (const n of nodes) if (n.room && (n.x - x) ** 2 + ((n.y - y) / 0.8) ** 2 + (n.z - z) ** 2 < (n.r - margin) ** 2) return true;
+    for (const n of nodes) if (n.room && roomDist(this.shapeOf(n), x, y, z) < -margin) return true;   // a room's own shape (digRoom.js)
     for (const n of nodes) for (const id of n.segs) {
       const s = this.node(id), A = this.node(s.a), B = this.node(s.b);
       const dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, l2 = dx * dx + dy * dy + dz * dz;
       const t = l2 > 1e-12 ? clamp(((x - A.x) * dx + (y - A.y) * dy + (z - A.z) * dz) / l2, 0, 1) : 0;
-      const r = A.r + (B.r - A.r) * t, ex = A.x + dx * t - x, ey = A.y + dy * t - y, ez = A.z + dz * t - z;
+      const ra = this.wOf(A), rb = this.wOf(B), r = ra + (rb - ra) * t, ex = A.x + dx * t - x, ey = A.y + dy * t - y, ez = A.z + dz * t - z;
       if (ex * ex + ey * ey + ez * ez < (r - margin) * (r - margin)) return true;
     }
     return false;
@@ -955,7 +1162,8 @@ export class Dig {
     if (this.pullT > 0 && this.rootNow) return `pulling the ${this.rootNow.label.replace(/ (roots|bulb|corm)$/, '')} down · ${d}`;
     if (this.digging) { const phi = this.pd.d?.phi || 0; return `digging, ${Math.abs(phi) < 0.08 ? 'level' : (phi < 0 ? 'down ' : 'up ') + Math.round(Math.abs(phi) * 180 / Math.PI) + '°'} · ${d}`; }
     const rabbit = this.gc.code === 'sylvilagus_bachmani';
-    return `${this.node(T.b)?.room ? (rabbit ? 'in the nest' : 'in a chamber') : rabbit ? 'in the burrow' : 'in the tunnel'} · ${d}`;
+    const nb = this.node(T.b);
+    return `${nb?.den ? 'in the den' : nb?.room ? (rabbit ? 'in the nest' : 'in a chamber') : rabbit ? 'in the burrow' : 'in the tunnel'} · ${d}`;
   }
   // the player leaves the body underground (spirit.js): the AI vole takes it at the nearest hole on the surface
   leavePoint(out) {
@@ -1013,7 +1221,7 @@ export class Dig {
       const L = Math.hypot(B.x - A.x, B.y - A.y, B.z - A.z) || 1e-6;
       T.t += T.speed * dt / L;
       if (T.t >= 1) { T.t = 0; T.i++; if (T.i >= T.path.length - 1 && T.going) T.out = true; }
-      const t = Math.min(1, T.t), rr = A.r + (B.r - A.r) * t;
+      const t = Math.min(1, T.t), wa = this.wOf(A), rr = wa + (this.wOf(B) - wa) * t;   // (a room's floor, not its radius)
       a.x = A.x + (B.x - A.x) * t; a.z = A.z + (B.z - A.z) * t; a.y = A.y + (B.y - A.y) * t - rr * 0.85 + 0.004 * Math.abs(Math.sin(a.phase)) * a.amp;
       a.yaw = Math.atan2(B.x - A.x, B.z - A.z); a.pitch = -Math.atan2(B.y - A.y, Math.hypot(B.x - A.x, B.z - A.z) || 1e-6);
       a.amp = damp(a.amp, 1, 14, dt); a.phase += dt * TAU * T.speed / 0.09; a.spd = T.speed;
@@ -1062,7 +1270,7 @@ export class Dig {
     else D.pitch = 0.5;
     const res = this.digCore(D, dt, true);
     const m = this.node(D.at); if (!m) return this.aiOut(a);
-    a.x = m.x; a.z = m.z; a.y = m.y - m.r * 0.85; a.yaw = D.yaw + Math.PI; a.pitch = -(D.d?.phi || 0) * 0.8;
+    a.x = m.x; a.z = m.z; a.y = m.y - this.wOf(m) * 0.85; a.yaw = D.yaw + Math.PI; a.pitch = -(D.d?.phi || 0) * 0.8;
     a.amp = 0.45; a.phase += dt * TAU * 9; a.spd = 0; a.vis = 1; a.buried = !m.open; a.pose = damp(a.pose, 0, 6, dt); a.digK = 1;
     if (res === 'surface') { this.aiLeave(a, m); return false; }
     if ((res === 'stop' || res === 'meet') && G.stage < 4) { if (G.nest) return this.aiNest(a, m); G.stage = 4; }
@@ -1075,7 +1283,7 @@ export class Dig {
     if (!n.hole && !n.room && n.segs.length === 1) { const id = this.newId(); if (this.dispatch({ type: 'room', id, x: n.x, y: n.y, z: n.z, r: D.nest, absorb: [n.id] }, true)) at = this.node(id) || n; }
     a.dig = null; a.digK = 0;
     a.tun = { path: [at.id], i: 0, t: 0, wait: 60 + Math.random() * 120, speed: AI_WALK, out: false };
-    a.x = at.x; a.z = at.z; a.y = at.y - at.r * 0.8; a.spd = 0;
+    a.x = at.x; a.z = at.z; a.y = at.y - this.wOf(at); a.spd = 0;   // on the nest's floor
     return true;
   }
   // An AI jackrabbit settling into its form scrapes it first (the AI host): a pit of kind 'form' under it (its own, or
