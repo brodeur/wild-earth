@@ -728,3 +728,298 @@ unchanged.
   - A thin body seen obliquely in its photo unrolls with wavy stripes.
   - No eyes or scale detail are drawn.
   - The slenderness and head numbers per family are rule constants from the literature, not measured per species.
+
+## Lamar Valley's 32 stand-ins: what each needs for a model of its own (2026-11-27, phase 1, no credits)
+
+Aaron, looking at the Lamar Valley tile (`utm12n_557_4964`): "we have a number of animals sharing the same model. Can
+you run a lane to get models for all the given species we're running with for Lamar Valley". Of the tile's 43 slots 11
+have their own model; 32 draw through a kin's, scaled and tinted. This section is what was found before any credits;
+the run itself is recorded below it when it happens.
+
+**What the generic pipeline can build today.** `pipeline/fauna_models.py` has four builds: a four-legged mammal whose
+trait card's body plan is `quadruped`, a bird by its archetype (soar, perch, ground, wade, water), a sprawling reptile
+or tortoise, a snake. That takes 20 of the 32:
+
+- 2 mammals: the American badger and the red fox.
+- 18 birds: the Canada goose, Barrow's goldeneye and American coot (water); Brewer's blackbird, western meadowlark and
+  brown-headed cowbird (ground); cliff swallow, American dipper, mountain bluebird, vesper sparrow, Clark's
+  nutcracker, red-winged blackbird and northern flicker (perch); spotted sandpiper (wade); prairie falcon, American
+  kestrel, hen harrier and Swainson's hawk (soar).
+
+**What it cannot, and why** (12; nothing was invented for them):
+
+- **Nine small mammals** (Uinta ground squirrel, yellow-bellied marmot, American beaver, muskrat, least chipmunk,
+  montane and meadow voles, western jumping mouse, mountain cottontail): their body plan is `rodent` or `lagomorph`.
+  The client draws their kin on the rodent part rig (or the rabbit's skinned rig), and every model on those rigs was
+  made by a script written for one species (`build_ground_squirrel.py`, `build_marmot.py`, `build_vole.py`,
+  `build_rabbit.py`). There is no generic rodent build. Tried, free: the four-legged build on the library's five
+  rodent meshes on disk passes four (the gray squirrel's and the California ground squirrel's three) and refuses the
+  vole's (three leg columns under a round body). So a squirrel-sized rodent standing on four feet could go through the
+  leg engine as a quadruped; what its kin's colony or runway machine (the sit-up, the dive down a burrow) looks like on
+  a skinned quadruped was not tried in the client, and the mouse-sized five would mostly be refused at the preview.
+- **The black-billed magpie**: a "walking corvid" on the raven, whose two models (a standing mesh and a procedural
+  flier) the client swaps at take-off; `installFauna` gives a slot no model of its own when its kin is such a pair.
+- **The Columbia spotted frog and the barred tiger salamander**: archetype `amphibian`, on the red-backed salamander,
+  which was built by its own script on the reptile part rig. The reptile build is asked for only by reptile slots. A
+  tiger salamander is a sprawler in shape and could take that build by a small rule; a frog is not.
+
+**Free jobs on disk.** Only the badger has any: six jobs, 130 credits, refused (a ringed tail on the text model, the
+photo models legless or lifting a foot). The acceptance rule's `due` for it is one refine with a photo as the texture
+reference, 10 credits.
+
+**Before credits** (each a rule, none per species):
+
+- *The descriptions were wrong in ways the texture prompt and the colour check would both have followed.* Read from
+  Wikipedia and Animal Diversity Web, the Canada goose's neck was white, the coot's and the spotted sandpiper's heads
+  the colours of their bills, the Swainson's hawk's wings red (from "the red-tailed hawk"), the red-winged blackbird's
+  male spotted brown, yellow and beige (its account's juvenile and winter plumages), the mountain bluebird's and the
+  brown-headed cowbird's males the females' greys and browns. Fixed in `pipeline/appearance.py` (`tests/test_appearance.py`
+  `LamarBirds`): a bill and a rump are read as places of their own and stored as a marking of the head and the back; a
+  colour before two body words is both's; a colour lies where it is said to lie after it ("... on their belly and
+  rump"); a colour hyphened into another animal's name is not a colour; the sex a text is on holds until it names the
+  other; a part of a sentence about the female or the young goes with all its "with ..."; a plumage of one season or
+  year is not the adult's; plural body words and "upper parts"; a named form ("Cross foxes") is not the animal.
+  Read again by the new rules from the cached sources, 38 of the library's 59 stored descriptions would change (the
+  pronghorn gains its white flanks and rump, the sandhill crane loses a red body); only this lane's 20 were rewritten.
+- *A bird named with `--codes` would have been built as a four-legged animal*, after its preview and refine were paid:
+  a named slot now carries its build as `choose()` gives it, and a slot no generic build takes is left out and said.
+- *A bird's or reptile's preview went to its refine unbuilt.* It is now built untextured first (the gate snakes had):
+  a preview the build cannot use costs its 20, not 30. Of the library's 22 standing or soaring bird meshes on disk
+  the bird build refuses 8 (all made before the pipeline's pose prompt: four of them an acorn woodpecker clinging to a trunk).
+- `--preview-model meshy-6-lite` makes a run's previews with Meshy's lite model (5 credits, not 20). The bird build
+  takes the lite meshes on disk as often as the others (7 of 10 against 7 of 12); a lite preview's refine has not
+  been bought yet.
+- The photo rule searched for a subspecies' name ("Urocyon cinereoargenteus townsendi") and found nothing: genus and
+  species only, as the appearance rule.
+- The likeness gate judges four-legged animals only. For the 18 birds the gates are the build and the colour check.
+- *Kin photos for the two mammals.* The red fox (19 photos the gate can read) and the badger (7) were in the store
+  with the coyote, the wolf and the jackal; the gray fox (15 of 60 candidates) and the raccoon (10 of 72) were
+  fetched. With the raccoon there, the gate reads the badger's text model as a raccoon (0.66 against its own
+  species' 0.64), which is what the judge's eye said of its tail and mask on 2026-11-06 and what the gate had
+  passed (its nearest rival then was the red fox, 0.50). No badger photo stands whole, side-on and square enough
+  for image-to-3D (0 of 60), so its next rung is a texture from a photo or a new text preview.
+
+**Ranked** by how much a player sees the wrong body: the square root of the tile's GBIF records, times the body's
+length (the cube root of its mass), times how unlike the stand-in is (1 near, 2 plain to see, 3 another kind of
+animal: my call). Credits: a text preview and refine are 30; "expected" adds a refused preview in six, a re-refine in
+four (birds), the pose gate's one refusal in four and a likeness refine (the fox).
+
+| rank | species | records | drawn today as | route | credits (expected) |
+|---|---|---|---|---|---|
+| 1 | Canada goose | 897 | a merganser x1.23 | text preview + refine, water | 30 (36) |
+| 2 | black-billed magpie | 876 | a raven x0.53 | none: the raven's two models | - |
+| 3 | American badger | 60 | a gray fox x1.21 | the due refine from a photo (10), then a new text preview if it is still refused | 10 (40) |
+| 4 | American coot | 285 | a merganser x0.75 | text, water | 30 (36) |
+| 5 | Barrow's goldeneye | 293 | a merganser x0.85 | text, water | 30 (36) |
+| 6 | Brewer's blackbird | 562 | a quail x0.7 | text, ground (lite: 15) | 30 (36) |
+| 7 | prairie falcon | 149 | a red-tail x0.86 | text, soar | 30 (36) |
+| 8 | spotted sandpiper | 403 | a heron x0.26 | text, wade (lite: 15) | 30 (36) |
+| 9 | American beaver | 6 | a ground squirrel x3.31 | none: no generic rodent build | - |
+| 10 | cliff swallow | 505 | a Steller's jay x0.56 | text, perch (lite: 15) | 30 (36) |
+| 11 | hen harrier | 163 | a red-tail x0.71 | text, soar | 30 (36) |
+| 12 | brown-headed cowbird | 317 | a quail x0.61 | text, ground (lite: 15) | 30 (36) |
+| 13 | western meadowlark | 371 | a quail x0.82 | text, ground (lite: 15) | 30 (36) |
+| 14 | American kestrel | 320 | a red-tail x0.47 | text, soar | 30 (36) |
+| 15 | northern flicker | 280 | a hairy woodpecker x1.23 | text, perch (lite: 15) | 30 (36) |
+| 16 | red fox | 21 | a gray fox x1.11 | text; pose, shape and likeness gates | 30 (42) |
+| 17 | American dipper | 408 | a Steller's jay x0.78 | text, perch (lite: 15) | 30 (36) |
+| 18 | red-winged blackbird | 338 | a Steller's jay x0.75 | text, perch (lite: 15) | 30 (36) |
+| 19 | mountain bluebird | 395 | a Steller's jay x0.63 | text, perch (lite: 15) | 30 (36) |
+| 20 | Uinta ground squirrel | 196 | a California ground squirrel | none: no generic rodent build | - |
+| 21 | vesper sparrow | 369 | a Steller's jay x0.6 | text, perch (lite: 15) | 30 (36) |
+| 22 | Swainson's hawk | 94 | a red-tail x0.95 | text, soar | 30 (36) |
+| 23 | Clark's nutcracker | 286 | a Steller's jay | text, perch (lite: 15) | 30 (36) |
+| 24 | yellow-bellied marmot | 5 | a ground squirrel x1.77 | none: no generic rodent build | - |
+| 25 | muskrat | 4 | a deer mouse x3.76 | none | - |
+| 26 | least chipmunk | 4 | a vole x1.5 | none | - |
+| 27 | Columbia spotted frog | 6 | a salamander x1.88 | none: no amphibian build | - |
+| 28 | mountain cottontail | 3 | a brush rabbit | none: no generic rabbit build | - |
+| 29 | barred tiger salamander | 4 | a salamander x1.88 | none today (a sprawler by a small rule) | - |
+| 30 | montane vole | 8 | a deer mouse x1.22 | none | - |
+| 31 | western jumping mouse | 7 | a deer mouse x1.13 | none | - |
+| 32 | meadow vole | 4 | a deer mouse x1.22 | none | - |
+
+The 20 the pipeline can build: 580 credits if nothing is refused, about 730 expected; with the lite model's previews
+for the eleven standing birds under 0.2 kg, 415 and about 555.
+
+### The run (2026-11-27, phase 2): 19 of the 32 have a model of their own, for 710 credits
+
+Aaron approved the spend the same day ("Looks like I have a balance of 4500 credits - go crazy"; the orchestrating
+session set the lane's cap at 1,500). The 20 species the pipeline can build were run in rank order, the latest model's
+previews throughout, the gates as they stand. The balance went from 4,500 to 3,790: 49 jobs, 710 credits. The tile's
+`client/fauna.json` now carries 30 slots with a model (11 before); 13 keep a stand-in. Sheets:
+`scratch/lamar-models/lineup_19_models_three_quarter.jpg`, `lineup_19_models_side.jpg` (the lineup page,
+`client/lineup_animals.html?tile=utm12n_557_4964`, which now draws a tile's own models) and
+`world_19_models_on_the_lamar_tile.jpg` (each one summoned on the tile and pictured from beside it).
+
+| species | jobs | credits | result |
+|---|---|---|---|
+| Canada goose | preview, refine | 30 | served |
+| American badger | preview, refine, refine from a photo | 40 (170 with the 130 of 2026-11-06) | served; likeness 0.72 against the raccoon's 0.63 |
+| American coot | preview, refine, refine again | 40 | served; the second texture for its white bill |
+| Barrow's goldeneye | preview, refine, refine again | 40 | served; its bill still pale where the bird's is black |
+| Brewer's blackbird | preview, refine | 30 | served |
+| prairie falcon | preview, refine | 30 | served |
+| spotted sandpiper | preview, refine | 30 | served |
+| cliff swallow | preview, refine | 30 | served |
+| hen harrier | preview (refused by the build: no wing root), preview, refine | 50 | served |
+| brown-headed cowbird | preview, refine | 30 | served; its back browner than the bird's |
+| western meadowlark | preview, refine, refine from a photo | 40 | served; the first texture had no yellow breast |
+| American kestrel | preview, refine | 30 | served |
+| northern flicker | preview, refine, refine from a photo | 40 | **not served** (withheld by a recorded override): see below |
+| red fox | preview (refused by the pose gate: a stride), preview, refine | 50 | served; likeness passes |
+| American dipper | preview, refine, refine again | 40 | served on its first texture (the judge kept it) |
+| red-winged blackbird | preview, refine, refine again | 40 | served |
+| mountain bluebird | preview, refine | 30 | served |
+| vesper sparrow | preview, refine | 30 | served |
+| Swainson's hawk | preview, refine | 30 | served |
+| Clark's nutcracker | preview, refine | 30 | served |
+
+Two previews of 22 were refused, both before their refine was paid (40 credits, not 60). No species needed a third
+mesh.
+
+**What the run showed wrong, each fixed as a rule or recorded as a choice:**
+
+- *A bill's colours, said together.* The coot's "white bill" with "a reddish-brown spot" and "a red swelling" read
+  "white, reddish-brown, red bill" and was textured pink; the goldeneye's "white patch ... at the base of the bill"
+  gave it a white bill. A bill and a rump are now said by the colour named of them first ("head with a white bill"),
+  and a marking beside the bill is the face's. Both birds were textured again (10 each).
+- *The build, read and asked for.* The badger's sources say "stocky and low-slung bodies with short, powerful legs";
+  none of it reached the mesh prompt, and the 2026-11-06 model stood tall under a European badger's face. The words
+  for a build (stocky, low-slung, short legs, slender ...) are read with the tail and the horns and lead the mesh
+  prompt ("Build stocky, low-slung, with short legs."). The new preview is low and flat. Its face was still the
+  European badger's broad white band, so the rule's own next rung was run: a refine with the species' most typical
+  photo as the texture reference (Chris Light's, CC BY-SA 4.0, Wikimedia Commons), which the rule kept (own species
+  0.62 to 0.72, the raccoon 0.60 to 0.63). It came out silver-grey, greyer than most badgers.
+- *A wing bar is a line.* The red-winged blackbird's "yellow wing bar", the edge of its red shoulder, was asked for
+  as barring over 1.5 % of the wings, and its model, black with the red shoulder, was refused for it. "Wing bar",
+  "wing-bar" and "wingbar" are one narrow line (the pattern `lines`, which the check does not ask for by area);
+  barred wings are still bars. Judged again, the model is served.
+- *A re-refine that passes is kept, better or not.* The dipper's second texture (from the corrected description)
+  passed the check with a rufous head and breast. `--keep CODE --job DIR --why "..."` records the judge keeping an
+  earlier paid job: the model is built again from it, the job goes last on the record, the reason is kept (`kept`).
+- *The check does not ask a region for its own colours.* The meadowlark's first texture had a white belly, and the
+  check passed it: white is its flanks' colour, and a region may wear its neighbours'. A floor on a region's own
+  colours was measured on the library's 87 described regions and not adopted: it would refuse four served models for
+  what their descriptions get wrong (a crocodile's "yellowish-green" flanks, an ostrich's "red" legs, the pelican's
+  "vivid orange" underparts). The meadowlark was textured from a photo instead (Yves Bas's, CC BY 4.0, iNaturalist),
+  by eye; the photo rule had to be asked for a bird's photos by hand, since the likeness gate that would ask is the
+  four-legged animals'.
+- *A woodpecker has no build.* The flicker was built as a perching bird (`"woodpecker": "perch"`), standing on
+  straight legs as the build needs. Its kin's machine clings to trunks: the body is pitched nose up about its feet,
+  and the standing mesh's legs stick out from the bark (`scratch/lamar-models/world_flicker_on_a_trunk.jpg`). The
+  hairy woodpecker stand-in clings rightly, so the flicker stays on it: `--withhold CODE --why "..."` records an
+  override that does not serve a model for a reason that is not its look (the rule's own verdict on the model stays
+  accepted, so the fit of the rule to the recorded verdicts is not taught that this flicker looks wrong), and
+  `BIRD_BUILD` no longer sends a woodpecker to the perching build. Its model and jobs (40 credits) stay for a
+  clinging build.
+- *A new model dropped its predecessor's verdict.* Registering the badger's new model lost the judge's 2026-11-06
+  rejection of its first text model, one of the verdicts the rule is fitted on. A judge's verdict on a model being
+  replaced now stays on the record as a judged job. Against the 62 recorded verdicts the rule still refuses no
+  accepted model and 10 of the 12 rejected; left out of the fit in turn, two accepted models are refused, the garter
+  snake as before and the new badger, whose nearest judged neighbour is its own rejected first model. The badger is
+  the lane's least certain acceptance.
+- The stills step's headless Chrome no longer looks for devices on the local network.
+
+**By eye, what is weak in what is served:** every standing bird stands on long straight legs with a gap between them
+(the pose the build needs to find two legs), which reads tall on a swallow or a nutcracker; the goldeneye's bill; the
+cowbird's brown back; the badger's grey; the dipper's yellow bill and legs (its one source says so; the bird's are
+dark and pale pink). Perching birds sit in the crown's envelope, not on a branch, as the Steller's jay's machine
+always has.
+
+**The 13 that keep a stand-in, and why:**
+
+| species | why |
+|---|---|
+| black-billed magpie | its kin, the raven, is two models swapped at take-off; the client gives such a slot no model of its own |
+| Uinta ground squirrel, yellow-bellied marmot, American beaver, muskrat, least chipmunk, montane vole, meadow vole, western jumping mouse | no generic build for the rodent part rig |
+| mountain cottontail | no generic build for the rabbit's skinned rig |
+| Columbia spotted frog, barred tiger salamander | no amphibian build |
+| northern flicker | built and withheld: no clinging build (above) |
+
+*A rodent on the leg engine, tried and not adopted* (free: the California ground squirrel's mesh built as a
+four-legged Uinta ground squirrel and put on its slot in the world, `scratch/lamar-models/test_rodent_on_the_leg_engine.jpg`):
+it draws and runs, but its colony's sentinel pose, which stands a rodent-rig body upright, lays a skinned quadruped
+flat on the ground with its legs stretched behind. A rodent needs a generic build for the rodent rig, not the
+four-legged one.
+
+**Not checked:** any of this on a phone or in two browsers; the new models in motion beyond a still each (the
+raptors soaring and the water birds swimming were seen moving in the pane, not filmed); the birds' flight cards;
+the species chips with the new stills in the game's near bar (the stills were rendered and indexed, not looked at
+there); five older Lamar models' stills (bison, wolf, bighorn, moose, mountain goat), which the stills step says are
+older than their models and which this lane left alone.
+
+**Credits owed and not yet shown:** the badger's and the meadowlark's textures were made from CC BY-SA and CC BY
+photographs. Their attribution is in `library/animals/models.json` and each job's `reference.json`, as for the
+earlier photo-made models (the pronghorn's mesh, the terciopelo's pattern), and the game's credits
+panel, which is built from a tile's manifest, shows none of them.
+
+### The missing routes, 1: a corvid on the raven's pair of models (the black-billed magpie, 2026-11-27)
+
+Aaron, asked whether the lane should build the routes the twelve lacked: "Yes, build the routes". The magpie first, the
+second most-recorded wrong body on the tile (876 records, drawn as a raven at half size).
+
+- **Why it had none.** The raven is drawn by two models, a standing mesh and a procedural flier swapped at touchdown
+  and take-off (`DRAWN[RV].hybrid`), and `installFauna` gave a slot on such a kin no model of its own.
+- **The rule now** (`client/src/animals.js installFauna`, `extra`, `carryPoint`): a slot on a two-model kin takes its
+  own model when that model is a bird's. A pipeline bird stands with its wings folded and flies on its own flight
+  cards, so it is one model for the ground and the air: drawn as any other drawn bird's, no swap and no lift. The
+  raven's machine poses it; its second pose vector carries a bird template's values (a barely bowed glide, the tail a
+  little spread in the air) in place of the ground raven's (wing flick, head yaw, hop). In the pipeline the corvids on
+  the raven's machine (`walking corvid`, `corvid`) take the perching build.
+- **A standing bird's legs in flight** (`animalModels.js`, `rig_legTuck`, set by `loadFaunaModel` for a tile's own
+  standing birds): the build needs the legs straight down and apart to find them, and in the air they hung there, on
+  every pipeline bird that stands. They now trail back under the tail as the wings open (pose to 0) and stop
+  swinging with the beat. Seen in the lineup's flap and glide on the magpie, nutcracker, bluebird, meadowlark, goose
+  and sandpiper (standing and walking unchanged), and on the magpie soaring over the tile.
+- **The run.** One preview, one refine: 30 credits, the build's gate and the colour check passed, served. In the
+  lineup and on the tile it is a magpie: black head and breast, white belly and shoulders, blue-green wings, the long
+  tail (`scratch/lamar-models/lineup_magpie_and_tiger_salamander.jpg`, `world_magpie_and_tiger_salamander.jpg`).
+- **What stands in for a gate that does not judge this body.** No likeness gate judges a bird. What judged the magpie:
+  the build on the untextured preview (two legs, a neck, a tail found), the colour check against the description, and
+  the eye, in the lineup and on the tile, on the ground and in the air.
+- **Weak.** Its flight cards are the folded wing's black, where a magpie's open wing shows white primaries. The raven's
+  machine soars it at 50 to 150 m as it soars ravens, higher than magpies fly. Not seen: a magpie carrying food, a
+  player in a magpie's body, the swap of the raven itself after the change (the raven's own path is not touched: the
+  rule adds a case and takes none away, and the tile's ravens drew as before in the same session).
+
+### The missing routes, 2: a sprawling amphibian on the reptile build (the barred tiger salamander, 2026-11-27)
+
+- **The rule** (`pipeline/fauna_models.py reptile_build`, `SPRAWLING_AMPHIBIANS`): an amphibian slot whose order is
+  Caudata (the salamanders and newts: a tail, four legs splayed from the flanks) takes the reptile build's sprawler,
+  the pose the build asks a lizard for, and the reptile part rig, which its kin the red-backed salamander is drawn on
+  already. The client needed nothing: a `reptile` model on any slot draws on the sprawler template, and the
+  salamanders' machine (out in cool damp air, never basking, a slow walk) poses it. A frog is not routed: no tail,
+  the hind legs folded under it, and the sprawler's build would find neither.
+- **Its size.** An amphibian's trait card carries its class's default mass, 20 g, and the builds size by mass; a tiger
+  salamander is six times that. The mass a description gives ("weigh an average of 126 g") is now read with the tail
+  and the build (`appearance.py` features `mass_kg`), and a build takes it where the card's mass is only a class
+  default (`fauna_models.described_mass`). It came out 25.5 cm long (its sources: 20 cm on average, to 36).
+- **Its description.** "As larvae they are ... dark yellow-green with light brown spots and black lateral stripes" was
+  read as the adult: larvae, tadpoles and efts are the young.
+- **The run.** Two previews (the first stood on two feet a side, the build found feet in two quadrants and refused it
+  before its refine) and one refine: 50 credits, served. Dark with bold yellow bars
+  (`scratch/lamar-models/lineup_magpie_and_tiger_salamander.jpg`, `world_magpie_and_tiger_salamander.jpg`).
+- **What stands in for a gate that does not judge this body.** As for a lizard: the build on the untextured preview
+  (four feet in four quadrants, a tail, a neck) and the colour check against the description; no likeness gate, and
+  the eye in the lineup and on the tile.
+- **Seen on the tile** with the date set to 15 June: under today's date (late November, the air below freezing) the
+  salamanders' rule keeps it under the ground and it is not drawn, which is right.
+- **Weak.** It is placed by its kin's habitats (the forest floor by a conifer's foot), and a tiger salamander is an
+  animal of ponds and open ground. None stood on the tile by its own count; the one seen was summoned.
+
+### The squirrel-sized rodents and the cottontail on the four-legged build: tried, and stopped
+
+Asked to finish the free test before routing them (a ground squirrel built as a quadruped, drawn by its colony's
+machine). Done again at close range with the frames running: the California ground squirrel's mesh built by
+`tools/build_quadruped.py` as a Uinta ground squirrel (it builds: withers 9 cm, head and body 31 cm, no tail found),
+put on the slot, a colony summoned on the tile (`scratch/lamar-models/test_rodent_on_the_leg_engine_close.jpg`).
+
+- **The sentinel does not sit up.** The colony's machine raises pose to stand a rodent-rig body bolt upright on its
+  haunches. On a skinned quadruped pose is the bedded pose: the sentinel lies flat on its belly with its legs out.
+- **Feeding and running** it is carried on very short legs that the engine's stride splays out to the sides; in
+  the stills the body lies along the ground at every state.
+- **The dive down a burrow** was not watched (the test stopped at the sit-up); the scale is right.
+- **So the group is not routed.** Ground squirrel, marmot, beaver, muskrat, chipmunk and cottontail keep their
+  stand-ins. What they need is a generic build for the rodent part rig (the kin's own template: chest, sit-up,
+  tail tip), as `tools/build_bird.py` is for the bird templates; the cottontail the same for the rabbit's rig.

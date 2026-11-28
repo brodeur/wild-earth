@@ -836,6 +836,7 @@ export function faunaTemplate(kinLoad, { role, archetype, mass_kg, model } = {})
 // no leg skeleton) is the file's own: its fore leg pivot's height times the template's leg squash (pose.x), as the hand-
 // built ones' (the cougar's 0.29 m x (1 - 0.35)); a skinned model drops nothing (the clips and the engine bed it).
 const FAUNA_PATH = /^[A-Za-z0-9_\-/]+\.glb$/;
+const LEG_TUCK = 1.35;   // rad: a flying bird's legs, from straight down to trailing under the tail
 export const REPTILE_REF_M = 0.18;   // the reptile templates' body length (the fence lizard's, snout to tail tip)
 // A hand-built species that has since come through the pipeline (2026-11-12: the home tile's lion and coyote): its fauna
 // model (fauna/<code>.glb, tools/build_quadruped.py from a Meshy source, on the same constants) when client/assets/hero
@@ -858,6 +859,9 @@ export function loadFaunaModel(path, template = 'lion', { skin = true, hwi = nul
     // a reptile template's lengths (the wave's and the C-bend's metres at the tail tip) are a 0.18 m body's: the model's own
     const L = m.rig.piv?.length_m;
     if (m.rig.kind === 'reptile' && Number.isFinite(L) && L > 0) { const r = L / REPTILE_REF_M; m.rig.k.wave *= r; m.rig.k.bend *= r; }
+    // a standing bird of the pipeline (tools/build_bird.py: legs straight down to the ground, flight cards that fold on
+    // pose): its legs trail back in flight (ANIM_BODY rig_legTuck; 2026-11-27: the magpie soared with its legs hanging)
+    if (m.rig.kind === 'bird' && m.rig.k?.collapse === 1 && m.rig.k.handLag !== undefined && !m.rig.k.ground) m.rig.k.legTuck = LEG_TUCK;
     return m;
   });
 }
@@ -1257,6 +1261,14 @@ if (animPart == 1 || animPart == 2) {
   if (rig_turnFore > 0.0) {
     if (animPart == 1) animR = animRY(aAnim2.z) * animR * animRY(-aAnim2.z);
     else animR = animRX(sin(aAnim.x + legOff) * aAnim.y * uAmp.x * cos(aAnim2.z));
+  }
+#endif
+#if defined(ANIM_RIG) && !defined(RIG_GROUND)
+  // a standing bird's long legs in flight (rig_legTuck; loadFaunaModel sets it for a tile's own standing birds): as the
+  // wings open (pose to 0) the legs trail back under the tail and stop swinging with the beat
+  if (rig_legTuck > 0.0) {
+    float legDown = clamp(animPose, 0.0, 1.0);
+    animR = animRX(rig_legTuck * (1.0 - legDown)) * animRX(sin(aAnim.x + legOff) * aAnim.y * uAmp.x * legDown);
   }
 #endif
 #ifdef ANIM_RIG
@@ -1698,7 +1710,7 @@ const decayConsts = model => {
 };
 const animBody = model => (model.skin ? SKIN_BODY : model.rig?.kind === 'reptile' ? REPTILE_BODY : model.rig?.kind === 'snake' ? SNAKE_BODY : ANIM_BODY) + DECAY_BODY;
 const RIG_KEYS = ['spine', 'spinePhase', 'sit', 'foreFold', 'tipLag', 'tipWave', 'tipCurl', 'abduct', 'bob', 'handLag', 'handAmp', 'bow', 'spread', 'collapse', 'flickLift', 'flickOpen',
-  'wave', 'waveK', 'envS', 'pushPitch', 'baskAbduct', 'squash', 'legLift', 'hindK', 'bend', 'flickYaw', 'turnFore', 'turnHead', 'eatHead', 'eatTip', 'eatDrop'];
+  'wave', 'waveK', 'envS', 'pushPitch', 'baskAbduct', 'squash', 'legLift', 'hindK', 'bend', 'flickYaw', 'turnFore', 'turnHead', 'eatHead', 'eatTip', 'eatDrop', 'legTuck'];
 const SNAKE_KEYS = ['waveA', 'waveN', 'restA', 'restN', 'envH', 'coilR', 'coilGap', 'bendA', 'lift'];   // the snake template's own (RIG.snake; declared for it alone)
 // aAnim2 is declared for the rig templates, the quadrupeds' gait selector and the antlers (the geometry must then
 // carry it: a missing instanced attribute reads (0, 0, 0, 1), a bound gait and no antler growth).

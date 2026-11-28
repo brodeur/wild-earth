@@ -1,0 +1,112 @@
+{
+ "format": 2,
+ "code": "pooecetes_gramineus",
+ "scientific": "Pooecetes gramineus",
+ "common": "vesper sparrow",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "brown",
+    "cream",
+    "gray-brown"
+   ],
+   "markings": [
+    {
+     "pattern": "rings",
+     "colours": [
+      "white"
+     ]
+    },
+    {
+     "pattern": "patches",
+     "colours": [
+      "chestnut"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "light brown"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "bill",
+     "colours": [
+      "pinkish"
+     ]
+    }
+   ]
+  },
+  "legs": {
+   "colours": [
+    "pink"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "white",
+    "dark brown"
+   ],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  },
+  "wings": {
+   "colours": [
+    "rufous"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 14,
+ "dropped": {
+  "other taxa": 1,
+  "no body word": 1,
+  "regional": 3,
+  "young": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Vesper_sparrow",
+   "title": "Vesper sparrow",
+   "revision": 1378900991,
+   "facts": 4
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Pooecetes_gramineus/",
+   "title": "ADW: Pooecetes gramineus",
+   "facts": 10
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body brown, cream, gray-brown with white rings with chestnut patches; back light brown; head with a pinkish bill; legs pink; tail white, dark brown with white stripes; wings rufous",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

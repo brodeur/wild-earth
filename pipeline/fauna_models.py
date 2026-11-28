@@ -85,6 +85,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -99,14 +100,22 @@ BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Bl
 NODE = os.environ.get("NODE", str(Path.home() / ".nvm/versions/node/v24.13.0/bin/node"))
 PY = [sys.executable]
 COST = {"preview": 20, "refine": 10, "image": 30}
+# the preview's price by Meshy's model (tools/meshy_generate.py pricing): the lite model's mesh costs 5 where the latest
+# model's costs 20 (--preview-model; the refine is 10 on either)
+PREVIEW_COST = {"latest": 20, "meshy-6-lite": 5}
 PREDATOR_KG = 15.0
 # A bird slot's archetype (pipeline/fauna_slots.py kin_for) -> the build's (tools/build_bird.py --archetype): the client
 # template its kin is drawn with. The corvids' kin (the raven) is drawn by two models, a standing one and a procedural
-# flier (animals.js DRAWN hybrid), which a fauna model does not replace: none (the corvid and the walking corvid). A
+# flier (animals.js DRAWN hybrid); a fauna bird model replaces both (the corvid and the walking corvid, 2026-11-27). A
 # shorebird stands on the heron's template (its kin).
+# A woodpecker has none either (2026-11-27, the northern flicker: built standing as a perching bird, it is drawn by the
+# hairy woodpecker's machine, which pitches the body nose up against a trunk about its feet, and a standing mesh's long
+# legs then stick out from the bark; a clinging build with the feet at the belly is not written).
 BIRD_BUILD = {"soaring scavenger": "soar", "soaring raptor": "soar", "gull": "soar", "wading bird": "wade", "shorebird": "wade", "waterbird": "water",
               "ground bird": "ground", "perching bird": "perch", "night perching bird": "perch", "kingfisher": "perch",
-              "woodpecker": "perch"}
+              # (2026-11-27, the black-billed magpie) the corvids on the raven's machine: the client now gives such a slot
+              # its own bird model, one model standing and flying, in place of the raven's pair (animals.js installFauna)
+              "walking corvid": "perch", "corvid": "perch"}
 SCAVENGER_KG = 1.0
 # A reptile slot's archetype (pipeline/fauna_slots.py kin_for, reptile_group) -> tools/build_reptile.py --archetype: a
 # sprawler (the crocodilians and lizards: belly low, four legs splayed beyond the flanks, the tail on the ground) or a
@@ -186,9 +195,20 @@ def quadruped(slot: dict, t: dict) -> bool:
     return not slot.get("bird") and plan == "quadruped" and cls == "mammalia"
 
 
+# the amphibians with a tail and four sprawling legs (the salamanders and newts): a sprawler's body, on the reptile build
+# and the reptile part rig (2026-11-27, the barred tiger salamander; its kin, the red-backed salamander, is drawn on that
+# rig already). A frog is no sprawler: no tail, the hind legs folded under it.
+SPRAWLING_AMPHIBIANS = {"Caudata", "Urodela"}
+
+
 def reptile_build(slot: dict) -> str | None:
-    """The build archetype of a reptile slot (REPTILE_BUILD), or None (not a reptile, or a snake)."""
-    return REPTILE_BUILD.get(slot.get("archetype") or "") if slot.get("reptile") else None
+    """The build archetype of a reptile slot (REPTILE_BUILD), or of a sprawling amphibian's ('sprawl'); None for anything
+    else, and for a snake."""
+    if slot.get("reptile"):
+        return REPTILE_BUILD.get(slot.get("archetype") or "")
+    if slot.get("archetype") == "amphibian" and ((_traits(slot.get("code") or "").get("taxonomy") or {}).get("order") in SPRAWLING_AMPHIBIANS):
+        return "sprawl"
+    return None
 
 
 def is_snake(slot: dict) -> bool:
@@ -301,6 +321,8 @@ def prompts(slot: dict, place: str) -> tuple[str, str]:
 def _prompts(slot: dict, place: str) -> tuple[str, str]:
     t = _traits(slot["code"])
     common = (slot.get("common") or t.get("common") or slot["code"]).strip()
+    # a group named in brackets after the name is the record's, not the animal's ("Canada goose (canadensis group)", 2026-11-27)
+    common = re.sub(r"\s*\([^)]*\)", "", common).strip() or common
     sci = slot.get("scientific") or t.get("scientific") or slot["code"].replace("_", " ").capitalize()
     if is_snake(slot):
         # the pose the snake build needs: the whole body on the ground, stretched out in one gentle S (the build traces it
@@ -399,18 +421,32 @@ def balance() -> int | None:
         return None
 
 
+def described_mass(code: str) -> float | None:
+    """The body mass a description gives, for a species whose trait card's mass is only its class's default (an
+    amphibian's 20 g: pipeline/fauna.py `generated.from` "class defaults" with no measured source): the middle of the
+    described range (appearance features mass_kg), or None."""
+    t = _traits(code)
+    src = (t.get("generated") or {}).get("from") or []
+    if "class defaults" not in src or any(k in " ".join(src) for k in ("eltontraits", "pantheria", "amniote", "avonet")):
+        return None
+    m = ((appearance(code, t) or {}).get("features") or {}).get("mass_kg")
+    return round((m[0] + m[1]) / 2, 4) if m else None
+
+
 def build(code: str, job: Path, tile: str, bird: str | None = None, reptile: str | None = None, snake: bool = False,
           out: Path | None = None) -> tuple[bool, str]:
     out = out or ASSETS / f"{code}.glb"
     ASSETS.mkdir(parents=True, exist_ok=True)
+    dm = described_mass(code) if (reptile or bird) else None
+    size = ["--mass", str(dm)] if dm else []
     steps = [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_snake.py"), "--", str(job), str(out), "--species", code],
     ] if snake else [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_reptile.py"), "--", str(job), str(out), "--species", code,
-         "--archetype", reptile],
+         "--archetype", reptile, *size],
     ] if reptile else [
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_bird.py"), "--", str(job), str(out), "--species", code,
-         "--archetype", bird],
+         "--archetype", bird, *size],
     ] if bird else [
         # a four-legged animal is built from its job's mesh with a turned head set straight (pipeline/straighten.py)
         [BLENDER, "-b", "--factory-startup", "-P", str(ROOT / "tools" / "build_quadruped.py"), "--", str(straight_source(job)), str(out), "--species", code],
@@ -565,11 +601,14 @@ def paid_previews(code: str) -> list[Path]:
     return sorted((p for p in out if p.name not in used), key=lambda d: d.stat().st_mtime, reverse=True)
 
 
-def gate(code: str, preview: Path, tile_id: str) -> tuple[bool, str]:
-    """A snake's build on its untextured preview (the colours neutral), to a scratch file: whether the refine is worth paying."""
+def gate(code: str, preview: Path, tile_id: str, bird: str | None = None, reptile: str | None = None, snake: bool = True) -> tuple[bool, str]:
+    """A snake's, a bird's or a reptile's build on its untextured preview (the colours neutral), to a scratch file:
+    whether the refine is worth paying. (2026-11-27, the Lamar birds: a bird's preview went to its refine unbuilt, so one
+    standing with its legs together cost 30 credits where the build could have said so at 20; of the library's 22 bird
+    meshes on disk, made before the pipeline's pose prompt, the bird build refuses 8.)"""
     import tempfile
     with tempfile.TemporaryDirectory(prefix=f"gate_{code}_") as d:
-        return build(code, preview, tile_id, snake=True, out=Path(d) / f"{code}.glb")
+        return build(code, preview, tile_id, bird=bird, reptile=reptile, snake=snake and not (bird or reptile), out=Path(d) / f"{code}.glb")
 
 
 def shape_gate(code: str, preview: Path, tile_id: str) -> dict:
@@ -629,6 +668,11 @@ def register(reg: dict, code: str, jobs: list[str], credits: int, attempts: int,
     e = fresh.setdefault("species", {}).get(code) or reg.setdefault("species", {}).get(code, {})
     kind = "snake" if snake else "reptile" if reptile else "bird" if bird else "quadruped"
     arch = "snake" if snake else bird or reptile
+    # the judge's verdict on the model this one replaces stays on the record, named for its model (2026-11-27: the
+    # badger's new model dropped the 2026-11-06 rejection of its old one, and the rule's fit lost a recorded verdict)
+    j = e.get("judge")
+    if j and j.get("model") and j["model"] not in jobs and not any(v.get("model") == j["model"] for v in e.get("verdicts") or []):
+        e = {**e, "verdicts": (e.get("verdicts") or []) + [{k: j[k] for k in ("model", "verdict", "why", "by", "date") if j.get(k)}]}
     fresh["species"][code] = {"kind": kind, "glb": f"client/assets/fauna/{code}.glb", "jobs": jobs_with(e.get("jobs", []), jobs),
                               "credits": e.get("credits", 0) + credits, "attempts": e.get("attempts", 0) + attempts,
                               "built": dt.date.today().isoformat(),
@@ -636,7 +680,7 @@ def register(reg: dict, code: str, jobs: list[str], credits: int, attempts: int,
                               "tile": e.get("tile", tile_id), **({"archetype": arch} if arch else {}),
                               # the recorded verdicts and overrides name their models: they stay with the species,
                               # and so do the records of its earlier re-refines and photo jobs (what was paid, which photos)
-                              **{k: e[k] for k in ("verdicts", "override", "recolour", "photo", "refused_previews") if e.get(k)}}
+                              **{k: e[k] for k in ("verdicts", "override", "recolour", "photo", "refused_previews", "kept") if e.get(k)}}
     REGISTRY.write_text(json.dumps(fresh, indent=1) + "\n")
     reg.setdefault("species", {}).update(fresh["species"])
     record_acceptance(code)
@@ -1066,6 +1110,53 @@ def judge(code: str, verdict: str, why: str) -> None:
     record_acceptance(code)
 
 
+def withhold(code: str, why: str) -> dict:
+    """A model kept off the tiles for a reason that is not its look (2026-11-27: the northern flicker, a standing mesh
+    on a machine that clings to trunks): a recorded `override` that does not serve it, the model's own verdict left
+    as the rule's (the fit of the rule to the recorded verdicts is about what a model looks like)."""
+    reg = registry()
+    e = reg["species"][code]
+    e["override"] = {"verdict": "accepted", "serve": False, "model": (e.get("jobs") or [None])[-1], "why": why,
+                     "by": "the judge (Claude, from the model drawn by its kin's machine in the world)", "date": dt.date.today().isoformat()}
+    j = e.pop("judge", None)
+    if j:
+        e.setdefault("judge_history", []).append(j)
+    REGISTRY.write_text(json.dumps(reg, indent=1) + "\n")
+    record_acceptance(code)
+    print(f"{code}: withheld: {why}")
+    return e["override"]
+
+
+def keep_job(code: str, job: str, why: str, tile_id: str) -> dict:
+    """The judge keeps an earlier paid job of the species as its model (2026-11-27: a re-refine is kept by the rule when
+    it passes the colour check, and the American dipper's second texture passed with a rufous head where the first was
+    the slate-grey bird): the model is built again from that job (no credits), the job goes last on the record (the
+    last job is the model's) and the choice is recorded with its reason (`kept`). The acceptance rule then judges that
+    model as any other."""
+    reg = registry()
+    e = reg["species"][code]
+    rel = str(Path(job).resolve().relative_to(ROOT)) if Path(job).is_absolute() or (ROOT / job).exists() else job
+    if rel not in e.get("jobs", []) and not (ROOT / rel / "model.glb").exists():
+        raise SystemExit(f"{code}: {rel} is not one of its jobs")
+    kind, arch = e.get("kind"), e.get("archetype")
+    ok, log = build(code, ROOT / rel, tile_id, arch if kind == "bird" else None, arch if kind == "reptile" else None, kind == "snake")
+    if not ok:
+        raise SystemExit(f"{code}: {rel} does not build: {log.splitlines()[-1] if log else ''}")
+    was = (e.get("jobs") or [None])[-1]
+    c = colour_check(code)
+    fresh = registry()
+    e = fresh["species"][code]
+    e["jobs"] = [j for j in e.get("jobs", []) if j != rel] + [rel]
+    e["built"] = dt.date.today().isoformat()
+    e["colour_check"] = {k: c.get(k) for k in ("ok", "score", "fails")}
+    e["kept"] = e.get("kept", []) + [{"job": rel, "over": was, "why": why, "date": dt.date.today().isoformat(),
+                                      "by": "the judge (Claude, by eye: the two models side by side)"}]
+    REGISTRY.write_text(json.dumps(fresh, indent=1) + "\n")
+    record_acceptance(code)
+    print(f"{code}: kept {rel} over {was}: {why}")
+    return e["kept"][-1]
+
+
 # ---- model acceptance as a rule (iteration 10) ----
 # Every model goes through one decision, written down here and recorded in models.json `acceptance` when the model is
 # registered, rebuilt, re-textured or judged, and re-run with --accept:
@@ -1453,12 +1544,20 @@ def named_slots(fauna: dict, codes: list[str], log=print) -> list[dict]:
             s = {"code": code, "common": t.get("common"), "scientific": t.get("scientific"), "mass_kg": t.get("mass_kg")}
             if not quadruped(s, t):
                 log(f"{code}: no slot on the tile and no four-legged trait card: left out"); continue
-        out.append({**s, "why": "named"})
+        # the slot's build, as choose() gives it (2026-11-27: a bird named with --codes carried none and would have been
+        # built as a four-legged animal after its preview and refine were paid); a slot no generic build takes is left
+        # out and said, before any credits
+        arch = "snake" if is_snake(s) else reptile_build(s) or bird_build(s)
+        if not arch and not quadruped(s, _traits(code)):
+            log(f"{code}: no generic build for it ({s.get('archetype') or 'no archetype'}, body plan "
+                f"{_traits(code).get('body_plan') or '?'}): left out"); continue
+        out.append({**s, "why": "named", **({"build_archetype": arch} if arch else {})})
     return out
 
 
 def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: str = "all", attempts: int = 2,
-        codes: list[str] | None = None) -> dict:
+        codes: list[str] | None = None, preview_model: str = "latest") -> dict:
+    cost_pv = PREVIEW_COST[preview_model]
     tdir = ROOT / "tiles" / tile_id
     fauna = json.loads((tdir / "client" / "fauna.json").read_text())
     place = place_name(tile_id)
@@ -1470,8 +1569,8 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
     for s in pick:
         code = s["code"]
         snk = is_snake(s)
-        bird = None if s.get("reptile") else s.get("build_archetype")
-        rept = s.get("build_archetype") if s.get("reptile") and not snk else None
+        rept = None if snk else reptile_build(s)   # (a sprawling amphibian's too: its slot has no `reptile`)
+        bird = None if snk or rept else s.get("build_archetype")
         row = {"code": code, "why": s["why"], "attempts": 0, "credits": 0, "jobs": [], "ok": model_for(code) is not None,
                **({"archetype": bird or rept or ("snake" if snk else None)} if bird or rept or snk else {})}
         ledger["species"].append(row)
@@ -1508,7 +1607,7 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
         for attempt in range(1, attempts + 1 + len(unrefined)):
             pv = unrefined.pop(0) if unrefined else None
             bal = balance()
-            need = (0 if pv else COST["preview"]) + COST["refine"]
+            need = (0 if pv else cost_pv) + COST["refine"]
             if bal is None or bal - need < reserve or spent + need > budget:
                 row["stopped"] = f"balance {bal}, spent {spent}: the next job would cross the reserve or the budget"
                 break
@@ -1516,10 +1615,10 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
             if pv:
                 row["jobs"].append({"mode": "preview", "dir": str(pv.relative_to(ROOT)), "reused": True})
             else:
-                pv = _meshy("generate", "--species", code, "--mode", "preview", "--prompt", mesh, "--ai-model", "latest",
+                pv = _meshy("generate", "--species", code, "--mode", "preview", "--prompt", mesh, "--ai-model", preview_model,
                             "--topology", "triangle", "--target-polycount", "30000", "--should-remesh", "true",
                             "--maintainer", "agent (Claude) for Aaron Brodeur, world pipeline")
-                spent += COST["preview"]; row["credits"] += COST["preview"]
+                spent += cost_pv; row["credits"] += cost_pv
                 if not pv:
                     row["jobs"].append({"mode": "preview", "ok": False}); continue
                 row["jobs"].append({"mode": "preview", "dir": str(pv.relative_to(ROOT))})
@@ -1535,8 +1634,8 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
                 print(f"{code}: preview {pv.name} {'has the described shape' if sg['ok'] else 'fails the shape gate: ' + '; '.join(sg['why'])}", flush=True)
                 if not sg["ok"]:
                     continue
-            if snk:   # the gate: the build on the untextured preview, before the refine is paid
-                ok, log = gate(code, pv, tile_id)
+            if snk or bird or rept:   # the gate: the build on the untextured preview, before the refine is paid
+                ok, log = gate(code, pv, tile_id, bird, rept, snk)
                 row.setdefault("gate", []).append({"preview": str(pv.relative_to(ROOT)), "ok": ok, "log": log.splitlines()[-3:]})
                 print(f"{code}: preview {pv.name} {'passes' if ok else 'fails'} the build's gate" + ("" if ok else f": {log.splitlines()[-1] if log else ''}"), flush=True)
                 if not ok:
@@ -1632,16 +1731,24 @@ def main() -> None:
     ap.add_argument("--accept", action="store_true", help="run the acceptance rule on every library model (or --codes), record it, print what is served and due; no credits")
     ap.add_argument("--regate", action="store_true", help="with --accept: build each model's job again with today's build tool (the gate)")
     ap.add_argument("--fit-accept", action="store_true", help="measure the acceptance rule against the recorded verdicts; writes models.json acceptance_rule")
+    ap.add_argument("--keep", metavar="CODE", help="the judge keeps an earlier paid job of CODE as its model (--job, --why): built again, recorded; no credits")
+    ap.add_argument("--job", help="with --keep: the job folder to keep")
+    ap.add_argument("--withhold", metavar="CODE", help="keep CODE's model off the tiles for a reason that is not its look (--why): a recorded override; no credits")
     ap.add_argument("--verdict", choices=("accepted", "rejected"))
     ap.add_argument("--why", default="")
     ap.add_argument("--procedural", action="store_true", help="build the snakes named with --codes procedurally (tools/build_snake_proc.py, no credits), judge and serve by the rule, then stop")
     ap.add_argument("--codes", default="", help="comma-separated species codes for --rebuild, --check or --recolour (--recolour re-refines these even if they pass)")
+    ap.add_argument("--preview-model", choices=tuple(PREVIEW_COST), default="latest", help="Meshy's model for the previews of a run (the lite model's cost 5, the latest's 20)")
     a = ap.parse_args()
     codes = [c.strip() for c in a.codes.split(",") if c.strip()] or None
     if a.judge:
         judge(a.judge, a.verdict, a.why); return
     if a.accept:
         accept_library(codes, a.regate); return
+    if a.withhold:
+        if not a.why:
+            ap.error("--withhold needs --why")
+        withhold(a.withhold, a.why); return
     if a.procedural:
         for code in codes or []:
             procedural_snake(code, a.tile)
@@ -1654,6 +1761,10 @@ def main() -> None:
         print(json.dumps({k: r[k] for k in ("models", "rule", "loo", "not_adopted", "disagreements")}, indent=1)); return
     if not a.tile:
         ap.error("a tile is needed")
+    if a.keep:
+        if not a.job or not a.why:
+            ap.error("--keep needs --job and --why")
+        keep_job(a.keep, a.job, a.why, a.tile); return
     if a.redo:
         led = redo(a.tile, codes or [], a.budget, a.reserve, a.dry_run)
         print(json.dumps({k: led[k] for k in ("spent", "balance_after")})); return
@@ -1667,7 +1778,7 @@ def main() -> None:
     if a.recolour:
         led = recolour_library(a.tile, a.budget, a.reserve, codes, a.dry_run)
         print(json.dumps({k: led[k] for k in ("spent", "balance_after")})); return
-    led = run(a.tile, a.budget, a.reserve, a.max, a.dry_run, a.kind, a.attempts, codes)
+    led = run(a.tile, a.budget, a.reserve, a.max, a.dry_run, a.kind, a.attempts, codes, a.preview_model)
     print(json.dumps({k: led[k] for k in ("spent", "balance_after", "modelled")}))
 
 

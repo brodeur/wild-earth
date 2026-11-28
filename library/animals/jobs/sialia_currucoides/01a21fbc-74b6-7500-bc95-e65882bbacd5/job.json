@@ -1,0 +1,72 @@
+{
+  "species": "sialia_currucoides",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fbc-74b6-7500-bc95-e65882bbacd5",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fbb-946b-7580-8b62-db182be61d35",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Mountain bluebird (Sialia currucoides) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body bright turquoise-blue; back bright turquoise-blue, blue; belly and underparts white, blue, pale white; neck blue. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Mountain bluebird (Sialia currucoides) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body bright turquoise-blue; back bright turquoise-blue, blue; belly and underparts white, blue, pale white; neck blue. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/sialia_currucoides/01a21fbb-946b-7580-8b62-db182be61d35",
+  "estimated_credits": 10,
+  "balance_before": 3900,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:19:33+00:00",
+    "created_at": "2026-11-28T01:19:36+00:00",
+    "started_at": "2026-11-28T01:19:36+00:00",
+    "finished_at": "2026-11-28T01:20:02+00:00",
+    "downloaded": "2026-11-28T01:20:19+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fbc-74b6-7500-bc95-e65882bbacd5",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828776012,
+    "started_at": 1795828776024,
+    "finished_at": 1795828802030,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5558132,
+      "sha256": "5784c800760cc1debea723b024c5eec9cf28d5ecab04a8022913f50db0b7acbc",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fbc-74b6-7500-bc95-e65882bbacd5/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6736859,
+      "sha256": "e57c4d558f0676fa1131469c5119f909c2c23ec9b4193a51315ce5e5724c96b6",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fbc-74b6-7500-bc95-e65882bbacd5/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 145684,
+      "sha256": "61828e281988d292236d6b9495d10a543e365c018b096b59633767c4828b4771",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fbc-74b6-7500-bc95-e65882bbacd5/output/preview.png"
+    }
+  ],
+  "balance_after": 3880
+}

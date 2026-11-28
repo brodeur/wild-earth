@@ -1,0 +1,72 @@
+{
+  "species": "euphagus_cyanocephalus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fb7-247a-742a-a204-555a4b37715b",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Brewer's blackbird (Euphagus cyanocephalus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body black; head purple, bluish-green, purple-blue, green; neck purple, bluish-green; legs black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Brewer's blackbird (Euphagus cyanocephalus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body black; head purple, bluish-green, purple-blue, green; neck purple, bluish-green; legs black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/euphagus_cyanocephalus/01a21fb7-247a-742a-a204-555a4b37715b",
+  "estimated_credits": 10,
+  "balance_before": 4110,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:15:06+00:00",
+    "created_at": "2026-11-28T01:15:08+00:00",
+    "started_at": "2026-11-28T01:15:08+00:00",
+    "finished_at": "2026-11-28T01:15:31+00:00",
+    "downloaded": "2026-11-28T01:15:35+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828508481,
+    "started_at": 1795828508497,
+    "finished_at": 1795828531269,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5059904,
+      "sha256": "f5e641143da26ad0b1be44c250d1f76c61d3f4033bc443cc9ac607e7413f08fb",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 5894318,
+      "sha256": "d922ab4d559ab310b6d08d5757491062a5ef197b2e38a777e05ac4e2a4c1e426",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 141100,
+      "sha256": "f3d33544b70ca0e6db79f123cb75cd6e1b667119b24094880021dd649fc3a062",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6/output/preview.png"
+    }
+  ],
+  "balance_after": 4080
+}

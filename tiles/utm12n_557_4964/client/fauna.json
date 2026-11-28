@@ -448,6 +448,11 @@
    ],
    "known": [],
    "family": "Mustelidae",
+   "model": {
+    "path": "fauna/taxidea_taxus.glb",
+    "kind": "quadruped",
+    "skin": true
+   },
    "active_hours": [
     1,
     1,
@@ -561,6 +566,11 @@
    ],
    "known": [],
    "family": "Canidae",
+   "model": {
+    "path": "fauna/vulpes_vulpes.glb",
+    "kind": "quadruped",
+    "skin": true
+   },
    "active_hours": [
     0,
     0,
@@ -1150,6 +1160,12 @@
    "hand_wing_index": 49.4,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/branta_canadensis.glb",
+    "kind": "bird",
+    "archetype": "water",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1279,6 +1295,12 @@
    "hand_wing_index": 24.6,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/pica_hudsonia.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     1,
@@ -1418,6 +1440,12 @@
     "stride_k": 0.656,
     "source": "trait card locomotion over callipepla_californica's (pipeline/locomotion.py)"
    },
+   "model": {
+    "path": "fauna/euphagus_cyanocephalus.glb",
+    "kind": "bird",
+    "archetype": "ground",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1479,6 +1507,12 @@
    "hand_wing_index": 47.2,
    "habitat": "Wetland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/bucephala_islandica.glb",
+    "kind": "bird",
+    "archetype": "water",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1540,6 +1574,12 @@
    "hand_wing_index": 49.0,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/petrochelidon_pyrrhonota.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1601,6 +1641,12 @@
    "hand_wing_index": 36.3,
    "habitat": "Wetland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/fulica_americana.glb",
+    "kind": "bird",
+    "archetype": "water",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1662,6 +1708,12 @@
    "hand_wing_index": 26.5,
    "habitat": "Riverine",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/cinclus_mexicanus.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1725,6 +1777,12 @@
    "hand_wing_index": 47.5,
    "habitat": "Wetland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/actitis_macularius.glb",
+    "kind": "bird",
+    "archetype": "wade",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1786,6 +1844,12 @@
    "hand_wing_index": 50.5,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/falco_mexicanus.glb",
+    "kind": "bird",
+    "archetype": "soar",
+    "skin": false
+   },
    "active_hours": [
     0,
     1,
@@ -1847,6 +1911,12 @@
    "hand_wing_index": 36.6,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/sialia_currucoides.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -1917,6 +1987,12 @@
     "speed_k": 0.821,
     "stride_k": 0.75,
     "source": "trait card locomotion over callipepla_californica's (pipeline/locomotion.py)"
+   },
+   "model": {
+    "path": "fauna/sturnella_neglecta.glb",
+    "kind": "bird",
+    "archetype": "ground",
+    "skin": false
    },
    "active_hours": [
     0,
@@ -2046,6 +2122,12 @@
    "hand_wing_index": 23.9,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/pooecetes_gramineus.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -2107,6 +2189,12 @@
    "hand_wing_index": 43.7,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/falco_sparverius.glb",
+    "kind": "bird",
+    "archetype": "soar",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -2169,6 +2257,12 @@
    "hand_wing_index": 32.2,
    "habitat": "Forest",
    "habitat_density": 1,
+   "model": {
+    "path": "fauna/nucifraga_columbiana.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     1,
@@ -2230,6 +2324,12 @@
    "hand_wing_index": 24.0,
    "habitat": "Wetland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/agelaius_phoeniceus.glb",
+    "kind": "bird",
+    "archetype": "perch",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -2292,6 +2392,12 @@
    "hand_wing_index": 44.7,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/circus_cyaneus.glb",
+    "kind": "bird",
+    "archetype": "soar",
+    "skin": false
+   },
    "active_hours": [
     0,
     1,
@@ -2424,6 +2530,12 @@
     "stride_k": 0.562,
     "source": "trait card locomotion over callipepla_californica's (pipeline/locomotion.py)"
    },
+   "model": {
+    "path": "fauna/molothrus_ater.glb",
+    "kind": "bird",
+    "archetype": "ground",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,
@@ -2485,6 +2597,12 @@
    "hand_wing_index": 46.6,
    "habitat": "Grassland",
    "habitat_density": 3,
+   "model": {
+    "path": "fauna/buteo_swainsoni.glb",
+    "kind": "bird",
+    "archetype": "soar",
+    "skin": false
+   },
    "active_hours": [
     0,
     1,
@@ -2655,6 +2773,12 @@
    "role": [],
    "known": [],
    "family": "Ambystomatidae",
+   "model": {
+    "path": "fauna/ambystoma_mavortium.glb",
+    "kind": "reptile",
+    "archetype": "sprawl",
+    "skin": false
+   },
    "active_hours": [
     0,
     0,

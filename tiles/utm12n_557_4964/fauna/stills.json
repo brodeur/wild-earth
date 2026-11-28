@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-11-07T03:32:05Z",
+ "generated": "2026-11-28T02:10:58Z",
  "generator": "pipeline/stills.py",
  "note": "Per fauna.json slot: the still its chip shows (client/assets/opening/<file>) and how it was made (model: its own model rendered; stand_in: its kin's still; tinted: its kin's body tinted; static: the client's own species; missing: none, the chip shows the kin's still or a glyph).",
  "chips": {
@@ -29,19 +29,17 @@
    "how": "model"
   },
   "taxidea_taxus": {
-   "file": "urocyon_cinereoargenteus.webp",
-   "how": "stand_in",
-   "kin": "urocyon_cinereoargenteus"
+   "file": "taxidea_taxus.webp",
+   "how": "model"
   },
   "urocitellus_armatus": {
-   "file": "sciurus_griseus.webp",
+   "file": "otospermophilus_beecheyi.webp",
    "how": "stand_in",
-   "kin": "sciurus_griseus"
+   "kin": "otospermophilus_beecheyi"
   },
   "vulpes_vulpes": {
-   "file": "urocyon_cinereoargenteus.webp",
-   "how": "stand_in",
-   "kin": "urocyon_cinereoargenteus"
+   "file": "vulpes_vulpes.webp",
+   "how": "model"
   },
   "oreamnos_americanus": {
    "file": "oreamnos_americanus.webp",
@@ -73,9 +71,9 @@
    "kin": "peromyscus_maniculatus"
   },
   "tamias_minimus": {
-   "file": "sciurus_griseus.webp",
+   "file": "microtus_californicus.webp",
    "how": "stand_in",
-   "kin": "sciurus_griseus"
+   "kin": "microtus_californicus"
   },
   "zapus_princeps": {
    "file": "peromyscus_maniculatus.webp",
@@ -88,96 +86,80 @@
    "kin": "peromyscus_maniculatus"
   },
   "branta_canadensis": {
-   "file": "mergus_merganser.webp",
-   "how": "stand_in",
-   "kin": "mergus_merganser"
+   "file": "branta_canadensis.webp",
+   "how": "model"
   },
   "grus_canadensis": {
    "file": "grus_canadensis.webp",
    "how": "model"
   },
   "pica_hudsonia": {
-   "file": "corvus_corax.webp",
-   "how": "stand_in",
-   "kin": "corvus_corax"
+   "file": "pica_hudsonia.webp",
+   "how": "model"
   },
   "aquila_chrysaetos": {
    "file": "aquila_chrysaetos.webp",
    "how": "model"
   },
   "euphagus_cyanocephalus": {
-   "file": "callipepla_californica.webp",
-   "how": "stand_in",
-   "kin": "callipepla_californica"
+   "file": "euphagus_cyanocephalus.webp",
+   "how": "model"
   },
   "bucephala_islandica": {
-   "file": "mergus_merganser.webp",
-   "how": "stand_in",
-   "kin": "mergus_merganser"
+   "file": "bucephala_islandica.webp",
+   "how": "model"
   },
   "petrochelidon_pyrrhonota": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "petrochelidon_pyrrhonota.webp",
+   "how": "model"
   },
   "fulica_americana": {
-   "file": "mergus_merganser.webp",
-   "how": "stand_in",
-   "kin": "mergus_merganser"
+   "file": "fulica_americana.webp",
+   "how": "model"
   },
   "cinclus_mexicanus": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "cinclus_mexicanus.webp",
+   "how": "model"
   },
   "actitis_macularius": {
-   "file": "callipepla_californica.webp",
-   "how": "stand_in",
-   "kin": "callipepla_californica"
+   "file": "actitis_macularius.webp",
+   "how": "model"
   },
   "falco_mexicanus": {
-   "file": "buteo_jamaicensis.webp",
-   "how": "stand_in",
-   "kin": "buteo_jamaicensis"
+   "file": "falco_mexicanus.webp",
+   "how": "model"
   },
   "sialia_currucoides": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "sialia_currucoides.webp",
+   "how": "model"
   },
   "sturnella_neglecta": {
-   "file": "callipepla_californica.webp",
-   "how": "stand_in",
-   "kin": "callipepla_californica"
+   "file": "sturnella_neglecta.webp",
+   "how": "model"
   },
   "pelecanus_erythrorhynchos": {
    "file": "pelecanus_erythrorhynchos.webp",
    "how": "model"
   },
   "pooecetes_gramineus": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "pooecetes_gramineus.webp",
+   "how": "model"
   },
   "falco_sparverius": {
-   "file": "buteo_jamaicensis.webp",
-   "how": "stand_in",
-   "kin": "buteo_jamaicensis"
+   "file": "falco_sparverius.webp",
+   "how": "model"
   },
   "nucifraga_columbiana": {
-   "file": "corvus_corax.webp",
-   "how": "stand_in",
-   "kin": "corvus_corax"
+   "file": "nucifraga_columbiana.webp",
+   "how": "model"
   },
   "agelaius_phoeniceus": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "agelaius_phoeniceus.webp",
+   "how": "model"
   },
   "circus_cyaneus": {
-   "file": "buteo_jamaicensis.webp",
-   "how": "stand_in",
-   "kin": "buteo_jamaicensis"
+   "file": "circus_cyaneus.webp",
+   "how": "model"
   },
   "colaptes_auratus": {
    "file": "leuconotopicus_villosus.webp",
@@ -185,14 +167,12 @@
    "kin": "leuconotopicus_villosus"
   },
   "molothrus_ater": {
-   "file": "callipepla_californica.webp",
-   "how": "stand_in",
-   "kin": "callipepla_californica"
+   "file": "molothrus_ater.webp",
+   "how": "model"
   },
   "buteo_swainsoni": {
-   "file": "buteo_jamaicensis.webp",
-   "how": "stand_in",
-   "kin": "buteo_jamaicensis"
+   "file": "buteo_swainsoni.webp",
+   "how": "model"
   },
   "thamnophis_elegans": {
    "file": "thamnophis_elegans.webp",
@@ -204,15 +184,17 @@
    "kin": "plethodon_vehiculum"
   },
   "ambystoma_mavortium": {
-   "file": "plethodon_vehiculum.webp",
-   "how": "stand_in",
-   "kin": "plethodon_vehiculum"
+   "file": "ambystoma_mavortium.webp",
+   "how": "model"
   }
  },
- "rendered": [],
+ "rendered": [
+  "ambystoma_mavortium",
+  "pica_hudsonia"
+ ],
  "failed": {},
  "counts": {
-  "model": 11,
-  "stand_in": 32
+  "model": 32,
+  "stand_in": 11
  }
 }

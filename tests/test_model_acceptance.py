@@ -135,11 +135,23 @@ class Library(unittest.TestCase):
         self.assertEqual((a["override"]["source"], a["override"]["serve"], a["served"]), ("override", True, True))
         self.assertEqual(a["due"]["credits"], 10)
 
-    def test_the_badger_text_model_is_rejected_by_the_rule(self):
-        a = fm.acceptance("taxidea_taxus", self.reg["taxidea_taxus"])
-        self.assertEqual(a["rule"]["decision"], "rejected")
-        self.assertFalse(a["served"])
-        self.assertIsNone(fm.model_for("taxidea_taxus"))
+    def test_the_badger_is_served_and_its_first_text_model_stays_rejected(self):
+        # (2026-11-27: a new preview with the described build and a texture from a photo; the 2026-11-06 text model, a
+        # raccoon's tail and mask, stays on the record as a judged job)
+        e = self.reg["taxidea_taxus"]
+        a = fm.acceptance("taxidea_taxus", e)
+        self.assertEqual(a["rule"]["decision"], "accepted")
+        self.assertTrue(a["served"])
+        self.assertIsNotNone(fm.model_for("taxidea_taxus"))
+        self.assertTrue(any(v["verdict"] == "rejected" and "01a1b3c9" in v["model"] for v in e["verdicts"]))
+
+    def test_the_flicker_is_withheld_for_how_its_kin_holds_it_not_for_its_look(self):   # 2026-11-27
+        e = self.reg["colaptes_auratus"]
+        a = fm.acceptance("colaptes_auratus", e)
+        self.assertEqual(a["rule"]["decision"], "accepted")
+        self.assertEqual((a["override"]["source"], a["override"]["serve"], a["served"]), ("override", False, False))
+        self.assertIsNone(fm.model_for("colaptes_auratus"))
+        self.assertIsNone(fm.bird_build({"bird": True, "archetype": "woodpecker"}))   # no build for a clinging bird yet
 
     def test_no_model_drawn_before_the_rule_is_dropped(self):
         # what model_for served before iteration 10 (drawn unless the judge rejected it) is still served: the rule
@@ -150,7 +162,9 @@ class Library(unittest.TestCase):
             had = glb.exists() and (e.get("kind", "quadruped") != "quadruped" or clips.exists()) and (e.get("judge") or {}).get("verdict") != "rejected"
             # (2026-11-12: but a model its species' photographs do not recognise is not drawn: the likeness stage)
             unlike = (((e.get("acceptance") or {}).get("rule") or {}).get("stages") or {}).get("likeness", {}).get("ok") is False
-            if had and not unlike:
+            # (2026-11-27: nor one a recorded override withholds for a reason that is not its look: the flicker)
+            withheld = (e.get("override") or {}).get("serve") is False
+            if had and not unlike and not withheld:
                 self.assertIsNotNone(fm.model_for(code), code)
 
     def test_lamar_models_are_served(self):
@@ -182,7 +196,9 @@ class Fit(unittest.TestCase):
         self.assertGreaterEqual(r["models"], 39)                    # iteration 8's 39 at least
         self.assertEqual(r["rule"]["accepted_flagged"], 0)          # no accepted model refused by the rule
         self.assertGreaterEqual(r["rule"]["rejected_flagged"], 8)   # every rejected model but the two grizzly refines
-        self.assertLessEqual(r["loo"]["accepted_flagged"], 1)
+        # left out of the fit in turn, two accepted models are refused: the garter snake, as before, and (2026-11-27) the
+        # badger's new model, whose nearest judged neighbour is its own rejected first one
+        self.assertLessEqual(r["loo"]["accepted_flagged"], 2)
         self.assertTrue(all(d["code"] == "ursus_arctos" for d in r["disagreements"]))
         y = np.array([p["verdict"] == "rejected" for p in r["per_model"]])
         self.assertEqual(int(y.sum()), r["rejected"])

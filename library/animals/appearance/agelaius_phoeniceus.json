@@ -1,0 +1,103 @@
+{
+ "format": 2,
+ "code": "agelaius_phoeniceus",
+ "scientific": "Agelaius phoeniceus",
+ "common": "red-winged blackbird",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "red"
+   ],
+   "markings": [
+    {
+     "pattern": "lines",
+     "colours": [
+      "yellow"
+     ]
+    },
+    {
+     "pattern": "patches",
+     "colours": [
+      "red"
+     ]
+    },
+    {
+     "pattern": "lines",
+     "colours": [
+      "pale yellow"
+     ]
+    },
+    {
+     "pattern": "patches",
+     "colours": [
+      "red",
+      "yellow"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "bill",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "legs": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 12,
+ "dropped": {
+  "other taxa": 5,
+  "morph": 2,
+  "no body word": 2,
+  "female": 10,
+  "age change": 14,
+  "young": 11
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Red-winged_blackbird",
+   "title": "Red-winged blackbird",
+   "revision": 1388372597,
+   "facts": 8
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Agelaius_phoeniceus/",
+   "title": "ADW: Agelaius phoeniceus",
+   "facts": 4
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, red with yellow, pale yellow lines with red, yellow patches; head with a black bill; legs black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": [
+    0.061,
+    0.109
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

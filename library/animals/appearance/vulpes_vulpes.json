@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "code": "vulpes_vulpes",
  "scientific": "Vulpes vulpes",
  "common": "red fox",
@@ -9,40 +9,24 @@
    "colours": [
     "brown",
     "reddish",
-    "straw",
-    "pale yellowish red",
-    "deep reddish brown",
-    "white",
-    "reddish brown"
+    "chestnut",
+    "yellow"
    ],
-   "markings": [
-    {
-     "pattern": "stripes",
-     "colours": [
-      "brown",
-      "reddish",
-      "chestnut"
-     ]
-    }
-   ]
+   "markings": []
   },
   "upperparts": {
    "colours": [
-    "silvery"
+    "silvery",
+    "pale yellowish red",
+    "deep reddish brown"
    ],
-   "markings": [
-    {
-     "pattern": "stripes",
-     "colours": [
-      "black"
-     ]
-    }
-   ]
+   "markings": []
   },
   "underparts": {
    "colours": [
     "white",
-    "ashy"
+    "ashy",
+    "slaty"
    ],
    "markings": []
   },
@@ -74,7 +58,7 @@
    "colours": [
     "brownish-reddish",
     "pale grey",
-    "white",
+    "straw",
     "white tip",
     "black tip"
    ],
@@ -86,10 +70,10 @@
   "other taxa": 2,
   "regional": 3,
   "young": 2,
-  "morph": 6,
+  "morph": 9,
   "age change": 1,
   "not the body": 2,
-  "no body word": 4
+  "no body word": 1
  },
  "sources": [
   {
@@ -104,8 +88,29 @@
    "facts": 9
   }
  ],
- "retrieved": "2026-11-06",
+ "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body brown, reddish, straw, pale yellowish red with brown, reddish, chestnut stripes; back silvery with black stripes; belly and underparts white, ashy; head white, bright brownish-red, black, brownish-reddish; neck white, bright brownish-red; legs rusty red, black; tail brownish-reddish, pale grey, white, white tip"
+ "summary": "body brown, reddish, chestnut, yellow; back silvery, pale yellowish red, deep reddish brown; belly and underparts white, ashy, slaty; head white, bright brownish-red, black, brownish-reddish; neck white, bright brownish-red; legs rusty red, black; tail brownish-reddish, pale grey, straw, white tip",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": [
+    0.3,
+    0.555
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": [
+   0.455,
+   0.9
+  ],
+  "total_m": null
+ }
 }

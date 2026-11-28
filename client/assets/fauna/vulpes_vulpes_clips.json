@@ -1,0 +1,238 @@
+{
+ "rate": 30,
+ "width": 60,
+ "height": 35,
+ "format": "rgba16f",
+ "texels": "row f = frame f; texels j*3..j*3+2 = rows 0..2 of joint j's 3x4 matrix (adopted frame)",
+ "joints": [
+  "Hips",
+  "Spine",
+  "Chest",
+  "Neck",
+  "Head",
+  "Tail1",
+  "Tail2",
+  "Tail3",
+  "UpperLeg.FL",
+  "LowerLeg.FL",
+  "Foot.FL",
+  "UpperLeg.FR",
+  "LowerLeg.FR",
+  "Foot.FR",
+  "UpperLeg.HL",
+  "LowerLeg.HL",
+  "Foot.HL",
+  "UpperLeg.HR",
+  "LowerLeg.HR",
+  "Foot.HR"
+ ],
+ "joint_rest": [
+  [
+   0,
+   0.2413,
+   -0.1406
+  ],
+  [
+   0,
+   0.2441,
+   -0.026
+  ],
+  [
+   0,
+   0.247,
+   0.0886
+  ],
+  [
+   0,
+   0.2583,
+   0.0978
+  ],
+  [
+   0,
+   0.2792,
+   0.1884
+  ],
+  [
+   0,
+   0.0856,
+   -0.3203
+  ],
+  [
+   0,
+   0.0779,
+   -0.3319
+  ],
+  [
+   0,
+   0.0702,
+   -0.3435
+  ],
+  [
+   0.0303,
+   0.2408,
+   0.0982
+  ],
+  [
+   0.0357,
+   0.1575,
+   0.0648
+  ],
+  [
+   0.0318,
+   0.0661,
+   0.0943
+  ],
+  [
+   -0.022,
+   0.2408,
+   0.079
+  ],
+  [
+   -0.0259,
+   0.1575,
+   0.0457
+  ],
+  [
+   -0.0295,
+   0.0661,
+   0.0356
+  ],
+  [
+   0.0338,
+   0.2289,
+   -0.1367
+  ],
+  [
+   0.0398,
+   0.1575,
+   -0.1009
+  ],
+  [
+   0.0421,
+   0.0787,
+   -0.1418
+  ],
+  [
+   -0.0273,
+   0.2289,
+   -0.1445
+  ],
+  [
+   -0.0321,
+   0.1575,
+   -0.1087
+  ],
+  [
+   -0.0356,
+   0.0787,
+   -0.1577
+  ]
+ ],
+ "scale": 1,
+ "offset": [
+  0,
+  0,
+  0
+ ],
+ "source": {
+  "file": "vulpes_vulpes.glb",
+  "engine": "client/src/gait.js (tools/bake_gait.mjs)",
+  "species": "vulpes_vulpes",
+  "tile": null,
+  "params": {
+   "vw": 1.2311153479670376,
+   "vt": 2.752857606197604,
+   "ft": 3.619064562598124,
+   "Lt": 0.7606544615554826,
+   "posture": "digitigrade",
+   "pace": false,
+   "gallop": "transverse"
+  }
+ },
+ "clips": {
+  "Idle": {
+   "first": 0,
+   "count": 1,
+   "loop": false,
+   "duration": 0,
+   "root_motion": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Walk": {
+   "first": 1,
+   "count": 15,
+   "loop": true,
+   "duration": 0.4995,
+   "root_motion": [
+    0,
+    0,
+    0
+   ],
+   "stride_m": 0.3689,
+   "touchdown": 0.2667,
+   "speed_mps": 0.739,
+   "cadence_hz": 2.002,
+   "duty": 0.618,
+   "gait": 0
+  },
+  "Trot": {
+   "first": 16,
+   "count": 9,
+   "loop": true,
+   "duration": 0.3145,
+   "root_motion": [
+    0,
+    0,
+    0
+   ],
+   "stride_m": 0.6493,
+   "touchdown": 0.5556,
+   "speed_mps": 2.065,
+   "cadence_hz": 3.18,
+   "duty": 0.5,
+   "gait": 1
+  },
+  "Gallop": {
+   "first": 25,
+   "count": 8,
+   "loop": true,
+   "duration": 0.2578,
+   "root_motion": [
+    0,
+    0,
+    0
+   ],
+   "stride_m": 1.1353,
+   "touchdown": 0.5,
+   "speed_mps": 4.405,
+   "cadence_hz": 3.88,
+   "duty": 0.378,
+   "gait": 2
+  },
+  "Bed": {
+   "first": 33,
+   "count": 1,
+   "loop": false,
+   "duration": 0,
+   "root_motion": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Eat": {
+   "first": 34,
+   "count": 1,
+   "loop": false,
+   "duration": 0,
+   "root_motion": [
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

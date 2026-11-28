@@ -1,0 +1,72 @@
+{
+  "species": "vulpes_vulpes",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb7-7ce9-70e0-bd15-973de2c4ba15",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fb6-3fde-74c7-8799-c3aa54f73385",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural coat colours and markings of a wild adult Red fox (Vulpes vulpes) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, reddish, chestnut, yellow; back silvery, pale yellowish red, deep reddish brown; belly and underparts white, ashy, slaty; head white, bright brownish-red, black, brownish-reddish; neck white, bright brownish-red; legs rusty red, black; tail brownish-reddish, pale grey, straw, white tip. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and hooves or paws in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural coat colours and markings of a wild adult Red fox (Vulpes vulpes) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, reddish, chestnut, yellow; back silvery, pale yellowish red, deep reddish brown; belly and underparts white, ashy, slaty; head white, bright brownish-red, black, brownish-reddish; neck white, bright brownish-red; legs rusty red, black; tail brownish-reddish, pale grey, straw, white tip. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and hooves or paws in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/vulpes_vulpes/01a21fb6-3fde-74c7-8799-c3aa54f73385",
+  "estimated_credits": 10,
+  "balance_before": 4140,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:14:08+00:00",
+    "created_at": "2026-11-28T01:14:11+00:00",
+    "started_at": "2026-11-28T01:14:11+00:00",
+    "finished_at": "2026-11-28T01:14:40+00:00",
+    "downloaded": "2026-11-28T01:14:55+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb7-7ce9-70e0-bd15-973de2c4ba15",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828451826,
+    "started_at": 1795828451841,
+    "finished_at": 1795828480831,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 7315860,
+      "sha256": "61b128cd601bdcba39caf75a82ad4f877dce2bc819e4e2fa540c09e69fae4108",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb7-7ce9-70e0-bd15-973de2c4ba15/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 7686035,
+      "sha256": "7aad1fab7a33f95ce616b902bee66230c9d15067cb51c6be97c31938888aef2e",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb7-7ce9-70e0-bd15-973de2c4ba15/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 132979,
+      "sha256": "fe9d031f04c1c6c0b8ce5ef6e661a8365dff765442a316623b245a0b3e7f53c9",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb7-7ce9-70e0-bd15-973de2c4ba15/output/preview.png"
+    }
+  ],
+  "balance_after": 4110
+}

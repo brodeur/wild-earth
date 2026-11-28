@@ -1,44 +1,65 @@
 {
  "tile": "utm12n_557_4964",
- "kind": "redo",
- "started": "2026-11-07T02:14:54+00:00",
- "budget": 10,
+ "started": "2026-11-28T01:59:57+00:00",
+ "budget": 90,
  "reserve": 300,
  "species": [
   {
-   "code": "taxidea_taxus",
-   "need": "texture",
-   "why": "texture: body: no white stripes (0.2%); tail ringed (2 alternations), described without rings",
-   "steps": [
+   "code": "ambystoma_mavortium",
+   "why": "named",
+   "attempts": 2,
+   "credits": 50,
+   "jobs": [
     {
-     "step": "text",
-     "mode": null,
-     "job": "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55",
-     "credits": 10,
-     "before": {
-      "ok": false,
-      "score": 1.0,
-      "fails": [
-       "body: no white stripes (0.2%)",
-       "tail ringed (2 alternations), described without rings"
-      ]
-     },
-     "after": {
-      "ok": false,
-      "score": 1.0,
-      "fails": [
-       "tail ringed (3 alternations), described without rings"
-      ],
-      "off": {}
-     },
-     "kept": "new",
-     "error": null
+     "mode": "preview",
+     "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597"
+    },
+    {
+     "mode": "preview",
+     "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85"
+    },
+    {
+     "mode": "refine",
+     "dir": "library/animals/jobs/ambystoma_mavortium/01a21fe2-f1c3-76f8-81ee-e2da8a2d992c"
     }
-   ]
+   ],
+   "ok": true,
+   "archetype": "sprawl",
+   "prompt": "A wild Barred tiger salamander (Ambystoma mavortium) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still on flat ground in a side-on neutral pose, the body straight and low, the belly just clear of the ground, all four legs splayed out to the sides with bent elbows and knees and all four feet flat on the ground well out from the body, the head straight forward in line with the body, mouth closed, the tail straight out behind in line with the body, resting on the ground. No base, no ground plane, no water, no rocks, no props. Game-ready.",
+   "texture_prompt": "Natural skin and scale colours and markings of a wild adult Barred tiger salamander (Ambystoma mavortium) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body light-grey with yellow bars; back grey, dark brown, black, grayish-black with yellow bars. Realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail in their true colours, eyes and claws in their true colours.",
+   "gate": [
+    {
+     "preview": "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597",
+     "ok": false,
+     "log": [
+      "INFO archetype sprawl voxel 0.0073 remeshed 51462 faces 51464 vertices",
+      "INFO foot pieces (y, x, n): [(-0.758, 0.67, 1277), (-0.034, 0.818, 1349), (0.327, 0.448, 140)]",
+      "ambystoma_mavortium: feet in 2 quadrants (['FL', 'HL']), not 4 (not standing on four splayed feet?)"
+     ]
+    },
+    {
+     "preview": "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85",
+     "ok": true,
+     "log": [
+      "INFO tier lod1 from 101592 to 460",
+      "INFO tier lod2 from 101592 to 148",
+      "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_ambystoma_mavortium_miqkmsb1/ambystoma_mavortium.glb 62416 bytes; lod0 1280 tris, lod1 460 tris, lod2 148 tris"
+     ]
+    }
+   ],
+   "build_log": "INFO archetype sprawl voxel 0.0066 remeshed 50796 faces 50796 vertices\nINFO foot pieces (y, x, n): [(-0.516, 0.237, 1020), (-0.515, -0.236, 1036), (0.126, -0.23, 1431), (0.127, 0.23, 1423)]\nINFO feet pieces 4 fore/hind gap 0.641 at y -0.194\nINFO legs {'HR': (3911, [-0.14, 0.119, 0.167]), 'HL': (3898, [0.14, 0.121, 0.168]), 'FR': (3399, [-0.123, -0.485, 0.194]), 'FL': (3384, [0.123, -0.485, 0.195])}\nINFO tail 10135 vertices from y 0.151\nINFO neck y -0.630, head 12.9% of the mesh, shoulders y -0.485, hips y 0.120\nLANDMARKS length 0.255 m, scale 0.1273 volume 0.06103 units mass 0.126 kg; svl 0.147 tail 0.105 belly 0.0051 back 0.0411 neck [0.0, -0.057, 0.034] pivots {'HR': [-0.018, 0.038, 0.021], 'HL': [0.018, 0.039, 0.021], 'FR': [-0.016, -0.039, 0.025], 'FL': [0.016, -0.039, 0.025]}\nINFO palette shares [0.106, 0.23, 0.045, 0.042, 0.11, 0.137, 0.091, 0.14, 0.03, 0.068] pattern 0.0404 -> tiers [('lod0', 1280), ('lod1', 460), ('lod2', 128)]\nINFO tier lod0 from 101592 to 1280\nINFO tier lod1 from 101592 to 460\nINFO tier lod2 from 101592 to 148\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/ambystoma_mavortium.glb 121624 bytes; lod0 1280 tris, lod1 460 tris, lod2 148 tris",
+   "colour_check": {
+    "ok": true,
+    "score": 0.589,
+    "fails": []
+   },
+   "acceptance": "accepted"
   }
  ],
- "spent": 10,
- "balance_after": 787,
+ "stand_ins": [],
+ "spent": 50,
+ "balance_after": 3710,
+ "modelled": 1,
  "earlier": [
   {
    "tile": "utm12n_557_4964",
@@ -1394,6 +1415,1130 @@
    ],
    "spent": 60,
    "balance_after": 827
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "kind": "redo",
+   "started": "2026-11-07T02:14:54+00:00",
+   "budget": 10,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "taxidea_taxus",
+     "need": "texture",
+     "why": "texture: body: no white stripes (0.2%); tail ringed (2 alternations), described without rings",
+     "steps": [
+      {
+       "step": "text",
+       "mode": null,
+       "job": "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55",
+       "credits": 10,
+       "before": {
+        "ok": false,
+        "score": 1.0,
+        "fails": [
+         "body: no white stripes (0.2%)",
+         "tail ringed (2 alternations), described without rings"
+        ]
+       },
+       "after": {
+        "ok": false,
+        "score": 1.0,
+        "fails": [
+         "tail ringed (3 alternations), described without rings"
+        ],
+        "off": {}
+       },
+       "kept": "new",
+       "error": null
+      }
+     ]
+    }
+   ],
+   "spent": 10,
+   "balance_after": 787
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T01:06:39+00:00",
+   "budget": 90,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "branta_canadensis",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/branta_canadensis/01a21fb0-a874-748b-befb-cb98053f77a8"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/branta_canadensis/01a21fb1-8730-73eb-ba4f-f4baa5dee87a"
+      }
+     ],
+     "ok": true,
+     "archetype": "water",
+     "prompt": "A wild Canada goose (Branta canadensis) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Canada goose (Branta canadensis) as seen in Park County, Wyoming, United States. Coloured as the adult is described: back brown-grey with cream, white rump; belly and underparts cream, white; head black with white marks; neck black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/branta_canadensis/01a21fb0-a874-748b-befb-cb98053f77a8",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 205528 to 880 triangles with the cards",
+        "INFO tier lod2 from 205528 to 258 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_branta_canadensis_4kaaezyv/branta_canadensis.glb 112264 bytes; lod0 2390 tris, lod1 880 tris, lod2 258 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 102764 faces\nINFO legs: knees z 0.540 0.540, belly 0.587, feet y -0.505, split x 0.002 (gap 0.480), 8184 leg vertices\nINFO head: tip [0.004, -0.989, 2.045], neck dip, base at 1.070 along (ring 0.221 of body 0.490), pivot [0.003, -0.686, 1.38]\nINFO tail: root y 0.655 (depth; body depth 0.902), pivot [0.0, 0.655, 0.986]; head 11% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.6560 (body 0.6560) units, scale 0.3057 -> length 0.611 m, height 0.676 m, width 0.339 m\nINFO cards: span 1.422 m (0.95 M^0.39), shoulder [0.099, 0.027, 0.052]\nINFO palette shares [0.199, 0.077, 0.073, 0.114, 0.041, 0.048, 0.108, 0.098, 0.04, 0.201] pattern 0.0536 -> tiers [('lod0', 2464), ('lod1', 887), ('lod2', 246)]\nINFO loose pieces 3 joined to their nearest part\nINFO tier lod0 from 205528 to 2496 triangles with the cards\nINFO tier lod1 from 205528 to 918 triangles with the cards\nINFO tier lod2 from 205528 to 270 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/branta_canadensis.glb 180480 bytes; lod0 2496 tris, lod1 918 tris, lod2 270 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.912,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 4470,
+   "modelled": 1
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T01:09:34+00:00",
+   "budget": 140,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "taxidea_taxus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/taxidea_taxus/01a21fb3-5397-77c9-a24f-76118a70f288"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/taxidea_taxus/01a21fb4-2b0d-725c-bd7d-adc06fe455d2"
+      }
+     ],
+     "ok": true,
+     "prompt": "A wild American badger (Taxidea taxus) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still in a side-on neutral pose, all four legs straight with clear gaps between them, all four feet flat on the ground, head level looking forward, mouth closed, the short tail a stub, held clear of the legs; nothing but the four feet touches the ground. Tail short, about 13 cm. Build stocky, low-slung, with short legs. No base, no ground plane, no props, no rider. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult American badger (Taxidea taxus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, black, white, brown-tan; back grayish, reddish with white stripes; flanks grayish, reddish; head black, white, brown, blackish with white stripes with black patches; neck whitish. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and hooves or paws in their true colours.",
+     "pose": [
+      {
+       "preview": "library/animals/jobs/taxidea_taxus/01a21fb3-5397-77c9-a24f-76118a70f288",
+       "ok": true,
+       "why": [],
+       "head_turn": 0.03,
+       "spine_bend": 0.11,
+       "stagger_fore": 0.001,
+       "stagger_hind": 0.005,
+       "feet": 4,
+       "straightened": null
+      }
+     ],
+     "shape": [
+      {
+       "preview": "library/animals/jobs/taxidea_taxus/01a21fb3-5397-77c9-a24f-76118a70f288",
+       "ok": true,
+       "why": []
+      }
+     ],
+     "build_log": "INFO colour from texture source faces 31296\nINFO remeshed 50248 faces\nINFO tail cut y 0.650, 3892 vertices\nINFO feet y fore/hind -0.412 0.414, gap 0.635, leg cut z 0.196\nINFO size by mass mass 7.1075 volume 0.3082 units -> withers 0.242 m; card shoulder 0.429\nLANDMARKS withers 0.242 scale 0.2846 head-body 0.472 tail 0.12 nose [-0.001, -0.285, 0.141] neck base [0.0, -0.109, 0.16] pivots {'FR': [-0.042, -0.089, 0.056], 'FL': [0.041, -0.09, 0.056], 'HL': [0.04, 0.13, 0.056], 'HR': [-0.04, 0.13, 0.056]}\nINFO palette 10 colours, shares [0.166, 0.076, 0.1, 0.062, 0.143, 0.066, 0.119, 0.015, 0.158, 0.094]\nINFO pattern (mean neighbour lightness step) 0.0385 -> tiers [('lod0', 4000), ('lod1', 1500), ('lod2', 400)]\nINFO tier lod0 from 100496 to 3998\nINFO tier lod1 from 100496 to 1500\nINFO tier lod2 from 100496 to 400\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/taxidea_taxus.glb 296416 bytes; lod0 3998 tris, lod1 1500 tris, lod2 400 tris\nINFO /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/taxidea_taxus.glb: species taxidea_taxus, posture digitigrade, withers 0.242 m, wrist 0.42 hock 0.5\nTIER lod0: 3839 -> 4061 vertices, 4386 triangles\nTIER lod1: 1499 -> 1612 vertices, 1702 triangles\nTIER lod2: 481 -> 528 vertices, 478 triangles\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/taxidea_taxus.glb 442564 bytes\nINFO taxidea_taxus.glb: taxidea_taxus, no row: the body alone; walk 1.09 trot 2.44 m/s, stride 0.60 m at 4.04 Hz, digitigrade, trot, transverse gallop\nCLIP Walk: 11 frames, 0.353 s, stride 0.231 m at 0.65 m/s, duty 0.62, touchdown 0.2727\nCLIP Trot: 8 frames, 0.282 s, stride 0.515 m at 1.83 m/s, duty 0.50, touchdown 0.5\nCLIP Gallop: 8 frames, 0.231 s, stride 0.900 m at 3.90 m/s, duty 0.38, touchdown 0.5\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/taxidea_taxus_clips.bin (14400 bytes, 60x30 rgba16f, values to 1.00) and /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/taxidea_taxus_clips.json (6 clips)",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "likeness": {
+      "ok": true,
+      "why": [],
+      "own": 0.619,
+      "floor": 0.28,
+      "rival": "procyon_lotor",
+      "rival_nearness": 0.596,
+      "margin": 0.023,
+      "photos": 7,
+      "of": 16,
+      "coat": [
+       "the flank lightness ranges over 16; the photos' over 27 (less pattern than the animal's)"
+      ],
+      "seen": "the generated source"
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "vulpes_vulpes",
+     "why": "named",
+     "attempts": 2,
+     "credits": 50,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/vulpes_vulpes/01a21fb5-2356-75cb-ad1b-317db6c59338"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/vulpes_vulpes/01a21fb6-3fde-74c7-8799-c3aa54f73385"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/vulpes_vulpes/01a21fb7-7ce9-70e0-bd15-973de2c4ba15"
+      }
+     ],
+     "ok": true,
+     "prompt": "A wild Red fox (Vulpes vulpes) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still in a side-on neutral pose, all four legs straight with clear gaps between them, all four feet flat on the ground, head level looking forward, mouth closed, tail hanging free clear of the legs; nothing but the four feet touches the ground. No base, no ground plane, no props, no rider. Game-ready.",
+     "texture_prompt": "Natural coat colours and markings of a wild adult Red fox (Vulpes vulpes) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, reddish, chestnut, yellow; back silvery, pale yellowish red, deep reddish brown; belly and underparts white, ashy, slaty; head white, bright brownish-red, black, brownish-reddish; neck white, bright brownish-red; legs rusty red, black; tail brownish-reddish, pale grey, straw, white tip. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and hooves or paws in their true colours.",
+     "pose": [
+      {
+       "preview": "library/animals/jobs/vulpes_vulpes/01a21fb5-2356-75cb-ad1b-317db6c59338",
+       "ok": false,
+       "why": [
+        "the fore feet stand 1.00 of the leg length apart along the body, a stride (limit 1.00)"
+       ],
+       "head_turn": 0.9,
+       "spine_bend": 2.25,
+       "stagger_fore": 1.004,
+       "stagger_hind": 0.681,
+       "feet": 4,
+       "straightened": 4.36
+      },
+      {
+       "preview": "library/animals/jobs/vulpes_vulpes/01a21fb6-3fde-74c7-8799-c3aa54f73385",
+       "ok": true,
+       "why": [],
+       "head_turn": 1.03,
+       "spine_bend": 0.47,
+       "stagger_fore": 0.368,
+       "stagger_hind": 0.07,
+       "feet": 4,
+       "straightened": 5.51
+      }
+     ],
+     "shape": [
+      {
+       "preview": "library/animals/jobs/vulpes_vulpes/01a21fb6-3fde-74c7-8799-c3aa54f73385",
+       "ok": true,
+       "why": []
+      }
+     ],
+     "build_log": "INFO colour from texture source faces 31202\nINFO remeshed 54064 faces\nINFO tail none found\nINFO feet y fore/hind -0.474 0.246, gap 0.450, leg cut z 0.532\nINFO size by mass mass 5.4762 volume 0.2109 units -> withers 0.309 m; card shoulder 0.394\nLANDMARKS withers 0.309 scale 0.2961 head-body 0.592 tail 0.0 nose [-0.007, -0.262, 0.298] neck base [0.0, -0.098, 0.258] pivots {'FR': [-0.026, -0.046, 0.157], 'FL': [0.036, -0.065, 0.157], 'HR': [-0.032, 0.109, 0.157], 'HL': [0.04, 0.101, 0.157]}\nINFO palette 10 colours, shares [0.064, 0.073, 0.076, 0.122, 0.138, 0.101, 0.101, 0.088, 0.152, 0.086]\nINFO pattern (mean neighbour lightness step) 0.0451 -> tiers [('lod0', 4000), ('lod1', 1500), ('lod2', 400)]\nINFO tier lod0 from 108128 to 4000\nINFO tier lod1 from 108128 to 1500\nINFO tier lod2 from 108128 to 400\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/vulpes_vulpes.glb 306788 bytes; lod0 4000 tris, lod1 1500 tris, lod2 400 tris\nINFO /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/vulpes_vulpes.glb: species vulpes_vulpes, posture digitigrade, withers 0.309 m, wrist 0.42 hock 0.5\nTIER lod0: 3949 -> 4165 vertices, 4286 triangles\nTIER lod1: 1579 -> 1704 vertices, 1676 triangles\nTIER lod2: 528 -> 594 vertices, 480 triangles\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/vulpes_vulpes.glb 458512 bytes\nINFO vulpes_vulpes.glb: vulpes_vulpes, no row: the body alone; walk 1.23 trot 2.75 m/s, stride 0.76 m at 3.62 Hz, digitigrade, trot, transverse gallop\nCLIP Walk: 15 frames, 0.499 s, stride 0.369 m at 0.74 m/s, duty 0.62, touchdown 0.2667\nCLIP Trot: 9 frames, 0.315 s, stride 0.649 m at 2.06 m/s, duty 0.50, touchdown 0.5556\nCLIP Gallop: 8 frames, 0.258 s, stride 1.135 m at 4.40 m/s, duty 0.38, touchdown 0.5\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/vulpes_vulpes_clips.bin (16800 bytes, 60x35 rgba16f, values to 1.00) and /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/vulpes_vulpes_clips.json (6 clips)",
+     "colour_check": {
+      "ok": true,
+      "score": 0.981,
+      "fails": []
+     },
+     "likeness": {
+      "ok": true,
+      "why": [],
+      "own": 0.864,
+      "floor": 0.688,
+      "rival": "urocyon_cinereoargenteus",
+      "rival_nearness": 0.66,
+      "margin": 0.205,
+      "photos": 19,
+      "of": 16,
+      "seen": "the generated source"
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 80,
+   "balance_after": 4080,
+   "modelled": 2
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T01:09:26+00:00",
+   "budget": 240,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "falco_mexicanus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/falco_mexicanus/01a21fb3-3507-72fa-b641-f39eac6fd6b5"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/falco_mexicanus/01a21fb3-fbe0-77fb-9c3c-22c9dbc6b0c9"
+      }
+     ],
+     "ok": true,
+     "archetype": "soar",
+     "prompt": "A wild Prairie falcon (Falco mexicanus) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Prairie falcon (Falco mexicanus) as seen in Park County, Wyoming, United States, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult is described: body pale brown; head black streaks with dark, white patches; neck white; legs yellow. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/falco_mexicanus/01a21fb3-3507-72fa-b641-f39eac6fd6b5",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 66836 to 720 triangles with the cards",
+        "INFO tier lod2 from 66836 to 200 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_falco_mexicanus__xcur6_0/falco_mexicanus.glb 87504 bytes; lod0 2000 tris, lod1 720 tris, lod2 200 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO islands 1 dropped faces 0 kept 30578\nINFO colour from texture source faces 30578 archetype soar mass 0.7131\nINFO remeshed 33418 faces\nINFO soar: wing root x 0.150, wrist x 0.765, semi-span 1.000, body height 0.223, tail root y -0.329, neck y -0.958, levelled 25.0 deg\nINFO size by mass at 250 kg/m3 over the body slab volume 0.0382 (body 0.0220) units, scale 0.5059 -> length 0.458 m, height 0.359 m, width 1.012 m\nINFO span 1.012 m (the span rule for a soarer, 1.4 M^0.39: 1.227 m)\nINFO palette shares [0.038, 0.119, 0.108, 0.131, 0.096, 0.096, 0.121, 0.082, 0.098, 0.113] pattern 0.0782 -> tiers [('lod0', 2705), ('lod1', 973), ('lod2', 270)]\nINFO loose pieces 3 joined to their nearest part\nINFO tier lod0 from 66836 to 2704 triangles with the cards\nINFO tier lod1 from 66836 to 972 triangles with the cards\nINFO tier lod2 from 66836 to 270 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/falco_mexicanus.glb 278036 bytes; lod0 2704 tris, lod1 972 tris, lod2 270 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.76,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "circus_cyaneus",
+     "why": "named",
+     "attempts": 2,
+     "credits": 50,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/circus_cyaneus/01a21fb4-cc35-712c-8f1f-12955596663c"
+      },
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/circus_cyaneus/01a21fb5-8707-7286-89d5-74725a9d8654"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/circus_cyaneus/01a21fb6-40ce-710a-ad57-0c14406b8933"
+      }
+     ],
+     "ok": true,
+     "archetype": "soar",
+     "prompt": "A wild Hen harrier (Circus cyaneus) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Hen harrier (Circus cyaneus) as seen in Park County, Wyoming, United States, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult male is described: body grey, white, black; back grey, white, gray with white rump; belly and underparts white, grey, black; wings grey, black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/circus_cyaneus/01a21fb4-cc35-712c-8f1f-12955596663c",
+       "ok": false,
+       "log": [
+        "INFO colour from none (neutral grey-brown) source faces 30663 archetype soar mass 0.393",
+        "INFO remeshed 42512 faces",
+        "circus_cyaneus: no wing root found (the body never thins to a wing): not a flight mesh?"
+       ]
+      },
+      {
+       "preview": "library/animals/jobs/circus_cyaneus/01a21fb5-8707-7286-89d5-74725a9d8654",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 50412 to 720 triangles with the cards",
+        "INFO tier lod2 from 50412 to 200 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_circus_cyaneus_ody9jtl_/circus_cyaneus.glb 86972 bytes; lod0 2000 tris, lod1 720 tris, lod2 200 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO islands 1 dropped faces 0 kept 30796\nINFO colour from texture source faces 30796 archetype soar mass 0.393\nINFO remeshed 25206 faces\nINFO soar: wing root x 0.100, wrist x 0.489, semi-span 0.997, body height 0.169, tail root y -0.400, neck y -0.920, levelled 9.4 deg\nINFO size by mass at 250 kg/m3 over the body slab volume 0.0220 (body 0.0106) units, scale 0.5290 -> length 0.385 m, height 0.311 m, width 1.055 m\nINFO span 1.055 m (the span rule for a soarer, 1.4 M^0.39: 0.973 m)\nINFO palette shares [0.113, 0.084, 0.119, 0.074, 0.135, 0.045, 0.145, 0.069, 0.124, 0.092] pattern 0.0771 -> tiers [('lod0', 2677), ('lod1', 963), ('lod2', 267)]\nINFO loose pieces 2 joined to their nearest part\nINFO tier lod0 from 50412 to 2676 triangles with the cards\nINFO tier lod1 from 50412 to 962 triangles with the cards\nINFO tier lod2 from 50412 to 266 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/circus_cyaneus.glb 275148 bytes; lod0 2676 tris, lod1 962 tris, lod2 266 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.995,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "falco_sparverius",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/falco_sparverius/01a21fb6-d1cc-742f-afa4-d40c92d22f34"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/falco_sparverius/01a21fb7-908f-73b6-a663-6d3ede844485"
+      }
+     ],
+     "ok": true,
+     "archetype": "soar",
+     "prompt": "A wild American kestrel (Falco sparverius) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult American kestrel (Falco sparverius) as seen in Park County, Wyoming, United States, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult male is described: back rufous; flanks white with black spots; belly and underparts white with black spots with black bars; head white, bluish-gray, blue-gray, black with black marks; neck white, orangish with black spots; tail rufous, white tip, rufous tip with black bands with dark black bars; wings blue-gray. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/falco_sparverius/01a21fb6-d1cc-742f-afa4-d40c92d22f34",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 42780 to 720 triangles with the cards",
+        "INFO tier lod2 from 42780 to 200 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_falco_sparverius_nc29x_0_/falco_sparverius.glb 88552 bytes; lod0 2000 tris, lod1 720 tris, lod2 200 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO islands 3 dropped faces 2 kept 30806\nINFO colour from texture source faces 30806 archetype soar mass 0.1146\nINFO remeshed 21390 faces\nINFO soar: wing root x 0.110, wrist x 0.555, semi-span 1.000, body height 0.206, tail root y -0.400, neck y -0.912, levelled 11.0 deg\nINFO size by mass at 250 kg/m3 over the body slab volume 0.0196 (body 0.0119) units, scale 0.3381 -> length 0.254 m, height 0.102 m, width 0.677 m\nINFO span 0.677 m (the span rule for a soarer, 1.4 M^0.39: 0.601 m)\nINFO palette shares [0.08, 0.12, 0.084, 0.121, 0.086, 0.099, 0.11, 0.124, 0.088, 0.087] pattern 0.0970 -> tiers [('lod0', 3000), ('lod1', 1080), ('lod2', 300)]\nINFO loose pieces 7 joined to their nearest part\nINFO tier lod0 from 42780 to 3000 triangles with the cards\nINFO tier lod1 from 42780 to 1080 triangles with the cards\nINFO tier lod2 from 42780 to 300 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/falco_sparverius.glb 314828 bytes; lod0 3000 tris, lod1 1080 tris, lod2 300 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.696,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "buteo_swainsoni",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/buteo_swainsoni/01a21fb8-626d-71b5-9698-7c2f997f7728"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/buteo_swainsoni/01a21fb9-1fd3-7097-8879-cf0b7231b2ea"
+      }
+     ],
+     "ok": true,
+     "archetype": "soar",
+     "prompt": "A wild Swainson's hawk (Buteo swainsoni) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Swainson's hawk (Buteo swainsoni) as seen in Park County, Wyoming, United States, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult is described: body dark brown; back brown; tail gray-brown with dark bands. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/buteo_swainsoni/01a21fb8-626d-71b5-9698-7c2f997f7728",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 50444 to 720 triangles with the cards",
+        "INFO tier lod2 from 50444 to 198 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_buteo_swainsoni_5xbaqa95/buteo_swainsoni.glb 86920 bytes; lod0 2000 tris, lod1 720 tris, lod2 198 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO islands 1 dropped faces 0 kept 30837\nINFO colour from texture source faces 30837 archetype soar mass 0.9466\nINFO remeshed 25222 faces\nINFO soar: wing root x 0.090, wrist x 0.423, semi-span 1.001, body height 0.161, tail root y -0.308, neck y -0.910, levelled 11.2 deg\nINFO size by mass at 250 kg/m3 over the body slab volume 0.0207 (body 0.0094) units, scale 0.7389 -> length 0.619 m, height 0.454 m, width 1.478 m\nINFO span 1.478 m (the span rule for a soarer, 1.4 M^0.39: 1.370 m)\nINFO palette shares [0.036, 0.078, 0.086, 0.047, 0.089, 0.066, 0.164, 0.164, 0.207, 0.063] pattern 0.0562 -> tiers [('lod0', 2154), ('lod1', 775), ('lod2', 215)]\nINFO tier lod0 from 50444 to 2154 triangles with the cards\nINFO tier lod1 from 50444 to 774 triangles with the cards\nINFO tier lod2 from 50444 to 214 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/buteo_swainsoni.glb 202764 bytes; lod0 2154 tris, lod1 774 tris, lod2 214 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.542,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 140,
+   "balance_after": 4030,
+   "modelled": 4
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "kind": "recolour",
+   "started": "2026-11-28T01:16:33+00:00",
+   "budget": 20,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "fulica_americana",
+     "check": {
+      "ok": true,
+      "score": 0.904,
+      "fails": []
+     },
+     "texture_prompt": "Natural plumage colours and markings of a wild adult American coot (Fulica americana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark grey; head with a white bill; tail white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "recolour": {
+      "at": "2026-11-28T01:16:34+00:00",
+      "before": {
+       "ok": true,
+       "score": 0.904,
+       "fails": []
+      },
+      "texture_prompt": "Natural plumage colours and markings of a wild adult American coot (Fulica americana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark grey; head with a white bill; tail white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+      "credits": 10,
+      "job": "library/animals/jobs/fulica_americana/01a21fb9-b85e-75a3-a947-77801b9e1b3e",
+      "after": {
+       "ok": true,
+       "score": 0.882,
+       "fails": [],
+       "off": {
+        "legs": "cinnamon"
+       }
+      },
+      "kept": "new"
+     }
+    },
+    {
+     "code": "bucephala_islandica",
+     "check": {
+      "ok": true,
+      "score": 0.879,
+      "fails": []
+     },
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Barrow's goldeneye (Bucephala islandica) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body white; back deep black; flanks bright white; belly and underparts bright white; head purplish, purplish-black, white with white patches; tail deep black; wings deep black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "recolour": {
+      "at": "2026-11-28T01:17:11+00:00",
+      "before": {
+       "ok": true,
+       "score": 0.879,
+       "fails": []
+      },
+      "texture_prompt": "Natural plumage colours and markings of a wild adult Barrow's goldeneye (Bucephala islandica) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body white; back deep black; flanks bright white; belly and underparts bright white; head purplish, purplish-black, white with white patches; tail deep black; wings deep black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+      "credits": 10,
+      "job": "library/animals/jobs/bucephala_islandica/01a21fba-4bbc-761f-a2ec-dfae4c3ce9c0",
+      "after": {
+       "ok": true,
+       "score": 0.863,
+       "fails": [],
+       "off": {
+        "legs": "brown"
+       }
+      },
+      "kept": "new"
+     }
+    }
+   ],
+   "spent": 20,
+   "balance_after": 3950
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T01:09:05+00:00",
+   "budget": 360,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "fulica_americana",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/fulica_americana/01a21fb2-e078-70f3-b8f9-cb19d2cc9d60"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/fulica_americana/01a21fb4-1cdb-777b-8575-ba62f7407138"
+      }
+     ],
+     "ok": true,
+     "archetype": "water",
+     "prompt": "A wild American coot (Fulica americana) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult American coot (Fulica americana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark grey; head white, reddish-brown, red bill; tail white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/fulica_americana/01a21fb2-e078-70f3-b8f9-cb19d2cc9d60",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 125912 to 694 triangles with the cards",
+        "INFO tier lod2 from 125912 to 208 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_fulica_americana_e9qos91v/fulica_americana.glb 94104 bytes; lod0 1874 tris, lod1 694 tris, lod2 208 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 62956 faces\nINFO legs: knees z 0.580 0.580, belly 0.613, feet y -0.159, split x 0.000 (gap 0.317), 6827 leg vertices\nINFO head: tip [0.002, -0.999, 1.573], neck dip, base at 0.870 along (ring 0.165 of body 0.344), pivot [0.003, -0.573, 1.197]\nINFO tail: root y 0.801 (depth; body depth 0.706), pivot [0.0, 0.801, 0.676]; head 15% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.3555 (body 0.3555) units, scale 0.2286 -> length 0.457 m, height 0.419 m, width 0.199 m\nINFO cards: span 0.797 m (0.95 M^0.39), shoulder [0.061, -0.032, 0.059]\nINFO palette shares [0.142, 0.028, 0.109, 0.092, 0.316, 0.093, 0.064, 0.017, 0.068, 0.071] pattern 0.0606 -> tiers [('lod0', 2087), ('lod1', 751), ('lod2', 208)]\nINFO loose pieces 5 joined to their nearest part\nINFO tier lod0 from 125912 to 2118 triangles with the cards\nINFO tier lod1 from 125912 to 782 triangles with the cards\nINFO tier lod2 from 125912 to 232 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/fulica_americana.glb 156868 bytes; lod0 2118 tris, lod1 782 tris, lod2 232 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.904,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "bucephala_islandica",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/bucephala_islandica/01a21fb5-0007-7098-9f33-fc960eceee1c"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/bucephala_islandica/01a21fb6-3ea3-7519-8ec4-2caa263c8870"
+      }
+     ],
+     "ok": true,
+     "archetype": "water",
+     "prompt": "A wild Barrow's goldeneye (Bucephala islandica) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Barrow's goldeneye (Bucephala islandica) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body white; back deep black; flanks bright white; belly and underparts bright white; head purplish, purplish-black, white with white patches with white bill; tail deep black; wings deep black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/bucephala_islandica/01a21fb5-0007-7098-9f33-fc960eceee1c",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 170400 to 740 triangles with the cards",
+        "INFO tier lod2 from 170400 to 220 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_bucephala_islandica_7nxeetd2/bucephala_islandica.glb 96408 bytes; lod0 2002 tris, lod1 740 tris, lod2 220 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 85200 faces\nINFO legs: knees z 0.560 0.560, belly 0.628, feet y -0.076, split x -0.000 (gap 0.320), 7691 leg vertices\nINFO head: tip [-0.0, -0.999, 1.855], neck none, base at 0.970 along (ring 0.252 of body 0.391), pivot [0.005, -0.523, 1.372]\nINFO tail: root y 0.724 (depth; body depth 0.807), pivot [0.0, 0.724, 0.947]; head 16% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.4874 (body 0.4874) units, scale 0.2327 -> length 0.465 m, height 0.480 m, width 0.196 m\nINFO cards: span 0.920 m (0.95 M^0.39), shoulder [0.073, -0.046, 0.089]\nINFO palette shares [0.019, 0.051, 0.055, 0.111, 0.052, 0.194, 0.207, 0.117, 0.08, 0.113] pattern 0.0514 -> tiers [('lod0', 2007), ('lod1', 722), ('lod2', 200)]\nINFO loose pieces 4 joined to their nearest part\nINFO tier lod0 from 170400 to 2038 triangles with the cards\nINFO tier lod1 from 170400 to 754 triangles with the cards\nINFO tier lod2 from 170400 to 224 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/bucephala_islandica.glb 147916 bytes; lod0 2038 tris, lod1 754 tris, lod2 224 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.879,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "euphagus_cyanocephalus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/euphagus_cyanocephalus/01a21fb7-247a-742a-a204-555a4b37715b"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/euphagus_cyanocephalus/01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6"
+      }
+     ],
+     "ok": true,
+     "archetype": "ground",
+     "prompt": "A wild Brewer's blackbird (Euphagus cyanocephalus) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Brewer's blackbird (Euphagus cyanocephalus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body black; head purple, bluish-green, purple-blue, green; neck purple, bluish-green; legs black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/euphagus_cyanocephalus/01a21fb7-247a-742a-a204-555a4b37715b",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 125972 to 408 triangles with the cards",
+        "INFO tier lod2 from 125972 to 148 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_euphagus_cyanocephalus_wdehqjzv/euphagus_cyanocephalus.glb 63200 bytes; lod0 1072 tris, lod1 408 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 62986 faces\nINFO legs: knees z 0.460 0.460, belly 0.501, feet y -0.444, split x -0.000 (gap 0.205), 5698 leg vertices\nINFO head: tip [-0.16, -1.0, 1.512], neck none, base at 0.490 along (ring 0.212 of body 0.328), pivot [-0.039, -0.655, 1.439]\nINFO tail: root y 0.116 (depth; body depth 1.068), pivot [0.0, 0.116, 0.733]; head 8% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.3215 (body 0.3215) units, scale 0.1090 -> length 0.218 m, height 0.182 m, width 0.076 m\nINFO cards: span 0.210 m (0.62 M^0.39), shoulder [0.021, -0.006, 0.142]\nINFO palette shares [0.015, 0.007, 0.292, 0.142, 0.111, 0.095, 0.114, 0.03, 0.043, 0.152] pattern 0.0209 -> tiers [('lod0', 1036), ('lod1', 372), ('lod2', 120)]\nINFO loose pieces 6 joined to their nearest part\nINFO tier lod0 from 125972 to 1072 triangles with the cards\nINFO tier lod1 from 125972 to 408 triangles with the cards\nINFO tier lod2 from 125972 to 148 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/euphagus_cyanocephalus.glb 99324 bytes; lod0 1072 tris, lod1 408 tris, lod2 148 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.971,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "actitis_macularius",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/actitis_macularius/01a21fb8-f532-760b-a536-6b086303a9aa"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/actitis_macularius/01a21fb9-bee3-7530-818b-9d5202a9e08f"
+      }
+     ],
+     "ok": true,
+     "archetype": "wade",
+     "prompt": "A wild Spotted sandpiper (Actitis macularius) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Spotted sandpiper (Actitis macularius) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, white with black spots; back brown, olive gray; belly and underparts bright white, white with black spots; head brown, olive gray, bright white with orange, dark bill; neck brown, olive gray, bright white; legs yellowish; wings brown, olive gray with white stripes. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/actitis_macularius/01a21fb8-f532-760b-a536-6b086303a9aa",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 81476 to 394 triangles with the cards",
+        "INFO tier lod2 from 81476 to 148 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_actitis_macularius_l48h9w_4/actitis_macularius.glb 60468 bytes; lod0 1036 tris, lod1 394 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO colour from texture source faces 30635 archetype wade mass 0.0404\nINFO remeshed 40738 faces\nINFO legs: knees z 0.640 0.640, belly 0.664, feet y -0.164, split x 0.000 (gap 0.265), 4923 leg vertices\nINFO head: tip [-0.001, -1.0, 1.142], neck none, base at 0.830 along (ring 0.190 of body 0.292), pivot [-0.002, -0.369, 1.057]\nINFO tail: root y 0.676 (depth; body depth 0.550), pivot [0.0, 0.676, 0.943]; head 19% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.2159 (body 0.2159) units, scale 0.1077 -> length 0.215 m, height 0.158 m, width 0.070 m\nINFO cards: span 0.372 m (1.3 M^0.39), shoulder [0.025, 0.0, 0.111]\nINFO palette shares [0.085, 0.095, 0.063, 0.123, 0.058, 0.16, 0.202, 0.038, 0.046, 0.131] pattern 0.0635 -> tiers [('lod0', 1168), ('lod1', 420), ('lod2', 120)]\nINFO tier lod0 from 81476 to 1204 triangles with the cards\nINFO tier lod1 from 81476 to 456 triangles with the cards\nINFO tier lod2 from 81476 to 148 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/actitis_macularius.glb 113988 bytes; lod0 1204 tris, lod1 456 tris, lod2 148 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "molothrus_ater",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/molothrus_ater/01a21fba-4ab9-7766-8aba-f4a2d349d2c0"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/molothrus_ater/01a21fbb-8053-7475-9b4c-4eec422de7cd"
+      }
+     ],
+     "ok": true,
+     "archetype": "ground",
+     "prompt": "A wild Brown-headed cowbird (Molothrus ater) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Brown-headed cowbird (Molothrus ater) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body black; head brown with gray bill. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/molothrus_ater/01a21fba-4ab9-7766-8aba-f4a2d349d2c0",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 106004 to 394 triangles with the cards",
+        "INFO tier lod2 from 106004 to 148 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_molothrus_ater_25p4m7cg/molothrus_ater.glb 60468 bytes; lod0 1036 tris, lod1 394 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO colour from texture source faces 30775 archetype ground mass 0.0403\nINFO remeshed 53002 faces\nINFO legs: knees z 0.640 0.640, belly 0.697, feet y -0.353, split x 0.010 (gap 0.160), 7384 leg vertices\nINFO head: tip [0.002, -1.0, 1.499], neck none, base at 0.490 along (ring 0.195 of body 0.308), pivot [-0.001, -0.612, 1.459]\nINFO tail: root y 0.317 (depth; body depth 0.843), pivot [0.0, 0.317, 0.903]; head 8% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.2770 (body 0.2770) units, scale 0.0990 -> length 0.198 m, height 0.166 m, width 0.068 m\nINFO cards: span 0.177 m (0.62 M^0.39), shoulder [0.018, -0.007, 0.133]\nINFO palette shares [0.05, 0.056, 0.12, 0.118, 0.154, 0.102, 0.111, 0.025, 0.141, 0.123] pattern 0.0463 -> tiers [('lod0', 1000), ('lod1', 360), ('lod2', 120)]\nINFO tier lod0 from 106004 to 1036 triangles with the cards\nINFO tier lod1 from 106004 to 394 triangles with the cards\nINFO tier lod2 from 106004 to 148 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/molothrus_ater.glb 104340 bytes; lod0 1036 tris, lod1 394 tris, lod2 148 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.833,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "sturnella_neglecta",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/sturnella_neglecta/01a21fbc-1cd1-75da-94bd-b79d0f19e5ab"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/sturnella_neglecta/01a21fbc-f611-73a3-8c5f-867df02a7205"
+      }
+     ],
+     "ok": true,
+     "archetype": "ground",
+     "prompt": "A wild Western meadowlark (Sturnella neglecta) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Western meadowlark (Sturnella neglecta) as seen in Park County, Wyoming, United States. Coloured as the adult is described: back brown with black streaks; flanks white, black; belly and underparts yellow, black; head light brown, black bill with light brown, black bands. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/sturnella_neglecta/01a21fbc-1cd1-75da-94bd-b79d0f19e5ab",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 141488 to 468 triangles with the cards",
+        "INFO tier lod2 from 141488 to 148 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_sturnella_neglecta_e0dje1dq/sturnella_neglecta.glb 68408 bytes; lod0 1236 tris, lod1 468 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 70744 faces\nINFO legs: knees z 0.780 0.780, belly 0.849, feet y -0.268, split x -0.000 (gap 0.401), 8600 leg vertices\nINFO head: tip [0.002, -0.999, 2.029], neck none, base at 0.830 along (ring 0.226 of body 0.360), pivot [-0.002, -0.501, 1.613]\nINFO tail: root y 0.472 (depth; body depth 0.883), pivot [0.0, 0.472, 0.934]; head 14% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.4140 (body 0.4140) units, scale 0.1173 -> length 0.234 m, height 0.245 m, width 0.119 m\nINFO cards: span 0.253 m (0.62 M^0.39), shoulder [0.036, -0.004, 0.173]\nINFO palette shares [0.086, 0.109, 0.143, 0.12, 0.168, 0.088, 0.096, 0.034, 0.083, 0.073] pattern 0.0883 -> tiers [('lod0', 1774), ('lod1', 638), ('lod2', 177)]\nINFO loose pieces 1 joined to their nearest part\nINFO tier lod0 from 141488 to 1810 triangles with the cards\nINFO tier lod1 from 141488 to 674 triangles with the cards\nINFO tier lod2 from 141488 to 204 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/sturnella_neglecta.glb 174148 bytes; lod0 1810 tris, lod1 674 tris, lod2 204 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.93,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 180,
+   "balance_after": 3860,
+   "modelled": 6
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T01:09:48+00:00",
+   "budget": 420,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "petrochelidon_pyrrhonota",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/petrochelidon_pyrrhonota/01a21fb3-89f7-707d-800f-1e5142ff1f92"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/petrochelidon_pyrrhonota/01a21fb4-6208-77dd-8fc0-176644004784"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Cliff swallow (Petrochelidon pyrrhonota) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Cliff swallow (Petrochelidon pyrrhonota) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark brownish; back buffy, orange, chestnut rump; belly and underparts white, cream; head white, rich red, chestnut, cream with white patches with black bill; neck chestnut with dark blue patches; legs brown. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/petrochelidon_pyrrhonota/01a21fb3-89f7-707d-800f-1e5142ff1f92",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 177908 to 396 triangles with the cards",
+        "INFO tier lod2 from 177908 to 212 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_petrochelidon_pyrrhonota_soltodnx/petrochelidon_pyrrhonota.glb 62852 bytes; lod0 1036 tris, lod1 396 tris, lod2 212 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 88954 faces\nINFO legs: knees z 0.560 0.560, belly 0.703, feet y -0.598, split x -0.001 (gap 0.341), 7491 leg vertices\nINFO head: tip [-0.002, -1.0, 1.971], neck none, base at 0.530 along (ring 0.272 of body 0.427), pivot [0.0, -0.672, 1.823]\nINFO tail: root y 0.142 (depth; body depth 1.371), pivot [0.0, 0.142, 0.769]; head 7% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.6371 (body 0.6371) units, scale 0.0609 -> length 0.122 m, height 0.126 m, width 0.064 m\nINFO cards: span 0.224 m (1.0 M^0.39), shoulder [0.019, 0.005, 0.098]\nINFO palette shares [0.112, 0.046, 0.12, 0.148, 0.015, 0.066, 0.105, 0.154, 0.072, 0.163] pattern 0.0528 -> tiers [('lod0', 1034), ('lod1', 372), ('lod2', 120)]\nINFO loose pieces 2 joined to their nearest part\nINFO tier lod0 from 177908 to 1070 triangles with the cards\nINFO tier lod1 from 177908 to 408 triangles with the cards\nINFO tier lod2 from 177908 to 212 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/petrochelidon_pyrrhonota.glb 104580 bytes; lod0 1070 tris, lod1 408 tris, lod2 212 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.685,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "colaptes_auratus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/colaptes_auratus/01a21fb5-49c7-7019-9253-31543abfc214"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/colaptes_auratus/01a21fb6-2e24-7427-89ef-155382f272a2"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Northern flicker (Colaptes auratus) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Northern flicker (Colaptes auratus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body brown, light tan with black spots; back black, gray-brown bars with gray-brown, white rump; belly and underparts beige, black with black patches with black spots; head tan, gray; neck red, black; tail black; wings black bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/colaptes_auratus/01a21fb5-49c7-7019-9253-31543abfc214",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 218332 to 500 triangles with the cards",
+        "INFO tier lod2 from 218332 to 156 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_colaptes_auratus_8wx5xgk0/colaptes_auratus.glb 71880 bytes; lod0 1330 tris, lod1 500 tris, lod2 156 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO colour from texture source faces 30882 archetype perch mass 0.1315\nINFO remeshed 109166 faces\nINFO legs: knees z 1.000 1.000, belly 1.277, feet y -0.078, split x 0.000 (gap 0.597), 14296 leg vertices\nINFO head: tip [-0.0, -1.0, 3.125], neck none, base at 0.950 along (ring 0.272 of body 0.430), pivot [-0.001, -0.23, 2.885]\nINFO tail: root y 0.622 (depth; body depth 1.824), pivot [0.0, 0.622, 1.305]; head 9% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.8166 (body 0.8166) units, scale 0.1024 -> length 0.205 m, height 0.328 m, width 0.132 m\nINFO cards: span 0.453 m (1.0 M^0.39), shoulder [0.019, 0.002, 0.263]\nINFO palette shares [0.068, 0.09, 0.141, 0.068, 0.037, 0.076, 0.088, 0.181, 0.142, 0.108] pattern 0.0735 -> tiers [('lod0', 1675), ('lod1', 603), ('lod2', 167)]\nINFO tier lod0 from 218332 to 1710 triangles with the cards\nINFO tier lod1 from 218332 to 638 triangles with the cards\nINFO tier lod2 from 218332 to 194 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/colaptes_auratus.glb 157044 bytes; lod0 1710 tris, lod1 638 tris, lod2 194 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "cinclus_mexicanus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/cinclus_mexicanus/01a21fb6-e9c7-71a6-9f64-e7d5145fb19f"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/cinclus_mexicanus/01a21fb8-1c84-73a7-b15a-be4a49108eb4"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild American dipper (Cinclus mexicanus) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult American dipper (Cinclus mexicanus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body slaty, grey; head brown, gray with black, yellow bill; neck brown, gray; legs yellow; tail almost black; wings almost black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/cinclus_mexicanus/01a21fb6-e9c7-71a6-9f64-e7d5145fb19f",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 114804 to 396 triangles with the cards",
+        "INFO tier lod2 from 114804 to 148 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_cinclus_mexicanus_ftm3bc4b/cinclus_mexicanus.glb 60836 bytes; lod0 1038 tris, lod1 396 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 57402 faces\nINFO legs: knees z 0.680 0.680, belly 0.784, feet y -0.287, split x 0.000 (gap 0.266), 7099 leg vertices\nINFO head: tip [0.002, -1.0, 1.512], neck none, base at 0.610 along (ring 0.215 of body 0.338), pivot [0.0, -0.5, 1.519]\nINFO tail: root y 0.573 (depth; body depth 0.878), pivot [0.0, 0.573, 1.137]; head 9% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.3600 (body 0.3600) units, scale 0.1016 -> length 0.203 m, height 0.177 m, width 0.074 m\nINFO cards: span 0.327 m (1.0 M^0.39), shoulder [0.023, 0.0, 0.147]\nINFO palette shares [0.149, 0.018, 0.059, 0.09, 0.115, 0.107, 0.193, 0.087, 0.068, 0.114] pattern 0.0435 -> tiers [('lod0', 1002), ('lod1', 360), ('lod2', 120)]\nINFO loose pieces 1 joined to their nearest part\nINFO tier lod0 from 114804 to 1038 triangles with the cards\nINFO tier lod1 from 114804 to 396 triangles with the cards\nINFO tier lod2 from 114804 to 148 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/cinclus_mexicanus.glb 96696 bytes; lod0 1038 tris, lod1 396 tris, lod2 148 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.997,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "agelaius_phoeniceus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 40,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/agelaius_phoeniceus/01a21fb8-f22e-7618-af30-fe874d1437ae"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/agelaius_phoeniceus/01a21fba-2837-71d5-9ff9-70d574e6853e"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/agelaius_phoeniceus/01a21fba-b9ac-74bf-b53c-4ceb07050b23"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Red-winged blackbird (Agelaius phoeniceus) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Red-winged blackbird (Agelaius phoeniceus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body black, red with red, yellow patches with pale yellow bars; head black bill; legs black; wings yellow bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/agelaius_phoeniceus/01a21fb8-f22e-7618-af30-fe874d1437ae",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 136056 to 396 triangles with the cards",
+        "INFO tier lod2 from 136056 to 148 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_agelaius_phoeniceus_fhrd13fh/agelaius_phoeniceus.glb 60532 bytes; lod0 1036 tris, lod1 396 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO colour from texture source faces 30904 archetype perch mass 0.0508\nINFO remeshed 68028 faces\nINFO legs: knees z 0.600 0.600, belly 0.703, feet y -0.555, split x -0.000 (gap 0.276), 7929 leg vertices\nINFO head: tip [-0.17, -0.999, 1.745], neck none, base at 0.570 along (ring 0.244 of body 0.382), pivot [-0.036, -0.603, 1.684]\nINFO tail: root y 0.145 (depth; body depth 1.234), pivot [0.0, 0.145, 0.914]; head 9% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.4623 (body 0.4623) units, scale 0.0901 -> length 0.180 m, height 0.176 m, width 0.077 m\nINFO cards: span 0.313 m (1.0 M^0.39), shoulder [0.019, 0.009, 0.138]\nINFO palette shares [0.02, 0.038, 0.414, 0.049, 0.055, 0.04, 0.038, 0.141, 0.099, 0.107] pattern 0.0497 -> tiers [('lod0', 1000), ('lod1', 360), ('lod2', 120)]\nINFO tier lod0 from 136056 to 1036 triangles with the cards\nINFO tier lod1 from 136056 to 396 triangles with the cards\nINFO tier lod2 from 136056 to 148 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/agelaius_phoeniceus.glb 95724 bytes; lod0 1036 tris, lod1 396 tris, lod2 148 tris",
+     "colour_check": {
+      "ok": false,
+      "score": 0.981,
+      "fails": [
+       "wings: no yellow bars (0.0%)",
+       "body: no pale yellow bars (0.0%)"
+      ],
+      "off": {}
+     },
+     "recolour": {
+      "at": "2026-11-28T01:17:40+00:00",
+      "before": {
+       "ok": false,
+       "score": 0.925,
+       "fails": [
+        "wings: no yellow bars (0.0%)",
+        "body: no pale yellow bars (0.0%)"
+       ]
+      },
+      "texture_prompt": "Natural plumage colours and markings of a wild adult Red-winged blackbird (Agelaius phoeniceus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body black, red with red, yellow patches with pale yellow bars; head black bill; legs black; wings yellow bars. Correct this: flanks black, red, not silver; flanks with pale yellow bars; back with pale yellow bars; wings with yellow bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+      "credits": 10,
+      "job": "library/animals/jobs/agelaius_phoeniceus/01a21fba-b9ac-74bf-b53c-4ceb07050b23",
+      "after": {
+       "ok": false,
+       "score": 0.981,
+       "fails": [
+        "wings: no yellow bars (0.0%)",
+        "body: no pale yellow bars (0.0%)"
+       ],
+       "off": {}
+      },
+      "kept": "new"
+     },
+     "acceptance": "rejected"
+    },
+    {
+     "code": "sialia_currucoides",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/sialia_currucoides/01a21fbb-946b-7580-8b62-db182be61d35"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/sialia_currucoides/01a21fbc-74b6-7500-bc95-e65882bbacd5"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Mountain bluebird (Sialia currucoides) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Mountain bluebird (Sialia currucoides) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body bright turquoise-blue; back bright turquoise-blue, blue; belly and underparts white, blue, pale white; neck blue. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/sialia_currucoides/01a21fbb-946b-7580-8b62-db182be61d35",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 163708 to 396 triangles with the cards",
+        "INFO tier lod2 from 163708 to 212 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_sialia_currucoides_xxx25w3h/sialia_currucoides.glb 63368 bytes; lod0 1036 tris, lod1 396 tris, lod2 212 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 81854 faces\nINFO legs: knees z 0.660 0.680, belly 0.746, feet y -0.462, split x -0.001 (gap 0.384), 7268 leg vertices\nINFO head: tip [-0.001, -0.999, 2.119], neck none, base at 0.670 along (ring 0.289 of body 0.453), pivot [-0.001, -0.532, 1.916]\nINFO tail: root y 0.258 (depth; body depth 1.452), pivot [0.0, 0.258, 0.995]; head 9% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.7030 (body 0.7030) units, scale 0.0655 -> length 0.131 m, height 0.144 m, width 0.060 m\nINFO cards: span 0.253 m (1.0 M^0.39), shoulder [0.02, 0.006, 0.113]\nINFO palette shares [0.095, 0.108, 0.078, 0.095, 0.096, 0.18, 0.066, 0.073, 0.074, 0.135] pattern 0.0700 -> tiers [('lod0', 1249), ('lod1', 449), ('lod2', 124)]\nINFO loose pieces 4 joined to their nearest part\nINFO tier lod0 from 163708 to 1284 triangles with the cards\nINFO tier lod1 from 163708 to 484 triangles with the cards\nINFO tier lod2 from 163708 to 212 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/sialia_currucoides.glb 114980 bytes; lod0 1284 tris, lod1 484 tris, lod2 212 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.481,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "pooecetes_gramineus",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/pooecetes_gramineus/01a21fbd-6299-75ce-a474-693cd176a425"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/pooecetes_gramineus/01a21fbe-346e-72a1-b33f-01bdd67df5fd"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Vesper sparrow (Pooecetes gramineus) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Vesper sparrow (Pooecetes gramineus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, cream, gray-brown with white rings with chestnut patches; back light brown; head pinkish bill; legs pink; tail white, dark brown with white stripes; wings rufous. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/pooecetes_gramineus/01a21fbd-6299-75ce-a474-693cd176a425",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 99692 to 396 triangles with the cards",
+        "INFO tier lod2 from 99692 to 148 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_pooecetes_gramineus_gs2q5whc/pooecetes_gramineus.glb 60792 bytes; lod0 1036 tris, lod1 396 tris, lod2 148 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 49846 faces\nINFO legs: knees z 0.480 0.480, belly 0.514, feet y -0.384, split x -0.000 (gap 0.329), 4918 leg vertices\nINFO head: tip [0.001, -1.0, 1.322], neck none, base at 0.450 along (ring 0.215 of body 0.335), pivot [-0.001, -0.667, 1.262]\nINFO tail: root y 0.286 (depth; body depth 0.859), pivot [0.0, 0.286, 0.825]; head 9% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.3208 (body 0.3208) units, scale 0.0811 -> length 0.162 m, height 0.120 m, width 0.054 m\nINFO cards: span 0.240 m (1.0 M^0.39), shoulder [0.017, -0.008, 0.095]\nINFO palette shares [0.119, 0.019, 0.117, 0.11, 0.108, 0.124, 0.049, 0.138, 0.094, 0.121] pattern 0.0745 -> tiers [('lod0', 1306), ('lod1', 470), ('lod2', 130)]\nINFO loose pieces 1 joined to their nearest part\nINFO tier lod0 from 99692 to 1342 triangles with the cards\nINFO tier lod1 from 99692 to 506 triangles with the cards\nINFO tier lod2 from 99692 to 156 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/pooecetes_gramineus.glb 127448 bytes; lod0 1342 tris, lod1 506 tris, lod2 156 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    },
+    {
+     "code": "nucifraga_columbiana",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/nucifraga_columbiana/01a21fbf-0be1-757c-83e8-b22cb83c954a"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/nucifraga_columbiana/01a21fc0-6669-7704-a6c4-ea23cd0fcb40"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Clark's nutcracker (Nucifraga columbiana) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Clark's nutcracker (Nucifraga columbiana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body white, gray; back gray; belly and underparts gray; head gray with black bill; tail black; wings black with white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/nucifraga_columbiana/01a21fbf-0be1-757c-83e8-b22cb83c954a",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 101496 to 500 triangles with the cards",
+        "INFO tier lod2 from 101496 to 156 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_nucifraga_columbiana_tovytw47/nucifraga_columbiana.glb 73088 bytes; lod0 1326 tris, lod1 500 tris, lod2 156 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 50748 faces\nINFO legs: knees z 0.600 0.600, belly 0.661, feet y -0.430, split x -0.004 (gap 0.326), 5729 leg vertices\nINFO head: tip [-0.005, -1.0, 1.364], neck none, base at 0.510 along (ring 0.176 of body 0.283), pivot [-0.005, -0.579, 1.287]\nINFO tail: root y 0.790 (depth; body depth 0.739), pivot [0.0, 0.79, 1.137]; head 8% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.2051 (body 0.2051) units, scale 0.1616 -> length 0.323 m, height 0.241 m, width 0.098 m\nINFO cards: span 0.451 m (1.0 M^0.39), shoulder [0.035, 0.02, 0.174]\nINFO palette shares [0.091, 0.072, 0.063, 0.13, 0.089, 0.053, 0.066, 0.051, 0.307, 0.079] pattern 0.0695 -> tiers [('lod0', 1604), ('lod1', 577), ('lod2', 160)]\nINFO loose pieces 6 joined to their nearest part\nINFO tier lod0 from 101496 to 1640 triangles with the cards\nINFO tier lod1 from 101496 to 612 triangles with the cards\nINFO tier lod2 from 101496 to 188 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/nucifraga_columbiana.glb 146300 bytes; lod0 1640 tris, lod1 612 tris, lod2 188 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.804,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 220,
+   "balance_after": 3820,
+   "modelled": 7
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "kind": "recolour",
+   "started": "2026-11-28T01:25:57+00:00",
+   "budget": 10,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "cinclus_mexicanus",
+     "check": {
+      "ok": true,
+      "score": 0.997,
+      "fails": []
+     },
+     "texture_prompt": "Natural plumage colours and markings of a wild adult American dipper (Cinclus mexicanus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body slaty, grey; head brown, gray with a black bill; neck brown, gray; legs yellow; tail almost black; wings almost black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "recolour": {
+      "at": "2026-11-28T01:25:58+00:00",
+      "before": {
+       "ok": true,
+       "score": 0.997,
+       "fails": []
+      },
+      "texture_prompt": "Natural plumage colours and markings of a wild adult American dipper (Cinclus mexicanus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body slaty, grey; head brown, gray with a black bill; neck brown, gray; legs yellow; tail almost black; wings almost black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+      "credits": 10,
+      "job": "library/animals/jobs/cinclus_mexicanus/01a21fc2-556d-76e7-9154-0de50b4ff6a2",
+      "after": {
+       "ok": true,
+       "score": 0.981,
+       "fails": [],
+       "off": {}
+      },
+      "kept": "new"
+     }
+    }
+   ],
+   "spent": 10,
+   "balance_after": 3800
+  },
+  {
+   "tile": "utm12n_557_4964",
+   "started": "2026-11-28T01:58:08+00:00",
+   "budget": 90,
+   "reserve": 300,
+   "species": [
+    {
+     "code": "pica_hudsonia",
+     "why": "named",
+     "attempts": 1,
+     "credits": 30,
+     "jobs": [
+      {
+       "mode": "preview",
+       "dir": "library/animals/jobs/pica_hudsonia/01a21fdf-cac2-7605-80b7-2eaefb9c804a"
+      },
+      {
+       "mode": "refine",
+       "dir": "library/animals/jobs/pica_hudsonia/01a21fe0-a74b-721c-b5a2-8d6716426405"
+      }
+     ],
+     "ok": true,
+     "archetype": "perch",
+     "prompt": "A wild Black-billed magpie (Pica hudsonia) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Black-billed magpie (Pica hudsonia) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body black, white; back black; belly and underparts white, blue-green, black; head black with a black bill; legs black; tail black, blue, blue-green, white; wings black, blue, blue-green, white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+     "gate": [
+      {
+       "preview": "library/animals/jobs/pica_hudsonia/01a21fdf-cac2-7605-80b7-2eaefb9c804a",
+       "ok": true,
+       "log": [
+        "INFO tier lod1 from 79220 to 538 triangles with the cards",
+        "INFO tier lod2 from 79220 to 166 triangles with the cards",
+        "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/gate_pica_hudsonia_wa6jvni2/pica_hudsonia.glb 75600 bytes; lod0 1434 tris, lod1 538 tris, lod2 166 tris"
+       ]
+      }
+     ],
+     "build_log": "INFO remeshed 39610 faces\nINFO legs: knees z 0.500 0.500, belly 0.571, feet y -0.304, split x -0.001 (gap 0.300), 4431 leg vertices\nINFO head: tip [-0.0, -1.0, 1.131], neck none, base at 0.590 along (ring 0.157 of body 0.253), pivot [0.001, -0.49, 1.091]\nINFO tail: root y 0.396 (depth; body depth 0.541), pivot [0.0, 0.396, 0.649]; head 11% of the bird\nINFO size by mass at 150 kg/m3 over the whole mesh volume 0.1554 (body 0.1554) units, scale 0.1966 -> length 0.393 m, height 0.254 m, width 0.151 m\nINFO cards: span 0.509 m (1.0 M^0.39), shoulder [0.04, -0.002, 0.197]\nINFO palette shares [0.277, 0.068, 0.046, 0.161, 0.057, 0.132, 0.076, 0.059, 0.067, 0.057] pattern 0.0534 -> tiers [('lod0', 1457), ('lod1', 524), ('lod2', 145)]\nINFO loose pieces 2 joined to their nearest part\nINFO tier lod0 from 79220 to 1492 triangles with the cards\nINFO tier lod1 from 79220 to 560 triangles with the cards\nINFO tier lod2 from 79220 to 172 triangles with the cards\nWROTE /Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/lamar-models-285ef3/client/assets/fauna/pica_hudsonia.glb 125760 bytes; lod0 1492 tris, lod1 560 tris, lod2 172 tris",
+     "colour_check": {
+      "ok": true,
+      "score": 0.939,
+      "fails": []
+     },
+     "acceptance": "accepted"
+    }
+   ],
+   "stand_ins": [],
+   "spent": 30,
+   "balance_after": 3720,
+   "modelled": 1
   }
  ]
 }

@@ -1,0 +1,72 @@
+{
+  "species": "pooecetes_gramineus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fbe-346e-72a1-b33f-01bdd67df5fd",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fbd-6299-75ce-a474-693cd176a425",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Vesper sparrow (Pooecetes gramineus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, cream, gray-brown with white rings with chestnut patches; back light brown; head pinkish bill; legs pink; tail white, dark brown with white stripes; wings rufous. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Vesper sparrow (Pooecetes gramineus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, cream, gray-brown with white rings with chestnut patches; back light brown; head pinkish bill; legs pink; tail white, dark brown with white stripes; wings rufous. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/pooecetes_gramineus/01a21fbd-6299-75ce-a474-693cd176a425",
+  "estimated_credits": 10,
+  "balance_before": 3860,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:21:28+00:00",
+    "created_at": "2026-11-28T01:21:30+00:00",
+    "started_at": "2026-11-28T01:21:30+00:00",
+    "finished_at": "2026-11-28T01:21:57+00:00",
+    "downloaded": "2026-11-28T01:22:14+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fbe-346e-72a1-b33f-01bdd67df5fd",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828890684,
+    "started_at": 1795828890697,
+    "finished_at": 1795828917907,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5545256,
+      "sha256": "896d651f5081244d224d28e38cfae77783e9e4703251f4558ced2b80c3527fba",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fbe-346e-72a1-b33f-01bdd67df5fd/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6824076,
+      "sha256": "051cb87c28341a14394543663ddda06cacd40acf5a19405ac4b831e2d1abcd88",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fbe-346e-72a1-b33f-01bdd67df5fd/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 130762,
+      "sha256": "c0712a53aca5333df87ca7ec566b27a5e1fed33a92c4360367217351236fb23f",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fbe-346e-72a1-b33f-01bdd67df5fd/output/preview.png"
+    }
+  ],
+  "balance_after": 3850
+}

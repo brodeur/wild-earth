@@ -10018,3 +10018,106 @@ r) about its node and the body moved through it along the graph's segments.
   world from the server, the real rate, an old world's rooms, any person walking it. The list is in
   `docs/game-dig.md`.
 
+## 2026-11-27: Lamar Valley's 32 stand-ins, phase 1 (no credits): the descriptions read right, a named bird built as a bird, a bird's preview built before its refine (pipeline/appearance.py, fauna_models.py, reference_photos.py; docs/animal-library.md)
+
+Aaron, on the Lamar Valley tile: "we have a number of animals sharing the same model. Can you run a lane to get models for
+all the given species we're running with for Lamar Valley". 32 of its 43 slots draw through a kin's model. Before any
+credits (docs/animal-library.md, "Lamar Valley's 32 stand-ins", has the ranked table and the costs):
+
+- **Chosen: say which the pipeline can build and stop there for the rest.** The generic builds take 20 of the 32 (the
+  badger, the red fox, 18 birds). Nine small mammals (body plan rodent or lagomorph: no generic build for the rodent
+  rig), the magpie (its kin the raven is two models, and the client gives such a slot none of its own) and the two
+  amphibians are left on their stand-ins with the reason. Rejected in this lane: widening `quadruped()` to rodents
+  because the four-legged build happens to take four of the five rodent meshes on disk. What a colony's sit-up and
+  dive look like on a skinned quadruped is not known, and a rig is not to be invented on the way to a spend.
+- **The reading rules, not the species.** Twenty descriptions were read from the cached sources and about half were
+  wrong where a prompt or a check would follow them (a white-necked Canada goose, a coot with a white and red head, a
+  Swainson's hawk with red wings, a red-winged blackbird spotted brown and beige). The rules were added to
+  `pipeline/appearance.py` with ten tests (`LamarBirds`); none names a species. The stored descriptions of the species already
+  served were left as they are (38 of 59 would read differently, mostly for the better: the acceptance rule's record
+  is of what was judged), and only this lane's 20 were written.
+- **A named bird carries its build.** `named_slots` gave a slot named with `--codes` no `build_archetype`, so `run` would
+  have sent a named bird to the four-legged build after paying for its preview and refine. A slot no generic build
+  takes is now left out of a named run and said (before, a named rodent went to the four-legged build unasked).
+- **The build before the refine, for birds and reptiles too.** `gate()` was the snakes'; a bird's or reptile's preview
+  is now built untextured before its refine is paid. A refused preview costs its 20, not 30.
+- **`--preview-model meshy-6-lite`** as an option, not a default: the bird build takes the lite meshes on disk as often
+  as the others, but no lite preview's refine has been bought, so its texture is unseen.
+- **The photo rule asks for the species**, not a card's subspecies (the gray fox's trinomial found no photo).
+- **The balance read 4,500** through `tools/meshy_generate.py balance`, not the 577 of the notes (2026-11-13); the
+  ledger on disk is 2,475 credits over 178 jobs, the last a bobcat preview on 2026-11-13. Nothing was spent.
+
+Not checked: any of this in the client (nothing in it changed); the lite model's refine; a rodent on the leg engine in
+the world; whether the lineup page can show a bird's fauna model (it draws fauna models only for the hero species:
+a small client change for phase 2).
+
+## 2026-11-27: Lamar Valley's stand-ins, the run: 19 of 32 modelled for 710 credits; a woodpecker has no build; the judge may keep an earlier job (pipeline/appearance.py, fauna_models.py, stills.py; client/src/lineupAnimals.js; docs/animal-library.md "The run")
+
+Aaron: "Looks like I have a balance of 4500 credits - go crazy"; the orchestrating session capped the lane at 1,500.
+The 20 species the generic builds take were run in rank order: 49 jobs, 710 credits, the balance 4,500 to 3,790.
+Nineteen are served on the tile; the flicker was built and is not; twelve have no build. The table, the ledger and
+what is weak are in docs/animal-library.md.
+
+- **Chosen: the latest model's previews throughout.** The lite model's refine was never bought; with the cap at 1,500
+  the 150 credits it might have saved were not worth an unseen texture on eleven birds.
+- **Chosen: the flicker goes back to its stand-in.** Built as a perching bird it stands on straight legs, and its
+  kin's machine pitches it nose up against a trunk about its feet, so the legs stick out from the bark. Rejected:
+  serving it because the gates passed (they judge the model, not how its kin's machine holds it); changing its kin
+  to a ground bird's because flickers feed on the ground (a per-species exception to the family rule); recording it
+  as the judge's rejection (that verdict is about a model's look, and the rule is fitted on it: the fit then counted
+  a model the rule rightly accepts as a miss). It is a recorded override that does not serve (`--withhold`), and
+  `BIRD_BUILD` has no entry for a woodpecker until a clinging build exists.
+- **Chosen: a recorded way for the judge to keep an earlier job** (`--keep`). A re-refine that passes the check
+  replaces the model whether or not it is better to look at; the dipper's second texture was worse. Rejected:
+  deciding re-refines by score alone (the two dippers scored 0.997 and 0.981, and the difference seen is not in the
+  score).
+- **Not adopted: a floor on a region's own described colours** in the check. It would have caught the meadowlark's
+  white belly and would refuse four served models for errors in their descriptions.
+- **Not adopted: rodents through the four-legged build.** Tried free in the world: the colony's sentinel pose lays a
+  skinned quadruped flat. The nine small mammals wait for a generic build on the rodent rig.
+- **Reading rules added in the run**, each with a test: a bill by its first colour and a marking beside it not the
+  bill's; the described build read and led into the mesh prompt; a wing bar is a line, not barring.
+- **The lineup page draws a tile's own models** (`?tile=<id>`): each slot with a `model`, on the template the game
+  gives it. Before, a bird made by the pipeline could not be seen there at all.
+- **A judge's verdict outlives the model it judged.** `register` moves it to the species' `verdicts` when a new model
+  replaces the judged one; the badger's was put back by hand, named for the text model that was drawn then. The
+  test that bounds the rule's leave-one-out misses on accepted models went from 1 to 2 (the new badger): that bound
+  describes the fit, it is not a gate a model passes.
+- **Stills** were rendered for this lane's 19 only; five older Lamar models' stills are older than their models and
+  were left for the lane that owns them.
+
+Not checked: phones, two browsers, the near bar's chips with the new stills, the models in motion beyond what the
+captures show.
+
+## 2026-11-27: a slot on a two-model kin takes its own bird model; a standing bird's legs trail in flight (the black-billed magpie; client/src/animals.js, animalModels.js; pipeline/fauna_models.py)
+
+Aaron, on the twelve Lamar species with no build: "Yes, build the routes". The magpie's kin is the raven, drawn by a
+standing mesh and a procedural flier swapped at take-off, and `installFauna` gave such a slot no model.
+
+- **Chosen: the slot's own bird model replaces both of the kin's.** A pipeline bird is one model that stands and
+  flies (its flight cards fold on pose), so the slot is drawn like any other drawn bird and the raven's machine poses
+  it. Rejected: making the slot a pair too (its own standing mesh, the raven's flier scaled and tinted in the air): a
+  magpie would turn into a small black raven at every take-off, which is the thing being fixed.
+- **Chosen: the legs trail back in flight by a rig constant the loader sets for a tile's own standing birds**, not
+  by a change to the hand-built templates (their legs are short and were never the problem). It applies to every
+  pipeline bird that stands, including the eighteen modelled earlier today.
+- The corvids on the raven's machine go to the perching build (`BIRD_BUILD`). 30 credits; the magpie is served.
+
+Not checked: a magpie carrying, a player in its body, a phone, two browsers.
+
+## 2026-11-27: a sprawling amphibian takes the reptile build, at the mass its description gives (the barred tiger salamander); rodents are not routed through the four-legged build (pipeline/fauna_models.py, appearance.py)
+
+- **Chosen: the order decides.** Caudata go to the sprawler (a tail, four splayed legs: a lizard's pose and rig, which
+  the client already draws the kin salamander on); Anura do not. Rejected: sending every amphibian there and letting
+  the build's gate refuse the frogs at 20 credits a preview.
+- **Chosen: the described mass where the card's is a class default.** Rejected: changing the amphibians' class default
+  (one number for a 2 g red-backed salamander and a 126 g tiger salamander is the problem, not its value), and sizing
+  by a described length (the sources give lengths of larvae, neotenic forms and snout-to-vent in one paragraph; they
+  give one adult mass).
+- **Rodents and the cottontail: stopped after the free test.** A ground squirrel built as a quadruped lies flat where
+  the colony's sentinel should sit up, and its very short legs splay under the leg engine. Not adopted:
+  mapping the colony's sit-up onto the leg engine's sit for this body (a new pose path for one machine, on a body the
+  engine carries badly at any gait). They wait for a generic build on the rodent rig.
+- 50 credits (one preview refused by the build before its refine). The lane stands at 790 of its 1,500.
+
+Not checked: the salamander in a pond or by water (its kin's placement is the forest floor), a player in its body.

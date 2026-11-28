@@ -777,7 +777,9 @@
      "stance"
     ],
     "local": 1.0
-   }
+   },
+   "file_large": "pipeline/_cache/references/taxidea_taxus/inat_551991995_large/photo.jpg",
+   "file_crop": "pipeline/_cache/references/taxidea_taxus/inat_551991995_crop/reference.png"
   },
   {
    "source": "inaturalist",
@@ -1040,7 +1042,9 @@
      "stance"
     ],
     "local": 0.75
-   }
+   },
+   "file_large": "pipeline/_cache/references/taxidea_taxus/commons_137806525_large/photo.jpg",
+   "file_crop": "pipeline/_cache/references/taxidea_taxus/commons_137806525_crop/reference.png"
   },
   {
    "source": "wikimedia commons",

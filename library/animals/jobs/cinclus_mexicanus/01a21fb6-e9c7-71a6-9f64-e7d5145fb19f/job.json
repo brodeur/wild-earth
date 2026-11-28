@@ -1,0 +1,67 @@
+{
+  "species": "cinclus_mexicanus",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb6-e9c7-71a6-9f64-e7d5145fb19f",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild American dipper (Cinclus mexicanus) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+    "ai_model": "latest",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild American dipper (Cinclus mexicanus) of Park County, Wyoming, United States, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 20,
+  "balance_before": 4180,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:13:30+00:00",
+    "created_at": "2026-11-28T01:13:33+00:00",
+    "started_at": "2026-11-28T01:13:33+00:00",
+    "finished_at": "2026-11-28T01:14:18+00:00",
+    "downloaded": "2026-11-28T01:14:41+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb6-e9c7-71a6-9f64-e7d5145fb19f",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795828413060,
+    "started_at": 1795828413073,
+    "finished_at": 1795828458539,
+    "expires_at": null,
+    "consumed_credits": 20,
+    "task_error": null
+  },
+  "credits_charged": 20,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 1379564,
+      "sha256": "b6e0777ceb880226cfe2c46222f26e9923add8f0ed58c0ed62670470a4ce628f",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-e9c7-71a6-9f64-e7d5145fb19f/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 112118,
+      "sha256": "3392f7c28f54dafb654fd47f0fdbe8d4af7716855b16c5ee9a78907f38dfb046",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-e9c7-71a6-9f64-e7d5145fb19f/output/preview.png"
+    }
+  ],
+  "balance_after": 4120
+}

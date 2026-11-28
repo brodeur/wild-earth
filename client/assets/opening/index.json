@@ -1051,17 +1051,17 @@
   },
   "taxidea_taxus": {
    "file": "taxidea_taxus.webp",
-   "width": 135,
-   "height": 85,
+   "width": 143,
+   "height": 74,
    "px_per_m": 268,
    "kind": "ground",
-   "foot_px": 73,
+   "foot_px": 65,
    "pose": "standing",
    "template": "bobcat",
-   "bytes": 2894,
+   "bytes": 2762,
    "source": {
     "model": "fauna/taxidea_taxus.glb",
-    "sha": "324c4071f099eb6f",
+    "sha": "8815441da2f10860",
     "v": "1"
    },
    "generator": "pipeline/stills.py",
@@ -1210,9 +1210,369 @@
    },
    "generator": "pipeline/stills.py",
    "fauna": true
+  },
+  "vulpes_vulpes": {
+   "file": "vulpes_vulpes.webp",
+   "width": 147,
+   "height": 112,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 105,
+   "pose": "standing",
+   "template": "bobcat",
+   "bytes": 3980,
+   "source": {
+    "model": "fauna/vulpes_vulpes.glb",
+    "sha": "91bc938db555e464",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "branta_canadensis": {
+   "file": "branta_canadensis.webp",
+   "width": 157,
+   "height": 189,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 92,
+   "pose": "standing",
+   "template": "merganser",
+   "bytes": 3702,
+   "source": {
+    "model": "fauna/branta_canadensis.glb",
+    "sha": "28865fd48bfd3e5f",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "euphagus_cyanocephalus": {
+   "file": "euphagus_cyanocephalus.webp",
+   "width": 57,
+   "height": 53,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 48,
+   "pose": "standing",
+   "template": "quail",
+   "bytes": 736,
+   "source": {
+    "model": "fauna/euphagus_cyanocephalus.glb",
+    "sha": "f0d1caa10589c2d6",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "bucephala_islandica": {
+   "file": "bucephala_islandica.webp",
+   "width": 117,
+   "height": 132,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 70,
+   "pose": "standing",
+   "template": "merganser",
+   "bytes": 2848,
+   "source": {
+    "model": "fauna/bucephala_islandica.glb",
+    "sha": "2552e65b91963bb1",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "petrochelidon_pyrrhonota": {
+   "file": "petrochelidon_pyrrhonota.webp",
+   "width": 35,
+   "height": 39,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 35,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 662,
+   "source": {
+    "model": "fauna/petrochelidon_pyrrhonota.glb",
+    "sha": "6a6b636a79d75ce4",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "fulica_americana": {
+   "file": "fulica_americana.webp",
+   "width": 116,
+   "height": 116,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 58,
+   "pose": "standing",
+   "template": "merganser",
+   "bytes": 2106,
+   "source": {
+    "model": "fauna/fulica_americana.glb",
+    "sha": "75333b6201a6b46e",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "cinclus_mexicanus": {
+   "file": "cinclus_mexicanus.webp",
+   "width": 54,
+   "height": 52,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 47,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 1036,
+   "source": {
+    "model": "fauna/cinclus_mexicanus.glb",
+    "sha": "c1a431841677f5c6",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "actitis_macularius": {
+   "file": "actitis_macularius.webp",
+   "width": 56,
+   "height": 46,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 42,
+   "pose": "standing",
+   "template": "heron",
+   "bytes": 1078,
+   "source": {
+    "model": "fauna/actitis_macularius.glb",
+    "sha": "77cec0bbe9781f51",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "falco_mexicanus": {
+   "file": "falco_mexicanus.webp",
+   "width": 165,
+   "height": 121,
+   "px_per_m": 268,
+   "kind": "bird",
+   "foot_px": 114,
+   "pose": "soaring, wings flat",
+   "template": "hawk",
+   "bytes": 3550,
+   "source": {
+    "model": "fauna/falco_mexicanus.glb",
+    "sha": "1587010b7e82d1f1",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "sialia_currucoides": {
+   "file": "sialia_currucoides.webp",
+   "width": 37,
+   "height": 44,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 40,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 756,
+   "source": {
+    "model": "fauna/sialia_currucoides.glb",
+    "sha": "a72ce936327fff55",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "sturnella_neglecta": {
+   "file": "sturnella_neglecta.webp",
+   "width": 62,
+   "height": 70,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 64,
+   "pose": "standing",
+   "template": "quail",
+   "bytes": 1152,
+   "source": {
+    "model": "fauna/sturnella_neglecta.glb",
+    "sha": "554184926d87da71",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "pooecetes_gramineus": {
+   "file": "pooecetes_gramineus.webp",
+   "width": 44,
+   "height": 37,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 33,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 818,
+   "source": {
+    "model": "fauna/pooecetes_gramineus.glb",
+    "sha": "4b45d12a60416a25",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "falco_sparverius": {
+   "file": "falco_sparverius.webp",
+   "width": 91,
+   "height": 84,
+   "px_per_m": 268,
+   "kind": "bird",
+   "foot_px": 40,
+   "pose": "soaring, wings flat",
+   "template": "hawk",
+   "bytes": 2198,
+   "source": {
+    "model": "fauna/falco_sparverius.glb",
+    "sha": "dc852ca293a29d3b",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "nucifraga_columbiana": {
+   "file": "nucifraga_columbiana.webp",
+   "width": 82,
+   "height": 70,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 64,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 1544,
+   "source": {
+    "model": "fauna/nucifraga_columbiana.glb",
+    "sha": "63978d977923f467",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "agelaius_phoeniceus": {
+   "file": "agelaius_phoeniceus.webp",
+   "width": 45,
+   "height": 53,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 48,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 780,
+   "source": {
+    "model": "fauna/agelaius_phoeniceus.glb",
+    "sha": "500ca24d7f754e42",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "circus_cyaneus": {
+   "file": "circus_cyaneus.webp",
+   "width": 160,
+   "height": 118,
+   "px_per_m": 268,
+   "kind": "bird",
+   "foot_px": 107,
+   "pose": "soaring, wings flat",
+   "template": "hawk",
+   "bytes": 3354,
+   "source": {
+    "model": "fauna/circus_cyaneus.glb",
+    "sha": "8a6e04ba0209c1f5",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "molothrus_ater": {
+   "file": "molothrus_ater.webp",
+   "width": 53,
+   "height": 48,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 44,
+   "pose": "standing",
+   "template": "quail",
+   "bytes": 814,
+   "source": {
+    "model": "fauna/molothrus_ater.glb",
+    "sha": "f2b953f196d70b0e",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "buteo_swainsoni": {
+   "file": "buteo_swainsoni.webp",
+   "width": 215,
+   "height": 168,
+   "px_per_m": 268,
+   "kind": "bird",
+   "foot_px": 152,
+   "pose": "soaring, wings flat",
+   "template": "hawk",
+   "bytes": 4800,
+   "source": {
+    "model": "fauna/buteo_swainsoni.glb",
+    "sha": "28d728ff1e8582db",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "pica_hudsonia": {
+   "file": "pica_hudsonia.webp",
+   "width": 103,
+   "height": 73,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 66,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 1480,
+   "source": {
+    "model": "fauna/pica_hudsonia.glb",
+    "sha": "5587e4445eb118c7",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "ambystoma_mavortium": {
+   "file": "ambystoma_mavortium.webp",
+   "width": 66,
+   "height": 19,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 13,
+   "pose": "standing",
+   "template": "sprawler",
+   "bytes": 818,
+   "source": {
+    "model": "fauna/ambystoma_mavortium.glb",
+    "sha": "3db416d9d3b66993",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
   }
  },
- "total_bytes": 1306940,
+ "total_bytes": 1345020,
  "stand_ins": {
   "acanthis_flammea": {
    "file": "cyanocitta_stelleri.webp",
@@ -1224,17 +1584,6 @@
    "height": 63,
    "foot_px": 59,
    "px_per_m": 463.668
-  },
-  "actitis_macularius": {
-   "file": "callipepla_californica.webp",
-   "kin": "callipepla_californica",
-   "scale": 0.608,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 67,
-   "height": 51,
-   "foot_px": 47,
-   "px_per_m": 440.789
   },
   "aepyceros_melampus": {
    "file": "odocoileus_hemionus.webp",
@@ -1279,17 +1628,6 @@
    "height": 63,
    "foot_px": 59,
    "px_per_m": 416.149
-  },
-  "agelaius_phoeniceus": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 0.751,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 356.858
   },
   "alca_torda": {
    "file": "mergus_merganser.webp",
@@ -1356,17 +1694,6 @@
    "height": 84,
    "foot_px": 77,
    "px_per_m": 123.389
-  },
-  "ambystoma_mavortium": {
-   "file": "plethodon_vehiculum.webp",
-   "kin": "plethodon_vehiculum",
-   "scale": 1.882,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 29,
-   "height": 8,
-   "foot_px": 4,
-   "px_per_m": 142.402
   },
   "anhinga_anhinga": {
    "file": "mergus_merganser.webp",
@@ -1610,17 +1937,6 @@
    "foot_px": 110,
    "px_per_m": 260.954
   },
-  "branta_canadensis": {
-   "file": "mergus_merganser.webp",
-   "kin": "mergus_merganser",
-   "scale": 1.233,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 164,
-   "height": 85,
-   "foot_px": 57,
-   "px_per_m": 217.356
-  },
   "bubo_virginianus": {
    "file": "strix_varia.webp",
    "kin": "strix_varia",
@@ -1631,17 +1947,6 @@
    "height": 172,
    "foot_px": 165,
    "px_per_m": 204.424
-  },
-  "bucephala_islandica": {
-   "file": "mergus_merganser.webp",
-   "kin": "mergus_merganser",
-   "scale": 0.85,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 164,
-   "height": 85,
-   "foot_px": 57,
-   "px_per_m": 315.294
   },
   "buceros_rhinoceros": {
    "file": "cyanocitta_stelleri.webp",
@@ -1686,17 +1991,6 @@
    "height": 134,
    "foot_px": 93,
    "px_per_m": 245.197
-  },
-  "buteo_swainsoni": {
-   "file": "buteo_jamaicensis.webp",
-   "kin": "buteo_jamaicensis",
-   "scale": 0.951,
-   "kind": "bird",
-   "pose": "soaring, wings flat",
-   "width": 196,
-   "height": 134,
-   "foot_px": 93,
-   "px_per_m": 281.809
   },
   "buteogallus_anthracinus": {
    "file": "buteo_jamaicensis.webp",
@@ -1961,28 +2255,6 @@
    "height": 123,
    "foot_px": 110,
    "px_per_m": 253.069
-  },
-  "cinclus_mexicanus": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 0.779,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 344.031
-  },
-  "circus_cyaneus": {
-   "file": "buteo_jamaicensis.webp",
-   "kin": "buteo_jamaicensis",
-   "scale": 0.71,
-   "kind": "bird",
-   "pose": "soaring, wings flat",
-   "width": 196,
-   "height": 134,
-   "foot_px": 93,
-   "px_per_m": 377.465
   },
   "colaptes_auratus": {
    "file": "leuconotopicus_villosus.webp",
@@ -2292,17 +2564,6 @@
    "foot_px": 354,
    "px_per_m": 369.655
   },
-  "euphagus_cyanocephalus": {
-   "file": "callipepla_californica.webp",
-   "kin": "callipepla_californica",
-   "scale": 0.703,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 67,
-   "height": 51,
-   "foot_px": 47,
-   "px_per_m": 381.223
-  },
   "eurocephalus_ruppelli": {
    "file": "cyanocitta_stelleri.webp",
    "kin": "cyanocitta_stelleri",
@@ -2336,17 +2597,6 @@
    "foot_px": 77,
    "px_per_m": 848.101
   },
-  "falco_mexicanus": {
-   "file": "buteo_jamaicensis.webp",
-   "kin": "buteo_jamaicensis",
-   "scale": 0.865,
-   "kind": "bird",
-   "pose": "soaring, wings flat",
-   "width": 196,
-   "height": 134,
-   "foot_px": 93,
-   "px_per_m": 309.827
-  },
   "falco_peregrinus": {
    "file": "buteo_jamaicensis.webp",
    "kin": "buteo_jamaicensis",
@@ -2357,17 +2607,6 @@
    "height": 134,
    "foot_px": 93,
    "px_per_m": 303.167
-  },
-  "falco_sparverius": {
-   "file": "buteo_jamaicensis.webp",
-   "kin": "buteo_jamaicensis",
-   "scale": 0.471,
-   "kind": "bird",
-   "pose": "soaring, wings flat",
-   "width": 196,
-   "height": 134,
-   "foot_px": 93,
-   "px_per_m": 569.002
   },
   "formicarius_analis": {
    "file": "callipepla_californica.webp",
@@ -2401,17 +2640,6 @@
    "height": 148,
    "foot_px": 86,
    "px_per_m": 242.096
-  },
-  "fulica_americana": {
-   "file": "mergus_merganser.webp",
-   "kin": "mergus_merganser",
-   "scale": 0.752,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 164,
-   "height": 85,
-   "foot_px": 57,
-   "px_per_m": 356.383
   },
   "galeopterus_variegatus": {
    "file": "urocyon_cinereoargenteus.webp",
@@ -2996,17 +3224,6 @@
    "foot_px": 14,
    "px_per_m": 218.954
   },
-  "molothrus_ater": {
-   "file": "callipepla_californica.webp",
-   "kin": "callipepla_californica",
-   "scale": 0.607,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 67,
-   "height": 51,
-   "foot_px": 47,
-   "px_per_m": 441.516
-  },
   "momotus_momota": {
    "file": "cyanocitta_stelleri.webp",
    "kin": "cyanocitta_stelleri",
@@ -3171,17 +3388,6 @@
    "height": 18,
    "foot_px": 14,
    "px_per_m": 132.937
-  },
-  "nucifraga_columbiana": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 1.027,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 260.954
   },
   "ochotona_princeps": {
    "file": "sylvilagus_bachmani.webp",
@@ -3381,17 +3587,6 @@
    "foot_px": 77,
    "px_per_m": 190.883
   },
-  "petrochelidon_pyrrhonota": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 0.565,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 474.336
-  },
   "phacochoerus_africanus": {
    "file": "odocoileus_hemionus.webp",
    "kin": "odocoileus_hemionus",
@@ -3491,17 +3686,6 @@
    "foot_px": 59,
    "px_per_m": 642.686
   },
-  "pica_hudsonia": {
-   "file": "corvus_corax.webp",
-   "kin": "corvus_corax",
-   "scale": 0.528,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 179,
-   "height": 162,
-   "foot_px": 153,
-   "px_per_m": 507.576
-  },
   "pica_nuttalli": {
    "file": "corvus_corax.webp",
    "kin": "corvus_corax",
@@ -3578,17 +3762,6 @@
    "height": 234,
    "foot_px": 215,
    "px_per_m": 373.259
-  },
-  "pooecetes_gramineus": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 0.598,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 448.161
   },
   "presbytis_rubicunda": {
    "file": "sciurus_griseus.webp",
@@ -3953,17 +4126,6 @@
    "foot_px": 59,
    "px_per_m": 655.257
   },
-  "sialia_currucoides": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 0.627,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 427.432
-  },
   "sialia_mexicana": {
    "file": "cyanocitta_stelleri.webp",
    "kin": "cyanocitta_stelleri",
@@ -4139,17 +4301,6 @@
    "height": 148,
    "foot_px": 86,
    "px_per_m": 577.586
-  },
-  "sturnella_neglecta": {
-   "file": "callipepla_californica.webp",
-   "kin": "callipepla_californica",
-   "scale": 0.822,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 67,
-   "height": 51,
-   "foot_px": 47,
-   "px_per_m": 326.034
   },
   "sus_barbatus": {
    "file": "odocoileus_hemionus.webp",
@@ -4536,17 +4687,6 @@
    "foot_px": 110,
    "px_per_m": 223.706
   },
-  "vulpes_vulpes": {
-   "file": "urocyon_cinereoargenteus.webp",
-   "kin": "urocyon_cinereoargenteus",
-   "scale": 1.11,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 237,
-   "height": 123,
-   "foot_px": 110,
-   "px_per_m": 241.441
-  },
   "xiphorhynchus_guttatus": {
    "file": "cyanocitta_stelleri.webp",
    "kin": "cyanocitta_stelleri",
@@ -4606,6 +4746,6 @@
  "stills_pipeline": {
   "generator": "pipeline/stills.py + client/tools/opening_sprites.html (?job=, headless Chrome)",
   "render_version": "1",
-  "updated": "2026-11-09T02:57:59Z"
+  "updated": "2026-11-28T02:10:58Z"
  }
 }

@@ -1,0 +1,72 @@
+{
+  "species": "circus_cyaneus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb6-40ce-710a-ad57-0c14406b8933",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fb5-8707-7286-89d5-74725a9d8654",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Hen harrier (Circus cyaneus) as seen in Park County, Wyoming, United States, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult male is described: body grey, white, black; back grey, white, gray with white rump; belly and underparts white, grey, black; wings grey, black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Hen harrier (Circus cyaneus) as seen in Park County, Wyoming, United States, both the upper side and the underside of the wings and tail in their true colours. Coloured as the adult male is described: body grey, white, black; back grey, white, gray with white rump; belly and underparts white, grey, black; wings grey, black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/circus_cyaneus/01a21fb5-8707-7286-89d5-74725a9d8654",
+  "estimated_credits": 10,
+  "balance_before": 4240,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:12:47+00:00",
+    "created_at": "2026-11-28T01:12:49+00:00",
+    "started_at": "2026-11-28T01:12:49+00:00",
+    "finished_at": "2026-11-28T01:13:12+00:00",
+    "downloaded": "2026-11-28T01:13:15+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb6-40ce-710a-ad57-0c14406b8933",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828369599,
+    "started_at": 1795828369611,
+    "finished_at": 1795828392824,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5332028,
+      "sha256": "a1f4f78675c22934c0c6eeacf6dd431e987a31c7313c2d9bb3250b60518badef",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-40ce-710a-ad57-0c14406b8933/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6702695,
+      "sha256": "0d83de5be7961ab5c745c7a23eb7aafc1c743368c5808a8db506d148d04ac346",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-40ce-710a-ad57-0c14406b8933/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 80382,
+      "sha256": "223d6dc967c950cca41b51b51fde8c9a1c1df687e886546b2e451318927761e1",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-40ce-710a-ad57-0c14406b8933/output/preview.png"
+    }
+  ],
+  "balance_after": 4200
+}

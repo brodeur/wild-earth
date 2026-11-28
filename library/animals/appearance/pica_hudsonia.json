@@ -1,0 +1,116 @@
+{
+ "format": 2,
+ "code": "pica_hudsonia",
+ "scientific": "Pica hudsonia",
+ "common": "black-billed magpie",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "white"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "white",
+    "blue-green",
+    "black"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "black"
+   ],
+   "markings": [
+    {
+     "pattern": "bill",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "legs": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "black",
+    "blue",
+    "blue-green",
+    "white",
+    "bronze",
+    "green"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "black",
+    "blue",
+    "blue-green",
+    "white",
+    "bronze",
+    "green"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 30,
+ "dropped": {
+  "regional": 4,
+  "not the body": 1,
+  "other taxa": 3,
+  "age change": 1,
+  "no body word": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Black-billed_magpie",
+   "title": "Black-billed magpie",
+   "revision": 1385899902,
+   "facts": 16
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Pica_hudsonia/",
+   "title": "ADW: Pica hudsonia",
+   "facts": 14
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, white; back black; belly and underparts white, blue-green, black; head black with a black bill; legs black; tail black, blue, blue-green, white; wings black, blue, blue-green, white",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": [
+    0.23,
+    0.32
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

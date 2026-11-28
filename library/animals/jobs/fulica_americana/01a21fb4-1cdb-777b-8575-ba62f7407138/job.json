@@ -1,0 +1,72 @@
+{
+  "species": "fulica_americana",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb4-1cdb-777b-8575-ba62f7407138",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fb2-e078-70f3-b8f9-cb19d2cc9d60",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult American coot (Fulica americana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark grey; head white, reddish-brown, red bill; tail white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult American coot (Fulica americana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark grey; head white, reddish-brown, red bill; tail white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/fulica_americana/01a21fb2-e078-70f3-b8f9-cb19d2cc9d60",
+  "estimated_credits": 10,
+  "balance_before": 4380,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:10:27+00:00",
+    "created_at": "2026-11-28T01:10:29+00:00",
+    "started_at": "2026-11-28T01:10:29+00:00",
+    "finished_at": "2026-11-28T01:11:06+00:00",
+    "downloaded": "2026-11-28T01:11:12+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb4-1cdb-777b-8575-ba62f7407138",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828229130,
+    "started_at": 1795828229140,
+    "finished_at": 1795828266648,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 4964056,
+      "sha256": "14d0563d56554449fa66b6f73a5db2893bf43cf6350d29ab8bcbfd2c2f03366b",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb4-1cdb-777b-8575-ba62f7407138/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6127938,
+      "sha256": "bcc50cbee7a5f919b122b6f393eb439a0b9e3a047b24f393bd83f6f5ecab0804",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb4-1cdb-777b-8575-ba62f7407138/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 116473,
+      "sha256": "207742a45e056bd95053a16f5a3c37bee6b96748dc4135dd65f884eab5ae34ca",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb4-1cdb-777b-8575-ba62f7407138/output/preview.png"
+    }
+  ],
+  "balance_after": 4350
+}

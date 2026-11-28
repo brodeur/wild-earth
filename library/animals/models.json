@@ -2064,29 +2064,42 @@
     "library/animals/jobs/taxidea_taxus/01a1b130-f8b7-75c4-87d5-a5a80d06a89b",
     "library/animals/jobs/taxidea_taxus/01a1b132-88e7-7492-a87d-4d50af4d94a5",
     "library/animals/jobs/taxidea_taxus/01a1b174-5505-73f2-b788-cf2fa3ecdeb2",
-    "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55"
+    "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55",
+    "library/animals/jobs/taxidea_taxus/01a21fb3-5397-77c9-a24f-76118a70f288",
+    "library/animals/jobs/taxidea_taxus/01a21fb4-2b0d-725c-bd7d-adc06fe455d2",
+    "library/animals/jobs/taxidea_taxus/01a21fba-572b-7142-8101-510daf5883fb"
    ],
-   "credits": 130,
-   "attempts": 4,
-   "built": "2026-11-06",
+   "credits": 170,
+   "attempts": 6,
+   "built": "2026-11-27",
    "build": "tools/build_quadruped.py",
    "tile": "utm12n_557_4964",
-   "colour_check": {
-    "ok": false,
-    "score": 1.0,
-    "fails": [
-     "tail ringed (3 alternations), described without rings"
-    ],
-    "off": {}
-   },
-   "judge": {
-    "verdict": "rejected",
-    "why": "no usable model: three image-to-3D meshes from photos (commons_24504952 and inat_551991998 walking, a forefoot lifted: the leg gate refused both; inat_249961448 lying down: a legless lump the gate then let through, refused now by the floor-gap gate) and the text model's raccoon tail and mask; the slot keeps its stand-in",
-    "by": "the judge (Claude, from the model's render against the species' description)",
-    "date": "2026-11-06",
-    "model": "library/animals/jobs/taxidea_taxus/01a1b174-5505-73f2-b788-cf2fa3ecdeb2",
-    "stale": "re-textured from library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55; the judge has not looked again"
-   },
+   "recolour": [
+    {
+     "at": "2026-11-07T02:14:55+00:00",
+     "job": "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55",
+     "credits": 10,
+     "before": {
+      "ok": false,
+      "score": 1.0,
+      "fails": [
+       "body: no white stripes (0.2%)",
+       "tail ringed (2 alternations), described without rings"
+      ]
+     },
+     "after": {
+      "ok": false,
+      "score": 1.0,
+      "fails": [
+       "tail ringed (3 alternations), described without rings"
+      ],
+      "off": {}
+     },
+     "kept": "new",
+     "error": null,
+     "texture_prompt": "Natural coat colours and markings of a wild adult American badger (Taxidea taxus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, black, white, brown-tan; back grayish, reddish with white stripes; flanks grayish, reddish; head black, white, brown, blackish with white stripes with black patches; neck whitish. Correct this: flanks with white stripes; back with white stripes; the tail plain, no rings or bands. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and hooves or paws in their true colours."
+    }
+   ],
    "photo": [
     {
      "at": "2026-11-06T15:20:44+00:00",
@@ -2191,35 +2204,52 @@
       "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/551991998/large.jpg"
      },
      "error": null
+    },
+    {
+     "at": "2026-11-28T01:17:12+00:00",
+     "mode": "texture",
+     "job": "library/animals/jobs/taxidea_taxus/01a21fba-572b-7142-8101-510daf5883fb",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 1.0,
+      "fails": [],
+      "features": {
+       "tail": {
+        "len_m": 0.126,
+        "head_body_m": 0.472,
+        "flips": 1,
+        "of_head_body": 0.267
+       }
+      }
+     },
+     "kept": "new",
+     "reference": {
+      "source": "wikimedia commons",
+      "id": "commons_137806525",
+      "licence": "CC BY-SA 4.0",
+      "author": "Chris Light",
+      "attribution": "Chris Light, CC BY-SA 4.0, via Wikimedia Commons (File:Badger 7213.jpg)",
+      "page": "https://commons.wikimedia.org/wiki/File:Badger_7213.jpg",
+      "photo_page": null,
+      "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Badger_7213.jpg/1280px-Badger_7213.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+     },
+     "error": null
     }
    ],
-   "reference": {
-    "source": "inaturalist",
-    "id": "inat_249961448",
-    "licence": "CC BY 4.0",
-    "author": "Anne C Lewis",
-    "attribution": "(c) Anne C Lewis, some rights reserved (CC BY)",
-    "page": "https://www.inaturalist.org/observations/145514359",
-    "photo_page": "https://www.inaturalist.org/photos/249961448",
-    "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/249961448/large.jpeg"
-   },
-   "gate": {
-    "job": "library/animals/jobs/taxidea_taxus/01a1b132-88e7-7492-a87d-4d50af4d94a5",
-    "build": "tools/build_quadruped.py",
-    "at": "2026-11-06",
-    "ok": true,
-    "log": "WROTE /var/folders/97/gs9vgyw10kv53k58hm_n6w9h0000gn/T/regate_taxidea_taxus_l8dyomli/taxidea_taxus.glb 339880 bytes; lod0 4000 tris, lod1 1500 tris, lod2 400 tris"
-   },
    "acceptance": {
     "format": 2,
-    "at": "2026-11-12",
-    "model": "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55",
-    "glb_sha1": "80c580fce80062491081e43611e3146af1ef9daa",
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/taxidea_taxus/01a21fba-572b-7142-8101-510daf5883fb",
+    "glb_sha1": "f5a08d87e23c4b2ca19c88576b2dbfed3e7093ca",
     "rule": {
-     "decision": "rejected",
-     "why": [
-      "check: tail ringed (3 alternations), described without rings"
-     ],
+     "decision": "accepted",
+     "why": [],
      "stages": {
       "model": {
        "ok": true
@@ -2229,74 +2259,69 @@
        "by": "built: the GLB exists only if the build's gate passed when it was built"
       },
       "check": {
-       "ok": false,
+       "ok": true,
        "score": 1.0,
-       "fails": [
-        "tail ringed (3 alternations), described without rings"
-       ],
+       "fails": [],
        "geometry": [],
-       "texture": [
-        "tail ringed (3 alternations), described without rings"
-       ],
+       "texture": [],
        "params": "library/animals/check_fit.json"
       },
       "likeness": {
        "ok": true,
        "judged": true,
        "fails": [],
-       "own": 0.636,
+       "own": 0.716,
        "floor": 0.28,
-       "rival": "vulpes_vulpes",
-       "rival_nearness": 0.495,
-       "margin": 0.141,
+       "rival": "procyon_lotor",
+       "rival_nearness": 0.627,
+       "margin": 0.089,
        "photos": 7,
-       "of": 14,
+       "of": 16,
+       "coat": [
+        "the flank lightness ranges over 9; the photos' over 27 (less pattern than the animal's)"
+       ],
        "seen": "the generated source",
        "by": "pipeline/likeness.py (dinov2_small, picture 1)"
       },
       "provenance": {
-       "rung": "text",
+       "rung": "photo",
        "mode": "refine",
        "rule_photo": null,
+       "photo": "commons_137806525",
+       "use": "texture",
+       "photo_usable": true,
        "decides": false
       }
      }
     },
     "override": null,
     "agrees": null,
-    "served": false,
+    "served": true,
     "served_by": "rule",
-    "due": {
-     "job": "refine with the photo as texture reference",
-     "photo": "commons_116358007",
-     "credits": 10,
-     "why": "texture: tail ringed (3 alternations), described without rings"
-    }
+    "due": null
    },
-   "recolour": [
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   },
+   "reference": {
+    "source": "wikimedia commons",
+    "id": "commons_137806525",
+    "licence": "CC BY-SA 4.0",
+    "author": "Chris Light",
+    "attribution": "Chris Light, CC BY-SA 4.0, via Wikimedia Commons (File:Badger 7213.jpg)",
+    "page": "https://commons.wikimedia.org/wiki/File:Badger_7213.jpg",
+    "photo_page": null,
+    "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Badger_7213.jpg/1280px-Badger_7213.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "verdicts": [
     {
-     "at": "2026-11-07T02:14:55+00:00",
-     "job": "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55",
-     "credits": 10,
-     "before": {
-      "ok": false,
-      "score": 1.0,
-      "fails": [
-       "body: no white stripes (0.2%)",
-       "tail ringed (2 alternations), described without rings"
-      ]
-     },
-     "after": {
-      "ok": false,
-      "score": 1.0,
-      "fails": [
-       "tail ringed (3 alternations), described without rings"
-      ],
-      "off": {}
-     },
-     "kept": "new",
-     "error": null,
-     "texture_prompt": "Natural coat colours and markings of a wild adult American badger (Taxidea taxus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body brown, black, white, brown-tan; back grayish, reddish with white stripes; flanks grayish, reddish; head black, white, brown, blackish with white stripes with black patches; neck whitish. Correct this: flanks with white stripes; back with white stripes; the tail plain, no rings or bands. Realistic, evenly lit albedo with no baked shadows or highlights, eyes and nose and hooves or paws in their true colours."
+     "model": "library/animals/jobs/taxidea_taxus/01a1b3c9-9ae9-72c1-99a8-cc796eac5e55",
+     "verdict": "rejected",
+     "why": "no usable model: three image-to-3D meshes from photos (commons_24504952 and inat_551991998 walking, a forefoot lifted: the leg gate refused both; inat_249961448 lying down: a legless lump the gate then let through, refused now by the floor-gap gate) and the text model's raccoon tail and mask; the slot keeps its stand-in (2026-11-27: recorded on the model drawn then, the text model's last refine; the photo mesh the verdict first named never built)",
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "date": "2026-11-06"
     }
    ]
   },
@@ -3620,45 +3645,1444 @@
      ]
     }
    ]
+  },
+  "branta_canadensis": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/branta_canadensis.glb",
+   "jobs": [
+    "library/animals/jobs/branta_canadensis/01a21fb0-a874-748b-befb-cb98053f77a8",
+    "library/animals/jobs/branta_canadensis/01a21fb1-8730-73eb-ba4f-f4baa5dee87a"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "water",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/branta_canadensis/01a21fb1-8730-73eb-ba4f-f4baa5dee87a",
+    "glb_sha1": "b0a70bada2b0f6605171d7e2711df6d93839d844",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.912,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.912,
+    "fails": []
+   }
+  },
+  "falco_mexicanus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/falco_mexicanus.glb",
+   "jobs": [
+    "library/animals/jobs/falco_mexicanus/01a21fb3-3507-72fa-b641-f39eac6fd6b5",
+    "library/animals/jobs/falco_mexicanus/01a21fb3-fbe0-77fb-9c3c-22c9dbc6b0c9"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "soar",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/falco_mexicanus/01a21fb3-fbe0-77fb-9c3c-22c9dbc6b0c9",
+    "glb_sha1": "87d53c6a8ddd3dad958754ed44c0eebaf7c6c52e",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.76,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.76,
+    "fails": []
+   }
+  },
+  "fulica_americana": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/fulica_americana.glb",
+   "jobs": [
+    "library/animals/jobs/fulica_americana/01a21fb2-e078-70f3-b8f9-cb19d2cc9d60",
+    "library/animals/jobs/fulica_americana/01a21fb4-1cdb-777b-8575-ba62f7407138",
+    "library/animals/jobs/fulica_americana/01a21fb9-b85e-75a3-a947-77801b9e1b3e"
+   ],
+   "credits": 40,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "water",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/fulica_americana/01a21fb9-b85e-75a3-a947-77801b9e1b3e",
+    "glb_sha1": "6aa301feae5851000d4471c25bbcafd31f30049a",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.882,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.882,
+    "fails": [],
+    "off": {
+     "legs": "cinnamon"
+    }
+   },
+   "recolour": [
+    {
+     "at": "2026-11-28T01:16:34+00:00",
+     "job": "library/animals/jobs/fulica_americana/01a21fb9-b85e-75a3-a947-77801b9e1b3e",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 0.904,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 0.882,
+      "fails": [],
+      "off": {
+       "legs": "cinnamon"
+      }
+     },
+     "kept": "new",
+     "error": null,
+     "texture_prompt": "Natural plumage colours and markings of a wild adult American coot (Fulica americana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark grey; head with a white bill; tail white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours."
+    }
+   ]
+  },
+  "petrochelidon_pyrrhonota": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/petrochelidon_pyrrhonota.glb",
+   "jobs": [
+    "library/animals/jobs/petrochelidon_pyrrhonota/01a21fb3-89f7-707d-800f-1e5142ff1f92",
+    "library/animals/jobs/petrochelidon_pyrrhonota/01a21fb4-6208-77dd-8fc0-176644004784"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/petrochelidon_pyrrhonota/01a21fb4-6208-77dd-8fc0-176644004784",
+    "glb_sha1": "af02343d4a5e5af8d5f5125086132a2fd8196315",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.685,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.685,
+    "fails": []
+   }
+  },
+  "circus_cyaneus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/circus_cyaneus.glb",
+   "jobs": [
+    "library/animals/jobs/circus_cyaneus/01a21fb4-cc35-712c-8f1f-12955596663c",
+    "library/animals/jobs/circus_cyaneus/01a21fb5-8707-7286-89d5-74725a9d8654",
+    "library/animals/jobs/circus_cyaneus/01a21fb6-40ce-710a-ad57-0c14406b8933"
+   ],
+   "credits": 50,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "soar",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/circus_cyaneus/01a21fb6-40ce-710a-ad57-0c14406b8933",
+    "glb_sha1": "0ee631c40b1c8fda1efa502cd23170fcb8e81cc8",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.995,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.995,
+    "fails": []
+   }
+  },
+  "colaptes_auratus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/colaptes_auratus.glb",
+   "jobs": [
+    "library/animals/jobs/colaptes_auratus/01a21fb5-49c7-7019-9253-31543abfc214",
+    "library/animals/jobs/colaptes_auratus/01a21fb6-2e24-7427-89ef-155382f272a2",
+    "library/animals/jobs/colaptes_auratus/01a21fc4-102c-7596-a82b-9493cfc6b70f"
+   ],
+   "credits": 40,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/colaptes_auratus/01a21fc4-102c-7596-a82b-9493cfc6b70f",
+    "glb_sha1": "963f55163d7e7c0cc51813917c39ecc5b61cc719",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "photo",
+       "mode": "refine",
+       "rule_photo": "commons_6851573",
+       "photo": "commons_6851573",
+       "use": "texture",
+       "photo_usable": true,
+       "decides": false
+      }
+     }
+    },
+    "override": {
+     "verdict": "accepted",
+     "serve": false,
+     "by": "the judge (Claude, from the model drawn by its kin's machine in the world)",
+     "why": "on a trunk, where its kin's machine puts it, the standing-built model is pitched nose up about its feet and its long legs stick out from the bark (seen in the Lamar tile, 2026-11-27, scratch/lamar-models/world_flicker_on_a_trunk.jpg); the stand-in clings as a woodpecker does; the model and its jobs are kept for a clinging build",
+     "date": "2026-11-27",
+     "source": "override"
+    },
+    "agrees": true,
+    "served": false,
+    "served_by": "override",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   },
+   "photo": [
+    {
+     "at": "2026-11-28T01:27:50+00:00",
+     "mode": "texture",
+     "job": "library/animals/jobs/colaptes_auratus/01a21fc4-102c-7596-a82b-9493cfc6b70f",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 1.0,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 1.0,
+      "fails": [],
+      "features": {}
+     },
+     "kept": "new",
+     "reference": {
+      "source": "wikimedia commons",
+      "id": "commons_6851573",
+      "licence": "CC BY-SA 3.0",
+      "author": "Cephas",
+      "attribution": "Cephas, CC BY-SA 3.0, via Wikimedia Commons (File:Colaptes auratus MP2.jpg)",
+      "page": "https://commons.wikimedia.org/wiki/File:Colaptes_auratus_MP2.jpg",
+      "photo_page": null,
+      "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Colaptes_auratus_MP2.jpg/1280px-Colaptes_auratus_MP2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+     },
+     "error": null
+    }
+   ],
+   "reference": {
+    "source": "wikimedia commons",
+    "id": "commons_6851573",
+    "licence": "CC BY-SA 3.0",
+    "author": "Cephas",
+    "attribution": "Cephas, CC BY-SA 3.0, via Wikimedia Commons (File:Colaptes auratus MP2.jpg)",
+    "page": "https://commons.wikimedia.org/wiki/File:Colaptes_auratus_MP2.jpg",
+    "photo_page": null,
+    "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Colaptes_auratus_MP2.jpg/1280px-Colaptes_auratus_MP2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "override": {
+    "verdict": "accepted",
+    "serve": false,
+    "model": "library/animals/jobs/colaptes_auratus/01a21fc4-102c-7596-a82b-9493cfc6b70f",
+    "why": "on a trunk, where its kin's machine puts it, the standing-built model is pitched nose up about its feet and its long legs stick out from the bark (seen in the Lamar tile, 2026-11-27, scratch/lamar-models/world_flicker_on_a_trunk.jpg); the stand-in clings as a woodpecker does; the model and its jobs are kept for a clinging build",
+    "by": "the judge (Claude, from the model drawn by its kin's machine in the world)",
+    "date": "2026-11-27"
+   },
+   "judge_history": [
+    {
+     "verdict": "rejected",
+     "why": "on a trunk, where its kin's machine puts it, the standing-built model is pitched nose up about its feet and its long legs stick out from the bark (seen in the Lamar tile, 2026-11-27, scratch/lamar-models/world_flicker_on_a_trunk.jpg); the stand-in clings as a woodpecker does; the model and its jobs are kept for a clinging build",
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "date": "2026-11-27",
+     "model": "library/animals/jobs/colaptes_auratus/01a21fc4-102c-7596-a82b-9493cfc6b70f"
+    }
+   ]
+  },
+  "bucephala_islandica": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/bucephala_islandica.glb",
+   "jobs": [
+    "library/animals/jobs/bucephala_islandica/01a21fb5-0007-7098-9f33-fc960eceee1c",
+    "library/animals/jobs/bucephala_islandica/01a21fb6-3ea3-7519-8ec4-2caa263c8870",
+    "library/animals/jobs/bucephala_islandica/01a21fba-4bbc-761f-a2ec-dfae4c3ce9c0"
+   ],
+   "credits": 40,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "water",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/bucephala_islandica/01a21fba-4bbc-761f-a2ec-dfae4c3ce9c0",
+    "glb_sha1": "3229f84b40287bfc3522b32c68b8bf22ca4a4690",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.863,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.863,
+    "fails": [],
+    "off": {
+     "legs": "brown"
+    }
+   },
+   "recolour": [
+    {
+     "at": "2026-11-28T01:17:11+00:00",
+     "job": "library/animals/jobs/bucephala_islandica/01a21fba-4bbc-761f-a2ec-dfae4c3ce9c0",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 0.879,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 0.863,
+      "fails": [],
+      "off": {
+       "legs": "brown"
+      }
+     },
+     "kept": "new",
+     "error": null,
+     "texture_prompt": "Natural plumage colours and markings of a wild adult Barrow's goldeneye (Bucephala islandica) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body white; back deep black; flanks bright white; belly and underparts bright white; head purplish, purplish-black, white with white patches; tail deep black; wings deep black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours."
+    }
+   ]
+  },
+  "falco_sparverius": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/falco_sparverius.glb",
+   "jobs": [
+    "library/animals/jobs/falco_sparverius/01a21fb6-d1cc-742f-afa4-d40c92d22f34",
+    "library/animals/jobs/falco_sparverius/01a21fb7-908f-73b6-a663-6d3ede844485"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "soar",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/falco_sparverius/01a21fb7-908f-73b6-a663-6d3ede844485",
+    "glb_sha1": "8e70d0cae9ca6b58bdc420d6685ccc095bba9d99",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.696,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.696,
+    "fails": []
+   }
+  },
+  "vulpes_vulpes": {
+   "kind": "quadruped",
+   "glb": "client/assets/fauna/vulpes_vulpes.glb",
+   "jobs": [
+    "library/animals/jobs/vulpes_vulpes/01a21fb5-2356-75cb-ad1b-317db6c59338",
+    "library/animals/jobs/vulpes_vulpes/01a21fb6-3fde-74c7-8799-c3aa54f73385",
+    "library/animals/jobs/vulpes_vulpes/01a21fb7-7ce9-70e0-bd15-973de2c4ba15"
+   ],
+   "credits": 50,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_quadruped.py",
+   "tile": "utm12n_557_4964",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/vulpes_vulpes/01a21fb7-7ce9-70e0-bd15-973de2c4ba15",
+    "glb_sha1": "a4f29c5bc68776cbadec85338d7351ae63cbd6c9",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.981,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "likeness": {
+       "ok": true,
+       "judged": true,
+       "fails": [],
+       "own": 0.864,
+       "floor": 0.688,
+       "rival": "urocyon_cinereoargenteus",
+       "rival_nearness": 0.66,
+       "margin": 0.205,
+       "photos": 19,
+       "of": 16,
+       "seen": "the generated source",
+       "by": "pipeline/likeness.py (dinov2_small, picture 1)"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "rule_photo": "commons_23441752",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.981,
+    "fails": []
+   }
+  },
+  "cinclus_mexicanus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/cinclus_mexicanus.glb",
+   "jobs": [
+    "library/animals/jobs/cinclus_mexicanus/01a21fb6-e9c7-71a6-9f64-e7d5145fb19f",
+    "library/animals/jobs/cinclus_mexicanus/01a21fc2-556d-76e7-9154-0de50b4ff6a2",
+    "library/animals/jobs/cinclus_mexicanus/01a21fb8-1c84-73a7-b15a-be4a49108eb4"
+   ],
+   "credits": 40,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/cinclus_mexicanus/01a21fb8-1c84-73a7-b15a-be4a49108eb4",
+    "glb_sha1": "bb3478d099e95f2592281e77fba604f3d31d175a",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.997,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.997,
+    "fails": []
+   },
+   "recolour": [
+    {
+     "at": "2026-11-28T01:25:58+00:00",
+     "job": "library/animals/jobs/cinclus_mexicanus/01a21fc2-556d-76e7-9154-0de50b4ff6a2",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 0.997,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 0.981,
+      "fails": [],
+      "off": {}
+     },
+     "kept": "new",
+     "error": null,
+     "texture_prompt": "Natural plumage colours and markings of a wild adult American dipper (Cinclus mexicanus) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body slaty, grey; head brown, gray with a black bill; neck brown, gray; legs yellow; tail almost black; wings almost black. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours."
+    }
+   ],
+   "kept": [
+    {
+     "job": "library/animals/jobs/cinclus_mexicanus/01a21fb8-1c84-73a7-b15a-be4a49108eb4",
+     "over": "library/animals/jobs/cinclus_mexicanus/01a21fc2-556d-76e7-9154-0de50b4ff6a2",
+     "why": "the second texture, made from the corrected description, gave a rufous head and breast; the first is the slate-grey bird (its bill and legs yellow, as the Animal Diversity Web account has them)",
+     "date": "2026-11-27",
+     "by": "the judge (Claude, by eye: the two models side by side)"
+    }
+   ]
+  },
+  "euphagus_cyanocephalus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/euphagus_cyanocephalus.glb",
+   "jobs": [
+    "library/animals/jobs/euphagus_cyanocephalus/01a21fb7-247a-742a-a204-555a4b37715b",
+    "library/animals/jobs/euphagus_cyanocephalus/01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "ground",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/euphagus_cyanocephalus/01a21fb8-5fb0-70e5-ac4e-9b471fbb84b6",
+    "glb_sha1": "a66f8aaec080dd698928946a55d1f224886e73fd",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.971,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.971,
+    "fails": []
+   }
+  },
+  "buteo_swainsoni": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/buteo_swainsoni.glb",
+   "jobs": [
+    "library/animals/jobs/buteo_swainsoni/01a21fb8-626d-71b5-9698-7c2f997f7728",
+    "library/animals/jobs/buteo_swainsoni/01a21fb9-1fd3-7097-8879-cf0b7231b2ea"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "soar",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/buteo_swainsoni/01a21fb9-1fd3-7097-8879-cf0b7231b2ea",
+    "glb_sha1": "d30337a67cf08b331b0aee94503c15e84ac0e868",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.542,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.542,
+    "fails": []
+   }
+  },
+  "actitis_macularius": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/actitis_macularius.glb",
+   "jobs": [
+    "library/animals/jobs/actitis_macularius/01a21fb8-f532-760b-a536-6b086303a9aa",
+    "library/animals/jobs/actitis_macularius/01a21fb9-bee3-7530-818b-9d5202a9e08f"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "wade",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/actitis_macularius/01a21fb9-bee3-7530-818b-9d5202a9e08f",
+    "glb_sha1": "f09f88f703c598fcf1e54c18b986ce8225fa953f",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   }
+  },
+  "agelaius_phoeniceus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/agelaius_phoeniceus.glb",
+   "jobs": [
+    "library/animals/jobs/agelaius_phoeniceus/01a21fb8-f22e-7618-af30-fe874d1437ae",
+    "library/animals/jobs/agelaius_phoeniceus/01a21fba-2837-71d5-9ff9-70d574e6853e",
+    "library/animals/jobs/agelaius_phoeniceus/01a21fba-b9ac-74bf-b53c-4ceb07050b23"
+   ],
+   "credits": 40,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/agelaius_phoeniceus/01a21fba-b9ac-74bf-b53c-4ceb07050b23",
+    "glb_sha1": "e5d8a4a9238eba6839d71fc466c37daa2771099f",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.981,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": false,
+    "score": 0.981,
+    "fails": [
+     "wings: no yellow bars (0.0%)",
+     "body: no pale yellow bars (0.0%)"
+    ],
+    "off": {}
+   }
+  },
+  "molothrus_ater": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/molothrus_ater.glb",
+   "jobs": [
+    "library/animals/jobs/molothrus_ater/01a21fba-4ab9-7766-8aba-f4a2d349d2c0",
+    "library/animals/jobs/molothrus_ater/01a21fbb-8053-7475-9b4c-4eec422de7cd"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "ground",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/molothrus_ater/01a21fbb-8053-7475-9b4c-4eec422de7cd",
+    "glb_sha1": "be95b09e9240ef6f3139a8603ed1668d7d37cc18",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.833,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.833,
+    "fails": []
+   }
+  },
+  "sialia_currucoides": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/sialia_currucoides.glb",
+   "jobs": [
+    "library/animals/jobs/sialia_currucoides/01a21fbb-946b-7580-8b62-db182be61d35",
+    "library/animals/jobs/sialia_currucoides/01a21fbc-74b6-7500-bc95-e65882bbacd5"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/sialia_currucoides/01a21fbc-74b6-7500-bc95-e65882bbacd5",
+    "glb_sha1": "bb05a951a837bfa4da7c69058e0e3da6918b83ec",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.481,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.481,
+    "fails": []
+   }
+  },
+  "sturnella_neglecta": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/sturnella_neglecta.glb",
+   "jobs": [
+    "library/animals/jobs/sturnella_neglecta/01a21fbc-1cd1-75da-94bd-b79d0f19e5ab",
+    "library/animals/jobs/sturnella_neglecta/01a21fbc-f611-73a3-8c5f-867df02a7205",
+    "library/animals/jobs/sturnella_neglecta/01a21fc1-b98d-74af-9ad0-db13904d38eb"
+   ],
+   "credits": 40,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "ground",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/sturnella_neglecta/01a21fc1-b98d-74af-9ad0-db13904d38eb",
+    "glb_sha1": "70860da6795c7ff1fa3d2d0732187eae6ccedb2d",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.917,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "photo",
+       "mode": "refine",
+       "rule_photo": "inat_59034235",
+       "photo": "inat_59034235",
+       "use": "texture",
+       "photo_usable": true,
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.917,
+    "fails": []
+   },
+   "photo": [
+    {
+     "at": "2026-11-28T01:25:18+00:00",
+     "mode": "texture",
+     "job": "library/animals/jobs/sturnella_neglecta/01a21fc1-b98d-74af-9ad0-db13904d38eb",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 0.93,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 0.917,
+      "fails": [],
+      "features": {}
+     },
+     "kept": "new",
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_59034235",
+      "licence": "CC BY 4.0",
+      "author": "Yves Bas",
+      "attribution": "(c) Yves Bas, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/37257961",
+      "photo_page": "https://www.inaturalist.org/photos/59034235",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/59034235/large.jpeg"
+     },
+     "error": null
+    }
+   ],
+   "reference": {
+    "source": "inaturalist",
+    "id": "inat_59034235",
+    "licence": "CC BY 4.0",
+    "author": "Yves Bas",
+    "attribution": "(c) Yves Bas, some rights reserved (CC BY)",
+    "page": "https://www.inaturalist.org/observations/37257961",
+    "photo_page": "https://www.inaturalist.org/photos/59034235",
+    "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/59034235/large.jpeg"
+   }
+  },
+  "pooecetes_gramineus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/pooecetes_gramineus.glb",
+   "jobs": [
+    "library/animals/jobs/pooecetes_gramineus/01a21fbd-6299-75ce-a474-693cd176a425",
+    "library/animals/jobs/pooecetes_gramineus/01a21fbe-346e-72a1-b33f-01bdd67df5fd"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/pooecetes_gramineus/01a21fbe-346e-72a1-b33f-01bdd67df5fd",
+    "glb_sha1": "6ab008dad80a4e24dccc7594b9138bffa20876ed",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   }
+  },
+  "nucifraga_columbiana": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/nucifraga_columbiana.glb",
+   "jobs": [
+    "library/animals/jobs/nucifraga_columbiana/01a21fbf-0be1-757c-83e8-b22cb83c954a",
+    "library/animals/jobs/nucifraga_columbiana/01a21fc0-6669-7704-a6c4-ea23cd0fcb40"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/nucifraga_columbiana/01a21fc0-6669-7704-a6c4-ea23cd0fcb40",
+    "glb_sha1": "460b2b09d4fad2a5c5c16b8384ff5447e22af26a",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.804,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.804,
+    "fails": []
+   }
+  },
+  "pica_hudsonia": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/pica_hudsonia.glb",
+   "jobs": [
+    "library/animals/jobs/pica_hudsonia/01a21fdf-cac2-7605-80b7-2eaefb9c804a",
+    "library/animals/jobs/pica_hudsonia/01a21fe0-a74b-721c-b5a2-8d6716426405"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/pica_hudsonia/01a21fe0-a74b-721c-b5a2-8d6716426405",
+    "glb_sha1": "1b9031d3db61f40770ed3185c729ed9d1ea33d75",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.939,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.939,
+    "fails": []
+   }
+  },
+  "ambystoma_mavortium": {
+   "kind": "reptile",
+   "glb": "client/assets/fauna/ambystoma_mavortium.glb",
+   "jobs": [
+    "library/animals/jobs/ambystoma_mavortium/01a21fe1-750f-709b-99ec-b99e4a2e1597",
+    "library/animals/jobs/ambystoma_mavortium/01a21fe2-3076-74b1-a483-398acdf03e85",
+    "library/animals/jobs/ambystoma_mavortium/01a21fe2-f1c3-76f8-81ee-e2da8a2d992c"
+   ],
+   "credits": 50,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_reptile.py",
+   "tile": "utm12n_557_4964",
+   "archetype": "sprawl",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/ambystoma_mavortium/01a21fe2-f1c3-76f8-81ee-e2da8a2d992c",
+    "glb_sha1": "5e80dc433c6ad175b350e982dd8d31037f28b484",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.589,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.589,
+    "fails": []
+   }
   }
  },
  "acceptance_rule": {
   "doc": "pipeline/fauna_models.py, the section 'model acceptance as a rule'",
   "fit": {
-   "date": "2026-11-12",
+   "date": "2026-11-27",
    "by": "pipeline/fauna_models.py fit_acceptance",
-   "models": 42,
-   "likeness_judged": 14,
+   "models": 62,
+   "likeness_judged": 16,
    "rejected": 12,
-   "accepted": 30,
+   "accepted": 50,
    "rule": {
     "rejected_flagged": 10,
     "rejected_passed": 2,
-    "accepted_passed": 30,
+    "accepted_passed": 50,
     "accepted_flagged": 0,
     "balanced_accuracy": 0.917
    },
    "loo": {
     "rejected_flagged": 10,
     "rejected_passed": 2,
-    "accepted_passed": 29,
-    "accepted_flagged": 1,
-    "balanced_accuracy": 0.9
+    "accepted_passed": 48,
+    "accepted_flagged": 2,
+    "balanced_accuracy": 0.897
    },
    "not_adopted": {
     "provenance by use (image-to-3D photo must pass USABLE, a texture reference whole, size, clear, body)": {
      "rejected_flagged": 10,
      "rejected_passed": 2,
-     "accepted_passed": 30,
-     "accepted_flagged": 0,
-     "balanced_accuracy": 0.917
+     "accepted_passed": 49,
+     "accepted_flagged": 1,
+     "balanced_accuracy": 0.907
     },
     "provenance, every USABLE score whatever the use": {
-     "rejected_flagged": 10,
-     "rejected_passed": 2,
-     "accepted_passed": 30,
-     "accepted_flagged": 0,
-     "balanced_accuracy": 0.917
+     "rejected_flagged": 11,
+     "rejected_passed": 1,
+     "accepted_passed": 48,
+     "accepted_flagged": 2,
+     "balanced_accuracy": 0.938
     }
    },
    "disagreements": [
@@ -3678,7 +5102,7 @@
       "rival_nearness": 0.6,
       "margin": 0.145,
       "photos": 12,
-      "of": 14,
+      "of": 16,
       "coat": [
        "the trunk 14 redder than the photos'"
       ],
@@ -3701,7 +5125,7 @@
       "rival_nearness": 0.689,
       "margin": 0.111,
       "photos": 12,
-      "of": 14,
+      "of": 16,
       "coat": [
        "the trunk colour strength ranges over 2; the photos' over 13 (flatter than the animal)"
       ],

@@ -1028,8 +1028,12 @@ function installFauna(fauna, owner) {
       if (Number.isFinite(f.mass_kg) && f.mass_kg > 1) KILLABLE.delete(d);   // no hawk's or bobcat's prey
       TAG_DY[d] = (TAG_DY[K] ?? 0.5) * Math.sqrt(sc);   // a long, low body: its name a little over its back, not its length's height
     }
+    // A kin drawn by two models (DRAWN hybrid: the raven's standing mesh and its procedural flier, swapped at touchdown
+    // and take-off) gives a slot none of its own, but for a bird's (2026-11-27, the black-billed magpie): a pipeline
+    // bird stands with its wings folded and flies on its own flight cards, one model for the ground and the air, so
+    // the slot is drawn as any other drawn bird's (no swap, no lift) and the raven's machine poses it (extra()).
     const M = f.model, KD = DRAWN[K];
-    if (M && typeof M === 'object' && (M.kind === 'quadruped' || M.kind === 'bird' || M.kind === 'reptile' || M.kind === 'snake') && typeof M.path === 'string' && !KD?.hybrid) {
+    if (M && typeof M === 'object' && (M.kind === 'quadruped' || M.kind === 'bird' || M.kind === 'reptile' || M.kind === 'snake') && typeof M.path === 'string' && (!KD?.hybrid || M.kind === 'bird')) {
       const tpl = faunaTemplate(KD?.load, f), skin = M.skin !== false, lod0 = (KD?.lod || [30, 90]).map(r => r * sc);
       const l0 = clampN(lod0[0], 4, 120), l1 = clampN(lod0[1], l0 * 1.5, 360);
       DRAWN[d] = { name: f.code, param: f.code, load: () => loadFaunaModel(M.path, tpl, { skin, hwi: f.hand_wing_index, family: f.family }).then(m => tintedTiers(m, f.tint)), lod: [l0, l1], planar: !!(KD ? KD.planar : sK.planar), fauna: tpl };
@@ -3609,7 +3613,8 @@ export class Animals {
   // squirrel, the chest it hangs from) as the vertex shader does, then through the instance matrix m.
   carryPoint(a, m) {
     let C = CARRY[a.sp], chest = false, lift = 0, yaw = 0;
-    if (ID[a.sp] === RV && this.meshOn(RV)) { if (a.gm) { C = CARRY.rvGround; yaw = a.e1; } else lift = RAVEN_LIFT; }
+    const own = !!DRAWN[a.sp]?.fauna;   // a corvid slot's own model: no head yaw in e1, no lift (one model, extra())
+    if (ID[a.sp] === RV && this.meshOn(RV)) { if (a.gm) { C = CARRY.rvGround; yaw = own ? 0 : a.e1; } else if (own) C = CARRY.rvGround; else lift = RAVEN_LIFT; }
     if (ID[a.sp] === SQ && this.meshOn(SQ)) {
       C = CARRY.sqRig; chest = true;
       const piv = this.drawn[SQ].model?.rig?.piv;
@@ -3617,7 +3622,7 @@ export class Animals {
     }
     let y = C.ty - C.py, z = C.tz - C.pz;
     // the eat past a flick of 1 (EAT_PECK) on a drawn rig model: the head's turn and the body's lean as the shader's (eatTurn)
-    const M = a.flick > 1 && ((ID[a.sp] === RV && a.gm) || chest) ? this.drawn[a.sp]?.model : null, E = M ? eatTurn(M, a.flick, a.pose) : null;
+    const M = a.flick > 1 && ((ID[a.sp] === RV && a.gm && !own) || chest) ? this.drawn[a.sp]?.model : null, E = M ? eatTurn(M, a.flick, a.pose) : null;
     let g = (E ? E.head : a.flick * C.flick) + a.pose * C.pose, c = Math.cos(g), s = Math.sin(g);
     let y2 = c * y - s * z + C.py, z2 = s * y + c * z + C.pz;
     if (chest) {
@@ -7147,6 +7152,10 @@ export class Animals {
       const stoop = a.state === H_STOOP, brake = a.brake === 1, mantle = a.brake === 2;   // the brake at prey, the mantle over the kill (hkUpdate)
       a.e0 = damp(a.e0, mantle ? 1 : stoop && !brake ? a.pose : 0, brake || mantle ? 10 : 4, dt);   // hands droop as the wings tuck; drooped round the kill
       a.e1 = damp(a.e1, mantle ? 0.7 : brake ? 1 : stoop ? -a.pose : a.state === H_PULL ? 0.3 : 0, brake ? 10 : 4, dt);   // tail closed in the dive, fanned to brake, pulling out, and over the kill
+    } else if (kn === RV && DRAWN[a.sp]?.fauna) {   // a corvid slot's own model (installFauna): a bird template's wing bow and tail spread
+      a.e0 = damp(a.e0, a.air && a.amp < 0.5 ? 0.12 : 0, 6, dt);                     // wings set, barely bowed, in a glide (a corvid soars flat)
+      a.e1 = damp(a.e1, a.air ? 0.35 : 0, 8, dt);                                    // the tail a little spread in the air
+      a.e2 = 0; a.e3 = 0;
     } else if (kn === RV) {   // the ground raven: wing flick, head yaw, hop (legs together)
       if (a.wfV > 0) { a.e0 = Math.max(a.e0 * Math.exp(-6 * dt), Math.sin(Math.PI * (1 - a.wfV)) * 0.9); a.wfV -= dt / 0.4; }
       else a.e0 = damp(a.e0, a.wing, a.wing > a.e0 ? 10 : 5, dt);

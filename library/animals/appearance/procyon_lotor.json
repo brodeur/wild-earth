@@ -1,0 +1,106 @@
+{
+ "format": 2,
+ "code": "procyon_lotor",
+ "scientific": "Procyon lotor",
+ "common": "raccoon",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "grayish",
+    "black",
+    "white",
+    "gray",
+    "brown"
+   ],
+   "markings": [
+    {
+     "pattern": "mask",
+     "colours": [
+      "dark"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [
+    "white"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "rings",
+     "colours": [
+      "dark"
+     ]
+    },
+    {
+     "pattern": "mask",
+     "colours": [
+      "black"
+     ]
+    },
+    {
+     "pattern": "rings",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 10,
+ "dropped": {
+  "regional": 2
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Raccoon",
+   "title": "Raccoon",
+   "revision": 1387277206,
+   "facts": 8
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Procyon_lotor/",
+   "title": "ADW: Procyon lotor",
+   "facts": 2
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body grayish, black, white, gray with dark mask; head white; tail dark, black rings with black mask",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "rings",
+    "bushy"
+   ],
+   "length_m": [
+    0.196,
+    0.4025
+   ]
+  },
+  "shoulder_m": [
+   0.23,
+   0.3
+  ],
+  "head_body_m": [
+   0.603,
+   0.95
+  ],
+  "total_m": [
+   1.4,
+   1.4
+  ]
+ }
+}

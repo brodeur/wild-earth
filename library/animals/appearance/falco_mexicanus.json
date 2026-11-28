@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "code": "falco_mexicanus",
  "scientific": "Falco mexicanus",
  "common": "prairie falcon",
@@ -12,10 +12,20 @@
    "markings": []
   },
   "head": {
-   "colours": [
-    "black"
-   ],
+   "colours": [],
    "markings": [
+    {
+     "pattern": "streaks",
+     "colours": [
+      "black"
+     ]
+    },
+    {
+     "pattern": "patches",
+     "colours": [
+      "dark"
+     ]
+    },
     {
      "pattern": "patches",
      "colours": [
@@ -37,7 +47,7 @@
    "markings": []
   }
  },
- "facts": 5,
+ "facts": 6,
  "dropped": {
   "not the body": 1,
   "other taxa": 1
@@ -46,11 +56,26 @@
   {
    "url": "https://animaldiversity.org/accounts/Falco_mexicanus/",
    "title": "ADW: Falco mexicanus",
-   "facts": 5
+   "facts": 6
   }
  ],
- "retrieved": "2026-11-06",
+ "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body pale brown; head black with white patches; neck white; legs yellow"
+ "summary": "body pale brown; head black streaks with dark, white patches; neck white; legs yellow",
+ "features": {
+  "horns": {
+   "described": true,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
 }

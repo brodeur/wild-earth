@@ -494,6 +494,9 @@ def find(code: str, refresh: bool = False, log=print, tile: str | None = None, p
             pass
     t = _traits(code)
     sci = t.get("scientific") or code.replace("_", " ").capitalize()
+    # the species, not a subspecies (2026-11-27: the gray fox's card names Urocyon cinereoargenteus townsendi, and neither
+    # source has a photo under that name; as pipeline/appearance.py research): genus and species only
+    sci = " ".join(sci.split()[:2])
     plan = plan or plan_of(code)
     near = tile_centre(tile) if tile else None
     cands = inaturalist(sci, n + (12 if near else 0), near) + commons(sci, n)

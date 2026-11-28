@@ -1,0 +1,3005 @@
+{
+ "format": 2,
+ "code": "urocyon_cinereoargenteus",
+ "scientific": "Urocyon cinereoargenteus",
+ "plan": "quadruped",
+ "retrieved": "2026-11-27",
+ "by": "pipeline/reference_photos.py",
+ "licences": "CC0, CC BY or CC BY-SA only, each photo's own",
+ "chosen": "inat_376106806",
+ "candidates": [
+  {
+   "source": "inaturalist",
+   "id": "inat_376106806",
+   "licence": "CC0 1.0",
+   "author": "August Frisk",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/212826991",
+   "photo_page": "https://www.inaturalist.org/photos/376106806",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/376106806/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/376106806/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_376106806/photo.jpg",
+   "score": {
+    "total": 0.134,
+    "whole": 1.0,
+    "single": 0.999,
+    "aspect": 1.08,
+    "band_px": 10.13,
+    "clear": 0.49,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.951,
+    "legs": 1.0,
+    "stance": 1.0,
+    "spread": 14.9,
+    "lean": 8.2,
+    "belly_gap": 0.589,
+    "leg_zone": 0.299,
+    "leans": [
+     -15.6,
+     -0.7
+    ],
+    "lifts": [
+     0.0,
+     0.04
+    ],
+    "plain": 0.202,
+    "colour": 0.937,
+    "box": [
+     0.302,
+     0.352,
+     0.678,
+     0.816
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": true
+   },
+   "file_large": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_376106806_large/photo.jpg",
+   "file_crop": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_376106806_crop/reference.png"
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_400961529",
+   "licence": "CC0 1.0",
+   "author": "August Frisk",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/226106154",
+   "photo_page": "https://www.inaturalist.org/photos/400961529",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/400961529/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/400961529/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_400961529/photo.jpg",
+   "score": {
+    "total": 0.168,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 2.058,
+    "band_px": 2.36,
+    "clear": 1.0,
+    "size": 0.616,
+    "solid": 1.0,
+    "head_end": 0.393,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.445,
+    "spread": 14.2,
+    "lean": 6.0,
+    "belly_gap": 0.838,
+    "leg_zone": 0.38,
+    "leans": [
+     -1.5,
+     -15.7,
+     -6.0
+    ],
+    "lifts": [
+     0.008,
+     0.067,
+     0.101
+    ],
+    "plain": 0.757,
+    "colour": 1.0,
+    "box": [
+     0.414,
+     0.403,
+     0.768,
+     0.632
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_63800961",
+   "licence": "CC BY-SA 2.0",
+   "author": "Mike's Birds from Riverside, CA, US",
+   "attribution": "Mike's Birds from Riverside, CA, US, CC BY-SA 2.0, via Wikimedia Commons (File:The foxes are back. (36208920304).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:The_foxes_are_back._(36208920304).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/The_foxes_are_back._%2836208920304%29.jpg/500px-The_foxes_are_back._%2836208920304%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/The_foxes_are_back._%2836208920304%29.jpg/1280px-The_foxes_are_back._%2836208920304%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_63800961/photo.jpg",
+   "score": {
+    "total": 0.134,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.924,
+    "band_px": 5.91,
+    "clear": 0.841,
+    "size": 0.97,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 0.56,
+    "legs": 1.0,
+    "stance": 0.487,
+    "spread": 3.6,
+    "lean": 2.1,
+    "belly_gap": 0.863,
+    "leg_zone": 0.272,
+    "leans": [
+     -0.3,
+     -3.9
+    ],
+    "lifts": [
+     0.0,
+     0.101
+    ],
+    "plain": 0.211,
+    "colour": 0.986,
+    "box": [
+     0.442,
+     0.347,
+     0.734,
+     0.79
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_376106789",
+   "licence": "CC0 1.0",
+   "author": "August Frisk",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/212826991",
+   "photo_page": "https://www.inaturalist.org/photos/376106789",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/376106789/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/376106789/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_376106789/photo.jpg",
+   "score": {
+    "total": 0.036,
+    "whole": 1.0,
+    "single": 0.99,
+    "aspect": 0.962,
+    "band_px": 13.57,
+    "clear": 0.202,
+    "size": 0.896,
+    "solid": 1.0,
+    "head_end": 0.077,
+    "side": 0.656,
+    "legs": 1.0,
+    "stance": 1.0,
+    "spread": 16.3,
+    "lean": 10.5,
+    "belly_gap": 0.541,
+    "leg_zone": 0.277,
+    "leans": [
+     -18.7,
+     -2.4
+    ],
+    "lifts": [
+     0.0,
+     0.038
+    ],
+    "plain": 0.198,
+    "colour": 0.92,
+    "box": [
+     0.32,
+     0.285,
+     0.626,
+     0.709
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_12551905",
+   "licence": "CC0 1.0",
+   "author": "Anne Parsons",
+   "attribution": "no rights reserved",
+   "page": "http://www.inaturalist.org/observations/3739052",
+   "photo_page": "https://www.inaturalist.org/photos/12551905",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/12551905/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/12551905/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_12551905/photo.jpg",
+   "score": {
+    "total": 0.019,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.781,
+    "band_px": 3.81,
+    "clear": 1.0,
+    "size": 0.77,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.202,
+    "legs": 0.575,
+    "stance": 0.586,
+    "spread": 17.9,
+    "lean": 19.5,
+    "belly_gap": 0.67,
+    "leg_zone": 0.189,
+    "leans": [
+     -20.3,
+     -19.5,
+     -2.4
+    ],
+    "lifts": [
+     0.004,
+     0.004,
+     0.073
+    ],
+    "plain": 0.192,
+    "colour": 0.977,
+    "box": [
+     0.394,
+     0.194,
+     0.622,
+     0.586
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_122213376",
+   "licence": "CC BY 2.0",
+   "author": "Don Owens",
+   "attribution": "Don Owens, CC BY 2.0, via Wikimedia Commons (File:Gray fox (26472584718).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_fox_(26472584718).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Gray_fox_%2826472584718%29.jpg/500px-Gray_fox_%2826472584718%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Gray_fox_%2826472584718%29.jpg/1280px-Gray_fox_%2826472584718%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_122213376/photo.jpg",
+   "score": {
+    "total": 0.009,
+    "whole": 1.0,
+    "single": 0.999,
+    "aspect": 3.364,
+    "band_px": 14.67,
+    "clear": 0.111,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.45,
+    "stance": 0.432,
+    "spread": 23.9,
+    "lean": 11.9,
+    "belly_gap": 0.463,
+    "leg_zone": 0.174,
+    "leans": [
+     23.9,
+     0.0
+    ],
+    "lifts": [
+     0.0,
+     0.091
+    ],
+    "plain": 0.182,
+    "colour": 1.0,
+    "box": [
+     0.092,
+     0.264,
+     0.906,
+     0.628
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_150222671",
+   "licence": "CC BY-SA 4.0",
+   "author": "Chuck Homler d/b/a FocusOnwWildlife",
+   "attribution": "Chuck Homler d/b/a FocusOnwWildlife, CC BY-SA 4.0, via Wikimedia Commons (File:Gray Fox Tulum.png)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox_Tulum.png",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Gray_Fox_Tulum.png/500px-Gray_Fox_Tulum.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Gray_Fox_Tulum.png/1280px-Gray_Fox_Tulum.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_150222671/photo.png",
+   "score": {
+    "total": 0.002,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.511,
+    "band_px": 4.21,
+    "clear": 0.983,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.299,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.005,
+    "spread": 37.8,
+    "lean": 7.0,
+    "belly_gap": 0.805,
+    "leg_zone": 0.407,
+    "leans": [
+     -9.4,
+     -4.5,
+     -22.9,
+     14.9
+    ],
+    "lifts": [
+     0.0,
+     0.005,
+     0.082,
+     0.082
+    ],
+    "plain": 0.175,
+    "colour": 1.0,
+    "box": [
+     0.382,
+     0.342,
+     0.932,
+     0.889
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_367712438",
+   "licence": "CC0 1.0",
+   "author": "Terry Brunholtz",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/207860365",
+   "photo_page": "https://www.inaturalist.org/photos/367712438",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/367712438/medium.png",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/367712438/large.png",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_367712438/photo.png",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.429,
+    "band_px": 6.21,
+    "clear": 0.816,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 63.0,
+    "lean": 3.7,
+    "belly_gap": 0.615,
+    "leg_zone": 0.342,
+    "leans": [
+     -47.2,
+     15.8,
+     3.7
+    ],
+    "lifts": [
+     0.0,
+     0.018,
+     0.048
+    ],
+    "plain": 0.172,
+    "colour": 0.957,
+    "box": [
+     0.1,
+     0.232,
+     0.58,
+     0.768
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_34886564",
+   "licence": "CC BY-SA 4.0",
+   "author": "J Alejandro Gonz\u00e1lez Castillo",
+   "attribution": "(c) J Alejandro Gonz\u00e1lez Castillo, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/16017526",
+   "photo_page": "https://www.inaturalist.org/photos/34886564",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/34886564/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/34886564/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_34886564/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_34886617",
+   "licence": "CC BY-SA 4.0",
+   "author": "J Alejandro Gonz\u00e1lez Castillo",
+   "attribution": "(c) J Alejandro Gonz\u00e1lez Castillo, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/16017526",
+   "photo_page": "https://www.inaturalist.org/photos/34886617",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/34886617/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/34886617/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_34886617/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.791,
+    "aspect": 0.482,
+    "band_px": 18.66,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.051,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 3.1,
+    "belly_gap": 0.682,
+    "leg_zone": 0.161,
+    "leans": [
+     3.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.147,
+    "colour": 1.0,
+    "box": [
+     0.708,
+     0.331,
+     0.762,
+     0.53
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_75821323",
+   "licence": "CC BY 4.0",
+   "author": "Kristiina Hurme",
+   "attribution": "(c) Kristiina Hurme, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/47798694",
+   "photo_page": "https://www.inaturalist.org/photos/75821323",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/75821323/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/75821323/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_75821323/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.108,
+    "band_px": 2.5,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 0.967,
+    "stance": 0.0,
+    "spread": 76.4,
+    "lean": 7.0,
+    "belly_gap": 0.618,
+    "leg_zone": 0.236,
+    "leans": [
+     -2.2,
+     -7.0,
+     -28.8,
+     -21.6,
+     47.6
+    ],
+    "lifts": [
+     0.02,
+     0.0,
+     0.047,
+     0.02,
+     0.095
+    ],
+    "plain": 0.107,
+    "colour": 0.828,
+    "box": [
+     0.345,
+     0.398,
+     0.929,
+     0.694
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_75821338",
+   "licence": "CC BY 4.0",
+   "author": "Kristiina Hurme",
+   "attribution": "(c) Kristiina Hurme, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/47798694",
+   "photo_page": "https://www.inaturalist.org/photos/75821338",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/75821338/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/75821338/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_75821338/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.993,
+    "aspect": 1.282,
+    "band_px": 3.24,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 75.8,
+    "lean": 7.4,
+    "belly_gap": 0.669,
+    "leg_zone": 0.327,
+    "leans": [
+     1.2,
+     -7.4,
+     -26.6,
+     -14.8,
+     49.2
+    ],
+    "lifts": [
+     0.019,
+     0.0,
+     0.045,
+     0.019,
+     0.09
+    ],
+    "plain": 0.106,
+    "colour": 0.83,
+    "box": [
+     0.249,
+     0.372,
+     0.961,
+     0.684
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_21860853",
+   "licence": "CC BY 4.0",
+   "author": "Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz",
+   "attribution": "(c) Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/14656019",
+   "photo_page": "https://www.inaturalist.org/photos/21860853",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/21860853/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/21860853/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_21860853/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.482,
+    "band_px": 3.07,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.493,
+    "side": 0.0,
+    "legs": 1.0,
+    "stance": 0.105,
+    "spread": 35.9,
+    "lean": 11.9,
+    "belly_gap": 0.123,
+    "leg_zone": 0.256,
+    "leans": [
+     6.1,
+     -29.8
+    ],
+    "lifts": [
+     0.0,
+     0.006
+    ],
+    "plain": 0.236,
+    "colour": 0.93,
+    "box": [
+     0.47,
+     0.318,
+     0.634,
+     0.829
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_21860995",
+   "licence": "CC BY 4.0",
+   "author": "Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz",
+   "attribution": "(c) Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/14656019",
+   "photo_page": "https://www.inaturalist.org/photos/21860995",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/21860995/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/21860995/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_21860995/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.801,
+    "band_px": 6.06,
+    "clear": 0.828,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.237,
+    "colour": 0.988,
+    "box": [
+     0.37,
+     0.381,
+     0.62,
+     0.85
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_257836131",
+   "licence": "CC BY 4.0",
+   "author": "Elliott Gordon",
+   "attribution": "(c) Elliott Gordon, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/149613595",
+   "photo_page": "https://www.inaturalist.org/photos/257836131",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/257836131/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/257836131/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_257836131/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.422,
+    "band_px": 2.27,
+    "clear": 1.0,
+    "size": 0.872,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 60.8,
+    "lean": 18.7,
+    "belly_gap": 0.571,
+    "leg_zone": 0.321,
+    "leans": [
+     -30.7,
+     18.7,
+     30.1
+    ],
+    "lifts": [
+     0.005,
+     0.005,
+     0.06
+    ],
+    "plain": 0.448,
+    "colour": 0.997,
+    "box": [
+     0.244,
+     0.277,
+     0.662,
+     0.669
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_382068192",
+   "licence": "CC0 1.0",
+   "author": "August Frisk",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/216057408",
+   "photo_page": "https://www.inaturalist.org/photos/382068192",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/382068192/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/382068192/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_382068192/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.704,
+    "aspect": 1.071,
+    "band_px": 22.92,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 0.929,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 0.0,
+    "belly_gap": 0.667,
+    "leg_zone": 0.321,
+    "leans": [
+     0.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.249,
+    "colour": 1.0,
+    "box": [
+     0.53,
+     0.459,
+     0.56,
+     0.496
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_170478435",
+   "licence": "CC BY-SA 4.0",
+   "author": "J Alejandro Gonz\u00e1lez Castillo",
+   "attribution": "(c) J Alejandro Gonz\u00e1lez Castillo, some rights reserved (CC BY-SA)",
+   "page": "https://www.inaturalist.org/observations/102029073",
+   "photo_page": "https://www.inaturalist.org/photos/170478435",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/170478435/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/170478435/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_170478435/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_368313512",
+   "licence": "CC0 1.0",
+   "author": "August Frisk",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/130327233",
+   "photo_page": "https://www.inaturalist.org/photos/368313512",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/368313512/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/368313512/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_368313512/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.385,
+    "band_px": 7.45,
+    "clear": 0.712,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 7.1,
+    "belly_gap": 0.625,
+    "leg_zone": 0.471,
+    "leans": [
+     -7.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.232,
+    "colour": 0.288,
+    "box": [
+     0.144,
+     0.139,
+     0.184,
+     0.277
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_25156906",
+   "licence": "CC BY 4.0",
+   "author": "Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz",
+   "attribution": "(c) Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/16680220",
+   "photo_page": "https://www.inaturalist.org/photos/25156906",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/25156906/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/25156906/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_25156906/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.272,
+    "band_px": 5.87,
+    "clear": 0.844,
+    "size": 0.569,
+    "solid": 1.0,
+    "head_end": 0.971,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 38.6,
+    "lean": 13.8,
+    "belly_gap": 0.612,
+    "leg_zone": 0.36,
+    "leans": [
+     33.9,
+     17.6,
+     -4.7,
+     10.0
+    ],
+    "lifts": [
+     0.079,
+     0.053,
+     0.0,
+     0.0
+    ],
+    "plain": 0.212,
+    "colour": 0.974,
+    "box": [
+     0.312,
+     0.411,
+     0.602,
+     0.754
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_25157035",
+   "licence": "CC BY 4.0",
+   "author": "Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz",
+   "attribution": "(c) Jos\u00e9 Belem Hern\u00e1ndez D\u00edaz, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/16680220",
+   "photo_page": "https://www.inaturalist.org/photos/25157035",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/25157035/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/25157035/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_25157035/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.977,
+    "aspect": 0.886,
+    "band_px": 24.54,
+    "clear": 0.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 0.465,
+    "legs": 0.039,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 31.3,
+    "belly_gap": 0.491,
+    "leg_zone": 0.151,
+    "leans": [
+     31.3
+    ],
+    "lifts": [
+     0.005
+    ],
+    "plain": 0.205,
+    "colour": 0.919,
+    "box": [
+     0.31,
+     0.294,
+     0.59,
+     0.769
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_12551904",
+   "licence": "CC0 1.0",
+   "author": "Anne Parsons",
+   "attribution": "no rights reserved",
+   "page": "http://www.inaturalist.org/observations/3739052",
+   "photo_page": "https://www.inaturalist.org/photos/12551904",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/12551904/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/12551904/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_12551904/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.627,
+    "band_px": 5.04,
+    "clear": 0.914,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.134,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 19.3,
+    "belly_gap": 0.634,
+    "leg_zone": 0.227,
+    "leans": [
+     -19.3
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.207,
+    "colour": 0.861,
+    "box": [
+     0.41,
+     0.27,
+     0.642,
+     0.765
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_61561696",
+   "licence": "CC0 1.0",
+   "author": "Chris Burns",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/38708086",
+   "photo_page": "https://www.inaturalist.org/photos/61561696",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/61561696/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/61561696/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_61561696/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_324874492",
+   "licence": "CC BY 4.0",
+   "author": "josebarrientos",
+   "attribution": "(c) josebarrientos, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/185961940",
+   "photo_page": "https://www.inaturalist.org/photos/324874492",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/324874492/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/324874492/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_324874492/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.309,
+    "band_px": 2.3,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 39.4,
+    "lean": 14.6,
+    "belly_gap": 0.485,
+    "leg_zone": 0.396,
+    "leans": [
+     -18.7,
+     14.6,
+     20.7
+    ],
+    "lifts": [
+     0.018,
+     0.046,
+     0.0
+    ],
+    "plain": 0.667,
+    "colour": 1.0,
+    "box": [
+     0.208,
+     0.129,
+     0.776,
+     0.781
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_407809557",
+   "licence": "CC BY 4.0",
+   "author": "Jose Luis Leon de la Luz",
+   "attribution": "(c) Jose Luis Leon de la Luz, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/229725488",
+   "photo_page": "https://www.inaturalist.org/photos/407809557",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/407809557/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/407809557/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_407809557/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.952,
+    "band_px": 3.96,
+    "clear": 1.0,
+    "size": 0.032,
+    "solid": 1.0,
+    "head_end": 0.374,
+    "side": 0.63,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 33.0,
+    "belly_gap": 0.35,
+    "leg_zone": 0.308,
+    "leans": [
+     -33.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.222,
+    "colour": 1.0,
+    "box": [
+     0.324,
+     0.402,
+     0.524,
+     0.61
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_407809869",
+   "licence": "CC BY 4.0",
+   "author": "Jose Luis Leon de la Luz",
+   "attribution": "(c) Jose Luis Leon de la Luz, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/229725488",
+   "photo_page": "https://www.inaturalist.org/photos/407809869",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/407809869/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/407809869/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_407809869/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.753,
+    "aspect": 2.643,
+    "band_px": 31.27,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 0.783,
+    "stance": 0.0,
+    "spread": 0.0,
+    "lean": 0.0,
+    "belly_gap": 0.7,
+    "leg_zone": 0.214,
+    "leans": [
+     0.0,
+     0.0
+    ],
+    "lifts": [
+     0.143,
+     0.0
+    ],
+    "plain": 0.205,
+    "colour": 1.0,
+    "box": [
+     0.234,
+     0.307,
+     0.308,
+     0.339
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_189908332",
+   "licence": "CC0 1.0",
+   "author": "Mark Wilson",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/112436172",
+   "photo_page": "https://www.inaturalist.org/photos/189908332",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/189908332/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/189908332/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_189908332/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.999,
+    "aspect": 1.658,
+    "band_px": 12.15,
+    "clear": 0.321,
+    "size": 0.208,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.44,
+    "legs": 0.1,
+    "stance": 0.0,
+    "spread": 59.2,
+    "lean": 29.6,
+    "belly_gap": 0.188,
+    "leg_zone": 0.132,
+    "leans": [
+     0.0,
+     59.2
+    ],
+    "lifts": [
+     0.066,
+     0.0
+    ],
+    "plain": 0.139,
+    "colour": 0.987,
+    "box": [
+     0.328,
+     0.393,
+     0.58,
+     0.622
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_601336647",
+   "licence": "CC BY 4.0",
+   "author": "Ashley Armas",
+   "attribution": "(c) Ashley Armas, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/331474067",
+   "photo_page": "https://www.inaturalist.org/photos/601336647",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/601336647/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/601336647/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_601336647/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.292,
+    "band_px": 2.94,
+    "clear": 1.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.042,
+    "stance": 1.0,
+    "spread": 14.0,
+    "lean": 7.0,
+    "belly_gap": 0.306,
+    "leg_zone": 0.125,
+    "leans": [
+     0.0,
+     -14.0
+    ],
+    "lifts": [
+     0.021,
+     0.0
+    ],
+    "plain": 0.321,
+    "colour": 0.956,
+    "box": [
+     0.347,
+     0.28,
+     0.512,
+     0.376
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_601336644",
+   "licence": "CC BY 4.0",
+   "author": "Ashley Armas",
+   "attribution": "(c) Ashley Armas, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/331474067",
+   "photo_page": "https://www.inaturalist.org/photos/601336644",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/601336644/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/601336644/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_601336644/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 2.167,
+    "band_px": 17.45,
+    "clear": 0.0,
+    "size": 0.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 0.059,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 0.0,
+    "belly_gap": 0.429,
+    "leg_zone": 0.167,
+    "leans": [
+     0.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.36,
+    "colour": 1.0,
+    "box": [
+     0.899,
+     0.586,
+     0.968,
+     0.61
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_28744938",
+   "licence": "CC BY 4.0",
+   "author": "Michelle W. \uff08\u937e\u5049\u744b\uff09",
+   "attribution": "(c) Michelle W. \uff08\u937e\u5049\u744b\uff09, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/18769533",
+   "photo_page": "https://www.inaturalist.org/photos/28744938",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/28744938/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/28744938/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_28744938/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.874,
+    "aspect": 0.818,
+    "band_px": 4.75,
+    "clear": 0.938,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.594,
+    "side": 0.295,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 21.0,
+    "belly_gap": 0.39,
+    "leg_zone": 0.502,
+    "leans": [
+     -21.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.2,
+    "colour": 0.89,
+    "box": [
+     0.242,
+     0.278,
+     0.584,
+     0.896
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_39002246",
+   "licence": "CC BY 4.0",
+   "author": "Kevin Floyd",
+   "attribution": "(c) Kevin Floyd, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/25195717",
+   "photo_page": "https://www.inaturalist.org/photos/39002246",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/39002246/medium.jpg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/39002246/large.jpg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_39002246/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 0.916,
+    "band_px": 17.79,
+    "clear": 0.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.558,
+    "colour": 0.995,
+    "box": [
+     0.037,
+     0.126,
+     1.0,
+     0.914
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_197883531",
+   "licence": "CC BY 4.0",
+   "author": "Jo Roberts",
+   "attribution": "(c) Jo Roberts, some rights reserved (CC BY)",
+   "page": "https://www.inaturalist.org/observations/117189020",
+   "photo_page": "https://www.inaturalist.org/photos/197883531",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/197883531/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/197883531/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_197883531/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.05,
+    "band_px": 4.25,
+    "clear": 0.979,
+    "size": 0.106,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.175,
+    "legs": 0.037,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 28.2,
+    "belly_gap": 0.14,
+    "leg_zone": 0.15,
+    "leans": [
+     -28.2
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.203,
+    "colour": 1.0,
+    "box": [
+     0.24,
+     0.4,
+     0.366,
+     0.626
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_311680787",
+   "licence": "CC0 1.0",
+   "author": "August Frisk",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/179056874",
+   "photo_page": "https://www.inaturalist.org/photos/311680787",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/311680787/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/311680787/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_311680787/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.976,
+    "aspect": 0.565,
+    "band_px": 21.0,
+    "clear": 0.0,
+    "size": 0.181,
+    "solid": 1.0,
+    "head_end": 0.915,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 24.5,
+    "belly_gap": 0.61,
+    "leg_zone": 0.391,
+    "leans": [
+     24.5
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.183,
+    "colour": 1.0,
+    "box": [
+     0.5,
+     0.384,
+     0.604,
+     0.629
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "inaturalist",
+   "id": "inat_311680998",
+   "licence": "CC0 1.0",
+   "author": "August Frisk",
+   "attribution": "no rights reserved",
+   "page": "https://www.inaturalist.org/observations/179056874",
+   "photo_page": "https://www.inaturalist.org/photos/311680998",
+   "url_small": "https://inaturalist-open-data.s3.amazonaws.com/photos/311680998/medium.jpeg",
+   "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/311680998/large.jpeg",
+   "adult": true,
+   "local": false,
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/inat_311680998/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.775,
+    "aspect": 1.483,
+    "band_px": 15.62,
+    "clear": 0.031,
+    "size": 0.6,
+    "solid": 0.596,
+    "head_end": 0.0,
+    "side": 1.0,
+    "legs": 0.02,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 62.0,
+    "belly_gap": 0.35,
+    "leg_zone": 0.136,
+    "leans": [
+     62.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.195,
+    "colour": 1.0,
+    "box": [
+     0.628,
+     0.595,
+     0.978,
+     0.909
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_115382784",
+   "licence": "CC BY-SA 4.0",
+   "author": "VJAnderson",
+   "attribution": "VJAnderson, CC BY-SA 4.0, via Wikimedia Commons (File:Gray fox.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_fox.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Gray_fox.jpg/500px-Gray_fox.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Gray_fox.jpg/1280px-Gray_fox.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_115382784/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.975,
+    "band_px": 4.85,
+    "clear": 0.929,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.692,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 59.2,
+    "lean": 6.7,
+    "belly_gap": 0.801,
+    "leg_zone": 0.34,
+    "leans": [
+     -40.9,
+     18.3,
+     6.7
+    ],
+    "lifts": [
+     0.141,
+     0.0,
+     0.058
+    ],
+    "plain": 0.226,
+    "colour": 1.0,
+    "box": [
+     0.02,
+     0.163,
+     0.972,
+     0.831
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_19862795",
+   "licence": "CC BY 3.0",
+   "author": "James Marvin Phelps, Linnea",
+   "attribution": "James Marvin Phelps, Linnea, CC BY 3.0, via Wikimedia Commons (File:Gray Fox - Red Rock Canyon, Nevada copy.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox_-_Red_Rock_Canyon,_Nevada_copy.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Gray_Fox_-_Red_Rock_Canyon%2C_Nevada_copy.jpg/500px-Gray_Fox_-_Red_Rock_Canyon%2C_Nevada_copy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Gray_Fox_-_Red_Rock_Canyon%2C_Nevada_copy.jpg/1280px-Gray_Fox_-_Red_Rock_Canyon%2C_Nevada_copy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_19862795/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.408,
+    "band_px": 7.57,
+    "clear": 0.702,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 73.5,
+    "lean": 22.9,
+    "belly_gap": 0.761,
+    "leg_zone": 0.361,
+    "leans": [
+     -22.9,
+     -33.6,
+     39.9
+    ],
+    "lifts": [
+     0.146,
+     0.105,
+     0.002
+    ],
+    "plain": 0.16,
+    "colour": 0.977,
+    "box": [
+     0.064,
+     0.055,
+     0.962,
+     0.98
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_5755614",
+   "licence": "CC BY 3.0",
+   "author": "Dcrjsr",
+   "attribution": "Dcrjsr, CC BY 3.0, via Wikimedia Commons (File:Urocyon cinereoargenteus grayFox cameo.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_grayFox_cameo.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Urocyon_cinereoargenteus_grayFox_cameo.jpg/500px-Urocyon_cinereoargenteus_grayFox_cameo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Urocyon_cinereoargenteus_grayFox_cameo.jpg/1280px-Urocyon_cinereoargenteus_grayFox_cameo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_5755614/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.477,
+    "band_px": 3.89,
+    "clear": 1.0,
+    "size": 0.572,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.915,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 42.7,
+    "lean": 41.6,
+    "belly_gap": 0.283,
+    "leg_zone": 0.332,
+    "leans": [
+     -20.3,
+     -63.0
+    ],
+    "lifts": [
+     0.0,
+     0.009
+    ],
+    "plain": 0.191,
+    "colour": 1.0,
+    "box": [
+     0.402,
+     0.538,
+     0.718,
+     0.881
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_178739475",
+   "licence": "CC BY-SA 4.0",
+   "author": "Tyler Savitski",
+   "attribution": "Tyler Savitski, CC BY-SA 4.0, via Wikimedia Commons (File:Male-grey-fox-on-a-foggy-morning-photo-by-tyler-savitski.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Male-grey-fox-on-a-foggy-morning-photo-by-tyler-savitski.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Male-grey-fox-on-a-foggy-morning-photo-by-tyler-savitski.jpg/500px-Male-grey-fox-on-a-foggy-morning-photo-by-tyler-savitski.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Male-grey-fox-on-a-foggy-morning-photo-by-tyler-savitski.jpg/1280px-Male-grey-fox-on-a-foggy-morning-photo-by-tyler-savitski.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_178739475/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.481,
+    "band_px": 3.67,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.494,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 11.6,
+    "belly_gap": 0.185,
+    "leg_zone": 0.389,
+    "leans": [
+     -11.6
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.764,
+    "colour": 1.0,
+    "box": [
+     0.293,
+     0.217,
+     0.771,
+     0.879
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_194633921",
+   "licence": "CC BY 4.0",
+   "author": "Harry J. Jerison\u200b, Catherine M. Early, Andrew A. Farke, Ashley C. Morhardt",
+   "attribution": "Harry J. Jerison\u200b, Catherine M. Early, Andrew A. Farke, Ashley C. Morhardt, CC BY 4.0, via Wikimedia Commons (File:Urocyon cinereoargenteus endocast (UCMP V 12263).png)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_endocast_(UCMP_V_12263).png",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Urocyon_cinereoargenteus_endocast_%28UCMP_V_12263%29.png/500px-Urocyon_cinereoargenteus_endocast_%28UCMP_V_12263%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Urocyon_cinereoargenteus_endocast_%28UCMP_V_12263%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_194633921/photo.png",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 0.527,
+    "aspect": 0.618,
+    "band_px": 1.79,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.048,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 2.8,
+    "belly_gap": 0.428,
+    "leg_zone": 0.158,
+    "leans": [
+     2.8
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.626,
+    "colour": 1.0,
+    "box": [
+     0.036,
+     0.054,
+     0.522,
+     0.977
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_134688648",
+   "licence": "CC BY-SA 4.0",
+   "author": "Eric Polk",
+   "attribution": "Eric Polk, CC BY-SA 4.0, via Wikimedia Commons (File:Taxidermied Urocyon cinereoargenteus - head detail - MBMNH.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Taxidermied_Urocyon_cinereoargenteus_-_head_detail_-_MBMNH.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Taxidermied_Urocyon_cinereoargenteus_-_head_detail_-_MBMNH.jpg/500px-Taxidermied_Urocyon_cinereoargenteus_-_head_detail_-_MBMNH.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Taxidermied_Urocyon_cinereoargenteus_-_head_detail_-_MBMNH.jpg/1280px-Taxidermied_Urocyon_cinereoargenteus_-_head_detail_-_MBMNH.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_134688648/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 0.999,
+    "aspect": 1.028,
+    "band_px": 5.25,
+    "clear": 0.896,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 37.1,
+    "belly_gap": 0.085,
+    "leg_zone": 0.253,
+    "leans": [
+     -37.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.791,
+    "colour": 0.647,
+    "box": [
+     0.116,
+     0.054,
+     0.912,
+     1.0
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_134688649",
+   "licence": "CC BY-SA 4.0",
+   "author": "Eric Polk",
+   "attribution": "Eric Polk, CC BY-SA 4.0, via Wikimedia Commons (File:Taxidermied Urocyon cinereoargenteus - MBMNH.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Taxidermied_Urocyon_cinereoargenteus_-_MBMNH.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Taxidermied_Urocyon_cinereoargenteus_-_MBMNH.jpg/500px-Taxidermied_Urocyon_cinereoargenteus_-_MBMNH.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Taxidermied_Urocyon_cinereoargenteus_-_MBMNH.jpg/1280px-Taxidermied_Urocyon_cinereoargenteus_-_MBMNH.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_134688649/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.522,
+    "band_px": 6.6,
+    "clear": 0.784,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.767,
+    "side": 0.0,
+    "legs": 0.06,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 38.4,
+    "belly_gap": 0.545,
+    "leg_zone": 0.168,
+    "leans": [
+     38.4
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.195,
+    "colour": 0.718,
+    "box": [
+     0.28,
+     0.08,
+     0.78,
+     0.803
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_95862145",
+   "licence": "CC BY-SA 4.0",
+   "author": "Alejandro G\u00f3mez N\u00edsino",
+   "attribution": "Alejandro G\u00f3mez N\u00edsino, CC BY-SA 4.0, via Wikimedia Commons (File:Urocyon cinereoargenteus scottii.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_scottii.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Urocyon_cinereoargenteus_scottii.jpg/500px-Urocyon_cinereoargenteus_scottii.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Urocyon_cinereoargenteus_scottii.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_95862145/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.621,
+    "single": 1.0,
+    "aspect": 1.67,
+    "band_px": 4.88,
+    "clear": 0.927,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 79.4,
+    "lean": 9.5,
+    "belly_gap": 0.515,
+    "leg_zone": 0.365,
+    "leans": [
+     -9.5,
+     -25.5,
+     53.9
+    ],
+    "lifts": [
+     0.045,
+     0.0,
+     0.019
+    ],
+    "plain": 0.128,
+    "colour": 0.818,
+    "box": [
+     0.108,
+     0.235,
+     1.0,
+     0.947
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_123626854",
+   "licence": "CC BY 4.0",
+   "author": "Kristof Zyskowski",
+   "attribution": "Kristof Zyskowski, CC BY 4.0, via Wikimedia Commons (File:Urocyon cinereoargenteus ssp. peninsularis.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_ssp._peninsularis.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Urocyon_cinereoargenteus_ssp._peninsularis.jpg/500px-Urocyon_cinereoargenteus_ssp._peninsularis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Urocyon_cinereoargenteus_ssp._peninsularis.jpg/1280px-Urocyon_cinereoargenteus_ssp._peninsularis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_123626854/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 2.548,
+    "band_px": 1.72,
+    "clear": 1.0,
+    "size": 0.056,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 0.983,
+    "stance": 0.0,
+    "spread": 39.1,
+    "lean": 34.5,
+    "belly_gap": 0.721,
+    "leg_zone": 0.238,
+    "leans": [
+     37.9,
+     13.4,
+     52.5,
+     31.0
+    ],
+    "lifts": [
+     0.0,
+     0.0,
+     0.024,
+     0.071
+    ],
+    "plain": 0.239,
+    "colour": 1.0,
+    "box": [
+     0.532,
+     0.486,
+     0.746,
+     0.613
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_6829761",
+   "licence": "CC BY-SA 3.0",
+   "author": "Ianar\u00e9 S\u00e9vi",
+   "attribution": "Ianar\u00e9 S\u00e9vi, CC BY-SA 3.0, via Wikimedia Commons (File:Urocyon cinereoargenteus Decomposition.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_Decomposition.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Urocyon_cinereoargenteus_Decomposition.jpg/500px-Urocyon_cinereoargenteus_Decomposition.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Urocyon_cinereoargenteus_Decomposition.jpg/1280px-Urocyon_cinereoargenteus_Decomposition.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_6829761/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_77832496",
+   "licence": "CC BY-SA 4.0",
+   "author": "VJAnderson",
+   "attribution": "VJAnderson, CC BY-SA 4.0, via Wikimedia Commons (File:Gray Fox DSC6870.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox_DSC6870.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Gray_Fox_DSC6870.jpg/500px-Gray_Fox_DSC6870.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Gray_Fox_DSC6870.jpg/1280px-Gray_Fox_DSC6870.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_77832496/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.974,
+    "band_px": 2.89,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.689,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 54.8,
+    "lean": 8.0,
+    "belly_gap": 0.793,
+    "leg_zone": 0.347,
+    "leans": [
+     -37.6,
+     17.2,
+     8.0
+    ],
+    "lifts": [
+     0.15,
+     0.0,
+     0.057
+    ],
+    "plain": 0.268,
+    "colour": 1.0,
+    "box": [
+     0.056,
+     0.227,
+     0.818,
+     0.79
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_5278368",
+   "licence": "CC BY 2.0",
+   "author": "James Marvin Phelps from USA",
+   "attribution": "James Marvin Phelps from USA, CC BY 2.0, via Wikimedia Commons (File:Gray Fox II - Red Rock Canyon, Nevada.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox_II_-_Red_Rock_Canyon,_Nevada.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Gray_Fox_II_-_Red_Rock_Canyon%2C_Nevada.jpg/500px-Gray_Fox_II_-_Red_Rock_Canyon%2C_Nevada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Gray_Fox_II_-_Red_Rock_Canyon%2C_Nevada.jpg/1280px-Gray_Fox_II_-_Red_Rock_Canyon%2C_Nevada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_5278368/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.668,
+    "band_px": 5.85,
+    "clear": 0.846,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.793,
+    "side": 0.0,
+    "legs": 0.043,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 16.1,
+    "belly_gap": 0.473,
+    "leg_zone": 0.154,
+    "leans": [
+     -16.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.122,
+    "colour": 0.808,
+    "box": [
+     0.34,
+     0.216,
+     0.618,
+     0.841
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_74009471",
+   "licence": "CC BY 2.0",
+   "author": "Virginia State Parks staff",
+   "attribution": "Virginia State Parks staff, CC BY 2.0, via Wikimedia Commons (File:Urocyon cinereoargenteus False Cape State Park.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_False_Cape_State_Park.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Urocyon_cinereoargenteus_False_Cape_State_Park.jpg/500px-Urocyon_cinereoargenteus_False_Cape_State_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Urocyon_cinereoargenteus_False_Cape_State_Park.jpg/1280px-Urocyon_cinereoargenteus_False_Cape_State_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_74009471/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.848,
+    "band_px": 2.44,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.245,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 18.3,
+    "lean": 35.5,
+    "belly_gap": 0.6,
+    "leg_zone": 0.37,
+    "leans": [
+     -35.5,
+     -43.3,
+     -25.0
+    ],
+    "lifts": [
+     0.0,
+     0.053,
+     0.0
+    ],
+    "plain": 0.253,
+    "colour": 0.751,
+    "box": [
+     0.046,
+     0.105,
+     0.944,
+     0.882
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_83398128",
+   "licence": "CC BY-SA 4.0",
+   "author": "VJAnderson",
+   "attribution": "VJAnderson, CC BY-SA 4.0, via Wikimedia Commons (File:Gray Fox.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Gray_Fox.jpg/500px-Gray_Fox.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Gray_Fox.jpg/1280px-Gray_Fox.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_83398128/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.974,
+    "band_px": 2.93,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.689,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 47.1,
+    "lean": 8.0,
+    "belly_gap": 0.793,
+    "leg_zone": 0.347,
+    "leans": [
+     -30.0,
+     17.1,
+     8.0
+    ],
+    "lifts": [
+     0.15,
+     0.0,
+     0.057
+    ],
+    "plain": 0.267,
+    "colour": 1.0,
+    "box": [
+     0.056,
+     0.227,
+     0.818,
+     0.79
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_5755861",
+   "licence": "CC BY 3.0",
+   "author": "Dcrjsr",
+   "attribution": "Dcrjsr, CC BY 3.0, via Wikimedia Commons (File:Urocyon cinereoargenteus grayFox fullFace.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_grayFox_fullFace.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Urocyon_cinereoargenteus_grayFox_fullFace.jpg/500px-Urocyon_cinereoargenteus_grayFox_fullFace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Urocyon_cinereoargenteus_grayFox_fullFace.jpg/1280px-Urocyon_cinereoargenteus_grayFox_fullFace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_5755861/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.259,
+    "band_px": 3.13,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 77.7,
+    "lean": 14.2,
+    "belly_gap": 0.41,
+    "leg_zone": 0.305,
+    "leans": [
+     24.7,
+     -53.0
+    ],
+    "lifts": [
+     0.114,
+     0.0
+    ],
+    "plain": 0.248,
+    "colour": 1.0,
+    "box": [
+     0.256,
+     0.402,
+     0.81,
+     0.979
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_10838478",
+   "licence": "CC BY 2.0",
+   "author": "Brian Gratwicke",
+   "attribution": "Brian Gratwicke, CC BY 2.0, via Wikimedia Commons (File:Urocyon cinereoargenteus (Panama).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Urocyon_cinereoargenteus_(Panama).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Urocyon_cinereoargenteus_%28Panama%29.jpg/500px-Urocyon_cinereoargenteus_%28Panama%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Urocyon_cinereoargenteus_%28Panama%29.jpg/1280px-Urocyon_cinereoargenteus_%28Panama%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_10838478/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.38,
+    "band_px": 2.75,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.109,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 25.8,
+    "lean": 5.7,
+    "belly_gap": 0.82,
+    "leg_zone": 0.459,
+    "leans": [
+     -7.5,
+     -1.2,
+     -27.0,
+     -3.8
+    ],
+    "lifts": [
+     0.0,
+     0.003,
+     0.226,
+     0.144
+    ],
+    "plain": 0.614,
+    "colour": 0.964,
+    "box": [
+     0.18,
+     0.102,
+     0.986,
+     0.932
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_5278350",
+   "licence": "CC BY 2.0",
+   "author": "James Marvin Phelps from USA",
+   "attribution": "James Marvin Phelps from USA, CC BY 2.0, via Wikimedia Commons (File:Gray Fox - Red Rock Canyon, Nevada.jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox_-_Red_Rock_Canyon,_Nevada.jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Gray_Fox_-_Red_Rock_Canyon%2C_Nevada.jpg/500px-Gray_Fox_-_Red_Rock_Canyon%2C_Nevada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Gray_Fox_-_Red_Rock_Canyon%2C_Nevada.jpg/1280px-Gray_Fox_-_Red_Rock_Canyon%2C_Nevada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_5278350/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.483,
+    "band_px": 10.78,
+    "clear": 0.435,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 59.1,
+    "lean": 24.1,
+    "belly_gap": 0.869,
+    "leg_zone": 0.317,
+    "leans": [
+     -24.1,
+     -31.1,
+     28.0
+    ],
+    "lifts": [
+     0.15,
+     0.111,
+     0.0
+    ],
+    "plain": 0.117,
+    "colour": 0.983,
+    "box": [
+     0.28,
+     0.255,
+     0.814,
+     0.796
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_81468032",
+   "licence": "CC BY-SA 2.0",
+   "author": "Mike's Birds from Riverside, CA, US",
+   "attribution": "Mike's Birds from Riverside, CA, US, CC BY-SA 2.0, via Wikimedia Commons (File:Fox (39853591280).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Fox_(39853591280).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Fox_%2839853591280%29.jpg/500px-Fox_%2839853591280%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Fox_%2839853591280%29.jpg/1280px-Fox_%2839853591280%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_81468032/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.183,
+    "band_px": 2.57,
+    "clear": 1.0,
+    "size": 0.949,
+    "solid": 1.0,
+    "head_end": 0.714,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 34.1,
+    "belly_gap": 0.858,
+    "leg_zone": 0.409,
+    "leans": [
+     34.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.118,
+    "colour": 0.973,
+    "box": [
+     0.356,
+     0.355,
+     0.744,
+     0.792
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_102572510",
+   "licence": "CC BY 2.0",
+   "author": "Brian Gratwicke from DC, USA",
+   "attribution": "Brian Gratwicke from DC, USA, CC BY 2.0, via Wikimedia Commons (File:Gray fox (50770362778).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_fox_(50770362778).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Gray_fox_%2850770362778%29.jpg/500px-Gray_fox_%2850770362778%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Gray_fox_%2850770362778%29.jpg/1280px-Gray_fox_%2850770362778%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_102572510/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 2.522,
+    "band_px": 2.88,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.081,
+    "side": 1.0,
+    "legs": 1.0,
+    "stance": 0.0,
+    "spread": 47.6,
+    "lean": 1.4,
+    "belly_gap": 0.78,
+    "leg_zone": 0.374,
+    "leans": [
+     -25.0,
+     22.6,
+     -15.0,
+     17.8
+    ],
+    "lifts": [
+     0.078,
+     0.0,
+     0.0,
+     0.026
+    ],
+    "plain": 0.165,
+    "colour": 1.0,
+    "box": [
+     0.39,
+     0.341,
+     0.97,
+     0.648
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_103841066",
+   "licence": "CC BY 2.0",
+   "author": "Renee Grayson from Las Vegas, USA",
+   "attribution": "Renee Grayson from Las Vegas, USA, CC BY 2.0, via Wikimedia Commons (File:Gray fox IMG 9938 (51119486931).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_fox_IMG_9938_(51119486931).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Gray_fox_IMG_9938_%2851119486931%29.jpg/500px-Gray_fox_IMG_9938_%2851119486931%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Gray_fox_IMG_9938_%2851119486931%29.jpg/1280px-Gray_fox_IMG_9938_%2851119486931%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_103841066/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 1.512,
+    "band_px": 6.7,
+    "clear": 0.775,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.0,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.181,
+    "colour": 0.992,
+    "box": [
+     0.182,
+     0.144,
+     0.82,
+     0.778
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_120806434",
+   "licence": "CC BY 2.0",
+   "author": "Don Owens",
+   "attribution": "Don Owens, CC BY 2.0, via Wikimedia Commons (File:Gray Fox (23985680232).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox_(23985680232).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Gray_Fox_%2823985680232%29.jpg/500px-Gray_Fox_%2823985680232%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Gray_Fox_%2823985680232%29.jpg/1280px-Gray_Fox_%2823985680232%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_120806434/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.223,
+    "single": 0.997,
+    "aspect": 1.866,
+    "band_px": 17.39,
+    "clear": 0.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.806,
+    "side": 1.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 0.0,
+    "belly_gap": 0.359,
+    "leg_zone": 0.251,
+    "leans": [
+     0.0
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.099,
+    "colour": 0.92,
+    "box": [
+     0.0,
+     0.063,
+     0.922,
+     0.805
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "legs",
+     "stance",
+     "clear"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_57363575",
+   "licence": "CC BY 2.0",
+   "author": "vastateparksstaff",
+   "attribution": "vastateparksstaff, CC BY 2.0, via Wikimedia Commons (File:Critter cam outside FS cabin 2 (10840111524).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Critter_cam_outside_FS_cabin_2_(10840111524).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Critter_cam_outside_FS_cabin_2_%2810840111524%29.jpg/500px-Critter_cam_outside_FS_cabin_2_%2810840111524%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Critter_cam_outside_FS_cabin_2_%2810840111524%29.jpg/1280px-Critter_cam_outside_FS_cabin_2_%2810840111524%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_57363575/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "usable": false,
+    "why_not": [
+     "no subject"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_29361825",
+   "licence": "CC BY 2.0",
+   "author": "Virginia State Parks staff",
+   "attribution": "Virginia State Parks staff, CC BY 2.0, via Wikimedia Commons (File:Red Fox (6073653189).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Red_Fox_(6073653189).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Red_Fox_%286073653189%29.jpg/500px-Red_Fox_%286073653189%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Red_Fox_%286073653189%29.jpg/1280px-Red_Fox_%286073653189%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_29361825/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.933,
+    "band_px": 9.54,
+    "clear": 0.539,
+    "size": 0.104,
+    "solid": 1.0,
+    "head_end": 1.0,
+    "side": 0.0,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 9.1,
+    "belly_gap": 0.089,
+    "leg_zone": 0.52,
+    "leans": [
+     9.1
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.244,
+    "colour": 1.0,
+    "box": [
+     0.386,
+     0.431,
+     0.526,
+     0.657
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "size",
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_9649202",
+   "licence": "CC BY-SA 3.0",
+   "author": "Prestonmayhew",
+   "attribution": "Prestonmayhew, CC BY-SA 3.0, via Wikimedia Commons (File:GFX03.JPG)",
+   "page": "https://commons.wikimedia.org/wiki/File:GFX03.JPG",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/GFX03.JPG/500px-GFX03.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/GFX03.JPG/1280px-GFX03.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_9649202/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.363,
+    "band_px": 6.1,
+    "clear": 0.825,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.0,
+    "legs": 1.0,
+    "stance": 1.0,
+    "spread": 3.0,
+    "lean": 3.9,
+    "belly_gap": 0.438,
+    "leg_zone": 0.308,
+    "leans": [
+     5.4,
+     2.4
+    ],
+    "lifts": [
+     0.0,
+     0.015
+    ],
+    "plain": 0.158,
+    "colour": 0.998,
+    "box": [
+     0.444,
+     0.252,
+     0.642,
+     0.854
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_86360301",
+   "licence": "CC BY 2.0",
+   "author": "Renee Grayson from Las Vegas, USA",
+   "attribution": "Renee Grayson from Las Vegas, USA, CC BY 2.0, via Wikimedia Commons (File:Gray Fox (42969487511).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Gray_Fox_(42969487511).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Gray_Fox_%2842969487511%29.jpg/500px-Gray_Fox_%2842969487511%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Gray_Fox_%2842969487511%29.jpg/1280px-Gray_Fox_%2842969487511%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_86360301/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.81,
+    "band_px": 2.65,
+    "clear": 1.0,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.74,
+    "side": 0.275,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 20.8,
+    "belly_gap": 0.367,
+    "leg_zone": 0.508,
+    "leans": [
+     -20.8
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.256,
+    "colour": 0.977,
+    "box": [
+     0.235,
+     0.119,
+     0.972,
+     0.809
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_86360357",
+   "licence": "CC BY 2.0",
+   "author": "Renee Grayson from Las Vegas, USA",
+   "attribution": "Renee Grayson from Las Vegas, USA, CC BY 2.0, via Wikimedia Commons (File:Curious Kit (35568865822).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Curious_Kit_(35568865822).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Curious_Kit_%2835568865822%29.jpg/500px-Curious_Kit_%2835568865822%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Curious_Kit_%2835568865822%29.jpg/1280px-Curious_Kit_%2835568865822%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_86360357/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 0.0,
+    "single": 1.0,
+    "aspect": 1.033,
+    "band_px": 11.79,
+    "clear": 0.351,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.0,
+    "side": 0.833,
+    "legs": 0.15,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 4.9,
+    "belly_gap": 0.544,
+    "leg_zone": 0.253,
+    "leans": [
+     4.9
+    ],
+    "lifts": [
+     0.0
+    ],
+    "plain": 0.213,
+    "colour": 0.932,
+    "box": [
+     0.0,
+     0.045,
+     0.95,
+     0.693
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "whole",
+     "legs",
+     "stance"
+    ]
+   }
+  },
+  {
+   "source": "wikimedia commons",
+   "id": "commons_86360299",
+   "licence": "CC BY 2.0",
+   "author": "Renee Grayson from Las Vegas, USA",
+   "attribution": "Renee Grayson from Las Vegas, USA, CC BY 2.0, via Wikimedia Commons (File:Pops (42498585414).jpg)",
+   "page": "https://commons.wikimedia.org/wiki/File:Pops_(42498585414).jpg",
+   "url_small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Pops_%2842498585414%29.jpg/500px-Pops_%2842498585414%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Pops_%2842498585414%29.jpg/1280px-Pops_%2842498585414%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "file_small": "pipeline/_cache/references/urocyon_cinereoargenteus/commons_86360299/photo.jpg",
+   "score": {
+    "total": 0.0,
+    "whole": 1.0,
+    "single": 1.0,
+    "aspect": 0.908,
+    "band_px": 6.05,
+    "clear": 0.829,
+    "size": 1.0,
+    "solid": 1.0,
+    "head_end": 0.79,
+    "side": 0.0,
+    "legs": 0.0,
+    "stance": 0.0,
+    "spread": 90.0,
+    "lean": 90.0,
+    "belly_gap": 0.028,
+    "leg_zone": 0.0,
+    "leans": [],
+    "lifts": [],
+    "plain": 0.181,
+    "colour": 0.972,
+    "box": [
+     0.294,
+     0.142,
+     0.648,
+     0.721
+    ],
+    "mask": "subject (U-2-Net + IS-Net)",
+    "usable": false,
+    "why_not": [
+     "side",
+     "legs",
+     "stance"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+  "species": "pica_hudsonia",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fe0-a74b-721c-b5a2-8d6716426405",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fdf-cac2-7605-80b7-2eaefb9c804a",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Black-billed magpie (Pica hudsonia) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body black, white; back black; belly and underparts white, blue-green, black; head black with a black bill; legs black; tail black, blue, blue-green, white; wings black, blue, blue-green, white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Black-billed magpie (Pica hudsonia) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body black, white; back black; belly and underparts white, blue-green, black; head black with a black bill; legs black; tail black, blue, blue-green, white; wings black, blue, blue-green, white. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/pica_hudsonia/01a21fdf-cac2-7605-80b7-2eaefb9c804a",
+  "estimated_credits": 10,
+  "balance_before": 3770,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:59:06+00:00",
+    "created_at": "2026-11-28T01:59:08+00:00",
+    "started_at": "2026-11-28T01:59:08+00:00",
+    "finished_at": "2026-11-28T02:00:28+00:00",
+    "downloaded": "2026-11-28T02:00:47+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fe0-a74b-721c-b5a2-8d6716426405",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795831148385,
+    "started_at": 1795831148401,
+    "finished_at": 1795831228675,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 4707420,
+      "sha256": "a3616f55472bee6e344a5d330b96f1cbeea1da22f87885fb5f5f5b0306e7140f",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fe0-a74b-721c-b5a2-8d6716426405/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 5750491,
+      "sha256": "eb7e5b1e8447c57315d56521189c0e7032cdcc020d4adea049e5da1415dffd97",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fe0-a74b-721c-b5a2-8d6716426405/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 100164,
+      "sha256": "118a2c38788ecb6417ce2563c8f0573ae1021579628e59835f1f517224725c4e",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fe0-a74b-721c-b5a2-8d6716426405/output/preview.png"
+    }
+  ],
+  "balance_after": 3720
+}

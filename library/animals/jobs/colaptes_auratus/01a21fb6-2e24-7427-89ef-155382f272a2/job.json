@@ -1,0 +1,72 @@
+{
+  "species": "colaptes_auratus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb6-2e24-7427-89ef-155382f272a2",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fb5-49c7-7019-9253-31543abfc214",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Northern flicker (Colaptes auratus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body brown, light tan with black spots; back black, gray-brown bars with gray-brown, white rump; belly and underparts beige, black with black patches with black spots; head tan, gray; neck red, black; tail black; wings black bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Northern flicker (Colaptes auratus) as seen in Park County, Wyoming, United States. Coloured as the adult male is described: body brown, light tan with black spots; back black, gray-brown bars with gray-brown, white rump; belly and underparts beige, black with black patches with black spots; head tan, gray; neck red, black; tail black; wings black bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/colaptes_auratus/01a21fb5-49c7-7019-9253-31543abfc214",
+  "estimated_credits": 10,
+  "balance_before": 4250,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:12:42+00:00",
+    "created_at": "2026-11-28T01:12:44+00:00",
+    "started_at": "2026-11-28T01:12:44+00:00",
+    "finished_at": "2026-11-28T01:13:07+00:00",
+    "downloaded": "2026-11-28T01:13:11+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb6-2e24-7427-89ef-155382f272a2",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828364789,
+    "started_at": 1795828364803,
+    "finished_at": 1795828387158,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5082368,
+      "sha256": "dd08340dfdda084a246d7deb90e658619bf89e1943deda63e673c3f4f06bdf97",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-2e24-7427-89ef-155382f272a2/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6472109,
+      "sha256": "28e95862ff8dc4a132f979adb7b32c2995812af171e376fc897919f0d9f00970",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-2e24-7427-89ef-155382f272a2/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 135347,
+      "sha256": "7d0da39e1fe1cc7ba6f09e567208b5fdb55549b1acb8661ec87477b8c1585aa5",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb6-2e24-7427-89ef-155382f272a2/output/preview.png"
+    }
+  ],
+  "balance_after": 4200
+}

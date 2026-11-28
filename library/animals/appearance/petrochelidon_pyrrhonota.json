@@ -1,0 +1,123 @@
+{
+ "format": 2,
+ "code": "petrochelidon_pyrrhonota",
+ "scientific": "Petrochelidon pyrrhonota",
+ "common": "cliff swallow",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "dark brownish"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "rump",
+     "colours": [
+      "buffy",
+      "orange",
+      "chestnut",
+      "pink"
+     ]
+    }
+   ]
+  },
+  "underparts": {
+   "colours": [
+    "white",
+    "cream"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "white",
+    "rich red",
+    "chestnut",
+    "cream",
+    "black",
+    "blue"
+   ],
+   "markings": [
+    {
+     "pattern": "patches",
+     "colours": [
+      "white"
+     ]
+    },
+    {
+     "pattern": "bill",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "chestnut"
+   ],
+   "markings": [
+    {
+     "pattern": "patches",
+     "colours": [
+      "dark blue"
+     ]
+    }
+   ]
+  },
+  "legs": {
+   "colours": [
+    "brown"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 20,
+ "dropped": {
+  "regional": 1,
+  "young": 3,
+  "age change": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Cliff_swallow",
+   "title": "Cliff swallow",
+   "revision": 1381295754,
+   "facts": 5
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Petrochelidon_pyrrhonota/",
+   "title": "ADW: Petrochelidon pyrrhonota",
+   "facts": 15
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body dark brownish; back with a buffy rump; belly and underparts white, cream; head white, rich red, chestnut, cream with a black bill with white patches; neck chestnut with dark blue patches; legs brown",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": [
+   0.13,
+   0.13
+  ],
+  "total_m": null,
+  "build": [
+   "short legs"
+  ]
+ }
+}
