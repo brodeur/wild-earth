@@ -1,0 +1,67 @@
+{
+  "species": "vulpes_vulpes",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb5-2356-75cb-ad1b-317db6c59338",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild Red fox (Vulpes vulpes) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still in a side-on neutral pose, all four legs straight with clear gaps between them, all four feet flat on the ground, head level looking forward, mouth closed, tail hanging free clear of the legs; nothing but the four feet touches the ground. No base, no ground plane, no props, no rider. Game-ready.",
+    "ai_model": "latest",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild Red fox (Vulpes vulpes) of Park County, Wyoming, United States, one adult, realistic anatomy and proportions. Standing still in a side-on neutral pose, all four legs straight with clear gaps between them, all four feet flat on the ground, head level looking forward, mouth closed, tail hanging free clear of the legs; nothing but the four feet touches the ground. No base, no ground plane, no props, no rider. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 20,
+  "balance_before": 4310,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:11:34+00:00",
+    "created_at": "2026-11-28T01:11:36+00:00",
+    "started_at": "2026-11-28T01:11:36+00:00",
+    "finished_at": "2026-11-28T01:12:31+00:00",
+    "downloaded": "2026-11-28T01:12:44+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb5-2356-75cb-ad1b-317db6c59338",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795828296475,
+    "started_at": 1795828296484,
+    "finished_at": 1795828351610,
+    "expires_at": null,
+    "consumed_credits": 20,
+    "task_error": null
+  },
+  "credits_charged": 20,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 2470916,
+      "sha256": "146b54fd15f07f42e54ef7f9a3f5b180893d8cea7072d6f9820144c9645b7917",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb5-2356-75cb-ad1b-317db6c59338/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 111178,
+      "sha256": "27e8a419dbc961eadab6517646a7238169e02bd5315aa15ff5f5b8aea8c8c92c",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb5-2356-75cb-ad1b-317db6c59338/output/preview.png"
+    }
+  ],
+  "balance_after": 4250
+}

@@ -1,0 +1,72 @@
+{
+  "species": "nucifraga_columbiana",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fc0-6669-7704-a6c4-ea23cd0fcb40",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fbf-0be1-757c-83e8-b22cb83c954a",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Clark's nutcracker (Nucifraga columbiana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body white, gray; back gray; belly and underparts gray; head gray with black bill; tail black; wings black with white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Clark's nutcracker (Nucifraga columbiana) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body white, gray; back gray; belly and underparts gray; head gray with black bill; tail black; wings black with white patches. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/nucifraga_columbiana/01a21fbf-0be1-757c-83e8-b22cb83c954a",
+  "estimated_credits": 10,
+  "balance_before": 3830,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:23:52+00:00",
+    "created_at": "2026-11-28T01:23:55+00:00",
+    "started_at": "2026-11-28T01:23:55+00:00",
+    "finished_at": "2026-11-28T01:24:21+00:00",
+    "downloaded": "2026-11-28T01:24:39+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fc0-6669-7704-a6c4-ea23cd0fcb40",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795829035140,
+    "started_at": 1795829035155,
+    "finished_at": 1795829061583,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 4645572,
+      "sha256": "cf151301b088fd612fb01dd4767a2c271da6344e436140e28e9cac1614808211",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fc0-6669-7704-a6c4-ea23cd0fcb40/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 5481177,
+      "sha256": "6359d00d3a380544828e532c70b1a337c73c743908ecc4b7469866f9cf240a1f",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fc0-6669-7704-a6c4-ea23cd0fcb40/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 117641,
+      "sha256": "4344d2b0017882732bd7dd50380d1ed53c7184c7f6528458edf8199492d1b6d0",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fc0-6669-7704-a6c4-ea23cd0fcb40/output/preview.png"
+    }
+  ],
+  "balance_after": 3820
+}

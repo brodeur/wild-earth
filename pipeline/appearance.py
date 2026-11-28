@@ -105,7 +105,7 @@ PATTERN = {"spot": "spots", "spots": "spots", "spotted": "spots", "spotting": "s
            "tuft": "tuft", "tufts": "tuft", "tip": "tip", "tipped": "tip", "mask": "mask", "dappling": "dappling",
            "crossbands": "bands", "cross-bands": "bands",
            # (2026-11-27, the Lamar birds: "a distinctive white mark near their chin" gave the Canada goose a white neck)
-           "mark": "marks", "wingbar": "bars", "wingbars": "bars", "streaking": "streaks", "streaked": "streaks",
+           "mark": "marks", "wingbar": "lines", "wingbars": "lines", "streaking": "streaks", "streaked": "streaks",
            "crescent": "patches", "crescents": "patches", "epaulet": "patches", "epaulets": "patches",
            "epaulette": "patches", "epaulettes": "patches", "slashes": "marks"}
 REGION = {
@@ -357,8 +357,13 @@ _UPPER = re.compile(r"\bupper[- ]?(?:parts|side|surface)\b", re.I)
 _UNDER = re.compile(r"\b(?:under|lower)[- ]?(?:parts|side|surface)\b", re.I)
 
 
+# a wing bar is one narrow line across the folded wing, not barring (2026-11-27: the red-winged blackbird's "yellow wing
+# bar", the edge of its red shoulder, was asked for as bars over 1.5 % of the wings and its model refused for it)
+_WINGBAR = re.compile(r"\bwing[- ]bar(s?)\b", re.I)
+
+
 def _one_word(s: str) -> str:
-    return _UNDER.sub("underparts", _UPPER.sub("upperparts", s))
+    return _WINGBAR.sub(r"wingbar\1", _UNDER.sub("underparts", _UPPER.sub("upperparts", s)))
 
 
 # where a colour is said to lie, after it: "a cream or white color on their belly and rump", "brown-grey feathers on their
@@ -525,6 +530,10 @@ def facts_from(text: str, sci: str, names: list[str], male_text: bool, trace: li
                     pat = _pattern(nxt) or _pattern(_next_word(after, 2))
                     near = [(p, r) for p, r in regs if p >= b]   # the marking's place: the nearest body word after it
                     near = [r for p, r in near if p <= near[0][0] + 25] if near else []
+                    # "a white patch on each side of the face at the base of the bill": the face's, not the bill's too (the
+                    # Barrow's goldeneye was given a white bill and textured with one)
+                    if len(set(near)) > 1:
+                        near = [r for r in near if r not in PART_OF] or near
                     rr = ([_reg(nxt)] if reg_mark else []) or _specific(near) or subj or last or prev or ["body"]
                     if pat in ("tip", "tuft") and set(rr) <= {"body"}:
                         rr = ["tail"]
@@ -631,7 +640,12 @@ def summary_text(app: dict, kind: str | None = None) -> str:
             for c in m["colours"]:
                 if c not in bypat.setdefault(m["pattern"], []):
                     bypat[m["pattern"]].append(c)
-        for pat, cols in list(bypat.items())[:3]:
+        # a bill or a rump by the colour named of it first (the coot's "white bill" with "a reddish-brown spot" and "a red
+        # swelling" read "white, reddish-brown, red bill" and was textured pink); these first, the markings after
+        for pat, cols in bypat.items():   # ("head with a white bill": "head white bill" reads as a white head)
+            if pat in PART_OF:
+                bits.append(f"with {'an' if cols[0][:1] in 'aeiou' else 'a'} {cols[0]} {pat}")
+        for pat, cols in [(pat, cols) for pat, cols in bypat.items() if pat not in PART_OF][:3]:
             bits.append(("with " if bits else "") + ", ".join(cols[:3]) + " " + pat)
         if bits:
             parts.append(f"{name} {' '.join(bits)}")
@@ -749,6 +763,11 @@ HORN_WORDS = {"short": "short", "small": "short", "long": "long", "large": "long
 TAIL_WORDS = {"short": "short", "small": "short", "stubby": "short", "stub": "short", "inconspicuous": "short",
               "vestigial": "short", "tiny": "short", "long": "long", "bushy": "bushy", "ringed": "rings", "rings": "rings",
               "banded": "rings", "bands": "rings"}
+# the build (2026-11-27, the American badger: its text model stood tall on long legs under a European badger's face; its
+# sources say "stocky and low-slung bodies with short, powerful legs", and none of it reached the mesh prompt): the
+# words said of the whole body, and of the legs
+BUILD = re.compile(r"\b(stocky|low-slung|squat|thick-?set|heavy-set|heavily built)\b|\b(slender|slim|flattened|flat|elongated?|compact)(?=,? (?:[a-z]+,? ){0,2}(?:body|bodies|build|frame)\b)"
+                   r"|\b(short|long)(?:,? (?:and )?[a-z]+){0,2} (?:legs|limbs)\b")
 PAST_F = re.compile(r"\b(had|were|existed|extinct|fossils?|pleistocene|epoch|prehistoric|ancestors?)\b", re.I)
 
 
@@ -782,6 +801,7 @@ def features_from(sources: list[dict], sci: str, names: list[str]) -> dict:
     meas: dict[str, list[tuple[float, float]]] = {}
     horn = {"described": False, "words": [], "colours": []}
     tail = {"words": []}
+    build: list[str] = []
     for src in sources:
         for _, text in src.get("sections", []):
             for sent in _raw_sentences(text):
@@ -808,6 +828,11 @@ def features_from(sources: list[dict], sci: str, names: list[str]) -> dict:
                         if subj in ("horn", "tail", "shoulder", "total", "head_body"):
                             meas.setdefault(subj, []).append((min(a, b) * UNIT[u], max(a, b) * UNIT[u]))
                     low = cl.lower()
+                    for m in BUILD.finditer(low):
+                        w = m.group(1) or m.group(2) or f"{m.group(3)} legs"
+                        w = {"thick-set": "thickset", "elongate": "elongated", "slim": "slender", "flat": "flattened"}.get(w, w)
+                        if w not in build:
+                            build.append(w)
                     if re.search(r"\bhorns?\b", low) and not re.search(r"\bhorn to horn\b|\bbetween (?:the |its |their )?horns\b", low):
                         horn["described"] = True
                         for w in re.findall(r"[a-z]+", low):
@@ -836,7 +861,12 @@ def features_from(sources: list[dict], sci: str, names: list[str]) -> dict:
         horn["described"] = True
     horn["length_m"] = rng("horn")
     tail["length_m"] = rng("tail")
-    return {"horns": horn, "tail": tail, "shoulder_m": rng("shoulder"), "head_body_m": rng("head_body"), "total_m": rng("total")}
+    # words that contradict each other ("short legs" in one source, "long legs" in another) say nothing
+    for a, b in (("short legs", "long legs"), ("stocky", "slender")):
+        if a in build and b in build:
+            build = [w for w in build if w not in (a, b)]
+    return {"horns": horn, "tail": tail, "shoulder_m": rng("shoulder"), "head_body_m": rng("head_body"), "total_m": rng("total"),
+            **({"build": build} if build else {})}
 
 
 
@@ -860,6 +890,10 @@ def feature_lead(app: dict | None) -> str:
         short = ("short" in t.get("words", []) and "long" not in t.get("words", [])) or (tl and hb and _mid(tl) / hb < 0.25)
         if short:
             bits.append("Tail short" + (f", about {round(_mid(tl) * 100)} cm" if tl else "") + ".")
+    if f.get("build"):   # the described build, legs last: "Build stocky, low-slung, with short legs."
+        legs = [w for w in f["build"] if w.endswith("legs")]
+        body = [w for w in f["build"] if w not in legs]
+        bits.append("Build " + ", ".join(body + [("with " if body else "") + legs[0]] if legs else body) + ".")
     return " ".join(bits)
 
 

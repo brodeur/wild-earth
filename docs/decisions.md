@@ -9981,3 +9981,41 @@ credits (docs/animal-library.md, "Lamar Valley's 32 stand-ins", has the ranked t
 Not checked: any of this in the client (nothing in it changed); the lite model's refine; a rodent on the leg engine in
 the world; whether the lineup page can show a bird's fauna model (it draws fauna models only for the hero species:
 a small client change for phase 2).
+
+## 2026-11-27: Lamar Valley's stand-ins, the run: 19 of 32 modelled for 710 credits; a woodpecker has no build; the judge may keep an earlier job (pipeline/appearance.py, fauna_models.py, stills.py; client/src/lineupAnimals.js; docs/animal-library.md "The run")
+
+Aaron: "Looks like I have a balance of 4500 credits - go crazy"; the orchestrating session capped the lane at 1,500.
+The 20 species the generic builds take were run in rank order: 49 jobs, 710 credits, the balance 4,500 to 3,790.
+Nineteen are served on the tile; the flicker was built and is not; twelve have no build. The table, the ledger and
+what is weak are in docs/animal-library.md.
+
+- **Chosen: the latest model's previews throughout.** The lite model's refine was never bought; with the cap at 1,500
+  the 150 credits it might have saved were not worth an unseen texture on eleven birds.
+- **Chosen: the flicker goes back to its stand-in.** Built as a perching bird it stands on straight legs, and its
+  kin's machine pitches it nose up against a trunk about its feet, so the legs stick out from the bark. Rejected:
+  serving it because the gates passed (they judge the model, not how its kin's machine holds it); changing its kin
+  to a ground bird's because flickers feed on the ground (a per-species exception to the family rule); recording it
+  as the judge's rejection (that verdict is about a model's look, and the rule is fitted on it: the fit then counted
+  a model the rule rightly accepts as a miss). It is a recorded override that does not serve (`--withhold`), and
+  `BIRD_BUILD` has no entry for a woodpecker until a clinging build exists.
+- **Chosen: a recorded way for the judge to keep an earlier job** (`--keep`). A re-refine that passes the check
+  replaces the model whether or not it is better to look at; the dipper's second texture was worse. Rejected:
+  deciding re-refines by score alone (the two dippers scored 0.997 and 0.981, and the difference seen is not in the
+  score).
+- **Not adopted: a floor on a region's own described colours** in the check. It would have caught the meadowlark's
+  white belly and would refuse four served models for errors in their descriptions.
+- **Not adopted: rodents through the four-legged build.** Tried free in the world: the colony's sentinel pose lays a
+  skinned quadruped flat. The nine small mammals wait for a generic build on the rodent rig.
+- **Reading rules added in the run**, each with a test: a bill by its first colour and a marking beside it not the
+  bill's; the described build read and led into the mesh prompt; a wing bar is a line, not barring.
+- **The lineup page draws a tile's own models** (`?tile=<id>`): each slot with a `model`, on the template the game
+  gives it. Before, a bird made by the pipeline could not be seen there at all.
+- **A judge's verdict outlives the model it judged.** `register` moves it to the species' `verdicts` when a new model
+  replaces the judged one; the badger's was put back by hand, named for the text model that was drawn then. The
+  test that bounds the rule's leave-one-out misses on accepted models went from 1 to 2 (the new badger): that bound
+  describes the fit, it is not a gate a model passes.
+- **Stills** were rendered for this lane's 19 only; five older Lamar models' stills are older than their models and
+  were left for the lane that owns them.
+
+Not checked: phones, two browsers, the near bar's chips with the new stills, the models in motion beyond what the
+captures show.

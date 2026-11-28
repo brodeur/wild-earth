@@ -1,0 +1,67 @@
+{
+  "species": "falco_mexicanus",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb3-3507-72fa-b641-f39eac6fd6b5",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild Prairie falcon (Falco mexicanus) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+    "ai_model": "latest",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild Prairie falcon (Falco mexicanus) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 20,
+  "balance_before": 4450,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:09:27+00:00",
+    "created_at": "2026-11-28T01:09:29+00:00",
+    "started_at": "2026-11-28T01:09:29+00:00",
+    "finished_at": "2026-11-28T01:10:03+00:00",
+    "downloaded": "2026-11-28T01:10:12+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb3-3507-72fa-b641-f39eac6fd6b5",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795828169881,
+    "started_at": 1795828169888,
+    "finished_at": 1795828203002,
+    "expires_at": null,
+    "consumed_credits": 20,
+    "task_error": null
+  },
+  "credits_charged": 20,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 1307532,
+      "sha256": "772868a58300009b146dafd851ed6bec2717383086b9d31aa2a60b1ad33c2a38",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb3-3507-72fa-b641-f39eac6fd6b5/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 97413,
+      "sha256": "9e14d8c0287c312dca73205d403db0ed0427208588febdda25a500c20a02c9da",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb3-3507-72fa-b641-f39eac6fd6b5/output/preview.png"
+    }
+  ],
+  "balance_after": 4390
+}

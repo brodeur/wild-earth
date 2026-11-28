@@ -66,7 +66,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body grey, white, black; back grey, white, gray with white rump; belly and underparts white, grey, black; wings grey, black",
+ "summary": "body grey, white, black; back grey, white, gray with a white rump; belly and underparts white, grey, black; wings grey, black",
  "features": {
   "horns": {
    "described": false,

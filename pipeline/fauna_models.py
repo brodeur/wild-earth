@@ -108,9 +108,11 @@ PREDATOR_KG = 15.0
 # template its kin is drawn with. The corvids' kin (the raven) is drawn by two models, a standing one and a procedural
 # flier (animals.js DRAWN hybrid), which a fauna model does not replace: none (the corvid and the walking corvid). A
 # shorebird stands on the heron's template (its kin).
+# A woodpecker has none either (2026-11-27, the northern flicker: built standing as a perching bird, it is drawn by the
+# hairy woodpecker's machine, which pitches the body nose up against a trunk about its feet, and a standing mesh's long
+# legs then stick out from the bark; a clinging build with the feet at the belly is not written).
 BIRD_BUILD = {"soaring scavenger": "soar", "soaring raptor": "soar", "gull": "soar", "wading bird": "wade", "shorebird": "wade", "waterbird": "water",
-              "ground bird": "ground", "perching bird": "perch", "night perching bird": "perch", "kingfisher": "perch",
-              "woodpecker": "perch"}
+              "ground bird": "ground", "perching bird": "perch", "night perching bird": "perch", "kingfisher": "perch"}
 SCAVENGER_KG = 1.0
 # A reptile slot's archetype (pipeline/fauna_slots.py kin_for, reptile_group) -> tools/build_reptile.py --archetype: a
 # sprawler (the crocodilians and lizards: belly low, four legs splayed beyond the flanks, the tail on the ground) or a
@@ -638,6 +640,11 @@ def register(reg: dict, code: str, jobs: list[str], credits: int, attempts: int,
     e = fresh.setdefault("species", {}).get(code) or reg.setdefault("species", {}).get(code, {})
     kind = "snake" if snake else "reptile" if reptile else "bird" if bird else "quadruped"
     arch = "snake" if snake else bird or reptile
+    # the judge's verdict on the model this one replaces stays on the record, named for its model (2026-11-27: the
+    # badger's new model dropped the 2026-11-06 rejection of its old one, and the rule's fit lost a recorded verdict)
+    j = e.get("judge")
+    if j and j.get("model") and j["model"] not in jobs and not any(v.get("model") == j["model"] for v in e.get("verdicts") or []):
+        e = {**e, "verdicts": (e.get("verdicts") or []) + [{k: j[k] for k in ("model", "verdict", "why", "by", "date") if j.get(k)}]}
     fresh["species"][code] = {"kind": kind, "glb": f"client/assets/fauna/{code}.glb", "jobs": jobs_with(e.get("jobs", []), jobs),
                               "credits": e.get("credits", 0) + credits, "attempts": e.get("attempts", 0) + attempts,
                               "built": dt.date.today().isoformat(),
@@ -645,7 +652,7 @@ def register(reg: dict, code: str, jobs: list[str], credits: int, attempts: int,
                               "tile": e.get("tile", tile_id), **({"archetype": arch} if arch else {}),
                               # the recorded verdicts and overrides name their models: they stay with the species,
                               # and so do the records of its earlier re-refines and photo jobs (what was paid, which photos)
-                              **{k: e[k] for k in ("verdicts", "override", "recolour", "photo", "refused_previews") if e.get(k)}}
+                              **{k: e[k] for k in ("verdicts", "override", "recolour", "photo", "refused_previews", "kept") if e.get(k)}}
     REGISTRY.write_text(json.dumps(fresh, indent=1) + "\n")
     reg.setdefault("species", {}).update(fresh["species"])
     record_acceptance(code)
@@ -1073,6 +1080,53 @@ def judge(code: str, verdict: str, why: str) -> None:
         e.setdefault("judge_history", []).append(prev)
     REGISTRY.write_text(json.dumps(reg, indent=1) + "\n")
     record_acceptance(code)
+
+
+def withhold(code: str, why: str) -> dict:
+    """A model kept off the tiles for a reason that is not its look (2026-11-27: the northern flicker, a standing mesh
+    on a machine that clings to trunks): a recorded `override` that does not serve it, the model's own verdict left
+    as the rule's (the fit of the rule to the recorded verdicts is about what a model looks like)."""
+    reg = registry()
+    e = reg["species"][code]
+    e["override"] = {"verdict": "accepted", "serve": False, "model": (e.get("jobs") or [None])[-1], "why": why,
+                     "by": "the judge (Claude, from the model drawn by its kin's machine in the world)", "date": dt.date.today().isoformat()}
+    j = e.pop("judge", None)
+    if j:
+        e.setdefault("judge_history", []).append(j)
+    REGISTRY.write_text(json.dumps(reg, indent=1) + "\n")
+    record_acceptance(code)
+    print(f"{code}: withheld: {why}")
+    return e["override"]
+
+
+def keep_job(code: str, job: str, why: str, tile_id: str) -> dict:
+    """The judge keeps an earlier paid job of the species as its model (2026-11-27: a re-refine is kept by the rule when
+    it passes the colour check, and the American dipper's second texture passed with a rufous head where the first was
+    the slate-grey bird): the model is built again from that job (no credits), the job goes last on the record (the
+    last job is the model's) and the choice is recorded with its reason (`kept`). The acceptance rule then judges that
+    model as any other."""
+    reg = registry()
+    e = reg["species"][code]
+    rel = str(Path(job).resolve().relative_to(ROOT)) if Path(job).is_absolute() or (ROOT / job).exists() else job
+    if rel not in e.get("jobs", []) and not (ROOT / rel / "model.glb").exists():
+        raise SystemExit(f"{code}: {rel} is not one of its jobs")
+    kind, arch = e.get("kind"), e.get("archetype")
+    ok, log = build(code, ROOT / rel, tile_id, arch if kind == "bird" else None, arch if kind == "reptile" else None, kind == "snake")
+    if not ok:
+        raise SystemExit(f"{code}: {rel} does not build: {log.splitlines()[-1] if log else ''}")
+    was = (e.get("jobs") or [None])[-1]
+    c = colour_check(code)
+    fresh = registry()
+    e = fresh["species"][code]
+    e["jobs"] = [j for j in e.get("jobs", []) if j != rel] + [rel]
+    e["built"] = dt.date.today().isoformat()
+    e["colour_check"] = {k: c.get(k) for k in ("ok", "score", "fails")}
+    e["kept"] = e.get("kept", []) + [{"job": rel, "over": was, "why": why, "date": dt.date.today().isoformat(),
+                                      "by": "the judge (Claude, by eye: the two models side by side)"}]
+    REGISTRY.write_text(json.dumps(fresh, indent=1) + "\n")
+    record_acceptance(code)
+    print(f"{code}: kept {rel} over {was}: {why}")
+    return e["kept"][-1]
 
 
 # ---- model acceptance as a rule (iteration 10) ----
@@ -1649,6 +1703,9 @@ def main() -> None:
     ap.add_argument("--accept", action="store_true", help="run the acceptance rule on every library model (or --codes), record it, print what is served and due; no credits")
     ap.add_argument("--regate", action="store_true", help="with --accept: build each model's job again with today's build tool (the gate)")
     ap.add_argument("--fit-accept", action="store_true", help="measure the acceptance rule against the recorded verdicts; writes models.json acceptance_rule")
+    ap.add_argument("--keep", metavar="CODE", help="the judge keeps an earlier paid job of CODE as its model (--job, --why): built again, recorded; no credits")
+    ap.add_argument("--job", help="with --keep: the job folder to keep")
+    ap.add_argument("--withhold", metavar="CODE", help="keep CODE's model off the tiles for a reason that is not its look (--why): a recorded override; no credits")
     ap.add_argument("--verdict", choices=("accepted", "rejected"))
     ap.add_argument("--why", default="")
     ap.add_argument("--procedural", action="store_true", help="build the snakes named with --codes procedurally (tools/build_snake_proc.py, no credits), judge and serve by the rule, then stop")
@@ -1660,6 +1717,10 @@ def main() -> None:
         judge(a.judge, a.verdict, a.why); return
     if a.accept:
         accept_library(codes, a.regate); return
+    if a.withhold:
+        if not a.why:
+            ap.error("--withhold needs --why")
+        withhold(a.withhold, a.why); return
     if a.procedural:
         for code in codes or []:
             procedural_snake(code, a.tile)
@@ -1672,6 +1733,10 @@ def main() -> None:
         print(json.dumps({k: r[k] for k in ("models", "rule", "loo", "not_adopted", "disagreements")}, indent=1)); return
     if not a.tile:
         ap.error("a tile is needed")
+    if a.keep:
+        if not a.job or not a.why:
+            ap.error("--keep needs --job and --why")
+        keep_job(a.keep, a.job, a.why, a.tile); return
     if a.redo:
         led = redo(a.tile, codes or [], a.budget, a.reserve, a.dry_run)
         print(json.dumps({k: led[k] for k in ("spent", "balance_after")})); return

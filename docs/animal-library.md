@@ -841,3 +841,115 @@ four (birds), the pose gate's one refusal in four and a likeness refine (the fox
 
 The 20 the pipeline can build: 580 credits if nothing is refused, about 730 expected; with the lite model's previews
 for the eleven standing birds under 0.2 kg, 415 and about 555.
+
+### The run (2026-11-27, phase 2): 19 of the 32 have a model of their own, for 710 credits
+
+Aaron approved the spend the same day ("Looks like I have a balance of 4500 credits - go crazy"; the orchestrating
+session set the lane's cap at 1,500). The 20 species the pipeline can build were run in rank order, the latest model's
+previews throughout, the gates as they stand. The balance went from 4,500 to 3,790: 49 jobs, 710 credits. The tile's
+`client/fauna.json` now carries 30 slots with a model (11 before); 13 keep a stand-in. Sheets:
+`scratch/lamar-models/lineup_19_models_three_quarter.jpg`, `lineup_19_models_side.jpg` (the lineup page,
+`client/lineup_animals.html?tile=utm12n_557_4964`, which now draws a tile's own models) and
+`world_19_models_on_the_lamar_tile.jpg` (each one summoned on the tile and pictured from beside it).
+
+| species | jobs | credits | result |
+|---|---|---|---|
+| Canada goose | preview, refine | 30 | served |
+| American badger | preview, refine, refine from a photo | 40 (170 with the 130 of 2026-11-06) | served; likeness 0.72 against the raccoon's 0.63 |
+| American coot | preview, refine, refine again | 40 | served; the second texture for its white bill |
+| Barrow's goldeneye | preview, refine, refine again | 40 | served; its bill still pale where the bird's is black |
+| Brewer's blackbird | preview, refine | 30 | served |
+| prairie falcon | preview, refine | 30 | served |
+| spotted sandpiper | preview, refine | 30 | served |
+| cliff swallow | preview, refine | 30 | served |
+| hen harrier | preview (refused by the build: no wing root), preview, refine | 50 | served |
+| brown-headed cowbird | preview, refine | 30 | served; its back browner than the bird's |
+| western meadowlark | preview, refine, refine from a photo | 40 | served; the first texture had no yellow breast |
+| American kestrel | preview, refine | 30 | served |
+| northern flicker | preview, refine, refine from a photo | 40 | **not served** (withheld by a recorded override): see below |
+| red fox | preview (refused by the pose gate: a stride), preview, refine | 50 | served; likeness passes |
+| American dipper | preview, refine, refine again | 40 | served on its first texture (the judge kept it) |
+| red-winged blackbird | preview, refine, refine again | 40 | served |
+| mountain bluebird | preview, refine | 30 | served |
+| vesper sparrow | preview, refine | 30 | served |
+| Swainson's hawk | preview, refine | 30 | served |
+| Clark's nutcracker | preview, refine | 30 | served |
+
+Two previews of 22 were refused, both before their refine was paid (40 credits, not 60). No species needed a third
+mesh.
+
+**What the run showed wrong, each fixed as a rule or recorded as a choice:**
+
+- *A bill's colours, said together.* The coot's "white bill" with "a reddish-brown spot" and "a red swelling" read
+  "white, reddish-brown, red bill" and was textured pink; the goldeneye's "white patch ... at the base of the bill"
+  gave it a white bill. A bill and a rump are now said by the colour named of them first ("head with a white bill"),
+  and a marking beside the bill is the face's. Both birds were textured again (10 each).
+- *The build, read and asked for.* The badger's sources say "stocky and low-slung bodies with short, powerful legs";
+  none of it reached the mesh prompt, and the 2026-11-06 model stood tall under a European badger's face. The words
+  for a build (stocky, low-slung, short legs, slender ...) are read with the tail and the horns and lead the mesh
+  prompt ("Build stocky, low-slung, with short legs."). The new preview is low and flat. Its face was still the
+  European badger's broad white band, so the rule's own next rung was run: a refine with the species' most typical
+  photo as the texture reference (Chris Light's, CC BY-SA 4.0, Wikimedia Commons), which the rule kept (own species
+  0.62 to 0.72, the raccoon 0.60 to 0.63). It came out silver-grey, greyer than most badgers.
+- *A wing bar is a line.* The red-winged blackbird's "yellow wing bar", the edge of its red shoulder, was asked for
+  as barring over 1.5 % of the wings, and its model, black with the red shoulder, was refused for it. "Wing bar",
+  "wing-bar" and "wingbar" are one narrow line (the pattern `lines`, which the check does not ask for by area);
+  barred wings are still bars. Judged again, the model is served.
+- *A re-refine that passes is kept, better or not.* The dipper's second texture (from the corrected description)
+  passed the check with a rufous head and breast. `--keep CODE --job DIR --why "..."` records the judge keeping an
+  earlier paid job: the model is built again from it, the job goes last on the record, the reason is kept (`kept`).
+- *The check does not ask a region for its own colours.* The meadowlark's first texture had a white belly, and the
+  check passed it: white is its flanks' colour, and a region may wear its neighbours'. A floor on a region's own
+  colours was measured on the library's 87 described regions and not adopted: it would refuse four served models for
+  what their descriptions get wrong (a crocodile's "yellowish-green" flanks, an ostrich's "red" legs, the pelican's
+  "vivid orange" underparts). The meadowlark was textured from a photo instead (Yves Bas's, CC BY 4.0, iNaturalist),
+  by eye; the photo rule had to be asked for a bird's photos by hand, since the likeness gate that would ask is the
+  four-legged animals'.
+- *A woodpecker has no build.* The flicker was built as a perching bird (`"woodpecker": "perch"`), standing on
+  straight legs as the build needs. Its kin's machine clings to trunks: the body is pitched nose up about its feet,
+  and the standing mesh's legs stick out from the bark (`scratch/lamar-models/world_flicker_on_a_trunk.jpg`). The
+  hairy woodpecker stand-in clings rightly, so the flicker stays on it: `--withhold CODE --why "..."` records an
+  override that does not serve a model for a reason that is not its look (the rule's own verdict on the model stays
+  accepted, so the fit of the rule to the recorded verdicts is not taught that this flicker looks wrong), and
+  `BIRD_BUILD` no longer sends a woodpecker to the perching build. Its model and jobs (40 credits) stay for a
+  clinging build.
+- *A new model dropped its predecessor's verdict.* Registering the badger's new model lost the judge's 2026-11-06
+  rejection of its first text model, one of the verdicts the rule is fitted on. A judge's verdict on a model being
+  replaced now stays on the record as a judged job. Against the 62 recorded verdicts the rule still refuses no
+  accepted model and 10 of the 12 rejected; left out of the fit in turn, two accepted models are refused, the garter
+  snake as before and the new badger, whose nearest judged neighbour is its own rejected first model. The badger is
+  the lane's least certain acceptance.
+- The stills step's headless Chrome no longer looks for devices on the local network.
+
+**By eye, what is weak in what is served:** every standing bird stands on long straight legs with a gap between them
+(the pose the build needs to find two legs), which reads tall on a swallow or a nutcracker; the goldeneye's bill; the
+cowbird's brown back; the badger's grey; the dipper's yellow bill and legs (its one source says so; the bird's are
+dark and pale pink). Perching birds sit in the crown's envelope, not on a branch, as the Steller's jay's machine
+always has.
+
+**The 13 that keep a stand-in, and why:**
+
+| species | why |
+|---|---|
+| black-billed magpie | its kin, the raven, is two models swapped at take-off; the client gives such a slot no model of its own |
+| Uinta ground squirrel, yellow-bellied marmot, American beaver, muskrat, least chipmunk, montane vole, meadow vole, western jumping mouse | no generic build for the rodent part rig |
+| mountain cottontail | no generic build for the rabbit's skinned rig |
+| Columbia spotted frog, barred tiger salamander | no amphibian build |
+| northern flicker | built and withheld: no clinging build (above) |
+
+*A rodent on the leg engine, tried and not adopted* (free: the California ground squirrel's mesh built as a
+four-legged Uinta ground squirrel and put on its slot in the world, `scratch/lamar-models/test_rodent_on_the_leg_engine.jpg`):
+it draws and runs, but its colony's sentinel pose, which stands a rodent-rig body upright, lays a skinned quadruped
+flat on the ground with its legs stretched behind. A rodent needs a generic build for the rodent rig, not the
+four-legged one.
+
+**Not checked:** any of this on a phone or in two browsers; the new models in motion beyond a still each (the
+raptors soaring and the water birds swimming were seen moving in the pane, not filmed); the birds' flight cards;
+the species chips with the new stills in the game's near bar (the stills were rendered and indexed, not looked at
+there); five older Lamar models' stills (bison, wolf, bighorn, moose, mountain goat), which the stills step says are
+older than their models and which this lane left alone.
+
+**Credits owed and not yet shown:** the badger's and the meadowlark's textures were made from CC BY-SA and CC BY
+photographs. Their attribution is in `library/animals/models.json` and each job's `reference.json`, as for the
+earlier photo-made models (the pronghorn's mesh, the terciopelo's pattern), and the game's credits
+panel, which is built from a tile's manifest, shows none of them.

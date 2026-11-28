@@ -1,0 +1,72 @@
+{
+  "species": "petrochelidon_pyrrhonota",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb4-6208-77dd-8fc0-176644004784",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a21fb3-89f7-707d-800f-1e5142ff1f92",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Cliff swallow (Petrochelidon pyrrhonota) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark brownish; back buffy, orange, chestnut rump; belly and underparts white, cream; head white, rich red, chestnut, cream with white patches with black bill; neck chestnut with dark blue patches; legs brown. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Cliff swallow (Petrochelidon pyrrhonota) as seen in Park County, Wyoming, United States. Coloured as the adult is described: body dark brownish; back buffy, orange, chestnut rump; belly and underparts white, cream; head white, rich red, chestnut, cream with white patches with black bill; neck chestnut with dark blue patches; legs brown. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/petrochelidon_pyrrhonota/01a21fb3-89f7-707d-800f-1e5142ff1f92",
+  "estimated_credits": 10,
+  "balance_before": 4360,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:10:44+00:00",
+    "created_at": "2026-11-28T01:10:47+00:00",
+    "started_at": "2026-11-28T01:10:47+00:00",
+    "finished_at": "2026-11-28T01:11:20+00:00",
+    "downloaded": "2026-11-28T01:11:31+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb4-6208-77dd-8fc0-176644004784",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795828247731,
+    "started_at": 1795828247741,
+    "finished_at": 1795828280728,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5400652,
+      "sha256": "099ed32d16ea205b8ce49e6a80ede884a31427300514ca843a84385041c43613",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb4-6208-77dd-8fc0-176644004784/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6770653,
+      "sha256": "cc4b35237f0a47e78f898c7baaac2ea69a93dca28e992b4fbb65a9e2314f9b9a",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb4-6208-77dd-8fc0-176644004784/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 165559,
+      "sha256": "717ee5f772bc191f95d7023f59817712ff1ed469b188ad4dc04bedd4813c4c34",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb4-6208-77dd-8fc0-176644004784/output/preview.png"
+    }
+  ],
+  "balance_after": 4310
+}

@@ -1,0 +1,80 @@
+note: library/animals/taxidea_taxus.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3970 credits
+submitted 01a21fba-572b-7142-8101-510daf5883fb; job folder library/animals/jobs/taxidea_taxus/01a21fba-572b-7142-8101-510daf5883fb
+  IN_PROGRESS 0%
+  IN_PROGRESS 34%
+  IN_PROGRESS 69%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+{
+ "credits": 10,
+ "job": "library/animals/jobs/taxidea_taxus/01a21fba-572b-7142-8101-510daf5883fb",
+ "kept": "new",
+ "before": {
+  "ok": true,
+  "score": 1.0,
+  "fails": []
+ },
+ "after": {
+  "ok": true,
+  "score": 1.0,
+  "fails": [],
+  "features": {
+   "tail": {
+    "len_m": 0.126,
+    "head_body_m": 0.472,
+    "flips": 1,
+    "of_head_body": 0.267
+   }
+  }
+ },
+ "likeness": {
+  "before": {
+   "ok": true,
+   "why": [],
+   "own": 0.619,
+   "floor": 0.28,
+   "rival": "procyon_lotor",
+   "rival_nearness": 0.596,
+   "margin": 0.023,
+   "photos": 7,
+   "of": 16,
+   "coat": [
+    "the flank lightness ranges over 16; the photos' over 27 (less pattern than the animal's)"
+   ],
+   "seen": "the generated source"
+  },
+  "after": {
+   "ok": true,
+   "why": [],
+   "own": 0.716,
+   "floor": 0.28,
+   "rival": "procyon_lotor",
+   "rival_nearness": 0.627,
+   "margin": 0.089,
+   "photos": 7,
+   "of": 16,
+   "coat": [
+    "the flank lightness ranges over 9; the photos' over 27 (less pattern than the animal's)"
+   ],
+   "seen": "the generated source"
+  }
+ },
+ "error": null,
+ "reference": {
+  "source": "wikimedia commons",
+  "id": "commons_137806525",
+  "licence": "CC BY-SA 4.0",
+  "author": "Chris Light",
+  "attribution": "Chris Light, CC BY-SA 4.0, via Wikimedia Commons (File:Badger 7213.jpg)",
+  "page": "https://commons.wikimedia.org/wiki/File:Badger_7213.jpg",
+  "photo_page": null,
+  "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Badger_7213.jpg/1280px-Badger_7213.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ }
+}
+balance 3950
+exit 0
+sync: 0 file(s) copied to the main checkout

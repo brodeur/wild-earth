@@ -77,7 +77,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body white, gray; back gray; belly and underparts gray; head gray with black bill; tail black; wings black with white patches",
+ "summary": "body white, gray; back gray; belly and underparts gray; head gray with a black bill; tail black; wings black with white patches",
  "features": {
   "horns": {
    "described": false,

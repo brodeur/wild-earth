@@ -57,7 +57,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body dark grey; head white, reddish-brown, red bill; tail white patches",
+ "summary": "body dark grey; head with a white bill; tail white patches",
  "features": {
   "horns": {
    "described": false,

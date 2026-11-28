@@ -401,3 +401,37 @@ class LamarBirds(unittest.TestCase):
     def test_the_manes_hairs_are_the_manes(self):
         f = facts("The mane is typically brownish and tinged with yellow, rust, and black hairs.")
         self.assertIn(("neck", "rust", None), f)
+
+
+class Build(unittest.TestCase):   # the described build in the mesh prompt (the American badger, 2026-11-27)
+    def test_the_build_is_read_and_led(self):
+        src = [{"sections": [("Description", "The animal has a stocky and low-slung body with short, powerful legs. "
+                                             "Its slender bill is black. The tail is 10 to 15 cm long.")]}]
+        f = ap.features_from(src, "Testus testus", ["test animal"])
+        self.assertEqual(f["build"], ["stocky", "low-slung", "short legs"])
+        self.assertIn("Build stocky, low-slung, with short legs.", ap.feature_lead({"features": f}))
+
+    def test_words_that_contradict_say_nothing(self):
+        src = [{"sections": [("Description", "It has long legs. Elsewhere it is said to have short legs and a compact body.")]}]
+        self.assertEqual(ap.features_from(src, "Testus testus", [])["build"], ["compact"])
+        self.assertNotIn("build", ap.features_from([{"sections": [("Description", "The tail is 10 to 15 cm long.")]}], "Testus testus", []))
+
+
+class Summary(unittest.TestCase):
+    def test_a_bill_by_its_first_colour_and_every_region_said(self):   # (2026-11-27: the coot's bill read "white, reddish-brown, red")
+        app = {"regions": {"body": {"colours": ["dark grey"], "markings": []},
+                           "head": {"colours": [], "markings": [{"pattern": "bill", "colours": ["white", "reddish-brown", "red"]},
+                                                                {"pattern": "patches", "colours": ["white"]}]}}}
+        self.assertEqual(ap.summary_text(app), "body dark grey; head with a white bill with white patches")
+
+    def test_a_marking_beside_the_bill_is_not_the_bills(self):   # the Barrow's goldeneye
+        f = facts("Breeding males have a single white patch on each side of the face at the base of the bill.")
+        self.assertEqual(f, {("head", "white", "patches")})
+
+
+class WingBar(unittest.TestCase):
+    def test_a_wing_bar_is_a_line_and_barred_wings_are_bars(self):   # the red-winged blackbird, 2026-11-27
+        f = facts("The male is all black with a red shoulder and yellow wing bar.", male=True)
+        self.assertIn("lines", {p for _, c, p in f if c == "yellow"})
+        self.assertNotIn("bars", {p for _, _, p in f})
+        self.assertIn(("wings", "black", "bars"), facts("Adults are brown with black bars on the back and wings."))

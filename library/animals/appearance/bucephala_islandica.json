@@ -41,12 +41,6 @@
      "colours": [
       "white"
      ]
-    },
-    {
-     "pattern": "bill",
-     "colours": [
-      "white"
-     ]
     }
    ]
   },
@@ -63,7 +57,7 @@
    "markings": []
   }
  },
- "facts": 13,
+ "facts": 12,
  "dropped": {
   "female": 3,
   "other taxa": 1,
@@ -79,13 +73,13 @@
   {
    "url": "https://animaldiversity.org/accounts/Bucephala_islandica/",
    "title": "ADW: Bucephala islandica",
-   "facts": 11
+   "facts": 10
   }
  ],
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body white; back deep black; flanks bright white; belly and underparts bright white; head purplish, purplish-black, white with white patches with white bill; tail deep black; wings deep black",
+ "summary": "body white; back deep black; flanks bright white; belly and underparts bright white; head purplish, purplish-black, white with white patches; tail deep black; wings deep black",
  "features": {
   "horns": {
    "described": false,

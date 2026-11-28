@@ -1,0 +1,27 @@
+fulica_americana: ok 0.904 
+note: library/animals/fulica_americana.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4030 credits
+submitted 01a21fb9-b85e-75a3-a947-77801b9e1b3e; job folder library/animals/jobs/fulica_americana/01a21fb9-b85e-75a3-a947-77801b9e1b3e
+  IN_PROGRESS 0%
+  IN_PROGRESS 49%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+fulica_americana: re-refined (kept the new build), score 0.904 -> 0.882
+bucephala_islandica: ok 0.879 
+note: library/animals/bucephala_islandica.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4000 credits
+submitted 01a21fba-4bbc-761f-a2ec-dfae4c3ce9c0; job folder library/animals/jobs/bucephala_islandica/01a21fba-4bbc-761f-a2ec-dfae4c3ce9c0
+  IN_PROGRESS 0%
+  IN_PROGRESS 49%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+bucephala_islandica: re-refined (kept the new build), score 0.879 -> 0.863
+{"spent": 20, "balance_after": 3950}
+exit 0
+sync: 22 file(s) copied to the main checkout

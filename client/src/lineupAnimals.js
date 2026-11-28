@@ -488,6 +488,15 @@ if (assetList) {
 }
 // the hero tier's species (client/assets/hero/index.json, hero.js): their tile model (fauna/<code>.glb) as a drawn row
 for (const code of Object.keys((await heroIndex())?.species || {})) if (!DRAWN[code]) { DRAWN[code] = { file: `fauna/${code}.glb`, fauna: true }; if (!keys.includes(code)) keys.push(code); }
+// a tile's own modelled animals (?tile=<id>; 2026-11-27, the Lamar Valley models): each slot of its client/fauna.json that
+// carries a `model` (pipeline/fauna_models.py) as a drawn row, on the template the game gives it by what the slot is
+// (animalModels.js faunaTemplate: a bird's by its build, a reptile's, a four-legged animal's by its role and mass)
+const tileFauna = params.get('tile') ? await getJSON(new URL(`../../tiles/${params.get('tile')}/client/fauna.json`, import.meta.url)) : null;
+for (const f of tileFauna?.slots || []) {
+  if (!f?.model?.path || DRAWN[f.code]) continue;
+  DRAWN[f.code] = { file: f.model.path, fauna: true, slot: f, label: f.common };
+  if (!keys.includes(f.code)) keys.push(f.code);
+}
 const only = params.get('only') ? new Set(params.get('only').split(',')) : null;
 
 const draftCache = {};
@@ -504,7 +513,7 @@ async function draftFor(key, species) {
 function makeRow(key, i) {
   const d = DRAWN[key] || null, species = d?.species || (key.includes(':') ? null : key) || key;
   const entry = d?.species && d.species !== key ? null : entries[species] || null;   // a variant row (the buck) has its own brief, no entry
-  const row = { key, species, entry, cfg: d, i, x: i * ROW_DX, plan: PLAN[species] || (entry?.body_plan === 'bird' ? 'bird' : entry?.body_plan) || 'quadruped',
+  const row = { key, species, entry, cfg: d, i, x: i * ROW_DX, plan: PLAN[species] || (entry?.body_plan === 'bird' ? 'bird' : entry?.body_plan) || (d?.slot ? ({ bird: 'bird', reptile: 'reptile', snake: 'reptile' })[d.slot.model.kind] : null) || 'quadruped',
     procName: PROC[key] || null, group: new THREE.Group(), yaw: 0, draft: null, brief: null,
     drawn: { state: d?.file || d?.loader ? 'pending' : 'none', model: null, meshes: null, bytes: null, metrics: null, msg: '' },
     proc: { model: null, mesh: null, metrics: null }, flags: [] };
@@ -644,7 +653,9 @@ function loadDrawn(row) {
   }
   D.state = 'loading'; refresh(row);
   const t0 = performance.now();
-  const loader = cfg.fauna ? () => AM.loadFaunaModel(cfg.file, AM.faunaTemplate(null, {})) : cfg.loader && typeof AM[cfg.loader] === 'function' ? AM[cfg.loader] : null;
+  const slot = cfg.slot;   // a tile's slot (?tile=): its own template and wings, as animals.js installFauna loads it
+  const loader = slot ? () => AM.loadFaunaModel(cfg.file, AM.faunaTemplate(null, slot), { skin: slot.model.skin !== false, hwi: slot.hand_wing_index, family: slot.family })
+    : cfg.fauna ? () => AM.loadFaunaModel(cfg.file, AM.faunaTemplate(null, {})) : cfg.loader && typeof AM[cfg.loader] === 'function' ? AM[cfg.loader] : null;
   const job = cfg.skinned ? loadSkinned(row)
     : loader ? Promise.all([loader(), cfg.file ? headSize(cfg.file) : null]).then(([model, bytes]) => ({ model, bytes }))
     : cfg.file ? loadGeneric(row) : Promise.reject(new Error('no file and no loader'));

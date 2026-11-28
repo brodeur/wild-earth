@@ -12,13 +12,19 @@
    ],
    "markings": [
     {
+     "pattern": "lines",
+     "colours": [
+      "yellow"
+     ]
+    },
+    {
      "pattern": "patches",
      "colours": [
       "red"
      ]
     },
     {
-     "pattern": "bars",
+     "pattern": "lines",
      "colours": [
       "pale yellow"
      ]
@@ -48,17 +54,6 @@
     "black"
    ],
    "markings": []
-  },
-  "wings": {
-   "colours": [],
-   "markings": [
-    {
-     "pattern": "bars",
-     "colours": [
-      "yellow"
-     ]
-    }
-   ]
   }
  },
  "facts": 12,
@@ -86,7 +81,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body black, red with red, yellow patches with pale yellow bars; head black bill; legs black; wings yellow bars",
+ "summary": "body black, red with yellow, pale yellow lines with red, yellow patches; head with a black bill; legs black",
  "features": {
   "horns": {
    "described": false,

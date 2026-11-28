@@ -105,7 +105,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body brown, white with black spots; back brown, olive gray; belly and underparts bright white, white with black spots; head brown, olive gray, bright white with orange, dark bill; neck brown, olive gray, bright white; legs yellowish; wings brown, olive gray with white stripes",
+ "summary": "body brown, white with black spots; back brown, olive gray; belly and underparts bright white, white with black spots; head brown, olive gray, bright white with an orange bill; neck brown, olive gray, bright white; legs yellowish; wings brown, olive gray with white stripes",
  "features": {
   "horns": {
    "described": false,
@@ -119,6 +119,9 @@
   },
   "shoulder_m": null,
   "head_body_m": null,
-  "total_m": null
+  "total_m": null,
+  "build": [
+   "short legs"
+  ]
  }
 }

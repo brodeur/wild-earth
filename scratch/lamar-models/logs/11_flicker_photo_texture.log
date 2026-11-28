@@ -1,0 +1,42 @@
+note: library/animals/colaptes_auratus.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3800 credits
+submitted 01a21fc4-102c-7596-a82b-9493cfc6b70f; job folder library/animals/jobs/colaptes_auratus/01a21fc4-102c-7596-a82b-9493cfc6b70f
+  IN_PROGRESS 19%
+  IN_PROGRESS 49%
+  IN_PROGRESS 69%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+{
+ "credits": 10,
+ "job": "library/animals/jobs/colaptes_auratus/01a21fc4-102c-7596-a82b-9493cfc6b70f",
+ "kept": "new",
+ "before": {
+  "ok": true,
+  "score": 1.0,
+  "fails": []
+ },
+ "after": {
+  "ok": true,
+  "score": 1.0,
+  "fails": [],
+  "features": {}
+ },
+ "likeness": null,
+ "error": null,
+ "reference": {
+  "source": "wikimedia commons",
+  "id": "commons_6851573",
+  "licence": "CC BY-SA 3.0",
+  "author": "Cephas",
+  "attribution": "Cephas, CC BY-SA 3.0, via Wikimedia Commons (File:Colaptes auratus MP2.jpg)",
+  "page": "https://commons.wikimedia.org/wiki/File:Colaptes_auratus_MP2.jpg",
+  "photo_page": null,
+  "url_large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Colaptes_auratus_MP2.jpg/1280px-Colaptes_auratus_MP2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ }
+}
+balance 3790
+exit 0
+sync: 5 file(s) copied to the main checkout

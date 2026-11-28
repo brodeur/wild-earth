@@ -45,7 +45,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body black; head brown with gray bill",
+ "summary": "body black; head brown with a gray bill",
  "features": {
   "horns": {
    "described": false,

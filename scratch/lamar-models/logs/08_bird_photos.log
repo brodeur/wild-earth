@@ -1,0 +1,7 @@
+sturnella_neglecta: 52 openly licensed candidates (32 iNaturalist, 20 Commons)
+sturnella_neglecta: chose inat_59034235 (CC BY 4.0, Yves Bas) score 0.71: https://www.inaturalist.org/observations/37257961
+sturnella_neglecta other 52 candidates; texture picks [('inat_59034235', 'CC BY 4.0', 'pipeline/_cache/references/sturnella_neglecta/inat_59034235_crop/reference.png'), ('inat_59034239', 'CC BY 4.0', 'pipeline/_cache/references/sturnella_neglecta/inat_59034239_crop/reference.png'), ('commons_9811682', 'CC BY 2.0', 'pipeline/_cache/references/sturnella_neglecta/commons_9811682_crop/reference.png')]
+colaptes_auratus: 52 openly licensed candidates (32 iNaturalist, 20 Commons)
+colaptes_auratus: chose commons_6851573 (CC BY-SA 3.0, Cephas) score 0.608: https://commons.wikimedia.org/wiki/File:Colaptes_auratus_MP2.jpg
+colaptes_auratus other 52 candidates; texture picks [('commons_6851573', 'CC BY-SA 3.0', 'pipeline/_cache/references/colaptes_auratus/commons_6851573_crop/reference.png'), ('commons_6881865', 'CC BY-SA 3.0', 'pipeline/_cache/references/colaptes_auratus/commons_6881865_crop/reference.png'), ('inat_405473447', 'CC BY 4.0', 'pipeline/_cache/references/colaptes_auratus/inat_405473447_crop/reference.png')]
+done

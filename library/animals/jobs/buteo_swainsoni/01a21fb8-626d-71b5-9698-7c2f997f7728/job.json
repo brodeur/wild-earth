@@ -1,0 +1,67 @@
+{
+  "species": "buteo_swainsoni",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a21fb8-626d-71b5-9698-7c2f997f7728",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild Swainson's hawk (Buteo swainsoni) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+    "ai_model": "latest",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild Swainson's hawk (Buteo swainsoni) of Park County, Wyoming, United States, one adult bird soaring in mid-air, realistic anatomy and proportions. Seen level, the body horizontal like an airplane: both wings fully spread flat and straight out to the sides, wingtips level with the body, the flight feathers spread, the tail spread, the head forward, the legs and feet tucked up under the body, nothing hanging below. Single bird, no base, no perch, no ground. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 20,
+  "balance_before": 4110,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T01:15:07+00:00",
+    "created_at": "2026-11-28T01:15:09+00:00",
+    "started_at": "2026-11-28T01:15:09+00:00",
+    "finished_at": "2026-11-28T01:15:45+00:00",
+    "downloaded": "2026-11-28T01:15:51+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a21fb8-626d-71b5-9698-7c2f997f7728",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795828509222,
+    "started_at": 1795828509236,
+    "finished_at": 1795828545148,
+    "expires_at": null,
+    "consumed_credits": 20,
+    "task_error": null
+  },
+  "credits_charged": 20,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 1290720,
+      "sha256": "6b0df3dcdd83b874f8b3b62a16d317df1b723d46f4acbd97526c8cc053f2b018",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb8-626d-71b5-9698-7c2f997f7728/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 78771,
+      "sha256": "581a4437eb1647d262e03a4a67e47c6b6065834ba367c9adde29fce7712852db",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a21fb8-626d-71b5-9698-7c2f997f7728/output/preview.png"
+    }
+  ],
+  "balance_after": 4040
+}

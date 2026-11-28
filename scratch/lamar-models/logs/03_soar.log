@@ -1,0 +1,109 @@
+note: library/animals/falco_mexicanus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4450 credits
+submitted 01a21fb3-3507-72fa-b641-f39eac6fd6b5; job folder library/animals/jobs/falco_mexicanus/01a21fb3-3507-72fa-b641-f39eac6fd6b5
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 34%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+falco_mexicanus: preview 01a21fb3-3507-72fa-b641-f39eac6fd6b5 passes the build's gate
+note: library/animals/falco_mexicanus.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4390 credits
+submitted 01a21fb3-fbe0-77fb-9c3c-22c9dbc6b0c9; job folder library/animals/jobs/falco_mexicanus/01a21fb3-fbe0-77fb-9c3c-22c9dbc6b0c9
+  IN_PROGRESS 0%
+  IN_PROGRESS 19%
+  IN_PROGRESS 69%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+falco_mexicanus: modelled after 1 attempt(s), 30 credits
+note: library/animals/circus_cyaneus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4350 credits
+submitted 01a21fb4-cc35-712c-8f1f-12955596663c; job folder library/animals/jobs/circus_cyaneus/01a21fb4-cc35-712c-8f1f-12955596663c
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 34%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+circus_cyaneus: preview 01a21fb4-cc35-712c-8f1f-12955596663c fails the build's gate: circus_cyaneus: no wing root found (the body never thins to a wing): not a flight mesh?
+note: library/animals/circus_cyaneus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4270 credits
+submitted 01a21fb5-8707-7286-89d5-74725a9d8654; job folder library/animals/jobs/circus_cyaneus/01a21fb5-8707-7286-89d5-74725a9d8654
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 25%
+  IN_PROGRESS 56%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+circus_cyaneus: preview 01a21fb5-8707-7286-89d5-74725a9d8654 passes the build's gate
+note: library/animals/circus_cyaneus.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4240 credits
+submitted 01a21fb6-40ce-710a-ad57-0c14406b8933; job folder library/animals/jobs/circus_cyaneus/01a21fb6-40ce-710a-ad57-0c14406b8933
+  IN_PROGRESS 0%
+  IN_PROGRESS 49%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+circus_cyaneus: modelled after 2 attempt(s), 50 credits
+note: library/animals/falco_sparverius.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4200 credits
+submitted 01a21fb6-d1cc-742f-afa4-d40c92d22f34; job folder library/animals/jobs/falco_sparverius/01a21fb6-d1cc-742f-afa4-d40c92d22f34
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 25%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+falco_sparverius: preview 01a21fb6-d1cc-742f-afa4-d40c92d22f34 passes the build's gate
+note: library/animals/falco_sparverius.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4130 credits
+submitted 01a21fb7-908f-73b6-a663-6d3ede844485; job folder library/animals/jobs/falco_sparverius/01a21fb7-908f-73b6-a663-6d3ede844485
+  IN_PROGRESS 0%
+  IN_PROGRESS 4%
+  IN_PROGRESS 69%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+falco_sparverius: modelled after 1 attempt(s), 30 credits
+note: library/animals/buteo_swainsoni.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4110 credits
+submitted 01a21fb8-626d-71b5-9698-7c2f997f7728; job folder library/animals/jobs/buteo_swainsoni/01a21fb8-626d-71b5-9698-7c2f997f7728
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 25%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+buteo_swainsoni: preview 01a21fb8-626d-71b5-9698-7c2f997f7728 passes the build's gate
+note: library/animals/buteo_swainsoni.json does not exist yet; write the entry before adopting the model
+estimated cost: 10 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 4040 credits
+submitted 01a21fb9-1fd3-7097-8879-cf0b7231b2ea; job folder library/animals/jobs/buteo_swainsoni/01a21fb9-1fd3-7097-8879-cf0b7231b2ea
+  IN_PROGRESS 0%
+  IN_PROGRESS 49%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+buteo_swainsoni: modelled after 1 attempt(s), 30 credits
+{"spent": 140, "balance_after": 4030, "modelled": 4}
+exit 0
+sync: 12 file(s) copied to the main checkout

@@ -68,7 +68,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body slaty, grey; head brown, gray with black, yellow bill; neck brown, gray; legs yellow; tail almost black; wings almost black",
+ "summary": "body slaty, grey; head brown, gray with a black bill; neck brown, gray; legs yellow; tail almost black; wings almost black",
  "features": {
   "horns": {
    "described": false,

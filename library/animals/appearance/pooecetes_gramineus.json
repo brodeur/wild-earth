@@ -32,12 +32,6 @@
    ],
    "markings": []
   },
-  "underparts": {
-   "colours": [
-    "cream"
-   ],
-   "markings": []
-  },
   "head": {
    "colours": [],
    "markings": [
@@ -99,7 +93,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body brown, cream, gray-brown with white rings with chestnut patches; back light brown; belly and underparts cream; head pinkish bill; legs pink; tail white, dark brown with white stripes; wings rufous",
+ "summary": "body brown, cream, gray-brown with white rings with chestnut patches; back light brown; head with a pinkish bill; legs pink; tail white, dark brown with white stripes; wings rufous",
  "features": {
   "horns": {
    "described": false,

@@ -98,7 +98,7 @@
  "retrieved": "2026-11-27",
  "by": "pipeline/appearance.py",
  "licence": "facts (colours by body region) read from the sources listed; no text copied",
- "summary": "body dark brownish; back buffy, orange, chestnut rump; belly and underparts white, cream; head white, rich red, chestnut, cream with white patches with black bill; neck chestnut with dark blue patches; legs brown",
+ "summary": "body dark brownish; back with a buffy rump; belly and underparts white, cream; head white, rich red, chestnut, cream with a black bill with white patches; neck chestnut with dark blue patches; legs brown",
  "features": {
   "horns": {
    "described": false,
@@ -115,6 +115,9 @@
    0.13,
    0.13
   ],
-  "total_m": null
+  "total_m": null,
+  "build": [
+   "short legs"
+  ]
  }
 }
