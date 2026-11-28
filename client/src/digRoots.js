@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SPECIES } from './trees.js';
+import { roomCeil } from './digRoom.js';
 
 // Roots in the tunnels (docs/game-dig.md "Roots", 2026-11-04; Aaron: "Another layer of this will be showing roots
 // hanging from the ceiling and letting players either pull the plant down or eat the roots"). Where a tunnel's or a
@@ -14,6 +15,7 @@ import { SPECIES } from './trees.js';
 //   thinner away from the trunk; any depth a vole digs), a shrub's woody roots to 70 cm, a conifer's to 1.2 m.
 // Drawn as instanced strands (a tapered five-sided tube bent down and out or sagging across, 20 vertices, two instance attributes) and
 // instanced bulbs (a flattened icosphere), on the world's layer and the underground view's (dig.js XR), no texture.
+// A room's roots hang from its own roof (digRoom.js: low and lumpy), found on the room's field.
 // Each root is an item the body can eat (needs.js, through dig.underFood: E with the nose at it) and a forb's can be
 // pulled down (F held: the `pull` world event, dig.js). A pulled plant lies on the tunnel's floor as food until eaten.
 // Built again (at most twice a second) when the tunnels, the pulls, the near plants or the forbs change, or the body
@@ -108,18 +110,23 @@ export class Roots {
   }
   // the ceiling over (x, z) of a segment (A, B nodes) or a room: its height, the floor under it, the bore there; null
   // outside its footprint (within kLat of the bore's half-width)
-  static ceilSeg(A, B, x, z, kLat) {
+  static ceilSeg(A, B, x, z, kLat, rr) {   // rr: the bore of a neck between two rooms (digCarve.js segPrim)
     const dx = B.x - A.x, dz = B.z - A.z, l2 = dx * dx + dz * dz;
     const t = l2 > 1e-10 ? Math.min(1, Math.max(0, ((x - A.x) * dx + (z - A.z) * dz) / l2)) : 0;
-    const qx = A.x + dx * t, qz = A.z + dz * t, qy = A.y + (B.y - A.y) * t, r = (A.room ? B.r : B.room ? A.r : A.r + (B.r - A.r) * t);
+    const qx = A.x + dx * t, qz = A.z + dz * t, qy = A.y + (B.y - A.y) * t, r = rr ?? (A.room ? B.r : B.room ? A.r : A.r + (B.r - A.r) * t);
     const d = Math.hypot(x - qx, z - qz); if (d > r * kLat) return null;
     const h = Math.sqrt(Math.max(r * r - d * d, 0));
     return { y: qy + h * 0.97, floor: qy - r * 0.85, r, d, qx, qz };
   }
-  static ceilRoom(n, x, z, kLat) {
-    const d = Math.hypot(x - n.x, z - n.z); if (d > n.r * kLat) return null;
-    const h = 0.8 * n.r * Math.sqrt(Math.max(1 - (d * d) / (n.r * n.r), 0));
-    return { y: n.y + h * 0.97, floor: n.y - 0.8 * n.r * 0.85, r: n.r, d, qx: n.x, qz: n.z };
+  // a room's own roof (digRoom.js: low, and lumpy by its id), found on its field; S its shape (dig.js shapeOf). r: a
+  // third of its height there (a root hangs 1.3 of it at most: the upper part of a low room), rh: its footprint's radius
+  static ceilRoom(n, S, x, z, kLat) {
+    const dx = x - S.x, dz = z - S.z, d = Math.hypot(dx, dz), rho = Math.hypot((dx * S.cs + dz * S.sn) * S.i1, (dz * S.cs - dx * S.sn) * S.i2);
+    if (rho > kLat) return null;
+    if (rho > 0.8) { const k = 0.8 / rho; x = S.x + dx * k; z = S.z + dz * k; }   // (asked past its footprint, a herb beside it: the roof at its edge)
+    const y = roomCeil(S, x, z); if (y === null) return null;
+    const fl = S.yF;   // (its floor's plane: level but for a few millimetres)
+    return { y: y - 0.002, floor: fl, r: Math.max(0.01, (y - fl) * 0.32), rh: S.r, d, qx: n.x, qz: n.z };
   }
   build(P) {
     const D = this.dig, w = D.world, H = D.heights, R2 = ROOT_R * ROOT_R, items = this.items; items.length = 0;
@@ -128,11 +135,13 @@ export class Roots {
     const bulb = (x, y, z, r, c, tall) => { if (nb >= BULBS) return; const o = nb++ * 4; bA[o] = x; bA[o + 1] = y; bA[o + 2] = z; bA[o + 3] = r; bB[o] = c[0]; bB[o + 1] = c[1]; bB[o + 2] = c[2]; bB[o + 3] = tall; };
     // the ceilings within reach: each segment and room near the body
     const ceils = [];
-    for (const s of w.segs) { const A = D.node(s.a), B = D.node(s.b); if (!A || !B) continue; if (((A.x + B.x) / 2 - P.x) ** 2 + ((A.z + B.z) / 2 - P.z) ** 2 > R2) continue; ceils.push({ A, B }); }
+    for (const s of w.segs) { const A = D.node(s.a), B = D.node(s.b); if (!A || !B) continue; if (((A.x + B.x) / 2 - P.x) ** 2 + ((A.z + B.z) / 2 - P.z) ** 2 > R2) continue; ceils.push({ A, B, rr: A.room && B.room ? Math.min(D.wOf(A), D.wOf(B)) : undefined }); }
     for (const n of w.nodes) if (n.room && (n.x - P.x) ** 2 + (n.z - P.z) ** 2 < R2) ceils.push({ room: n });
     if (!ceils.length) return this.finish(ns, nb);
-    const ceilAt = (c, x, z, k) => (c.room ? Roots.ceilRoom(c.room, x, z, k) : Roots.ceilSeg(c.A, c.B, x, z, k));
-    const box = c => { const a = c.room || c.A, b = c.room || c.B, r = Math.max(a.r, b.r); return [Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r]; };
+    // (a segment's own roof inside a room it enters is in the room's air: the room's roof is over it, and has the roots)
+    const inRoom = (n, x, z, y) => { if (!n.room) return false; const c = roomCeil(D.shapeOf(n), x, z); return c !== null && c > y; };
+    const ceilAt = (c, x, z, k) => { if (c.room) return Roots.ceilRoom(c.room, D.shapeOf(c.room), x, z, k); const q = Roots.ceilSeg(c.A, c.B, x, z, k, c.rr); return q && (inRoom(c.A, x, z, q.y) || inRoom(c.B, x, z, q.y)) ? null : q; };
+    const box = c => { if (c.room) { const S = D.shapeOf(c.room), R = S.a1 + S.At; return [S.x - R, S.z - R, S.x + R, S.z + R]; } const a = c.A, b = c.B, r = c.rr ?? Math.max(a.room ? 0 : a.r, b.room ? 0 : b.r); return [Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r]; };
     const G = this.grass, taken = new Set(), wood = new Set();
     // the grasses: a lattice point under the sward whose ceiling is within the grass's reach
     for (const c of ceils) {
@@ -162,7 +171,7 @@ export class Roots {
         if (!best) continue;
         // the root comes down to the ceiling's nearest part under the plant (within the bore's upper part)
         let x = f.x, z = f.z, y = best.y;
-        if (best.d > best.r * 0.6) { const k = best.r * 0.6 / best.d; x = best.qx + (f.x - best.qx) * k; z = best.qz + (f.z - best.qz) * k; const q2 = ceilAt(bc, x, z, 1); if (q2) y = q2.y; }
+        const br = best.rh ?? best.r; if (best.d > br * 0.6) { const k = br * 0.6 / best.d; x = best.qx + (f.x - best.qx) * k; z = best.qz + (f.z - best.qz) * k; const q2 = ceilAt(bc, x, z, 1); if (q2) y = q2.y; }
         const gy = H.atXZ(f.x, f.z), deep = gy - y, B = BULB_OF[f.species]; if (deep < 0.01) continue;
         const reach = B ? B.at + B.roots : FORB_DEPTH; if (deep > reach) continue;
         const seed = hash3(Math.round(f.x * 100), Math.round(f.z * 100), 7); capL = 1.3 * best.r;

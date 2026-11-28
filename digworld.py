@@ -199,8 +199,10 @@ def dig_reduce(d: dict, e: dict, now: float) -> str | None:
                 _see(d, n["sys"], now)
         return None if ok else "no change"
     if t == "room":
-        # a chamber: one node (a sphere of radius r) in place of the nodes round it; their segments to the outside now
-        # end at it, the ones among them go, and of two to the same outside node one stays
+        # a chamber: one node (radius r; its drawn shape, wide and low and lumpy, is worked out by the clients from the
+        # node, its id and the bores into it: client/src/digRoom.js; nothing here checks a room's shape) in place of the
+        # nodes round it; their segments to the outside now end at it, the ones among them go, and of two to the same
+        # outside node one stays
         if taken(e["id"]) or len(N) >= N_MAX:
             return "taken"
         ab = [N.get(i) for i in e["absorb"]]

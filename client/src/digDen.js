@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DEN_R_MAX, DEN_REACH, DEN_AT } from './dig.js';
+import { idSeed, roomShape, roomGrid, roomGridIndex } from './digRoom.js';
 
 // Dens (Aaron, 2026-11-06: "For diggers, once they are underground a new control appears. The 1 key "dig den" which
 // makes a large area. Dens that overlap should have empty space. When you click build den, the den shape appears in a
@@ -10,9 +11,11 @@ import { DEN_R_MAX, DEN_REACH, DEN_AT } from './dig.js';
 // A den is a room node of the tunnels (dig.js applyEvent 'den', 'denk'; digworld.py the same), planned off the tunnel
 // node `at` nearest its centre: it starts where `at` stands, at its bore, and as it is dug (k 0..1) its centre moves to
 // the plan's and its radius grows to the plan's (dig.js denPlace), so the cavity grows out of the tunnel and is joined
-// to it from the first moment. The carving draws it as any room (digCarve.js: an ellipsoid r, 0.8 r, r in the soil),
-// so two dens that overlap are one cavity (the carved air is a union), and a finished den joins every finished den it
-// overlaps with a segment, so the merged cavity is walked through.
+// to it from the first moment. The carving draws it as any room (digRoom.js: wide and low on a level floor, its walls
+// and roof lumpy by its id; Aaron, 2026-11-27: "more like a chamber I can walk around"), so two dens that overlap are
+// one cavity (the carved air is a union), and a finished den joins every finished den it overlaps with a segment; the
+// body walks the merged floor freely (dig.js freeStep). The silhouette and the plans' outlines are that same shape:
+// the den's id is made when the silhouette is taken out, so what is shown is the chamber that will be dug.
 //
 // The player (a tunneller underground, DIGGERS kind 'tunnel' with a `den`): 1 (or the slot) shows the den's
 // silhouette (green where it would join a tunnel, red where it would not) at the species' depth under the ground the
@@ -28,22 +31,25 @@ const NEAR = 0.06;            // m past the den's surface and the body's own bor
 const PLAN_R = 15;            // m: the plans within this of the body have their outline drawn
 const OUTLINES = 8;
 const XR = 5;                 // dig.js XR: the underground view's layer
+const NU = 24, NV = 12;       // the silhouette's grid: round, and crown to floor (digRoom.js roomGrid)
+const fr = Math.fround, r4 = v => Math.round(v * 1e4) / 1e4;   // (the server keeps an event's numbers to a tenth of a millimetre: sent so, the page that dug it shapes it as the others do)
 const OK_COL = new THREE.Color(0.25, 1.0, 0.4), BAD_COL = new THREE.Color(1.0, 0.25, 0.2), PLAN_COL = new THREE.Color(0.3, 0.9, 0.45);
 const STOP_KEYS = ['KeyE', 'KeyF', 'KeyX', 'Space'];
 
 export class Dens {
   constructor(dig) {
     this.dig = dig; this.placing = null; this.job = null; this.kLocal = new Map(); this.mouse = new THREE.Vector2(0, -0.3); this.ray = new THREE.Raycaster();
-    const geo = new THREE.SphereGeometry(1, 28, 18);
+    const mkGeo = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NU * (NV + 1) * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setIndex(roomGridIndex(NU, NV)); return g; };
+    const geo = this.silGeo = mkGeo();
     const mat = (col, op) => new THREE.MeshBasicMaterial({ color: col.clone(), transparent: true, opacity: op, depthTest: false, depthWrite: false });
-    // the silhouette being placed: a filled ellipsoid and its wire
+    // the silhouette being placed: the chamber's own shape, filled, and its wire
     this.sil = new THREE.Group(); this.sil.visible = false; this.sil.name = 'den silhouette';
     this.silFill = new THREE.Mesh(geo, mat(OK_COL, 0.22)); this.silWire = new THREE.Mesh(geo, Object.assign(mat(OK_COL, 0.55), { wireframe: true }));
     for (const m of [this.silFill, this.silWire]) { m.layers.set(XR); m.renderOrder = 8; m.frustumCulled = false; this.sil.add(m); }
     this.sil.layers.set(XR); dig.scene.add(this.sil);
     // the plans not yet dug out: their remaining outline
     this.outlines = [];
-    for (let i = 0; i < OUTLINES; i++) { const m = new THREE.Mesh(geo, Object.assign(mat(PLAN_COL, 0.3), { wireframe: true })); m.layers.set(XR); m.renderOrder = 7; m.frustumCulled = false; m.visible = false; m.name = 'den plan'; dig.scene.add(m); this.outlines.push(m); }
+    for (let i = 0; i < OUTLINES; i++) { const m = new THREE.Mesh(mkGeo(), Object.assign(mat(PLAN_COL, 0.3), { wireframe: true })); m.layers.set(XR); m.renderOrder = 7; m.frustumCulled = false; m.visible = false; m.name = 'den plan'; dig.scene.add(m); this.outlines.push(m); }
     this.onMove = e => { this.mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); };
     this.onDown = e => {   // while placing, a click places and a right click puts it away; neither reaches the camera or the identify click
       if (!this.placing || e.target?.tagName !== 'CANVAS') return;
@@ -70,7 +76,7 @@ export class Dens {
     if (!this.spec()) return;
     const n = this.planNear();
     if (n && !this.job) { this.start(n, 'back at the den: digging'); return; }
-    this.stop(null); this.placing = { ok: false, at: null, c: new THREE.Vector3(), r: this.spec().den.r };
+    this.stop(null); this.placing = { ok: false, at: null, c: new THREE.Vector3(), r: this.spec().den.r, id: this.dig.newId(), key: '' };   // (its id now: the silhouette is this den's own shape)
     this.dig.gc.say('dig den: point where it goes (green joins a tunnel), click to place, Esc to put it away');
   }
   cancel() { if (!this.placing) return; this.placing = null; this.sil.visible = false; }
@@ -81,7 +87,8 @@ export class Dens {
     let best = null, bd = Infinity;
     for (const n of dig.world.nodes) {
       if (!n.den || n.den.k >= 1) continue;
-      const d = Math.hypot(n.x - Q.x, n.y - Q.y, n.z - Q.z) - n.r - S.r;
+      let d = Math.hypot(n.x - Q.x, n.y - Q.y, n.z - Q.z) - n.r - S.r;
+      if (T.free && n.segs.some(id => dig.otherEnd(id, n) === T.a)) d = Math.min(d, 0);   // opening off the chamber the body is free in: dug from anywhere in it
       if (d < NEAR && d < bd) { bd = d; best = n; }
     }
     return best;
@@ -108,7 +115,10 @@ export class Dens {
       if (dd - n.r < bd) { bd = dd - n.r; at = n; }
     }
     P.at = at; P.ok = !!at && r <= DEN_R_MAX;
-    this.sil.visible = true; this.sil.position.copy(P.c); this.sil.scale.set(r, r * 0.8, r);
+    // the chamber it would be (digRoom.js): its footprint turned and lumpy by its id, its height by the bore it joins
+    const bore = at ? (at.room ? dig.shapeOf(at).bore : at.r) : S.r, key = `${P.c.x.toFixed(3)},${P.c.y.toFixed(3)},${P.c.z.toFixed(3)},${bore}`;
+    if (key !== P.key) { P.key = key; this.grid(this.silGeo, this.sil, roomShape(idSeed(P.id), fr(r4(P.c.x)), fr(r4(P.c.y)), fr(r4(P.c.z)), fr(r), fr(bore), fr(r))); }
+    this.sil.visible = true;
     const col = P.ok ? OK_COL : BAD_COL; this.silFill.material.color.copy(col); this.silWire.material.color.copy(col);
     this.silFill.material.opacity = P.ok ? 0.22 : 0.12; this.silWire.material.opacity = P.ok ? 0.55 : 0.3;
   }
@@ -117,13 +127,15 @@ export class Dens {
     const P = this.placing, dig = this.dig, S = this.spec(); if (!P || !S) return;
     this.aim();
     if (!P.ok) { dig.gc.say('a den has to join a tunnel: move it over one'); return; }
-    const a = P.at, id = dig.newId(), seg = dig.newId();
-    const e = { type: 'den', id, seg, at: a.id, x: P.c.x, y: P.c.y, z: P.c.z, r: P.r, ax: a.x, ay: a.y, az: a.z, ar: Math.min(a.r, 0.12) };
+    const a = P.at, id = P.id, seg = dig.newId();
+    const e = { type: 'den', id, seg, at: a.id, x: r4(P.c.x), y: r4(P.c.y), z: r4(P.c.z), r: P.r, ax: a.x, ay: a.y, az: a.z, ar: Math.min(a.r, 0.12) };
     if (Math.hypot(a.x - e.ax, a.y - e.ay, a.z - e.az) > DEN_AT || !dig.dispatch(e)) { dig.gc.say('the den could not be placed there'); return; }
     this.placing = null; this.sil.visible = false;
     const n = dig.node(id), near = this.planNear();
     if (near === n) this.start(n, 'digging the den'); else dig.gc.say('the den is planned: go to its outline and press 1 (or hold Q) to dig it');
   }
+  // a room's shape into a silhouette's geometry (its points about the room's middle, where the mesh then stands)
+  grid(geo, mesh, S) { const A = geo.attributes.position; roomGrid(S, NU, NV, A.array); A.needsUpdate = true; mesh.position.set(S.x, S.yC, S.z); }
   start(n, say) { this.job = { id: n.id }; this.dig.gc.say(say); }
   stop(why) { if (!this.job) return; this.job = null; if (why) this.dig.gc.say(why); }
   // what the slot and the HUD show: the den being dug, or at hand (its id, progress)
@@ -166,7 +178,8 @@ export class Dens {
     const dig = this.dig, P = dig.gc.flight.pos, under = dig.xk > 0; let i = 0;
     if (under) for (const n of dig.world.nodes) {
       if (i >= OUTLINES) break; if (!n.den || n.den.k >= 1 || Math.hypot(n.den.x - P.x, n.den.z - P.z) > PLAN_R) continue;
-      const m = this.outlines[i++]; m.visible = true; m.position.set(n.den.x, n.den.y, n.den.z); m.scale.set(n.den.r, n.den.r * 0.8, n.den.r);
+      const m = this.outlines[i++], D = n.den, bore = dig.shapeOf(n).bore, key = `${n.id},${bore}`; m.visible = true;
+      if (m.userData.key !== key) { m.userData.key = key; this.grid(m.geometry, m, roomShape(idSeed(n.id), fr(D.x), fr(D.y), fr(D.z), fr(D.r), fr(bore), fr(D.r))); }   // the den as planned
       m.material.opacity = 0.18 + 0.2 * (this.job?.id === n.id ? 1 : 0);
     }
     for (; i < OUTLINES; i++) this.outlines[i].visible = false;
@@ -175,6 +188,6 @@ export class Dens {
     removeEventListener('pointermove', this.onMove); removeEventListener('pointerdown', this.onDown, true);
     removeEventListener('click', this.onBlock, true); removeEventListener('contextmenu', this.onBlock, true); removeEventListener('keydown', this.onKey, true);
     for (const m of [this.sil, ...this.outlines]) this.dig.scene.remove(m);
-    this.silFill.geometry.dispose(); this.silFill.material.dispose(); this.silWire.material.dispose(); for (const m of this.outlines) m.material.dispose();
+    this.silGeo.dispose(); this.silFill.material.dispose(); this.silWire.material.dispose(); for (const m of this.outlines) { m.geometry.dispose(); m.material.dispose(); }
   }
 }

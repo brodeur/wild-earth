@@ -8,7 +8,7 @@ should disappear if empty after 1 month. For holes in ground, they should disapp
 1 week. I want them to be seen by all players and animals. I want animals to do the behaviors as well."
 
 The code is `client/src/dig.js` (the game, its shared world's client), `client/src/digCarve.js` and `digMesh.js` with
-`digMesh.worker.js` (the drawing: the soil carved, below), `client/src/digRoots.js` (the roots in the tunnels), `digworld.py` (the server's copy
+`digMesh.worker.js` (the drawing: the soil carved, below), `client/src/digRoom.js` (a room's shape: "Chambers", below), `client/src/digRoots.js` (the roots in the tunnels), `digworld.py` (the server's copy
 of the world and its rules), the dig channel of `server.py`'s `GameWorld`, and hooks in `groundControl.js` (the
 vole's tunnel mode, the coyote's pit), `animals.js` (the AI voles and coyotes), `abilities.js` (the slots),
 `terrain.js` and `grass.js` (the openings), `main.js` (the module in the world). Tests: `tests/test_dig.py`. The
@@ -180,8 +180,9 @@ catch odds); it gives up after 40-90 s or at the pit's full depth.
 A tile's tunnels are a graph, as `digworld.py` and `dig.js` both hold it:
 
 - a **node**: a point on a tunnel's centreline with the tube's radius there (3 cm); a **hole** where the tunnel meets
-  the surface (its centre one radius under the ground); a **room** (a chamber: one node, a sphere flattened to 0.8,
-  of 6-10 cm radius); `sys`, the id of the hole its system began at (systems merge when a tunnel joins another);
+  the surface (its centre one radius under the ground); a **room** (a chamber: one node of 6-10 cm radius; drawn
+  until 2026-11-27 as a sphere flattened to 0.8, since then wide and low on a level floor with lumpy walls:
+  "Chambers", below); `sys`, the id of the hole its system began at (systems merge when a tunnel joins another);
   `open` once a pit has opened a segment at it;
 - a **segment** between two nodes (a tube between their radii);
 - a **pit**: a bowl at a point (its rim at the ground, a parabola to its depth, its radius), the spoil heap behind it,
@@ -403,7 +404,8 @@ sync. Only the drawing changed, and one digging rule (two systems that meet join
 **The field** (`digMesh.js`). The soil's signed distance is `smax(y - G(x, z), -C(p), kL)`, negative in the soil. G is
 the drawn ground (`Heightfield.ground`: the micro patch, the fine square or the coarse mesh, as the terrain draws it)
 plus the spoil heaped on it. C, the carved air, is the minimum over every primitive: a round cone per segment between
-its nodes' radii (a tunnel enters a room at its own bore), an ellipsoid per room (r, 0.8 r, r), a vertical shaft per
+its nodes' radii (a tunnel enters a room at its own bore), an ellipsoid per room (r, 0.8 r, r; since 2026-11-27 the
+chamber of "Chambers", below), a vertical shaft per
 hole from its node up through its spoil, and a bowl per pit (its rim on the ground, its floor a parabola to its
 depth). Within a tunnel's straight run (cones meeting at a two-segment node) the minimum is plain, so no joint bulges;
 across runs, rooms, shafts and pits it is a smooth minimum of 1.5 cells, so junctions, doorways, the shaft's bend into
@@ -621,7 +623,9 @@ attached to the mouse, its location fixed below the surface, but tracking the mo
 connected to a tunnel. Digging the den is a process that can be interrupted, and returned to/completed."
 
 **A den is a room node** (`client/src/digDen.js`; `dig.js` applyEvent `den`, `denk`, denPlace; `digworld.py` the
-same). The tunnels already had rooms: a chamber is one node drawn as an ellipsoid (r, 0.8r, r) carved into the soil,
+same). The tunnels already had rooms: a chamber is one node drawn as an ellipsoid (r, 0.8r, r) carved into the soil
+(since 2026-11-27 a low wide chamber with lumpy walls, walked freely: "Chambers", below; the sizes and depths given
+here are the plan's radius and its node's depth, and the roof is lower than these lines say),
 with every tunnel entering it at its own bore. A den is the same thing, bigger, and dug over time:
 - **The plan.** The `den` event names the den, a segment, and the tunnel node `at` it opens off. It carries where it
   starts (`at`'s place and bore: ax, ay, az, ar) and its planned centre and radius (x, y, z, r).
@@ -694,3 +698,145 @@ When a den is finished, it is also joined to every other finished den it overlap
 - **The AI.** AI voles and rabbits don't dig dens.
 - **Touch.** Placing on a touch screen: a tap places it, but there is no hover to aim the silhouette first.
 
+
+## Chambers (2026-11-27)
+
+Aaron: "When I dig and make a burrow, it is just a big sphere. I want it to be more like a chamber I can walk around.
+So it should be an oblate shape, and have irregular sides".
+
+Every room is now carved as a chamber, and inside a finished one the player's body walks the floor. The world is
+unchanged: the same nodes, events and reducers on both sides, nothing new sent or stored. A room is still a point and
+a radius; its shape is worked out by every page from that node, its id, and the bore of the tunnels into it
+(`client/src/digRoom.js`; `dig.js` roomOf, roomBore). `digworld.py` checks nothing about a room's shape and is as it
+was.
+
+**The shape** (`digRoom.js` roomShape, roomDist):
+- **Footprint.** An ellipse a little longer one way: r (1 + e) by r (1 - 0.6 e), e from 0.06 to 0.14, turned by the
+  id's hash. A vole's den (r 16 cm) measured 36 by 29 cm, a brush rabbit's (r 30 cm) 67 by 56 cm.
+- **Height.** 0.38 of the footprint's width (`FLAT`): 12 cm in the vole's den, 23 cm in the rabbit's, where the old
+  ball was 26 and 48. Never under 2.9 radii of the bore into it (`HEAD`: a body that fills its tunnel stands with about
+  a third of its height over it), never over the old 0.8 (`TALL`). The vole is 5.8 cm tall and the rabbit 15.4 crouched,
+  so each stands at full size with 6 to 8 cm over it before the roof's lumps.
+- **The bore.** A room knows no species, so its height and floor come from the widest tunnel joined to it, or, for a
+  den dug off a den, to the rooms it is joined through (roomBore). It is the same on every page because the graph is.
+- **Floor.** A level plane one bore's radius under the node, so a level tunnel walks in on the flat, with no step.
+- **Roof and walls.** The upper two thirds of an ellipsoid whose widest ring is a third of the way up, so the walls
+  lean out from the floor and close over in a low dome. Wall and floor meet in a rounded corner a quarter of the
+  height across.
+- **Irregular sides.** The walls and roof are moved in and out by value noise seeded by the id: bulges and alcoves up
+  to 0.11 r (`BULGE`: 1.8 cm in the vole's den, 3.3 cm in the rabbit's) about 0.7 r across (`LUMP`), with finer
+  roughness of 0.02 r on top. The floor moves by 0.012 r only (2 to 4 mm). No `Math.random`: the same id gives the
+  same chamber on every page.
+- **In the world's own coordinates.** The noise is fixed in the ground, and a den's lumps are sized by its *planned*
+  radius, so as a den is dug out the wall is carved back through lumps that stay where they are; it does not swim.
+- **The field for the mesher.** The noise's steepest slope is under a half (0.11 / 0.7 times 3), so the field never
+  folds. It fades out two lump-heights from the plain surface, which cannot move the surface and spares most samples
+  the noise. The primitive's box is widened by the noise's amplitude. A room's cells are sized by half its height.
+
+**A small room stays nearly round.** The brush rabbit's nest (r 11 cm, the X key at a dead end) is 22 cm across for a
+body 15 cm tall: at 2.9 bores its height would be 19 cm, over the 0.8 limit, so it is 17.6 cm tall, as before, on a
+level floor with lumpy walls. A vole's loop chamber (r 6 to 10 cm) is 8.7 cm tall: a clear chamber at 10 cm, nearly
+round at 6.
+
+**Walking around** (`dig.js` freeStep, goFree, doorsOf, airIn, digFree):
+- **Off the graph.** When the body's place on a tunnel is 1.2 cm inside a finished room's air, it leaves the graph
+  and stands on the room's floor. W walks the way it faces, S backs, A and D turn, at the tunnel's walking speed.
+  The HUD says "in the den", "in a chamber" or "in the nest".
+- **Walls.** The body's footprint (a disc of its half-width) has to stay inside the room's walls at the height of its
+  feet, clear of the rounded corner, so the feet stay on the flat. It slides along a wall and slows to a stop head on.
+- **Doorways.** Every place a segment's centreline crosses the room's surface is a doorway: the tunnels into it, an
+  older tunnel the room was dug across, the neck to a den that does not overlap it. Walking at a doorway (within 60
+  degrees of it) and facing along its tunnel (within 45 degrees, by the same aim that picks a branch) puts the body
+  back on that tunnel, eased onto its floor. A doorway in the roof is taken from under it, by looking up it.
+- **A lap passes a door.** A body walking round the floor along the wall is facing across each tunnel's line as it
+  passes, so it stays in the room; turning into the doorway takes it.
+- **Overlapping dens are one floor.** The body walks from one finished den into the next where their walls open into
+  each other. The waist is as wide as it is drawn. Their floors can differ by a centimetre or two on a slope (each
+  den hangs from its own depth under its own ground), and the body steps between them.
+- **Digging from a chamber.** The dig key in a room starts a tunnel where the body stands, the way it faces. In the
+  graph this is a short segment from the room's node to a new node under the body, inside the room's air, or a dead
+  end already there, taken up again.
+- **A den dug off the room you are in** is dug from anywhere in that room.
+- **S backs on past a node** now, in tunnels too, by the branch behind the body. Before, S stopped at every node.
+- **Unfinished dens and the AI.** A den still being dug is not walked in. AI voles and rabbits keep to the graph;
+  their bodies stand on a room's floor now, not at the old ball's depth.
+
+**Everything that assumed the old shape:**
+- **The silhouette and the plans' outlines** (`digDen.js`) are the chamber itself: the den's id is made when the
+  silhouette is taken out, so what is shown is the footprint, height and lumps that will be dug.
+- **A den growing** (k from 0 to 1) is the same room shape at each radius: it starts as the tunnel's own bore and
+  flattens as it widens.
+- **Two rooms joined by a segment** are joined by a neck of the bore's radius. It was half the smaller room's radius,
+  which is now taller than the rooms.
+- **Roots** (`digRoots.js`) hang from the room's own roof, found on its field, and no lower than its upper third. A
+  tunnel's ceiling inside a room it enters grows no roots (they hung in the room's air). The neck between two rooms
+  no longer hangs roots 16 cm over them.
+- **The inside test** (`dig.js` inside) asks the room's field.
+- **The nest and the loop chamber** are rooms and take the rule as they are (above).
+- **Loops.** Two tunnels out of one room are not a loop: the way across a room's own air counts as no distance when
+  the dig looks for an older part of its own tunnel to join.
+
+**Measured** (`scratch/burrow-chamber/mesh_bench.mjs`: node, one thread, every chunk a den's box reaches meshed ten
+times, the median; the same scene with the mesher as it was; load average 4):
+
+| scene | before | after |
+| --- | --- | --- |
+| a vole's den, two tunnels in (1 cm cells) | 138 ms, 232 chunks, 11,840 triangles | 74 ms, 120 chunks, 9,600 triangles |
+| a brush rabbit's den (2 cm cells) | 53 ms, 440 chunks, 9,492 triangles | 35 ms, 244 chunks, 7,480 triangles |
+| two vole dens that overlap | 205 ms, 262 chunks | 111 ms, 156 chunks |
+
+A chunk costs about what it did (0.60 to 0.61 ms at 1 cm, 0.12 to 0.15 ms at 2 cm): the noise is paid for by the
+room's own box no longer reaching most samples. The room is half as tall, so it reaches about half the chunks. In the
+browser, the rabbit's finished den meshed again whole: 196 chunks in 36 to 40 ms of worker time, five runs. The welded
+mesh of each scene has no open edge and no edge with more than two triangles, across chunk borders and where the
+tunnels enter (the 14 to 16 zero-area slivers are as before).
+
+**Verified** (the home tile, port 8797 on the worktree, `?as=vole` and `?as=rabbit` with `net=0`, the dig rate at 4x;
+`scratch/chamber_harness.js`; captures in `scratch/burrow-chamber/`):
+- **The vole.** Dug down to 28 cm, took the silhouette out (`vole_01`, `vole_02`), placed and dug a den (`vole_05`,
+  `vole_06`). In profile it is a level floor under a low dome, the vole standing at full size (`vole_07`). After a
+  reload it walked down the hole and along the tunnel and came free on the den's floor. From its own eye inside
+  (`vole_15`, `vole_16`: the harness's camera and lamp; the game has no view from inside). It walked out by the
+  tunnel and up onto the surface (`vole_18`, `vole_19`). The first five vole captures (`vole_01` to `vole_07`) carry
+  the spirit view's green tint: the harness had put the body on without leaving the spirit. The later ones came in by
+  `?as=`.
+- **Two dens.** A second den placed from inside the first and dug from where the vole stood (`vole_20` to `vole_22`):
+  one cavity, no wall between, and the vole walked from one floor onto the other (`vole_23`, `vole_24`).
+- **A tunnel from a chamber.** Q near the east wall dug a tunnel out through that wall (`vole_25`); the vole walked
+  back out by it from the middle of the room.
+- **A loop.** A dig round in a circle closed into a chamber 21 cm across and 8.7 cm tall, the vole free in it
+  (`vole_26`, `vole_27`).
+- **The brush rabbit.** Dug a burrow, X dug the nest (`rabbit_01`, `rabbit_02`), placed a den off the burrow
+  (`rabbit_03`, `rabbit_04`), walked to it, dug it (`rabbit_05`, `rabbit_06`), walked down into it and stood at full
+  size (`rabbit_07` to `rabbit_09`, its eye in `rabbit_10`), walked a lap of the floor (`rabbit_11`) and left by the
+  tunnel onto the surface (`rabbit_12`, `rabbit_13`).
+- **The walking's logic, stepped at a steady 60 a second with no frames drawn** (the pane ran at 5 to 20 frames a
+  second under load; `__cb.check`). In the vole's den, the rabbit's den and the loop chamber: two laps along the wall
+  with the body never taken by a doorway, the floor under it level to within 1 to 3 mm; from the middle straight at
+  each doorway, on its tunnel in 0.2 to 0.3 s (0.8 s to the far door through the two dens' waist); S from the tunnel
+  back onto the floor in about a second.
+- No shader diagnostics. `dig.update` averaged 0.36 ms a frame with the rabbit in its den. All 470 tests pass but the
+  pronghorn acceptance test, which needs main's ignored job files in a fresh worktree. (An earlier full run at a load
+  average over 20 also failed `tests/test_hub.py` test_travel_together, once; it passed alone and in the full run
+  after.)
+
+**Not verified, and what still reads wrong:**
+- **At the real dig rate, and at a real frame rate.** Everything was dug at 4x and watched at 5 to 20 frames a second.
+- **Other players.** A second page watching a den grow or a body walk a floor; a world from the server (all of this
+  was `net=0`). The page that digs a den now rounds its plan to a tenth of a millimetre as the server does, so both
+  shape it from the same numbers; that was not checked against a live server.
+- **Old worlds.** Rooms already dug keep their nodes and are drawn in the new shape. A tunnel that met an old ball's
+  floor or roof well above or below its node now meets the lower chamber's wall or roof; none was looked at.
+- **The body's length.** The walls stop the body's middle and width, not its nose and rump: a rabbit facing a wall
+  puts its head into it, and it is longer than its nest, as before.
+- **The corner between two dens.** Walking into the cusp where two overlapping dens' walls meet stops the body, as a
+  corner would; it has to turn out of it.
+- **A doorway in the roof** (a den dug well under its tunnel) is found by walking under where the shaft comes in and
+  facing along it. Nothing on screen marks that spot but the shaft itself in the underground view.
+- **Shallow chambers.** A loop chamber dug 10 cm down has its roof 4 cm under the ground, and the patch of bare ground
+  the carving keeps near any air shows on the surface over it.
+- **The roots' cost.** Building the roots for the rabbit's den took 3.6 ms (it was 0.2 to 3 ms): each root in a room
+  now finds the roof on the field.
+- **Walking speed.** The tunnel's walk (0.5 m/s for the vole, 0.77 for the rabbit) is quick for a 30 cm room.
+- **From inside.** The walls have no light of their own: the eye captures used a lamp the game does not have, and the
+  lumps read more in the outline from above than they would in the dark.

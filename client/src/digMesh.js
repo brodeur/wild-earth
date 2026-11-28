@@ -17,14 +17,18 @@
 // exactly and the surface is watertight across them. The ground far from any opening is not kept (a quad all of whose
 // vertices are ground-side, further than patchD from the air and under no spoil): the terrain draws it.
 
+import { hFor, roomShape, roomBox, roomDist } from './digRoom.js';
+
 export const T_CAP = 1, T_ROOM = 2, T_COLLAR = 3, T_PIT = 4;
 // a primitive: [type, _, ax, ay, az, ra, bx, by, bz, rb, slotA, slotB, joinA, joinB]
 // T_CAP a round cone between two nodes (slots: the nodes' glow slots; join: that end is a plain two-segment node, so
-// the next cone there is the same group). T_ROOM an ellipsoid (r, 0.8 r, r) at a. T_COLLAR a hole's vertical shaft, a
-// to b at radius ra. T_PIT a bowl: rim on the ground at a (x, y0, z), radius ra, depth rb, its floor a parabola.
+// the next cone there is the same group). T_ROOM a chamber (digRoom.js: an oblate room on a level floor, its walls and
+// roof lumpy by its id): [type, seed, x, y, z, r, bore, rN] (the node's place and radius, the widest bore into it, the
+// radius its lumps are sized by). T_COLLAR a hole's vertical shaft, a to b at radius ra. T_PIT a bowl: rim on the
+// ground at a (x, y0, z), radius ra, depth rb, its floor a parabola.
 export const PSTRIDE = 14;
 // cells by the smallest radius in reach: about a third of it, in powers of two so neighbouring chunks of a component agree
-export const hFor = s => (s < 0.045 ? 0.01 : s < 0.12 ? 0.02 : 0.04);
+export { hFor };
 
 const smin = (a, b, k) => { const h = k - Math.abs(a - b); return h <= 0 ? Math.min(a, b) : Math.min(a, b) - h * h * 0.25 / k; };
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -67,11 +71,11 @@ class Field {
     for (let i = 0; i < np; i++) { const r = find(i); let g = gid.get(r); if (g === undefined) { g = gid.size; gid.set(r, g); } this.grp[i] = g; }
     this.ng = gid.size; this.gmin = new Float64Array(this.ng);
     // bounds (the primitive's box, its radius in), for a lower bound on its distance
-    this.box = new Float64Array(np * 6);
+    this.box = new Float64Array(np * 6); this.rooms = [];
     for (let i = 0; i < np; i++) {
       const o = i * PSTRIDE, t = P[o], b = i * 6;
       if (t === T_PIT) { const r = P[o + 5]; this.box.set([P[o + 2] - r, -1e9, P[o + 4] - r, P[o + 2] + r, 1e9, P[o + 4] + r], b); continue; }
-      if (t === T_ROOM) { const r = P[o + 5]; this.box.set([P[o + 2] - r, P[o + 3] - r, P[o + 4] - r, P[o + 2] + r, P[o + 3] + r, P[o + 4] + r], b); continue; }
+      if (t === T_ROOM) { const S = this.rooms[i] = roomShape(P[o + 1], P[o + 2], P[o + 3], P[o + 4], P[o + 5], P[o + 6], P[o + 7]); this.box.set(roomBox(S), b); continue; }
       const r = Math.max(P[o + 5], P[o + 9]);
       this.box.set([Math.min(P[o + 2], P[o + 6]) - r, Math.min(P[o + 3], P[o + 7]) - r, Math.min(P[o + 4], P[o + 8]) - r,
         Math.max(P[o + 2], P[o + 6]) + r, Math.max(P[o + 3], P[o + 7]) + r, Math.max(P[o + 4], P[o + 8]) + r], b);
@@ -90,11 +94,7 @@ class Field {
   prim(i, x, y, z) {
     const P = this.P, o = i * PSTRIDE, t = P[o];
     if (t === T_CAP || t === T_COLLAR) return roundCone(x, y, z, P[o + 2], P[o + 3], P[o + 4], P[o + 5], P[o + 6], P[o + 7], P[o + 8], P[o + 9]);
-    if (t === T_ROOM) {
-      const r = P[o + 5], ry = r * 0.8, qx = (x - P[o + 2]) / r, qy = (y - P[o + 3]) / ry, qz = (z - P[o + 4]) / r;
-      const k0 = Math.hypot(qx, qy, qz), k1 = Math.hypot(qx / r, qy / ry, qz / r);
-      return k1 < 1e-9 ? -ry : k0 * (k0 - 1) / k1;
-    }
+    if (t === T_ROOM) return roomDist(this.rooms[i], x, y, z);
     // T_PIT: the floor a parabola under the ground (its rim follows the ground)
     const r = P[o + 5], depth = P[o + 9], dx = x - P[o + 2], dz = z - P[o + 4], rho2 = dx * dx + dz * dz, rho = Math.sqrt(rho2);
     const g0 = this.G ? this.ground(x, z) - this.ground(x, z, true) : P[o + 3];
