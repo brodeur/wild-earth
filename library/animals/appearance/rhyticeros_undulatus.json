@@ -1,0 +1,89 @@
+{
+ "format": 2,
+ "code": "rhyticeros_undulatus",
+ "scientific": "Rhyticeros undulatus",
+ "common": "wreathed hornbill",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "reddish",
+    "bright yellow"
+   ],
+   "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [
+    "rufous",
+    "white",
+    "pale yellow"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "yellow",
+    "blue",
+    "white",
+    "dark reddish",
+    "black"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "white"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 15,
+ "dropped": {
+  "other taxa": 1,
+  "regional": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Wreathed_hornbill",
+   "title": "Wreathed hornbill",
+   "revision": 1337970892,
+   "facts": 15
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, reddish, bright yellow with black bands; head rufous, white, pale yellow; neck yellow, blue, white, dark reddish; legs black; tail white",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": [
+   0.75,
+   0.9
+  ],
+  "total_m": null
+ }
+}

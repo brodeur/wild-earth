@@ -1,0 +1,72 @@
+{
+  "species": "ketupa_ketupu",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22024-615d-72b4-a1a3-c2170b09ffed",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a22022-d5ff-77f2-b945-390daaf36443",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Buffy fish-owl (Ketupa ketupu) as seen in Brunei. Coloured as the adult is described: body buff brown, tawny brown; belly and underparts yellowish brown, rich buff, blackish; head light brown; tail yellowish with dark brown bars; wings yellowish with dark brown bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Buffy fish-owl (Ketupa ketupu) as seen in Brunei. Coloured as the adult is described: body buff brown, tawny brown; belly and underparts yellowish brown, rich buff, blackish; head light brown; tail yellowish with dark brown bars; wings yellowish with dark brown bars. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/ketupa_ketupu/01a22022-d5ff-77f2-b945-390daaf36443",
+  "estimated_credits": 10,
+  "balance_before": 3200,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:13:04+00:00",
+    "created_at": "2026-11-28T03:13:06+00:00",
+    "started_at": "2026-11-28T03:13:06+00:00",
+    "finished_at": "2026-11-28T03:13:47+00:00",
+    "downloaded": "2026-11-28T03:13:50+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22024-615d-72b4-a1a3-c2170b09ffed",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795835586867,
+    "started_at": 1795835586884,
+    "finished_at": 1795835627746,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5536672,
+      "sha256": "f66d294732e05ce7fcb830f650a3a6631b0c70207b90197665fbe5bfdec88ffd",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22024-615d-72b4-a1a3-c2170b09ffed/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6555223,
+      "sha256": "b9f63747e686bdcc94cdebf1a708f75ca237e93f6a8e61b8f2b18df469413178",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22024-615d-72b4-a1a3-c2170b09ffed/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 212814,
+      "sha256": "dd6c13cbc8f3fee33596c73ff1228abf239c8e4280531831dbeca54a8f11c40f",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22024-615d-72b4-a1a3-c2170b09ffed/output/preview.png"
+    }
+  ],
+  "balance_after": 3190
+}

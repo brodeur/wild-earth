@@ -1,0 +1,71 @@
+{
+ "format": 2,
+ "code": "callosciurus_prevostii",
+ "scientific": "Callosciurus prevostii",
+ "common": "prevost's squirrel",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "chestnut"
+   ],
+   "markings": [
+    {
+     "pattern": "stripes",
+     "colours": [
+      "white",
+      "black",
+      "chestnut"
+     ]
+    }
+   ]
+  },
+  "underparts": {
+   "colours": [
+    "reddish-orange",
+    "rich rufous"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 7,
+ "dropped": {
+  "regional": 5
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Prevost%27s_squirrel",
+   "title": "Prevost's squirrel",
+   "revision": 1384915169,
+   "facts": 2
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Callosciurus_prevostii/",
+   "title": "ADW: Callosciurus prevostii",
+   "facts": 5
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, chestnut with white, black, chestnut stripes; belly and underparts reddish-orange, rich rufous",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": [
+   0.2,
+   0.27
+  ],
+  "total_m": null
+ }
+}

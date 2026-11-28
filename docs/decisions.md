@@ -10071,3 +10071,36 @@ Captures in `scratch/brunei-tile/`.
 - **Not seen**: a second page (a group member's view of a player's hood; the AI's draw is the same code path, the
   sample was read); a mirror page of an AI display; the large-animal reason with a real large animal (the tile draws
   none); the hood in motion at a real frame rate; a Naja; a touch screen; any person.
+
+## 2026-11-27: the Brunei tile's animals modelled: ten served for 540 credits, 230 of them lost to a bug in the named run (pipeline/fauna_models.py named_slots; library/animals/models.json; tiles/utm50n_293_497)
+
+Aaron, through the orchestrator: "Yes, up to 600" Meshy credits for the Brunei lane. The balance read 3,710 before
+(the Lamar lane had charged 790 of its 1,500) and 3,150 after. The king cobra needed none (its procedural model is served).
+
+- **A bird named with `--codes` was treated as a four-legged animal.** `named_slots` handed a slot on without the build
+  archetype `choose()` gives it, so the run put each bird's preview through the four-legged pose gate ("3 separate
+  pieces stand on the ground where four feet should"), refused it, paid for a second, refused that, and fell to
+  image-to-3D from a photograph (a hornbill in flight, a hornbill on a branch), which the bird build cannot use. Seven
+  previews and three image jobs, 230 credits, no model. The Lamar lane had found and fixed this the same day in its own
+  worktree; this lane ran main's copy without reading that lane's notes, and the dry run's line showed no archetype,
+  which was the sign. The fix here is that lane's, word for word, so the two merge clean.
+- **A paid preview no refine was made from is tried before a new one, for birds and reptiles as for snakes.** The seven
+  refused hornbill previews were good standing birds; their refines cost 10 each and all four built.
+- **Bought** (`scratch/brunei-tile/meshy/ledger.txt` has every job): the four hornbills (80, 90, 90, 30, the first
+  three carrying the bug's 70 each), the Borneo forest dragon 30, great egret 30, little egret 30, brahminy kite 30,
+  crested serpent-eagle 30, oriental darter 40, stork-billed kingfisher 30, buffy fish-owl 30. Every one passed the
+  rule's check at its first build.
+- **Judged from the built stills, since the check cannot see what a description does not say.**
+  - Bushy-crested hornbill: rejected (bright orange where the bird is grey-brown, no bill to be seen). Stand-in stays.
+  - Oriental darter: rejected (a long-legged heron's shape). Stand-in stays; a wrong shape gets no second texture.
+  - Black hornbill and wreathed hornbill: rejected for texture (a toucan's white breast; an orange head and neck), then
+    re-textured once each from a CC BY photograph (10 credits) and accepted: black all over; black with a pale head.
+  - Left as the rule had them, with what is wrong said: every perching bird's legs are too long (the prompt asks for a
+    bird standing on the ground with its legs apart), worst on the kingfisher, which stands on red stilts; the
+    rhinoceros hornbill's bill is horn-coloured, not orange and red, and it has no white belly or tail; the forest
+    dragon is more orange than the animal.
+- **Not bought**: the two squirrels, the gecko and the frogs (the named run now says before any credits that no generic
+  build takes a tree squirrel or a frog); the snakes over the slot cap. 60 of the 600 unspent.
+- **The tile**: 11 of 44 drawn species now have a body of their own (bodies 22/0/66/12, from 2/0/86/12). All load in
+  the client with no shader error; two great egrets were seen standing at a stream. Not seen: each new bird flying or
+  perched, the forest dragon on a trunk, any of them beside its photograph by a person.

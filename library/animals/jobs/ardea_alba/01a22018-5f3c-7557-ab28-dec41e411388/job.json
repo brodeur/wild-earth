@@ -1,0 +1,72 @@
+{
+  "species": "ardea_alba",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22018-5f3c-7557-ab28-dec41e411388",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a22017-a716-7017-bf6a-dadfbacfce44",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Great egret (Ardea alba) as seen in Brunei. Coloured as the adult is described: body white, blue, grey; head yellow; legs dark gray. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Great egret (Ardea alba) as seen in Brunei. Coloured as the adult is described: body white, blue, grey; head yellow; legs dark gray. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/ardea_alba/01a22017-a716-7017-bf6a-dadfbacfce44",
+  "estimated_credits": 10,
+  "balance_before": 3390,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T02:59:57+00:00",
+    "created_at": "2026-11-28T02:59:59+00:00",
+    "started_at": "2026-11-28T02:59:59+00:00",
+    "finished_at": "2026-11-28T03:00:23+00:00",
+    "downloaded": "2026-11-28T03:00:26+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22018-5f3c-7557-ab28-dec41e411388",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795834799956,
+    "started_at": 1795834799964,
+    "finished_at": 1795834823390,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 4731592,
+      "sha256": "acd65a7dd1e1e37a6758498c4a814094448ea6ed2a815d643b086252ce9f5d36",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22018-5f3c-7557-ab28-dec41e411388/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6031691,
+      "sha256": "d3e7dbb687084653c729a30f0365db4e0c6e86edf8113c804e5959c9a97fc97b",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22018-5f3c-7557-ab28-dec41e411388/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 100615,
+      "sha256": "643082b52a6d3e2a6ec2a895fa8a1be64fda24452c5f929d90423e353846e897",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22018-5f3c-7557-ab28-dec41e411388/output/preview.png"
+    }
+  ],
+  "balance_after": 3380
+}

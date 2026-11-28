@@ -1,0 +1,13 @@
+buceros_rhinoceros: preview 20 (d22b49), preview 20 (5e466b), image 30 (8cfd85), refine 10 (858832) = 80; served
+rhyticeros_undulatus: preview 20 (dcca4e), preview 20 (fed5e5), image 30 (30a158), refine 10 (ab43d8), refine 10 (291a88) = 90; served (judge: accepted)
+anthracoceros_malayanus: preview 20 (c77315), preview 20 (eac940), image 30 (fc9433), refine 10 (8a2ab9), refine 10 (fb63c6) = 90; served (judge: accepted)
+anorrhinus_galeritus: preview 20 (a300a6), refine 10 (82dd5b) = 30; stand-in (judge: rejected)
+gonocephalus_bornensis: preview 20 (b342b7), refine 10 (590437) = 30; served
+ardea_alba: preview 20 (cfce44), refine 10 (411388) = 30; served
+egretta_garzetta: preview 20 (a503fc), refine 10 (a50d50) = 30; served
+haliastur_indus: preview 20 (c54580), refine 10 (75e443) = 30; served
+spilornis_cheela: preview 20 (ef7346), refine 10 (adadee) = 30; served
+anhinga_melanogaster: preview 20 (60423a), refine 10 (af9386), refine 10 (bb1b08) = 40; stand-in (judge: rejected)
+pelargopsis_capensis: preview 20 (7729a9), refine 10 (904bfd) = 30; served
+ketupa_ketupu: preview 20 (f36443), refine 10 (09ffed) = 30; served
+lane total 540; balance 3150 (read 2026-11-27)

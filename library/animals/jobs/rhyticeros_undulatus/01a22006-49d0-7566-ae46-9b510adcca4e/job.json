@@ -1,0 +1,67 @@
+{
+  "species": "rhyticeros_undulatus",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a22006-49d0-7566-ae46-9b510adcca4e",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild Wreathed hornbill (Rhyticeros undulatus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+    "ai_model": "latest",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild Wreathed hornbill (Rhyticeros undulatus) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 20,
+  "balance_before": 3640,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T02:40:12+00:00",
+    "created_at": "2026-11-28T02:40:16+00:00",
+    "started_at": "2026-11-28T02:40:16+00:00",
+    "finished_at": "2026-11-28T02:40:51+00:00",
+    "downloaded": "2026-11-28T02:40:58+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22006-49d0-7566-ae46-9b510adcca4e",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795833616054,
+    "started_at": 1795833616063,
+    "finished_at": 1795833651637,
+    "expires_at": null,
+    "consumed_credits": 20,
+    "task_error": null
+  },
+  "credits_charged": 20,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 1433148,
+      "sha256": "992564b960e403164b1309dacad0db951e7b55e8bb00535446fee1852d525348",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22006-49d0-7566-ae46-9b510adcca4e/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 101941,
+      "sha256": "c58257df3228e5eac89202e7248aaf9decb0f3712e05e1d5baec5f92a32d700d",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22006-49d0-7566-ae46-9b510adcca4e/output/preview.png"
+    }
+  ],
+  "balance_after": 3620
+}

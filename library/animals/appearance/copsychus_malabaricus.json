@@ -1,0 +1,68 @@
+{
+ "format": 2,
+ "code": "copsychus_malabaricus",
+ "scientific": "Copsychus malabaricus",
+ "common": "white-rumped shama",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "white",
+    "greyish-brown"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "chestnut"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "pink"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 6,
+ "dropped": {
+  "other taxa": 1,
+  "past": 1,
+  "young": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/White-rumped_shama",
+   "title": "White-rumped shama",
+   "revision": 1385815667,
+   "facts": 6
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, white, greyish-brown; belly and underparts chestnut; head black; legs pink",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

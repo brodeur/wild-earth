@@ -1,0 +1,109 @@
+{
+ "format": 2,
+ "code": "spilornis_cheela",
+ "scientific": "Spilornis cheela",
+ "common": "crested serpent-eagle",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "dark brown"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [
+    "white",
+    "black"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "white",
+    "yellowish-brown",
+    "brown"
+   ],
+   "markings": [
+    {
+     "pattern": "mottling",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [
+    "yellow",
+    "almost black"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "almost black"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "yellow"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "black"
+   ],
+   "markings": [
+    {
+     "pattern": "bars",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 19,
+ "dropped": {
+  "regional": 1,
+  "young": 2
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Crested_serpent_eagle",
+   "title": "Crested serpent eagle",
+   "revision": 1384615742,
+   "facts": 9
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Spilornis_cheela/",
+   "title": "ADW: Spilornis cheela",
+   "facts": 10
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, dark brown; back white, black; belly and underparts white, yellowish-brown, brown with white mottling; head yellow, almost black; neck almost black; legs yellow; tail black with white bars",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "short"
+   ],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

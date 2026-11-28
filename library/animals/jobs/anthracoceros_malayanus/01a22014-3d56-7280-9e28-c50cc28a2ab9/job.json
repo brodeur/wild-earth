@@ -1,0 +1,72 @@
+{
+  "species": "anthracoceros_malayanus",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22014-3d56-7280-9e28-c50cc28a2ab9",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a2200c-01ad-73d0-9f23-b560bfeac940",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Black hornbill (Anthracoceros malayanus) as seen in Brunei. Coloured as the adult male is described: head yellowish. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Black hornbill (Anthracoceros malayanus) as seen in Brunei. Coloured as the adult male is described: head yellowish. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/anthracoceros_malayanus/01a2200c-01ad-73d0-9f23-b560bfeac940",
+  "estimated_credits": 10,
+  "balance_before": 3460,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T02:55:26+00:00",
+    "created_at": "2026-11-28T02:55:29+00:00",
+    "started_at": "2026-11-28T02:55:29+00:00",
+    "finished_at": "2026-11-28T02:56:06+00:00",
+    "downloaded": "2026-11-28T02:56:12+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22014-3d56-7280-9e28-c50cc28a2ab9",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795834529124,
+    "started_at": 1795834529138,
+    "finished_at": 1795834566989,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5234212,
+      "sha256": "64d7d93bf96892b67ab4cee2d471dd330efb44ebbff0b382e77feab448f55c67",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22014-3d56-7280-9e28-c50cc28a2ab9/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 5490033,
+      "sha256": "94ef77c982f29db6610220556041e972c6162bb3d0ac0338df7b5f1d0e31b082",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22014-3d56-7280-9e28-c50cc28a2ab9/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 116360,
+      "sha256": "74bd24d6b2cb2fe6c534d0e0d0b239e92483ce9827334c97c8edb1814108f4d6",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22014-3d56-7280-9e28-c50cc28a2ab9/output/preview.png"
+    }
+  ],
+  "balance_after": 3450
+}

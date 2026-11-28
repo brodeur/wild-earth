@@ -1,0 +1,67 @@
+{
+  "species": "anhinga_melanogaster",
+  "mode": "preview",
+  "kind": "text-to-3d",
+  "task_id": "01a2201e-15e1-7778-b8e4-fbb84f60423a",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "preview",
+    "prompt": "A wild Oriental darter (Anhinga melanogaster) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+    "ai_model": "latest",
+    "target_formats": [
+      "glb"
+    ],
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": "A wild Oriental darter (Anhinga melanogaster) of Brunei, one adult bird, realistic anatomy and proportions. Standing still on the ground in a side-on neutral pose: the wings folded tight against the body, both legs straight and apart with a clear gap between them, both feet flat on the ground, the head up and looking forward, the bill closed, the tail held clear of the ground; nothing but the feet touches the ground. No base, no ground plane, no perch, no water, no props. Game-ready.",
+  "image": null,
+  "preview_job": null,
+  "estimated_credits": 20,
+  "balance_before": 3290,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:06:12+00:00",
+    "created_at": "2026-11-28T03:06:17+00:00",
+    "started_at": "2026-11-28T03:06:17+00:00",
+    "finished_at": "2026-11-28T03:07:23+00:00",
+    "downloaded": "2026-11-28T03:07:25+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a2201e-15e1-7778-b8e4-fbb84f60423a",
+    "type": "text-to-3d-preview",
+    "status": "SUCCEEDED",
+    "created_at": 1795835177246,
+    "started_at": 1795835177257,
+    "finished_at": 1795835243954,
+    "expires_at": null,
+    "consumed_credits": 20,
+    "task_error": null
+  },
+  "credits_charged": 20,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 2033484,
+      "sha256": "9ae5f3a67f2e6435857538132e167b68cf49450dfecb33deded6c5fd8e843b17",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2201e-15e1-7778-b8e4-fbb84f60423a/output/model.glb"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 124789,
+      "sha256": "e00e13a58943dcea5a51ad2ec6ba6f57f3e117e9bde5539783ed63cdc2827b5b",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a2201e-15e1-7778-b8e4-fbb84f60423a/output/preview.png"
+    }
+  ],
+  "balance_after": 3270
+}

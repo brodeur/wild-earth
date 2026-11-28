@@ -1,0 +1,132 @@
+note: library/animals/buceros_rhinoceros.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3710 credits
+submitted 01a22001-0a47-73b2-9a2f-eb5625d22b49; job folder library/animals/jobs/buceros_rhinoceros/01a22001-0a47-73b2-9a2f-eb5625d22b49
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 25%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+buceros_rhinoceros: preview 01a22001-0a47-73b2-9a2f-eb5625d22b49 fails the pose gate: 3 separate piece(s) stand on the ground where four feet should
+note: library/animals/buceros_rhinoceros.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3690 credits
+submitted 01a22002-2567-769d-93f1-c4b6ef5e466b; job folder library/animals/jobs/buceros_rhinoceros/01a22002-2567-769d-93f1-c4b6ef5e466b
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 20%
+  IN_PROGRESS 34%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+buceros_rhinoceros: preview 01a22002-2567-769d-93f1-c4b6ef5e466b fails the pose gate: 3 separate piece(s) stand on the ground where four feet should
+note: library/animals/buceros_rhinoceros.json does not exist yet; write the entry before adopting the model
+estimated cost: 30 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3670 credits
+submitted 01a22005-2bbf-7398-a5a4-e80a798cfd85; job folder library/animals/jobs/buceros_rhinoceros/01a22005-2bbf-7398-a5a4-e80a798cfd85
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 17%
+  IN_PROGRESS 45%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+buceros_rhinoceros: stand-in after 2 attempt(s), 70 credits
+note: library/animals/rhyticeros_undulatus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3640 credits
+submitted 01a22006-49d0-7566-ae46-9b510adcca4e; job folder library/animals/jobs/rhyticeros_undulatus/01a22006-49d0-7566-ae46-9b510adcca4e
+  IN_PROGRESS 1%
+  IN_PROGRESS 20%
+  IN_PROGRESS 30%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+rhyticeros_undulatus: preview 01a22006-49d0-7566-ae46-9b510adcca4e fails the pose gate: 2 separate piece(s) stand on the ground where four feet should; the head is turned 87.0 degrees (limit 9.9); the spine is bent 120.7 degrees (limit 3.5); the head is turned 87.0 degrees, further than is straightened (limit 45)
+note: library/animals/rhyticeros_undulatus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3620 credits
+submitted 01a22007-035f-746b-b32c-6af915fed5e5; job folder library/animals/jobs/rhyticeros_undulatus/01a22007-035f-746b-b32c-6af915fed5e5
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 25%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+rhyticeros_undulatus: preview 01a22007-035f-746b-b32c-6af915fed5e5 fails the pose gate: 3 separate piece(s) stand on the ground where four feet should
+note: library/animals/rhyticeros_undulatus.json does not exist yet; write the entry before adopting the model
+estimated cost: 30 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3600 credits
+submitted 01a22009-cb0e-71fe-8186-e090bd30a158; job folder library/animals/jobs/rhyticeros_undulatus/01a22009-cb0e-71fe-8186-e090bd30a158
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 17%
+  IN_PROGRESS 45%
+  IN_PROGRESS 84%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+rhyticeros_undulatus: stand-in after 2 attempt(s), 70 credits
+note: library/animals/anthracoceros_malayanus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3570 credits
+submitted 01a2200a-e966-70e6-9ef2-04cfe1c77315; job folder library/animals/jobs/anthracoceros_malayanus/01a2200a-e966-70e6-9ef2-04cfe1c77315
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 34%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+anthracoceros_malayanus: preview 01a2200a-e966-70e6-9ef2-04cfe1c77315 fails the pose gate: 1 separate piece(s) stand on the ground where four feet should; no head found beyond the fore feet
+note: library/animals/anthracoceros_malayanus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3550 credits
+submitted 01a2200c-01ad-73d0-9f23-b560bfeac940; job folder library/animals/jobs/anthracoceros_malayanus/01a2200c-01ad-73d0-9f23-b560bfeac940
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 20%
+  IN_PROGRESS 51%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+anthracoceros_malayanus: preview 01a2200c-01ad-73d0-9f23-b560bfeac940 fails the pose gate: 1 separate piece(s) stand on the ground where four feet should; no head found beyond the fore feet
+note: library/animals/anthracoceros_malayanus.json does not exist yet; write the entry before adopting the model
+estimated cost: 30 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3530 credits
+submitted 01a2200e-bb06-76d2-b177-3191c9fc9433; job folder library/animals/jobs/anthracoceros_malayanus/01a2200e-bb06-76d2-b177-3191c9fc9433
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 17%
+  IN_PROGRESS 45%
+  IN_PROGRESS 84%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading texture_base_color.png
+  downloading thumbnail.png
+anthracoceros_malayanus: modelled after 2 attempt(s), 70 credits
+note: library/animals/anorrhinus_galeritus.json does not exist yet; write the entry before adopting the model
+estimated cost: 20 credits (https://docs.meshy.ai/en/api/pricing, read 2026-10-24)
+balance: 3500 credits
+submitted 01a2200f-ea63-77c7-8558-5adfa9a300a6; job folder library/animals/jobs/anorrhinus_galeritus/01a2200f-ea63-77c7-8558-5adfa9a300a6
+  IN_PROGRESS 1%
+  IN_PROGRESS 3%
+  IN_PROGRESS 34%
+  IN_PROGRESS 65%
+  IN_PROGRESS 99%
+  SUCCEEDED 100%
+  downloading model.glb
+  downloading thumbnail.png
+anorrhinus_galeritus: preview 01a2200f-ea63-77c7-8558-5adfa9a300a6 fails the pose gate: 3 separate piece(s) stand on the ground where four feet should; the head is turned 18.5 degrees (limit 9.9); the spine is bent 69.7 degrees (limit 3.5); the head is still turned 8.12 degrees after straightening (limit 3.0); straightening changed an edge in a hundred by a factor of 2.063 (limit 2.0)
+anorrhinus_galeritus: stand-in after 1 attempt(s), 20 credits
+gonocephalus_bornensis: stand-in after 0 attempt(s), 0 credits
+{"spent": 230, "balance_after": 3480, "modelled": 1}
+exit 0

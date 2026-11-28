@@ -1,0 +1,79 @@
+{
+ "format": 2,
+ "code": "strix_leptogrammica",
+ "scientific": "Strix leptogrammica",
+ "common": "brown wood-owl",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "white"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [
+    "dark brown"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "buff",
+    "brown"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "brown",
+    "rufous",
+    "white"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 8,
+ "dropped": {
+  "regional": 2,
+  "no body word": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Brown_wood_owl",
+   "title": "Brown wood owl",
+   "revision": 1380253865,
+   "facts": 8
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body white; back dark brown; belly and underparts buff, brown; head brown, rufous, white; neck white spots",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

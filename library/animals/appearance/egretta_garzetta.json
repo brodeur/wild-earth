@@ -1,0 +1,67 @@
+{
+ "format": 2,
+ "code": "egretta_garzetta",
+ "scientific": "Egretta garzetta",
+ "common": "little egret/western reef-heron",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "white",
+    "bluish-grey",
+    "greenish-grey",
+    "greyish",
+    "brownish"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "black",
+    "yellow",
+    "greenish-black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 10,
+ "dropped": {
+  "regional": 2,
+  "not the body": 1,
+  "age change": 1,
+  "morph": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Little_egret",
+   "title": "Little egret",
+   "revision": 1386479154,
+   "facts": 10
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body white, bluish-grey, greenish-grey, greyish; head black; legs black, yellow, greenish-black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

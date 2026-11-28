@@ -1,6 +1,6 @@
 {
  "tile": "utm50n_293_497",
- "at": "2026-11-28T01:59:57Z",
+ "at": "2026-11-28T03:17:49Z",
  "levels": {
   "0": "none: a stand-in species is drawn in its place (plants) or nothing is (animals)",
   "1": "stand-in look: another species' model with its own size and colour",
@@ -12,7 +12,7 @@
   "by_level": {
    "0": {
     "plants": 28,
-    "animals": 49
+    "animals": 37
    },
    "1": {
     "plants": 0,
@@ -20,11 +20,11 @@
    },
    "2": {
     "plants": 4,
-    "animals": 1
+    "animals": 2
    },
    "3": {
     "plants": 0,
-    "animals": 0
+    "animals": 11
    },
    "4": {
     "plants": 0,
@@ -82,15 +82,14 @@
    "animal": {
     "target": 22,
     "have": 50,
-    "with_model": 1
+    "with_model": 13
    }
   },
   "hands": {
-   "count": 101,
+   "count": 76,
    "by_what": {
     "a trait card": 28,
-    "a mesh": 48,
-    "a review of its generated traits": 25
+    "a mesh": 48
    }
   }
  },
@@ -497,7 +496,7 @@
    "scientific": "Buceros rhinoceros",
    "common": "rhinoceros hornbill",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "most recorded: 2 of its class (3% of the class's records)"
@@ -535,14 +534,14 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/copsychus_malabaricus.json"
+   "traits": null
   },
   {
    "id": "egretta_garzetta",
    "scientific": "Egretta garzetta",
    "common": "little egret/western reef-heron",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "most recorded: 5 of its class (2% of the class's records)"
@@ -550,7 +549,7 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/egretta_garzetta.json"
+   "traits": null
   },
   {
    "id": "anthreptes_malacensis",
@@ -565,7 +564,7 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/anthreptes_malacensis.json"
+   "traits": null
   },
   {
    "id": "anthreptes_simplex",
@@ -580,7 +579,7 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/anthreptes_simplex.json"
+   "traits": null
   },
   {
    "id": "pycnonotus_brunneus",
@@ -610,7 +609,7 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/cyornis_turcosus.json"
+   "traits": null
   },
   {
    "id": "prionochilus_xanthopygius",
@@ -632,7 +631,7 @@
    "scientific": "Anorrhinus galeritus",
    "common": "bushy-crested hornbill",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "most recorded: 11 of its class (2% of the class's records)"
@@ -640,7 +639,7 @@
    "role": [
     "omnivore"
    ],
-   "traits": "library/animals/traits/anorrhinus_galeritus.json"
+   "traits": null
   },
   {
    "id": "lonchura_fuscans",
@@ -655,7 +654,7 @@
    "role": [
     "herbivore"
    ],
-   "traits": "library/animals/traits/lonchura_fuscans.json"
+   "traits": null
   },
   {
    "id": "eurylaimus_ochromalus",
@@ -685,7 +684,7 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/aegithina_viridissima.json"
+   "traits": null
   },
   {
    "id": "arachnothera_longirostra",
@@ -707,7 +706,7 @@
    "scientific": "Rhyticeros undulatus",
    "common": "wreathed hornbill",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "most recorded: 16 of its class (1% of the class's records)"
@@ -715,7 +714,7 @@
    "role": [
     "omnivore"
    ],
-   "traits": "library/animals/traits/rhyticeros_undulatus.json"
+   "traits": null
   },
   {
    "id": "pycnonotus_simplex",
@@ -730,14 +729,14 @@
    "role": [
     "omnivore"
    ],
-   "traits": "library/animals/traits/pycnonotus_simplex.json"
+   "traits": null
   },
   {
    "id": "anthracoceros_malayanus",
    "scientific": "Anthracoceros malayanus",
    "common": "black hornbill",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "most recorded: 18 of its class (1% of the class's records)"
@@ -745,7 +744,7 @@
    "role": [
     "herbivore"
    ],
-   "traits": "library/animals/traits/anthracoceros_malayanus.json"
+   "traits": null
   },
   {
    "id": "orthotomus_ruficeps",
@@ -760,7 +759,7 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/orthotomus_ruficeps.json"
+   "traits": null
   },
   {
    "id": "rubigula_erythropthalmos",
@@ -782,7 +781,7 @@
    "scientific": "Pelargopsis capensis",
    "common": "stork-billed kingfisher",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "predator",
@@ -821,7 +820,7 @@
    "role": [
     "insectivore"
    ],
-   "traits": "library/animals/traits/hemipus_hirundinaceus.json"
+   "traits": null
   },
   {
    "id": "stachyris_erythroptera",
@@ -851,14 +850,14 @@
    "role": [
     "herbivore"
    ],
-   "traits": "library/animals/traits/psilopogon_duvaucelii.json"
+   "traits": null
   },
   {
    "id": "anhinga_melanogaster",
    "scientific": "Anhinga melanogaster",
    "common": "oriental darter",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "predator"
@@ -873,7 +872,7 @@
    "scientific": "Spilornis cheela",
    "common": "crested serpent-eagle",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "predator"
@@ -919,7 +918,7 @@
    "scientific": "Ardea alba",
    "common": "great egret",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "predator"
@@ -942,7 +941,7 @@
    "role": [
     "predator"
    ],
-   "traits": "library/animals/traits/alcedo_meninting.json"
+   "traits": null
   },
   {
    "id": "lophotriorchis_kienerii",
@@ -957,7 +956,7 @@
    "role": [
     "predator"
    ],
-   "traits": "library/animals/traits/lophotriorchis_kienerii.json"
+   "traits": null
   },
   {
    "id": "strix_leptogrammica",
@@ -979,7 +978,7 @@
    "scientific": "Haliastur indus",
    "common": "brahminy kite",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "scavenger"
@@ -988,14 +987,14 @@
     "omnivore",
     "scavenger"
    ],
-   "traits": "library/animals/traits/haliastur_indus.json"
+   "traits": null
   },
   {
    "id": "ketupa_ketupu",
    "scientific": "Ketupa ketupu",
    "common": "buffy fish-owl",
    "kind": "bird",
-   "fidelity": 0,
+   "fidelity": 3,
    "present": "records",
    "why": [
     "predator"
@@ -1018,7 +1017,7 @@
    "role": [
     "predator"
    ],
-   "traits": "library/animals/traits/nisaetus_alboniger.json"
+   "traits": null
   },
   {
    "id": "exilisciurus_exilis",
@@ -1055,7 +1054,7 @@
    "scientific": "Gonocephalus bornensis",
    "common": "borneo forest dragon",
    "kind": "reptile",
-   "fidelity": 0,
+   "fidelity": 2,
    "present": "records",
    "why": [
     "most recorded: 1 of its class (17% of the class's records)"
@@ -1074,7 +1073,7 @@
     "most recorded: 2 of its class (11% of the class's records)"
    ],
    "role": [],
-   "traits": "library/animals/traits/gekko_albofasciolatus.json"
+   "traits": null
   },
   {
    "id": "gonocephalus_grandis",
@@ -1087,7 +1086,7 @@
     "most recorded: 3 of its class (6% of the class's records)"
    ],
    "role": [],
-   "traits": "library/animals/traits/gonocephalus_grandis.json"
+   "traits": null
   },
   {
    "id": "dendrelaphis_caudolineatus",
@@ -1100,7 +1099,7 @@
     "most recorded: 4 of its class (5% of the class's records)"
    ],
    "role": [],
-   "traits": "library/animals/traits/dendrelaphis_caudolineatus.json"
+   "traits": null
   },
   {
    "id": "tropidolaemus_subannulatus",
@@ -1126,7 +1125,7 @@
     "most recorded: 1 of its class (11% of the class's records)"
    ],
    "role": [],
-   "traits": "library/animals/traits/chaperina_fusca.json"
+   "traits": null
   },
   {
    "id": "polypedates_macrotis",
@@ -1165,7 +1164,7 @@
     "most recorded: 4 of its class (6% of the class's records)"
    ],
    "role": [],
-   "traits": "library/animals/traits/limnonectes_palavanensis.json"
+   "traits": null
   },
   {
    "id": "coptocheilus_anostomus",
@@ -1178,7 +1177,7 @@
     "most recorded: 1 of its class (37% of the class's records)"
    ],
    "role": [],
-   "traits": "library/animals/traits/coptocheilus_anostomus.json"
+   "traits": null
   },
   {
    "id": "microparmarion_sallehi",
@@ -1191,7 +1190,7 @@
     "most recorded: 2 of its class (32% of the class's records)"
    ],
    "role": [],
-   "traits": "library/animals/traits/microparmarion_sallehi.json"
+   "traits": null
   },
   {
    "id": "ophiophagus_hannah",
@@ -2798,206 +2797,6 @@
    "what": "a mesh (Meshy ~25 credits) and its review",
    "why": [
     "documented range and habitat, no records on the tile (library/animals/range_listed.json): the king cobra's documented range takes in all of Borneo, Brunei included (Das et al. 2024 examined five Brunei specimens, all from Bandar Seri Begawan, 45 km from Ulu Temburong); it lives in lowland and hill rain forest, bamboo and mangrove, often near streams, from sea level to about 2,000 m; GBIF holds 10 record(s) of Ophiophagus within 150 km; the tile's 20-774 m within its 0-2000 m; ecosystem T1.1"
-   ]
-  },
-  {
-   "id": "copsychus_malabaricus",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "egretta_garzetta",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "anthreptes_malacensis",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "anthreptes_simplex",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "cyornis_turcosus",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "anorrhinus_galeritus",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "lonchura_fuscans",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "aegithina_viridissima",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "rhyticeros_undulatus",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "pycnonotus_simplex",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "anthracoceros_malayanus",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "orthotomus_ruficeps",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "hemipus_hirundinaceus",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "psilopogon_duvaucelii",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "alcedo_meninting",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "lophotriorchis_kienerii",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "haliastur_indus",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "nisaetus_alboniger",
-   "kind": "bird",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "gekko_albofasciolatus",
-   "kind": "reptile",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "gonocephalus_grandis",
-   "kind": "reptile",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "dendrelaphis_caudolineatus",
-   "kind": "reptile",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "chaperina_fusca",
-   "kind": "amphibian",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "limnonectes_palavanensis",
-   "kind": "amphibian",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "coptocheilus_anostomus",
-   "kind": "invertebrate",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
-   ]
-  },
-  {
-   "id": "microparmarion_sallehi",
-   "kind": "invertebrate",
-   "what": "a review of its generated traits",
-   "why": [
-    "generated"
    ]
   }
  ]

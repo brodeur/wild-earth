@@ -632,21 +632,16 @@
   },
   "species": {
    "stage": "fauna",
-   "started_at": "2026-11-28T01:54:40Z",
-   "ended_at": "2026-11-28T01:57:49Z",
-   "wall_s": 188.4,
-   "cpu_self_s": 2.6,
+   "started_at": "2026-11-28T03:17:46Z",
+   "ended_at": "2026-11-28T03:17:47Z",
+   "wall_s": 0.7,
+   "cpu_self_s": 0.7,
    "cpu_children_s": 0.0,
-   "downloads": {
-    "gbif": {
-     "bytes": 71156,
-     "requests": 192
-    }
-   },
+   "downloads": {},
    "cache": {
     "gbif": {
-     "hits": 346,
-     "misses": 131
+     "hits": 477,
+     "misses": 0
     },
     "eltontraits": {
      "hits": 1,
@@ -663,24 +658,19 @@
   },
   "animals": {
    "stage": "fauna",
-   "started_at": "2026-11-28T01:57:49Z",
-   "ended_at": "2026-11-28T01:59:43Z",
-   "wall_s": 114.5,
-   "cpu_self_s": 2.2,
+   "started_at": "2026-11-28T03:17:47Z",
+   "ended_at": "2026-11-28T03:17:48Z",
+   "wall_s": 0.7,
+   "cpu_self_s": 0.7,
    "cpu_children_s": 0.0,
-   "downloads": {
-    "gbif": {
-     "bytes": 375985,
-     "requests": 147
-    }
-   },
+   "downloads": {},
    "cache": {
     "gbif": {
-     "hits": 312,
-     "misses": 147
+     "hits": 459,
+     "misses": 0
     },
     "eltontraits": {
-     "hits": 3,
+     "hits": 2,
      "misses": 0
     },
     "ndownloader.figshare.com": {
@@ -688,7 +678,7 @@
      "misses": 0
     }
    },
-   "disk_bytes": 156186,
+   "disk_bytes": 155197,
    "meshy": {
     "spent": 0,
     "queued": 0,
@@ -698,14 +688,14 @@
   },
   "stills": {
    "stage": "fauna",
-   "started_at": "2026-11-28T02:12:32Z",
-   "ended_at": "2026-11-28T02:12:32Z",
+   "started_at": "2026-11-28T03:17:48Z",
+   "ended_at": "2026-11-28T03:17:48Z",
    "wall_s": 0.0,
    "cpu_self_s": 0.0,
    "cpu_children_s": 0.0,
    "downloads": {},
    "cache": {},
-   "disk_bytes": 5857,
+   "disk_bytes": 5521,
    "meshy": {
     "spent": 0,
     "queued": 0,
@@ -737,10 +727,10 @@
   },
   "herds": {
    "stage": "fauna",
-   "started_at": "2026-11-28T02:12:42Z",
-   "ended_at": "2026-11-28T02:12:42Z",
-   "wall_s": 0.2,
-   "cpu_self_s": 0.2,
+   "started_at": "2026-11-28T03:17:48Z",
+   "ended_at": "2026-11-28T03:17:48Z",
+   "wall_s": 0.1,
+   "cpu_self_s": 0.1,
    "cpu_children_s": 0.0,
    "downloads": {},
    "cache": {},
@@ -754,9 +744,9 @@
   },
   "games": {
    "stage": "games",
-   "started_at": "2026-11-28T01:59:56Z",
-   "ended_at": "2026-11-28T01:59:56Z",
-   "wall_s": 0.2,
+   "started_at": "2026-11-28T03:17:48Z",
+   "ended_at": "2026-11-28T03:17:48Z",
+   "wall_s": 0.1,
    "cpu_self_s": 0.1,
    "cpu_children_s": 0.0,
    "downloads": {},
@@ -771,8 +761,8 @@
   },
   "game_seeds": {
    "stage": "games",
-   "started_at": "2026-11-28T01:59:56Z",
-   "ended_at": "2026-11-28T01:59:56Z",
+   "started_at": "2026-11-28T03:17:48Z",
+   "ended_at": "2026-11-28T03:17:48Z",
    "wall_s": 0.0,
    "cpu_self_s": 0.0,
    "cpu_children_s": 0.0,
@@ -788,14 +778,14 @@
   },
   "registry": {
    "stage": "games",
-   "started_at": "2026-11-28T01:59:56Z",
-   "ended_at": "2026-11-28T01:59:57Z",
-   "wall_s": 0.9,
-   "cpu_self_s": 0.8,
+   "started_at": "2026-11-28T03:17:48Z",
+   "ended_at": "2026-11-28T03:17:49Z",
+   "wall_s": 0.7,
+   "cpu_self_s": 0.6,
    "cpu_children_s": 0.0,
    "downloads": {},
    "cache": {},
-   "disk_bytes": 71578,
+   "disk_bytes": 66839,
    "meshy": {
     "spent": 0,
     "queued": 50,
@@ -805,14 +795,14 @@
   },
   "scorecard": {
    "stage": "games",
-   "started_at": "2026-11-28T02:12:42Z",
-   "ended_at": "2026-11-28T02:12:42Z",
+   "started_at": "2026-11-28T03:17:49Z",
+   "ended_at": "2026-11-28T03:17:49Z",
    "wall_s": 0.0,
    "cpu_self_s": 0.0,
    "cpu_children_s": 0.0,
    "downloads": {},
    "cache": {},
-   "disk_bytes": 17770,
+   "disk_bytes": 16969,
    "meshy": {
     "spent": 0,
     "queued": 0,
@@ -822,8 +812,8 @@
   },
   "audit": {
    "stage": "games",
-   "started_at": "2026-11-28T02:12:42Z",
-   "ended_at": "2026-11-28T02:12:42Z",
+   "started_at": "2026-11-28T03:17:49Z",
+   "ended_at": "2026-11-28T03:17:49Z",
    "wall_s": 0.0,
    "cpu_self_s": 0.0,
    "cpu_children_s": 0.0,
@@ -864,26 +854,26 @@
    "meshy_queued_credits_est": 0
   },
   "fauna": {
-   "started_at": "2026-11-28T02:12:32Z",
-   "ended_at": "2026-11-28T02:12:42Z",
-   "wall_s": 312.8,
-   "cpu_s": 14.6,
-   "download_bytes": 447141,
-   "cache_hits": 665,
-   "cache_misses": 278,
-   "disk_bytes": 489937,
+   "started_at": "2026-11-28T03:17:46Z",
+   "ended_at": "2026-11-28T03:17:48Z",
+   "wall_s": 11.2,
+   "cpu_s": 11.1,
+   "download_bytes": 0,
+   "cache_hits": 942,
+   "cache_misses": 0,
+   "disk_bytes": 488612,
    "meshy_spent": 0,
    "meshy_queued_credits_est": 0
   },
   "games": {
-   "started_at": "2026-11-28T02:12:42Z",
-   "ended_at": "2026-11-28T02:12:42Z",
-   "wall_s": 1.1,
-   "cpu_s": 0.9,
+   "started_at": "2026-11-28T03:17:48Z",
+   "ended_at": "2026-11-28T03:17:49Z",
+   "wall_s": 0.8,
+   "cpu_s": 0.7,
    "download_bytes": 0,
    "cache_hits": 0,
    "cache_misses": 0,
-   "disk_bytes": 95248,
+   "disk_bytes": 89708,
    "meshy_spent": 0,
    "meshy_queued_credits_est": 1390
   }
@@ -1112,21 +1102,199 @@
    "ended_at": "2026-11-28T02:12:42Z",
    "failed": [],
    "refused": []
+  },
+  {
+   "started_at": "2026-11-28T03:15:03Z",
+   "stages": [
+    {
+     "stage": "base",
+     "started_at": "2026-11-28T03:15:03Z",
+     "steps_run": [],
+     "steps_skipped": [
+      "naip",
+      "osm",
+      "hydro",
+      "dem",
+      "channels",
+      "rewild_hydro",
+      "landcover",
+      "ice",
+      "lidar",
+      "reroute",
+      "seasons",
+      "water_seasons",
+      "water_imagery",
+      "water",
+      "ground",
+      "terrain",
+      "territories",
+      "erase",
+      "substrate",
+      "soil_surface",
+      "ground_albedo",
+      "weather",
+      "unreal",
+      "seams"
+     ],
+     "ended_at": "2026-11-28T03:15:03Z"
+    },
+    {
+     "stage": "flora",
+     "started_at": "2026-11-28T03:15:03Z",
+     "steps_run": [],
+     "steps_skipped": [
+      "plants",
+      "species_mix",
+      "canopy_top",
+      "crowns",
+      "inpaint"
+     ],
+     "ended_at": "2026-11-28T03:15:03Z"
+    },
+    {
+     "stage": "fauna",
+     "started_at": "2026-11-28T03:15:03Z",
+     "steps_run": [
+      "species",
+      "animals",
+      "stills",
+      "herds"
+     ],
+     "steps_skipped": [
+      "resources"
+     ],
+     "ended_at": "2026-11-28T03:15:10Z"
+    },
+    {
+     "stage": "games",
+     "started_at": "2026-11-28T03:15:10Z",
+     "steps_run": [
+      "games",
+      "game_seeds",
+      "registry",
+      "scorecard",
+      "audit"
+     ],
+     "steps_skipped": [],
+     "ended_at": "2026-11-28T03:15:11Z"
+    }
+   ],
+   "ended_at": "2026-11-28T03:15:11Z",
+   "failed": [],
+   "refused": []
+  },
+  {
+   "started_at": "2026-11-28T03:17:25Z",
+   "stages": [
+    {
+     "stage": "fauna",
+     "started_at": "2026-11-28T03:17:25Z",
+     "steps_run": [
+      "animals",
+      "stills"
+     ],
+     "steps_skipped": [],
+     "ended_at": "2026-11-28T03:17:29Z"
+    }
+   ],
+   "ended_at": "2026-11-28T03:17:29Z",
+   "failed": [],
+   "refused": []
+  },
+  {
+   "started_at": "2026-11-28T03:17:46Z",
+   "stages": [
+    {
+     "stage": "base",
+     "started_at": "2026-11-28T03:17:46Z",
+     "steps_run": [],
+     "steps_skipped": [
+      "naip",
+      "osm",
+      "hydro",
+      "dem",
+      "channels",
+      "rewild_hydro",
+      "landcover",
+      "ice",
+      "lidar",
+      "reroute",
+      "seasons",
+      "water_seasons",
+      "water_imagery",
+      "water",
+      "ground",
+      "terrain",
+      "territories",
+      "erase",
+      "substrate",
+      "soil_surface",
+      "ground_albedo",
+      "weather",
+      "unreal",
+      "seams"
+     ],
+     "ended_at": "2026-11-28T03:17:46Z"
+    },
+    {
+     "stage": "flora",
+     "started_at": "2026-11-28T03:17:46Z",
+     "steps_run": [],
+     "steps_skipped": [
+      "plants",
+      "species_mix",
+      "canopy_top",
+      "crowns",
+      "inpaint"
+     ],
+     "ended_at": "2026-11-28T03:17:46Z"
+    },
+    {
+     "stage": "fauna",
+     "started_at": "2026-11-28T03:17:46Z",
+     "steps_run": [
+      "species",
+      "animals",
+      "stills",
+      "herds"
+     ],
+     "steps_skipped": [
+      "resources"
+     ],
+     "ended_at": "2026-11-28T03:17:48Z"
+    },
+    {
+     "stage": "games",
+     "started_at": "2026-11-28T03:17:48Z",
+     "steps_run": [
+      "games",
+      "game_seeds",
+      "registry",
+      "scorecard",
+      "audit"
+     ],
+     "steps_skipped": [],
+     "ended_at": "2026-11-28T03:17:49Z"
+    }
+   ],
+   "ended_at": "2026-11-28T03:17:49Z",
+   "failed": [],
+   "refused": []
   }
  ],
  "totals": {
-  "wall_s": 1520.3,
-  "cpu_s": 271.0,
-  "download_bytes": 54414789,
-  "cache_hits": 766,
-  "cache_misses": 1079,
-  "disk_bytes": 122659473,
+  "wall_s": 1218.4,
+  "cpu_s": 267.3,
+  "download_bytes": 53967648,
+  "cache_hits": 1043,
+  "cache_misses": 801,
+  "disk_bytes": 122652608,
   "meshy_spent": 0,
   "meshy_queued_credits_est": 1390
  },
- "updated_at": "2026-11-28T02:12:42Z",
+ "updated_at": "2026-11-28T03:17:49Z",
  "client": {
-  "bytes": 17710201,
+  "bytes": 17713403,
   "files": 52,
   "largest": {
    "client/season_rgb.png": 5266053,

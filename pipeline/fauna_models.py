@@ -1453,7 +1453,14 @@ def named_slots(fauna: dict, codes: list[str], log=print) -> list[dict]:
             s = {"code": code, "common": t.get("common"), "scientific": t.get("scientific"), "mass_kg": t.get("mass_kg")}
             if not quadruped(s, t):
                 log(f"{code}: no slot on the tile and no four-legged trait card: left out"); continue
-        out.append({**s, "why": "named"})
+        # the slot's build, as choose() gives it (2026-11-27: a bird named with --codes carried none and would have been
+        # built as a four-legged animal after its preview and refine were paid); a slot no generic build takes is left
+        # out and said, before any credits
+        arch = "snake" if is_snake(s) else reptile_build(s) or bird_build(s)
+        if not arch and not quadruped(s, _traits(code)):
+            log(f"{code}: no generic build for it ({s.get('archetype') or 'no archetype'}, body plan "
+                f"{_traits(code).get('body_plan') or '?'}): left out"); continue
+        out.append({**s, "why": "named", **({"build_archetype": arch} if arch else {})})
     return out
 
 
@@ -1503,8 +1510,11 @@ def run(tile_id: str, budget: int, reserve: int, max_n: int, dry: bool, kind: st
         if dry:
             print(f"[dry] {code} ({s['why']}{', ' + (bird or rept or 'snake') if bird or rept or snk else ''}, {s.get('mass_kg')} kg): {mesh}\n      texture: {tex}")
             continue
-        # a snake: the paid previews no refine was made from, newest first, ahead of new ones (each through the gate)
-        unrefined = paid_previews(code) if snk else []
+        # a snake: the paid previews no refine was made from, newest first, ahead of new ones (each through the gate); a
+        # bird's or a reptile's too (2026-11-27, the Brunei lane: seven hornbill previews were paid and then refused by the
+        # four-legged pose gate, the named run's bug above; a bird's preview goes straight to its refine, so one left
+        # unrefined was stopped, not refused)
+        unrefined = paid_previews(code) if (snk or bird or rept) else []
         for attempt in range(1, attempts + 1 + len(unrefined)):
             pv = unrefined.pop(0) if unrefined else None
             bal = balance()

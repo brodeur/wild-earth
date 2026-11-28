@@ -1,0 +1,78 @@
+{
+ "format": 2,
+ "code": "pelargopsis_capensis",
+ "scientific": "Pelargopsis capensis",
+ "common": "stork-billed kingfisher",
+ "sex": "either",
+ "regions": {
+  "upperparts": {
+   "colours": [
+    "green"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "buff"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "brown",
+    "olive-brown",
+    "bright red"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "buff"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "bright red"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "blue"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 8,
+ "dropped": {
+  "regional": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Stork-billed_kingfisher",
+   "title": "Stork-billed kingfisher",
+   "revision": 1387265634,
+   "facts": 8
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "back green; belly and underparts buff; head brown, olive-brown, bright red; neck buff; legs bright red; wings blue",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

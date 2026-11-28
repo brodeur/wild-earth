@@ -1228,9 +1228,225 @@
    },
    "generator": "pipeline/stills.py",
    "fauna": true
+  },
+  "buceros_rhinoceros": {
+   "file": "buceros_rhinoceros.webp",
+   "width": 183,
+   "height": 214,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 207,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 5548,
+   "source": {
+    "model": "fauna/buceros_rhinoceros.glb",
+    "sha": "844db225abc09656",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "anorrhinus_galeritus": {
+   "file": "anorrhinus_galeritus.webp",
+   "width": 135,
+   "height": 154,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 144,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 3860,
+   "source": {
+    "model": "fauna/anorrhinus_galeritus.glb",
+    "sha": "5a1a6f137039240d",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "anthracoceros_malayanus": {
+   "file": "anthracoceros_malayanus.webp",
+   "width": 112,
+   "height": 164,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 155,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 2046,
+   "source": {
+    "model": "fauna/anthracoceros_malayanus.glb",
+    "sha": "84995183fac25b26",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "rhyticeros_undulatus": {
+   "file": "rhyticeros_undulatus.webp",
+   "width": 149,
+   "height": 153,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 143,
+   "pose": "standing",
+   "template": "stjay",
+   "bytes": 2714,
+   "source": {
+    "model": "fauna/rhyticeros_undulatus.glb",
+    "sha": "ff929267fb7fbeab",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "egretta_garzetta": {
+   "file": "egretta_garzetta.webp",
+   "width": 89,
+   "height": 131,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 125,
+   "pose": "standing",
+   "template": "heron",
+   "bytes": 2408,
+   "source": {
+    "model": "fauna/egretta_garzetta.glb",
+    "sha": "a02e707fa3487b61",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "anhinga_melanogaster": {
+   "file": "anhinga_melanogaster.webp",
+   "width": 191,
+   "height": 183,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 71,
+   "pose": "standing",
+   "template": "merganser",
+   "bytes": 4554,
+   "source": {
+    "model": "fauna/anhinga_melanogaster.glb",
+    "sha": "c277e4cfbac05068",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "ardea_alba": {
+   "file": "ardea_alba.webp",
+   "width": 121,
+   "height": 249,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 240,
+   "pose": "standing",
+   "template": "heron",
+   "bytes": 4138,
+   "source": {
+    "model": "fauna/ardea_alba.glb",
+    "sha": "7e1d66fa3190cee4",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "spilornis_cheela": {
+   "file": "spilornis_cheela.webp",
+   "width": 156,
+   "height": 119,
+   "px_per_m": 268,
+   "kind": "bird",
+   "foot_px": 65,
+   "pose": "soaring, wings flat",
+   "template": "hawk",
+   "bytes": 2836,
+   "source": {
+    "model": "fauna/spilornis_cheela.glb",
+    "sha": "9d62b9c548863b65",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "pelargopsis_capensis": {
+   "file": "pelargopsis_capensis.webp",
+   "width": 92,
+   "height": 84,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 78,
+   "pose": "standing",
+   "template": "kingfisher",
+   "bytes": 1988,
+   "source": {
+    "model": "fauna/pelargopsis_capensis.glb",
+    "sha": "2427ef2dbffa0593",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "ketupa_ketupu": {
+   "file": "ketupa_ketupu.webp",
+   "width": 119,
+   "height": 126,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 119,
+   "pose": "standing",
+   "template": "owl",
+   "bytes": 3390,
+   "source": {
+    "model": "fauna/ketupa_ketupu.glb",
+    "sha": "611a3072a53b9f5b",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "haliastur_indus": {
+   "file": "haliastur_indus.webp",
+   "width": 160,
+   "height": 114,
+   "px_per_m": 268,
+   "kind": "bird",
+   "foot_px": 69,
+   "pose": "soaring, wings flat",
+   "template": "hawk",
+   "bytes": 3772,
+   "source": {
+    "model": "fauna/haliastur_indus.glb",
+    "sha": "39e7619bb5c88146",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
+  },
+  "gonocephalus_bornensis": {
+   "file": "gonocephalus_bornensis.webp",
+   "width": 38,
+   "height": 19,
+   "px_per_m": 268,
+   "kind": "ground",
+   "foot_px": 14,
+   "pose": "standing",
+   "template": "sprawler",
+   "bytes": 536,
+   "source": {
+    "model": "fauna/gonocephalus_bornensis.glb",
+    "sha": "83292173c8bed5ac",
+    "v": "1"
+   },
+   "generator": "pipeline/stills.py",
+   "fauna": true
   }
  },
- "total_bytes": 1308928,
+ "total_bytes": 1346718,
  "stand_ins": {
   "acanthis_flammea": {
    "file": "cyanocitta_stelleri.webp",
@@ -1419,28 +1635,6 @@
    "foot_px": 57,
    "px_per_m": 286.019
   },
-  "anhinga_melanogaster": {
-   "file": "mergus_merganser.webp",
-   "kin": "mergus_merganser",
-   "scale": 0.996,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 164,
-   "height": 85,
-   "foot_px": 57,
-   "px_per_m": 269.076
-  },
-  "anorrhinus_galeritus": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 2.138,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 125.351
-  },
   "anthracoceros_albirostris": {
    "file": "cyanocitta_stelleri.webp",
    "kin": "cyanocitta_stelleri",
@@ -1451,17 +1645,6 @@
    "height": 63,
    "foot_px": 59,
    "px_per_m": 137.295
-  },
-  "anthracoceros_malayanus": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 2.061,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 130.034
   },
   "anthreptes_malacensis": {
    "file": "cyanocitta_stelleri.webp",
@@ -1572,17 +1755,6 @@
    "height": 123,
    "foot_px": 110,
    "px_per_m": 324.848
-  },
-  "ardea_alba": {
-   "file": "ardea_herodias.webp",
-   "kin": "ardea_herodias",
-   "scale": 0.919,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 247,
-   "height": 295,
-   "foot_px": 286,
-   "px_per_m": 291.621
   },
   "ardea_cinerea": {
    "file": "ardea_herodias.webp",
@@ -1726,17 +1898,6 @@
    "height": 85,
    "foot_px": 57,
    "px_per_m": 315.294
-  },
-  "buceros_rhinoceros": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 2.704,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 99.112
   },
   "buteo_albonotatus": {
    "file": "buteo_jamaicensis.webp",
@@ -2299,17 +2460,6 @@
    "foot_px": 286,
    "px_per_m": 500.0
   },
-  "egretta_garzetta": {
-   "file": "ardea_herodias.webp",
-   "kin": "ardea_herodias",
-   "scale": 0.521,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 247,
-   "height": 295,
-   "foot_px": 286,
-   "px_per_m": 514.395
-  },
   "egretta_thula": {
    "file": "ardea_herodias.webp",
    "kin": "ardea_herodias",
@@ -2607,17 +2757,6 @@
    "foot_px": 77,
    "px_per_m": 411.043
   },
-  "gonocephalus_bornensis": {
-   "file": "sceloporus_occidentalis.webp",
-   "kin": "sceloporus_occidentalis",
-   "scale": 1.282,
-   "kind": "ground",
-   "pose": "standing",
-   "width": 47,
-   "height": 14,
-   "foot_px": 10,
-   "px_per_m": 209.048
-  },
   "gymnogyps_californianus": {
    "file": "cathartes_aura.webp",
    "kin": "cathartes_aura",
@@ -2683,17 +2822,6 @@
    "height": 190,
    "foot_px": 161,
    "px_per_m": 186.76
-  },
-  "haliastur_indus": {
-   "file": "buteo_jamaicensis.webp",
-   "kin": "buteo_jamaicensis",
-   "scale": 0.783,
-   "kind": "bird",
-   "pose": "soaring, wings flat",
-   "width": 196,
-   "height": 134,
-   "foot_px": 93,
-   "px_per_m": 342.273
   },
   "helogale_parvula": {
    "file": "urocyon_cinereoargenteus.webp",
@@ -2804,17 +2932,6 @@
    "height": 53,
    "foot_px": 47,
    "px_per_m": 110.973
-  },
-  "ketupa_ketupu": {
-   "file": "strix_varia.webp",
-   "kin": "strix_varia",
-   "scale": 1.227,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 160,
-   "height": 172,
-   "foot_px": 165,
-   "px_per_m": 218.419
   },
   "lagopus_lagopus": {
    "file": "callipepla_californica.webp",
@@ -3542,17 +3659,6 @@
    "foot_px": 110,
    "px_per_m": 253.308
   },
-  "pelargopsis_capensis": {
-   "file": "megaceryle_alcyon.webp",
-   "kin": "megaceryle_alcyon",
-   "scale": 1.06,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 78,
-   "height": 77,
-   "foot_px": 73,
-   "px_per_m": 252.83
-  },
   "pelecanus_occidentalis": {
    "file": "larus_glaucescens.webp",
    "kin": "larus_glaucescens",
@@ -4059,17 +4165,6 @@
    "foot_px": 59,
    "px_per_m": 569.002
   },
-  "rhyticeros_undulatus": {
-   "file": "cyanocitta_stelleri.webp",
-   "kin": "cyanocitta_stelleri",
-   "scale": 1.977,
-   "kind": "bird",
-   "pose": "flying, wings up-stroke",
-   "width": 81,
-   "height": 63,
-   "foot_px": 59,
-   "px_per_m": 135.559
-  },
   "rissa_tridactyla": {
    "file": "larus_glaucescens.webp",
    "kin": "larus_glaucescens",
@@ -4388,17 +4483,6 @@
    "height": 19,
    "foot_px": 16,
    "px_per_m": 507.576
-  },
-  "spilornis_cheela": {
-   "file": "buteo_jamaicensis.webp",
-   "kin": "buteo_jamaicensis",
-   "scale": 0.816,
-   "kind": "bird",
-   "pose": "soaring, wings flat",
-   "width": 196,
-   "height": 134,
-   "foot_px": 93,
-   "px_per_m": 328.431
   },
   "spinus_pinus": {
    "file": "cyanocitta_stelleri.webp",
@@ -4954,6 +5038,6 @@
  "stills_pipeline": {
   "generator": "pipeline/stills.py + client/tools/opening_sprites.html (?job=, headless Chrome)",
   "render_version": "1",
-  "updated": "2026-11-28T01:59:46Z"
+  "updated": "2026-11-28T03:17:29Z"
  }
 }

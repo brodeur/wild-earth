@@ -1,0 +1,147 @@
+{
+ "format": 2,
+ "code": "anhinga_melanogaster",
+ "scientific": "Anhinga melanogaster",
+ "common": "oriental darter",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "white"
+   ],
+   "markings": [
+    {
+     "pattern": "rings",
+     "colours": [
+      "yellow"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "black"
+   ],
+   "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "buff"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "colours": [
+    "whitish",
+    "pale brown",
+    "yellowish",
+    "brown",
+    "blackish",
+    "yellow"
+   ],
+   "markings": [
+    {
+     "pattern": "lines",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "whitish",
+    "white",
+    "black",
+    "brown"
+   ],
+   "markings": [
+    {
+     "pattern": "speckles",
+     "colours": [
+      "black"
+     ]
+    },
+    {
+     "pattern": "bands",
+     "colours": [
+      "buff"
+     ]
+    },
+    {
+     "pattern": "lines",
+     "colours": [
+      "white"
+     ]
+    }
+   ]
+  },
+  "legs": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "silvery"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 27,
+ "dropped": {
+  "young": 4
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Oriental_darter",
+   "title": "Oriental darter",
+   "revision": 1369485606,
+   "facts": 14
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Anhinga_melanogaster/",
+   "title": "ADW: Anhinga melanogaster",
+   "facts": 13
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, white with yellow rings; back black; belly and underparts black with buff bands; head whitish, pale brown, yellowish, brown with white lines; neck whitish, white, black, brown with black speckles with buff bands with white lines; legs black; tail black; wings silvery",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": [
+    0.202,
+    0.24
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

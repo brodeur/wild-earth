@@ -3695,6 +3695,1008 @@
     "served_by": "rule",
     "due": null
    }
+  },
+  "buceros_rhinoceros": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/buceros_rhinoceros.glb",
+   "jobs": [
+    "library/animals/jobs/buceros_rhinoceros/01a22002-2567-769d-93f1-c4b6ef5e466b",
+    "library/animals/jobs/buceros_rhinoceros/01a22012-ba4c-72a0-9a46-5da357858832"
+   ],
+   "credits": 40,
+   "attempts": 2,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "perch",
+   "photo": [
+    {
+     "at": "2026-11-28T02:36:51+00:00",
+     "mode": "image",
+     "job": "library/animals/jobs/buceros_rhinoceros/01a22005-2bbf-7398-a5a4-e80a798cfd85",
+     "credits": 30,
+     "before": {
+      "ok": false,
+      "score": null,
+      "fails": [
+       "no model"
+      ]
+     },
+     "after": {
+      "ok": false,
+      "score": null,
+      "fails": [
+       "build failed: buceros_rhinoceros: found 0 leg column(s), not 2 (legs together, or sitting?)"
+      ],
+      "features": null
+     },
+     "kept": "old",
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_70131249",
+      "licence": "CC BY 4.0",
+      "author": "Lee Ismail",
+      "attribution": "(c) Lee Ismail, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/44233488",
+      "photo_page": "https://www.inaturalist.org/photos/70131249",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/70131249/large.jpg"
+     },
+     "error": null
+    }
+   ],
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/buceros_rhinoceros/01a22012-ba4c-72a0-9a46-5da357858832",
+    "glb_sha1": "d7cfdf8e8655361ce6397664162666d13d58ac35",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.753,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "rule_photo": "inat_70131249",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.753,
+    "fails": []
+   }
+  },
+  "rhyticeros_undulatus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/rhyticeros_undulatus.glb",
+   "jobs": [
+    "library/animals/jobs/rhyticeros_undulatus/01a22007-035f-746b-b32c-6af915fed5e5",
+    "library/animals/jobs/rhyticeros_undulatus/01a22013-5ecb-778b-92d3-2d42adab43d8",
+    "library/animals/jobs/rhyticeros_undulatus/01a22027-a570-7121-a1fe-f5e506291a88",
+    "library/animals/jobs/rhyticeros_undulatus/01a22027-a570-7121-a1fe-f5e506291a88"
+   ],
+   "credits": 60,
+   "attempts": 3,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "perch",
+   "photo": [
+    {
+     "at": "2026-11-28T02:42:10+00:00",
+     "mode": "image",
+     "job": "library/animals/jobs/rhyticeros_undulatus/01a22009-cb0e-71fe-8186-e090bd30a158",
+     "credits": 30,
+     "before": {
+      "ok": false,
+      "score": null,
+      "fails": [
+       "no model"
+      ]
+     },
+     "after": {
+      "ok": false,
+      "score": null,
+      "fails": [
+       "build failed: rhyticeros_undulatus: found 0 leg column(s), not 2 (legs together, or sitting?)"
+      ],
+      "features": null
+     },
+     "kept": "old",
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_304430316",
+      "licence": "CC BY 4.0",
+      "author": "lunarjade",
+      "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/175186892",
+      "photo_page": "https://www.inaturalist.org/photos/304430316",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/304430316/large.jpeg"
+     },
+     "error": null
+    },
+    {
+     "at": "2026-11-28T03:16:36+00:00",
+     "mode": "texture",
+     "job": "library/animals/jobs/rhyticeros_undulatus/01a22027-a570-7121-a1fe-f5e506291a88",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": 0.9,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": 0.973,
+      "fails": [],
+      "features": {}
+     },
+     "kept": "new",
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_564026258",
+      "licence": "CC BY 4.0",
+      "author": "lunarjade",
+      "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/312397538",
+      "photo_page": "https://www.inaturalist.org/photos/564026258",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/564026258/large.jpg"
+     },
+     "error": null
+    },
+    {
+     "at": "2026-11-28T03:16:36+00:00",
+     "rung": "photo",
+     "mode": "texture",
+     "credits": 10,
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_564026258",
+      "licence": "CC BY 4.0",
+      "author": "lunarjade",
+      "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/312397538",
+      "photo_page": "https://www.inaturalist.org/photos/564026258",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/564026258/large.jpg"
+     },
+     "before": {
+      "ok": true,
+      "score": 0.9,
+      "fails": []
+     },
+     "job": "library/animals/jobs/rhyticeros_undulatus/01a22027-a570-7121-a1fe-f5e506291a88",
+     "after": {
+      "ok": true,
+      "score": 0.973,
+      "fails": [],
+      "features": {}
+     },
+     "kept": "new"
+    }
+   ],
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/rhyticeros_undulatus/01a22027-a570-7121-a1fe-f5e506291a88",
+    "glb_sha1": "c250b1d7420733da996aeed031bc33f07391e5b6",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.973,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "photo",
+       "mode": "refine",
+       "rule_photo": "inat_304430316",
+       "photo": "inat_564026258",
+       "use": "texture",
+       "photo_usable": true,
+       "decides": false
+      }
+     }
+    },
+    "override": {
+     "verdict": "accepted",
+     "serve": true,
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "why": "re-textured from a photograph (lunarjade, CC BY 4.0): black with a pale head, neck and bill; no rufous nape, no yellow pouch; the legs are too long for a hornbill (the Brunei lane, 2026-11-27, from the built model's still)",
+     "date": "2026-11-27",
+     "source": "judge"
+    },
+    "agrees": true,
+    "served": true,
+    "served_by": "override",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.973,
+    "fails": []
+   },
+   "judge": {
+    "verdict": "accepted",
+    "why": "re-textured from a photograph (lunarjade, CC BY 4.0): black with a pale head, neck and bill; no rufous nape, no yellow pouch; the legs are too long for a hornbill (the Brunei lane, 2026-11-27, from the built model's still)",
+    "by": "the judge (Claude, from the model's render against the species' description)",
+    "date": "2026-11-27",
+    "model": "library/animals/jobs/rhyticeros_undulatus/01a22027-a570-7121-a1fe-f5e506291a88"
+   },
+   "reference": {
+    "source": "inaturalist",
+    "id": "inat_564026258",
+    "licence": "CC BY 4.0",
+    "author": "lunarjade",
+    "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+    "page": "https://www.inaturalist.org/observations/312397538",
+    "photo_page": "https://www.inaturalist.org/photos/564026258",
+    "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/564026258/large.jpg"
+   },
+   "judge_history": [
+    {
+     "verdict": "rejected",
+     "why": "texture: an orange bill, neck and breast and a red wing patch; the male wreathed hornbill's head and neck are cream with a rufous crown and nape, its pouch yellow, its bill pale, its wings black (the Brunei lane, 2026-11-27, from the built model's still)",
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "date": "2026-11-27",
+     "model": "library/animals/jobs/rhyticeros_undulatus/01a22013-5ecb-778b-92d3-2d42adab43d8",
+     "stale": "the model was rebuilt from library/animals/jobs/rhyticeros_undulatus/01a22027-a570-7121-a1fe-f5e506291a88 on 2026-11-27; the judge has not looked again"
+    }
+   ]
+  },
+  "anthracoceros_malayanus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/anthracoceros_malayanus.glb",
+   "jobs": [
+    "library/animals/jobs/anthracoceros_malayanus/01a2200e-bb06-76d2-b177-3191c9fc9433",
+    "library/animals/jobs/anthracoceros_malayanus/01a2200c-01ad-73d0-9f23-b560bfeac940",
+    "library/animals/jobs/anthracoceros_malayanus/01a22014-3d56-7280-9e28-c50cc28a2ab9",
+    "library/animals/jobs/anthracoceros_malayanus/01a22026-fb6f-72ea-a583-c09d78fb63c6",
+    "library/animals/jobs/anthracoceros_malayanus/01a22026-fb6f-72ea-a583-c09d78fb63c6"
+   ],
+   "credits": 60,
+   "attempts": 3,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "perch",
+   "photo": [
+    {
+     "at": "2026-11-28T02:47:37+00:00",
+     "mode": "image",
+     "job": "library/animals/jobs/anthracoceros_malayanus/01a2200e-bb06-76d2-b177-3191c9fc9433",
+     "credits": 30,
+     "before": {
+      "ok": false,
+      "score": null,
+      "fails": [
+       "no model"
+      ]
+     },
+     "after": {
+      "ok": false,
+      "score": 0.0,
+      "fails": [
+       "head 0% matches",
+       "only 0% of the model in described colours"
+      ],
+      "features": {}
+     },
+     "kept": "new",
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_471330792",
+      "licence": "CC BY 4.0",
+      "author": "lunarjade",
+      "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/262356543",
+      "photo_page": "https://www.inaturalist.org/photos/471330792",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/471330792/large.jpg"
+     },
+     "error": null
+    },
+    {
+     "at": "2026-11-28T03:15:53+00:00",
+     "mode": "texture",
+     "job": "library/animals/jobs/anthracoceros_malayanus/01a22026-fb6f-72ea-a583-c09d78fb63c6",
+     "credits": 10,
+     "before": {
+      "ok": true,
+      "score": null,
+      "fails": []
+     },
+     "after": {
+      "ok": true,
+      "score": null,
+      "fails": [],
+      "features": {}
+     },
+     "kept": "new",
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_471332381",
+      "licence": "CC BY 4.0",
+      "author": "lunarjade",
+      "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/262356543",
+      "photo_page": "https://www.inaturalist.org/photos/471332381",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/471332381/large.jpg"
+     },
+     "error": null
+    },
+    {
+     "at": "2026-11-28T03:15:53+00:00",
+     "rung": "photo",
+     "mode": "texture",
+     "credits": 10,
+     "reference": {
+      "source": "inaturalist",
+      "id": "inat_471332381",
+      "licence": "CC BY 4.0",
+      "author": "lunarjade",
+      "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+      "page": "https://www.inaturalist.org/observations/262356543",
+      "photo_page": "https://www.inaturalist.org/photos/471332381",
+      "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/471332381/large.jpg"
+     },
+     "before": {
+      "ok": true,
+      "score": null,
+      "fails": []
+     },
+     "job": "library/animals/jobs/anthracoceros_malayanus/01a22026-fb6f-72ea-a583-c09d78fb63c6",
+     "after": {
+      "ok": true,
+      "score": null,
+      "fails": [],
+      "features": {}
+     },
+     "kept": "new"
+    }
+   ],
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/anthracoceros_malayanus/01a22026-fb6f-72ea-a583-c09d78fb63c6",
+    "glb_sha1": "131fa800cb34016d7beaea2a835fdfba02f4b3cb",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": null,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "photo",
+       "mode": "refine",
+       "rule_photo": "inat_471330792",
+       "photo": "inat_471332381",
+       "use": "texture",
+       "photo_usable": true,
+       "decides": false
+      }
+     }
+    },
+    "override": {
+     "verdict": "accepted",
+     "serve": true,
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "why": "re-textured from a photograph (lunarjade, CC BY 4.0): black all over with a dark bill, as a female black hornbill; no white tail tips; the legs are too long for a hornbill (the Brunei lane, 2026-11-27, from the built model's still)",
+     "date": "2026-11-27",
+     "source": "judge"
+    },
+    "agrees": true,
+    "served": true,
+    "served_by": "override",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": null,
+    "fails": []
+   },
+   "judge": {
+    "verdict": "accepted",
+    "why": "re-textured from a photograph (lunarjade, CC BY 4.0): black all over with a dark bill, as a female black hornbill; no white tail tips; the legs are too long for a hornbill (the Brunei lane, 2026-11-27, from the built model's still)",
+    "by": "the judge (Claude, from the model's render against the species' description)",
+    "date": "2026-11-27",
+    "model": "library/animals/jobs/anthracoceros_malayanus/01a22026-fb6f-72ea-a583-c09d78fb63c6"
+   },
+   "reference": {
+    "source": "inaturalist",
+    "id": "inat_471332381",
+    "licence": "CC BY 4.0",
+    "author": "lunarjade",
+    "attribution": "(c) lunarjade, some rights reserved (CC BY)",
+    "page": "https://www.inaturalist.org/observations/262356543",
+    "photo_page": "https://www.inaturalist.org/photos/471332381",
+    "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/471332381/large.jpg"
+   },
+   "judge_history": [
+    {
+     "verdict": "rejected",
+     "why": "texture: a white throat and breast and a yellow crown; the black hornbill is black all over but its white tail tips, the male's bill and casque ivory (the Brunei lane, 2026-11-27, from the built model's still)",
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "date": "2026-11-27",
+     "model": "library/animals/jobs/anthracoceros_malayanus/01a22014-3d56-7280-9e28-c50cc28a2ab9",
+     "stale": "the model was rebuilt from library/animals/jobs/anthracoceros_malayanus/01a22026-fb6f-72ea-a583-c09d78fb63c6 on 2026-11-27; the judge has not looked again"
+    }
+   ]
+  },
+  "anorrhinus_galeritus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/anorrhinus_galeritus.glb",
+   "jobs": [
+    "library/animals/jobs/anorrhinus_galeritus/01a2200f-ea63-77c7-8558-5adfa9a300a6",
+    "library/animals/jobs/anorrhinus_galeritus/01a22015-2f24-7225-841f-7a311382dd5b"
+   ],
+   "credits": 10,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/anorrhinus_galeritus/01a22015-2f24-7225-841f-7a311382dd5b",
+    "glb_sha1": "5cc87c40523bd2fe72ccfdfb60080776b74f4551",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "why": "no described appearance"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": {
+     "verdict": "rejected",
+     "serve": false,
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "why": "not a bushy-crested hornbill: bright orange crest and wings where the bird is dull grey-brown, the neck thrown back so no hornbill's bill shows from the side; its description names no colour, so the check passed it unseen (the Brunei lane, 2026-11-27, from the built model's still)",
+     "date": "2026-11-27",
+     "source": "judge"
+    },
+    "agrees": false,
+    "served": false,
+    "served_by": "override",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": null,
+    "fails": null
+   },
+   "judge": {
+    "verdict": "rejected",
+    "why": "not a bushy-crested hornbill: bright orange crest and wings where the bird is dull grey-brown, the neck thrown back so no hornbill's bill shows from the side; its description names no colour, so the check passed it unseen (the Brunei lane, 2026-11-27, from the built model's still)",
+    "by": "the judge (Claude, from the model's render against the species' description)",
+    "date": "2026-11-27",
+    "model": "library/animals/jobs/anorrhinus_galeritus/01a22015-2f24-7225-841f-7a311382dd5b"
+   }
+  },
+  "gonocephalus_bornensis": {
+   "kind": "reptile",
+   "glb": "client/assets/fauna/gonocephalus_bornensis.glb",
+   "jobs": [
+    "library/animals/jobs/gonocephalus_bornensis/01a22016-66f2-712f-a00c-f2bd4eb342b7",
+    "library/animals/jobs/gonocephalus_bornensis/01a22017-19dc-71f9-a380-c0b495590437"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_reptile.py",
+   "tile": "utm50n_293_497",
+   "archetype": "sprawl",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/gonocephalus_bornensis/01a22017-19dc-71f9-a380-c0b495590437",
+    "glb_sha1": "c19186112c80bdfc2d81c99a49589b39c1d43fbf",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   }
+  },
+  "ardea_alba": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/ardea_alba.glb",
+   "jobs": [
+    "library/animals/jobs/ardea_alba/01a22017-a716-7017-bf6a-dadfbacfce44",
+    "library/animals/jobs/ardea_alba/01a22018-5f3c-7557-ab28-dec41e411388"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "wade",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/ardea_alba/01a22018-5f3c-7557-ab28-dec41e411388",
+    "glb_sha1": "5ddc648aaec561c3abe042abd2414df768979198",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.999,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.999,
+    "fails": []
+   }
+  },
+  "egretta_garzetta": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/egretta_garzetta.glb",
+   "jobs": [
+    "library/animals/jobs/egretta_garzetta/01a22019-05f2-7595-bb0c-602c17a503fc",
+    "library/animals/jobs/egretta_garzetta/01a2201a-2217-75a5-9f7e-349039a50d50"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "wade",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/egretta_garzetta/01a2201a-2217-75a5-9f7e-349039a50d50",
+    "glb_sha1": "9a6a4a22700beb146b95570b477ba61d75b9c591",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 1.0,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 1.0,
+    "fails": []
+   }
+  },
+  "haliastur_indus": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/haliastur_indus.glb",
+   "jobs": [
+    "library/animals/jobs/haliastur_indus/01a2201b-0349-71e8-988f-3dfc3fc54580",
+    "library/animals/jobs/haliastur_indus/01a2201c-18a1-7610-9f7e-042fe175e443"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "soar",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/haliastur_indus/01a2201c-18a1-7610-9f7e-042fe175e443",
+    "glb_sha1": "cd350186a16d8b3387d5cb98a70a3c4a5fd0b996",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.905,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.905,
+    "fails": []
+   }
+  },
+  "spilornis_cheela": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/spilornis_cheela.glb",
+   "jobs": [
+    "library/animals/jobs/spilornis_cheela/01a2201c-9d98-7008-a283-fb83d0ef7346",
+    "library/animals/jobs/spilornis_cheela/01a2201d-4e74-701e-a1ff-6d5d59adadee"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "soar",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/spilornis_cheela/01a2201d-4e74-701e-a1ff-6d5d59adadee",
+    "glb_sha1": "9bb3b3aed04076f6cf3e38b5374c5832c87edb93",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.995,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.995,
+    "fails": []
+   }
+  },
+  "anhinga_melanogaster": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/anhinga_melanogaster.glb",
+   "jobs": [
+    "library/animals/jobs/anhinga_melanogaster/01a2201e-15e1-7778-b8e4-fbb84f60423a",
+    "library/animals/jobs/anhinga_melanogaster/01a2201f-377d-7395-a982-74c232af9386",
+    "library/animals/jobs/anhinga_melanogaster/01a22020-108a-73f1-995f-6db02fbb1b08"
+   ],
+   "credits": 40,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "water",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/anhinga_melanogaster/01a22020-108a-73f1-995f-6db02fbb1b08",
+    "glb_sha1": "2b1c09832816b8d36928070ea6ff1c472545c285",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.953,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": {
+     "verdict": "rejected",
+     "serve": false,
+     "by": "the judge (Claude, from the model's render against the species' description)",
+     "why": "not a darter: a long-legged, short-necked grey heron's shape with a fanned tail; a darter is short-legged with a long snake neck (the Brunei lane, 2026-11-27, from the built model's still); a mesh of the wrong shape is not given another texture",
+     "date": "2026-11-27",
+     "source": "judge"
+    },
+    "agrees": false,
+    "served": false,
+    "served_by": "override",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.953,
+    "fails": [],
+    "off": {}
+   },
+   "judge": {
+    "verdict": "rejected",
+    "why": "not a darter: a long-legged, short-necked grey heron's shape with a fanned tail; a darter is short-legged with a long snake neck (the Brunei lane, 2026-11-27, from the built model's still); a mesh of the wrong shape is not given another texture",
+    "by": "the judge (Claude, from the model's render against the species' description)",
+    "date": "2026-11-27",
+    "model": "library/animals/jobs/anhinga_melanogaster/01a22020-108a-73f1-995f-6db02fbb1b08"
+   }
+  },
+  "pelargopsis_capensis": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/pelargopsis_capensis.glb",
+   "jobs": [
+    "library/animals/jobs/pelargopsis_capensis/01a22021-4df1-726b-89cd-79bbfe7729a9",
+    "library/animals/jobs/pelargopsis_capensis/01a22022-03d0-75cf-b203-6cce77904bfd"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/pelargopsis_capensis/01a22022-03d0-75cf-b203-6cce77904bfd",
+    "glb_sha1": "b137758d1ae57e64e9c7ab7e7c44bb5e8769da98",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.586,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.586,
+    "fails": []
+   }
+  },
+  "ketupa_ketupu": {
+   "kind": "bird",
+   "glb": "client/assets/fauna/ketupa_ketupu.glb",
+   "jobs": [
+    "library/animals/jobs/ketupa_ketupu/01a22022-d5ff-77f2-b945-390daaf36443",
+    "library/animals/jobs/ketupa_ketupu/01a22024-615d-72b4-a1a3-c2170b09ffed"
+   ],
+   "credits": 30,
+   "attempts": 1,
+   "built": "2026-11-27",
+   "build": "tools/build_bird.py",
+   "tile": "utm50n_293_497",
+   "archetype": "perch",
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": "library/animals/jobs/ketupa_ketupu/01a22024-615d-72b4-a1a3-c2170b09ffed",
+    "glb_sha1": "a9dc4338f1271ee6540be767e4f3dec68fcd8436",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.998,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": "text",
+       "mode": "refine",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.998,
+    "fails": []
+   }
   }
  },
  "acceptance_rule": {

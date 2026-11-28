@@ -218,14 +218,21 @@ class Prompt(unittest.TestCase):
 class Named(unittest.TestCase):   # a paid run for the species named (the home tile's bobcat, 2026-11-12)
     def test_a_tile_slot_or_a_four_legged_trait_card(self):
         said = []
-        fauna = {"slots": [{"code": "sciurus_niger", "common": "Fox squirrel", "archetype": "tree squirrel"}]}
-        got = fm.named_slots(fauna, ["lynx_rufus", "sciurus_niger", "no_such_animal"], log=said.append)
-        self.assertEqual([s["code"] for s in got], ["lynx_rufus", "sciurus_niger"])
+        fauna = {"slots": [{"code": "sciurus_niger", "common": "Fox squirrel", "archetype": "tree squirrel"},
+                           {"code": "branta_canadensis", "common": "Canada goose", "archetype": "waterbird", "bird": True, "kin": "mergus_merganser"},
+                           {"code": "rana_luteiventris", "common": "Columbia spotted frog", "archetype": "amphibian"}]}
+        got = fm.named_slots(fauna, ["lynx_rufus", "branta_canadensis", "sciurus_niger", "rana_luteiventris", "no_such_animal"], log=said.append)
+        self.assertEqual([s["code"] for s in got], ["lynx_rufus", "branta_canadensis"])
         self.assertEqual(got[0]["scientific"], "Lynx rufus")
         self.assertTrue(fm.quadruped(got[0], fm._traits("lynx_rufus")))
-        self.assertEqual(got[1]["archetype"], "tree squirrel")   # the tile's own slot, whole
+        self.assertEqual(got[1]["kin"], "mergus_merganser")   # the tile's own slot, whole
+        # (2026-11-27) and its build, as choose() gives it: a named bird is built as a bird, not as a four-legged animal
+        # (the Brunei lane paid 230 credits for that; the Lamar lane's fix, whose fuller version of this test supersedes this one)
+        self.assertEqual(got[1]["build_archetype"], "water")
+        self.assertNotIn("build_archetype", got[0])
         self.assertTrue(all(s["why"] == "named" for s in got))
-        self.assertIn("no_such_animal", said[0])
+        # a slot no generic build takes (a rodent, a frog) is left out before any credits
+        self.assertEqual([w.split(":")[0] for w in said], ["sciurus_niger", "rana_luteiventris", "no_such_animal"])
 
 
 class SecondTry(unittest.TestCase):   # the bobcat named again after its refusal (2026-11-13)

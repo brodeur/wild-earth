@@ -1,0 +1,76 @@
+{
+  "species": "buceros_rhinoceros",
+  "mode": "image",
+  "kind": "image-to-3d",
+  "task_id": "01a22005-2bbf-7398-a5a4-e80a798cfd85",
+  "endpoint": "https://api.meshy.ai/openapi/v1/image-to-3d",
+  "request": {
+    "image_url": "(local file reference.png, sent as a data URI)",
+    "ai_model": "latest",
+    "should_texture": true,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "should_remesh": true,
+    "topology": "triangle",
+    "target_polycount": 30000,
+    "moderation": false
+  },
+  "prompt": null,
+  "image": "/Users/aaronbrodeur/Sites/wild-earth/.claude/worktrees/brunei-tile-1b09f0/pipeline/_cache/references/buceros_rhinoceros/inat_70131249_crop/reference.png",
+  "preview_job": null,
+  "estimated_credits": 30,
+  "balance_before": 3670,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T02:38:59+00:00",
+    "created_at": "2026-11-28T02:38:59+00:00",
+    "started_at": "2026-11-28T02:38:59+00:00",
+    "finished_at": "2026-11-28T02:40:04+00:00",
+    "expires_at": "2026-12-01T02:40:04+00:00",
+    "downloaded": "2026-11-28T02:40:09+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22005-2bbf-7398-a5a4-e80a798cfd85",
+    "type": "image-to-3d",
+    "status": "SUCCEEDED",
+    "created_at": 1795833539979,
+    "started_at": 1795833539993,
+    "finished_at": 1795833604718,
+    "expires_at": 1796092804718,
+    "consumed_credits": 30,
+    "task_error": null
+  },
+  "credits_charged": 30,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5090100,
+      "sha256": "3a00495bf5d8b50ea26238fb6f32186d65a0343e6e2423acae5cc4a27d4058c8",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22005-2bbf-7398-a5a4-e80a798cfd85/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 5813471,
+      "sha256": "d85000155ad5fb3eaf0873202a8a1681d78c06f900ea1b2ff14997bdcd8030e6",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22005-2bbf-7398-a5a4-e80a798cfd85/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 157184,
+      "sha256": "96ea5825f6246a1383013f1ce06960f7ce20badaa9dc916e2c7c7cf2b03740e0",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22005-2bbf-7398-a5a4-e80a798cfd85/output/preview.png"
+    }
+  ],
+  "balance_after": 3640
+}

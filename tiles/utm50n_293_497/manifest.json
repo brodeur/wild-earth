@@ -15,7 +15,7 @@
   4.584681681418661
  ],
  "size_m": 10000,
- "generated_at": "2026-11-28T02:12:42Z",
+ "generated_at": "2026-11-28T03:17:49Z",
  "generator": {
   "name": "wild-earth-pipeline",
   "version": "0.2.0"
@@ -2929,11 +2929,11 @@
    "listed": 50,
    "predators": 11,
    "scavengers": 2,
-   "generated_traits": 25,
+   "generated_traits": 0,
    "queued": 50,
    "queued_credits": 1390,
-   "sha256": "fa02c2f601a0387f6ea542c2ca96ad6e3da6a4f483590c64620af5967312af7a",
-   "bytes": 114326
+   "sha256": "4e81fac0ff4a3e1a2e0630cdf8ffa7135e20a172551bd8a0734518b59cf325ca",
+   "bytes": 112064
   },
   "client.fauna": {
    "path": "client/fauna.json",
@@ -2959,19 +2959,19 @@
     "egretta_garzetta": "ardea_herodias",
     "anhinga_melanogaster": "mergus_merganser"
    },
-   "sha256": "c9517d4e0b7f5df2f53af2640c583b71a4a5b189fef10028d167304263a547b5",
-   "bytes": 41860
+   "sha256": "8bd32f5bf897303904a464fd98c01c921eade1a43abeeffb9fda07b0baca0f4c",
+   "bytes": 43133
   },
   "fauna.stills": {
    "path": "fauna/stills.json",
    "counts": {
-    "model": 1,
-    "stand_in": 43
+    "model": 11,
+    "stand_in": 33
    },
    "rendered": 0,
    "failed": 0,
-   "sha256": "e919f401ddbc3ee5459b89470ee5d071e1c60541520f3da5e4ecf68486e0cef1",
-   "bytes": 5857
+   "sha256": "02843f270308b968598435cb3520d6f727cc0d373f56ec9c30fdcbc072a6a6c1",
+   "bytes": 5521
   },
   "resources": {
    "path": "resources/resources.json",
@@ -3110,7 +3110,7 @@
    "predation_pairs": 1,
    "alarm_links": 0,
    "plant_relations": 0,
-   "sha256": "1989db667972c80203e63b9e36d19b3235ce87c0de262812f711078c0b1b1893",
+   "sha256": "8cb1afc44ec634f8fd3dda4ad663665e916ca33503d33ce7b508b2ff3b32100a",
    "bytes": 5228
   },
   "games.seeds": {
@@ -3130,7 +3130,7 @@
      "seed": 1398009246
     }
    },
-   "sha256": "24581e87cf106e7100565f102000f011b129651fa47a519cc2d32431ed079160",
+   "sha256": "aff48381eeafd869c640d367d6b9d83acc09fb42335ee0e733d5b35f02c7c1b4",
    "bytes": 672
   },
   "species.registry": {
@@ -3140,8 +3140,8 @@
    "animals_present": 50,
    "animals_queued": 50,
    "cards_queued": 28,
-   "sha256": "c63b98f22948b3414b8bc0c1965fe9e0859352d1719f0d256c5516ce24355883",
-   "bytes": 71578
+   "sha256": "0e58c7404c82c622875c5d6f86ba3fa289be07addd7e753f674d4386990d7aaf",
+   "bytes": 66839
   },
   "scorecard": {
    "path": "scorecard.json",
@@ -3193,15 +3193,15 @@
      "blank": 0.0339
     },
     "animals": {
-     "measured": 0.48,
+     "measured": 0.98,
      "ruled": 0.02,
-     "guessed": 0.5,
+     "guessed": 0.0,
      "blank": 0.0
     },
     "animal_bodies": {
-     "measured": 0.02,
+     "measured": 0.22,
      "ruled": 0.0,
-     "guessed": 0.86,
+     "guessed": 0.66,
      "blank": 0.12
     }
    },
@@ -3210,8 +3210,8 @@
     "no shrub species at all",
     "100% of cells draw recorded species weighted by niche, not a community rule"
    ],
-   "sha256": "875a9b304b2bf3013fbdd0dd78b4d24fdbfc09354c4fe0e7c5722a66ad8b3782",
-   "bytes": 17770
+   "sha256": "b6ab34343d1e4951a283e702bdbc44d049778f9d84b913ff6e37f33236e40544",
+   "bytes": 16969
   }
  },
  "sources": {
@@ -3838,6 +3838,126 @@
   {
    "step": "audit",
    "at": "2026-11-28T02:12:42Z",
+   "seconds": 0.0,
+   "ok": true
+  },
+  {
+   "step": "species",
+   "at": "2026-11-28T03:15:04Z",
+   "seconds": 0.9,
+   "ok": true
+  },
+  {
+   "step": "animals",
+   "at": "2026-11-28T03:15:04Z",
+   "seconds": 0.8,
+   "ok": true
+  },
+  {
+   "step": "stills",
+   "at": "2026-11-28T03:15:10Z",
+   "seconds": 5.5,
+   "ok": true
+  },
+  {
+   "step": "herds",
+   "at": "2026-11-28T03:15:10Z",
+   "seconds": 0.1,
+   "ok": true
+  },
+  {
+   "step": "games",
+   "at": "2026-11-28T03:15:10Z",
+   "seconds": 0.1,
+   "ok": true
+  },
+  {
+   "step": "game_seeds",
+   "at": "2026-11-28T03:15:10Z",
+   "seconds": 0.0,
+   "ok": true
+  },
+  {
+   "step": "registry",
+   "at": "2026-11-28T03:15:11Z",
+   "seconds": 0.7,
+   "ok": true
+  },
+  {
+   "step": "scorecard",
+   "at": "2026-11-28T03:15:11Z",
+   "seconds": 0.0,
+   "ok": true
+  },
+  {
+   "step": "audit",
+   "at": "2026-11-28T03:15:11Z",
+   "seconds": 0.0,
+   "ok": true
+  },
+  {
+   "step": "animals",
+   "at": "2026-11-28T03:17:26Z",
+   "seconds": 1.2,
+   "ok": true
+  },
+  {
+   "step": "stills",
+   "at": "2026-11-28T03:17:29Z",
+   "seconds": 2.6,
+   "ok": true
+  },
+  {
+   "step": "species",
+   "at": "2026-11-28T03:17:47Z",
+   "seconds": 0.7,
+   "ok": true
+  },
+  {
+   "step": "animals",
+   "at": "2026-11-28T03:17:48Z",
+   "seconds": 0.7,
+   "ok": true
+  },
+  {
+   "step": "stills",
+   "at": "2026-11-28T03:17:48Z",
+   "seconds": 0.0,
+   "ok": true
+  },
+  {
+   "step": "herds",
+   "at": "2026-11-28T03:17:48Z",
+   "seconds": 0.1,
+   "ok": true
+  },
+  {
+   "step": "games",
+   "at": "2026-11-28T03:17:48Z",
+   "seconds": 0.1,
+   "ok": true
+  },
+  {
+   "step": "game_seeds",
+   "at": "2026-11-28T03:17:48Z",
+   "seconds": 0.0,
+   "ok": true
+  },
+  {
+   "step": "registry",
+   "at": "2026-11-28T03:17:49Z",
+   "seconds": 0.7,
+   "ok": true
+  },
+  {
+   "step": "scorecard",
+   "at": "2026-11-28T03:17:49Z",
+   "seconds": 0.0,
+   "ok": true
+  },
+  {
+   "step": "audit",
+   "at": "2026-11-28T03:17:49Z",
    "seconds": 0.0,
    "ok": true
   }
@@ -5228,7 +5348,7 @@
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "0b23d9f6969d6257",
+   "fingerprint": "63c6b1a3f10a7589",
    "parts": {
     "version": "1",
     "code": "18fe992eeb0479fd",
@@ -5240,10 +5360,10 @@
      "landcover": "1462c05e4be3ba75"
     },
     "library": {
-     "library/animals": "c64a45e2e980a7b8"
+     "library/animals": "7ab2cc759156534f"
     }
    },
-   "ran_at": "2026-11-28T01:54:40Z",
+   "ran_at": "2026-11-28T03:17:46Z",
    "owner": null,
    "status": "ok",
    "layers": [
@@ -5273,21 +5393,21 @@
    "fallbacks": [],
    "notes": [],
    "fetched": {
-    "network": 131,
-    "cache": 347
+    "network": 0,
+    "cache": 478
    },
-   "seconds": 188.4
+   "seconds": 0.7
   },
   "animals": {
    "version": "7",
-   "code": "e3ca23004ac217cc",
+   "code": "5b3954a31e591a1f",
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "93af8dbf13d329b4",
+   "fingerprint": "91225481e8fad096",
    "parts": {
     "version": "7",
-    "code": "e3ca23004ac217cc",
+    "code": "5b3954a31e591a1f",
     "params": {
      "tile": "utm50n_293_497"
     },
@@ -5296,11 +5416,11 @@
      "plants": "cc3a362ad24fd5d2"
     },
     "library": {
-     "library/animals": "c64a45e2e980a7b8",
+     "library/animals": "7ab2cc759156534f",
      "data/eltontraits": "e3b0c44298fc1c14"
     }
    },
-   "ran_at": "2026-11-28T01:57:49Z",
+   "ran_at": "2026-11-28T03:17:47Z",
    "owner": null,
    "status": "ok",
    "layers": [
@@ -5308,10 +5428,10 @@
     "species.animals"
    ],
    "outputs": {
-    "client/fauna.json": "c9517d4e0b7f5df2",
-    "species/animals.json": "fa02c2f601a0387f"
+    "client/fauna.json": "8bd32f5bf8973039",
+    "species/animals.json": "4e81fac0ff4a3e1a"
    },
-   "out_hash": "d29700bfff5b4ad7",
+   "out_hash": "90ee50a268dd28c0",
    "sources": {
     "gbif": "2026-11-28",
     "eltontraits": "2026-11-28"
@@ -5319,10 +5439,10 @@
    "fallbacks": [],
    "notes": [],
    "fetched": {
-    "network": 147,
-    "cache": 317
+    "network": 0,
+    "cache": 463
    },
-   "seconds": 114.5
+   "seconds": 0.7
   },
   "stills": {
    "version": "1",
@@ -5330,7 +5450,7 @@
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "36fb654aa0638e62",
+   "fingerprint": "f3f77d1745ab9535",
    "parts": {
     "version": "1",
     "code": "798cefb5608ef637",
@@ -5338,23 +5458,23 @@
      "tile": "utm50n_293_497"
     },
     "deps": {
-     "animals": "d29700bfff5b4ad7"
+     "animals": "90ee50a268dd28c0"
     },
     "library": {
-     "library/animals": "c64a45e2e980a7b8",
-     "client/assets/opening": "6af4a5ec2223280b"
+     "library/animals": "7ab2cc759156534f",
+     "client/assets/opening": "878c6db07801bf3d"
     }
    },
-   "ran_at": "2026-11-28T02:12:32Z",
+   "ran_at": "2026-11-28T03:17:48Z",
    "owner": null,
    "status": "ok",
    "layers": [
     "fauna.stills"
    ],
    "outputs": {
-    "fauna/stills.json": "e919f401ddbc3ee5"
+    "fauna/stills.json": "02843f270308b968"
    },
-   "out_hash": "0049ff1883c0f9a3",
+   "out_hash": "7d850c7754fd6890",
    "sources": {},
    "fallbacks": [],
    "notes": [],
@@ -5415,7 +5535,7 @@
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "67ae709386b4721a",
+   "fingerprint": "9fc557b7d7f70912",
    "parts": {
     "version": "2",
     "code": "8efb67e0b776e0a8",
@@ -5423,7 +5543,7 @@
      "tile": "utm50n_293_497"
     },
     "deps": {
-     "animals": "d29700bfff5b4ad7",
+     "animals": "90ee50a268dd28c0",
      "resources": "c718d51faa91a315",
      "terrain": "044631335a0103b8"
     },
@@ -5431,7 +5551,7 @@
      "library/herds": "b06c0c2e727e4e77"
     }
    },
-   "ran_at": "2026-11-28T02:12:42Z",
+   "ran_at": "2026-11-28T03:17:48Z",
    "owner": null,
    "status": "ok",
    "layers": [
@@ -5448,7 +5568,7 @@
     "network": 0,
     "cache": 0
    },
-   "seconds": 0.2
+   "seconds": 0.1
   },
   "games": {
    "version": "2",
@@ -5456,7 +5576,7 @@
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "dcfdb0f124649c09",
+   "fingerprint": "e12eaeef89a28cff",
    "parts": {
     "version": "2",
     "code": "9764bc8af73da177",
@@ -5466,20 +5586,20 @@
     "deps": {
      "species": "7fa19f9dccf105a5",
      "resources": "c718d51faa91a315",
-     "animals": "d29700bfff5b4ad7"
+     "animals": "90ee50a268dd28c0"
     },
     "library": {}
    },
-   "ran_at": "2026-11-28T01:59:56Z",
+   "ran_at": "2026-11-28T03:17:48Z",
    "owner": null,
    "status": "ok",
    "layers": [
     "games"
    ],
    "outputs": {
-    "games.json": "1989db667972c802"
+    "games.json": "8cb1afc44ec634f8"
    },
-   "out_hash": "4eacf3009c097747",
+   "out_hash": "94a0d4fa71a8607f",
    "sources": {},
    "fallbacks": [],
    "notes": [],
@@ -5487,7 +5607,7 @@
     "network": 0,
     "cache": 0
    },
-   "seconds": 0.2
+   "seconds": 0.1
   },
   "game_seeds": {
    "version": "1",
@@ -5495,7 +5615,7 @@
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "f8f03394358e989f",
+   "fingerprint": "d5bd756f7804db5c",
    "parts": {
     "version": "1",
     "code": "9764bc8af73da177",
@@ -5503,22 +5623,22 @@
      "tile": "utm50n_293_497"
     },
     "deps": {
-     "games": "4eacf3009c097747",
+     "games": "94a0d4fa71a8607f",
      "resources": "c718d51faa91a315",
      "species": "7fa19f9dccf105a5"
     },
     "library": {}
    },
-   "ran_at": "2026-11-28T01:59:56Z",
+   "ran_at": "2026-11-28T03:17:48Z",
    "owner": null,
    "status": "ok",
    "layers": [
     "games.seeds"
    ],
    "outputs": {
-    "game_seeds.json": "24581e87cf106e71"
+    "game_seeds.json": "aff48381eeafd869"
    },
-   "out_hash": "8eb50f5cf4fac59e",
+   "out_hash": "f37184eecb58c9cd",
    "sources": {},
    "fallbacks": [],
    "notes": [],
@@ -5534,7 +5654,7 @@
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "ffe85cd0126b5bfe",
+   "fingerprint": "05f979412d44ab99",
    "parts": {
     "version": "1",
     "code": "ae2dfeb788c874e6",
@@ -5545,24 +5665,24 @@
      "plants": "cc3a362ad24fd5d2",
      "species_mix": "707b29621c46a2f1",
      "species": "7fa19f9dccf105a5",
-     "animals": "d29700bfff5b4ad7"
+     "animals": "90ee50a268dd28c0"
     },
     "library": {
      "library/species": "12e2ad24a7d48918",
-     "library/animals": "c64a45e2e980a7b8",
+     "library/animals": "7ab2cc759156534f",
      "library/plant_cards": "21babd208f4a11bd"
     }
    },
-   "ran_at": "2026-11-28T01:59:56Z",
+   "ran_at": "2026-11-28T03:17:48Z",
    "owner": null,
    "status": "ok",
    "layers": [
     "species.registry"
    ],
    "outputs": {
-    "species/registry.json": "c63b98f22948b341"
+    "species/registry.json": "0e58c7404c82c622"
    },
-   "out_hash": "188dbdd23a9d0006",
+   "out_hash": "748bf2b29abd795d",
    "sources": {},
    "fallbacks": [],
    "notes": [],
@@ -5570,7 +5690,7 @@
     "network": 0,
     "cache": 0
    },
-   "seconds": 0.9
+   "seconds": 0.7
   },
   "scorecard": {
    "version": "1",
@@ -5579,7 +5699,7 @@
     "tile": "utm50n_293_497",
     "judge": null
    },
-   "fingerprint": "31ac2c64c54de793",
+   "fingerprint": "c3a7e24ff8f16755",
    "parts": {
     "version": "1",
     "code": "b1b960685b3ea148",
@@ -5618,28 +5738,28 @@
      "crowns": "70a48eaae80334ef",
      "inpaint": "0d44709b26f41147",
      "species": "7fa19f9dccf105a5",
-     "animals": "d29700bfff5b4ad7",
-     "stills": "0049ff1883c0f9a3",
+     "animals": "90ee50a268dd28c0",
+     "stills": "7d850c7754fd6890",
      "resources": "c718d51faa91a315",
      "herds": "aab7da39ca0b5d18",
-     "games": "4eacf3009c097747",
-     "game_seeds": "8eb50f5cf4fac59e",
-     "registry": "188dbdd23a9d0006"
+     "games": "94a0d4fa71a8607f",
+     "game_seeds": "f37184eecb58c9cd",
+     "registry": "748bf2b29abd795d"
     },
     "library": {
      "library": "924e33aae060d376"
     }
    },
-   "ran_at": "2026-11-28T02:12:42Z",
+   "ran_at": "2026-11-28T03:17:49Z",
    "owner": null,
    "status": "ok",
    "layers": [
     "scorecard"
    ],
    "outputs": {
-    "scorecard.json": "875a9b304b2bf301"
+    "scorecard.json": "b6ab34343d1e4951"
    },
-   "out_hash": "47d4d9c41d7fe542",
+   "out_hash": "532422ec3ecb3379",
    "sources": {},
    "fallbacks": [],
    "notes": [],
@@ -5655,7 +5775,7 @@
    "params": {
     "tile": "utm50n_293_497"
    },
-   "fingerprint": "c204ca1c033efa7b",
+   "fingerprint": "82838f60c779f1c2",
    "parts": {
     "version": "1",
     "code": "9aa92230efabd729",
@@ -5693,18 +5813,18 @@
      "crowns": "70a48eaae80334ef",
      "inpaint": "0d44709b26f41147",
      "species": "7fa19f9dccf105a5",
-     "animals": "d29700bfff5b4ad7",
-     "stills": "0049ff1883c0f9a3",
+     "animals": "90ee50a268dd28c0",
+     "stills": "7d850c7754fd6890",
      "resources": "c718d51faa91a315",
      "herds": "aab7da39ca0b5d18",
-     "games": "4eacf3009c097747",
-     "game_seeds": "8eb50f5cf4fac59e",
-     "registry": "188dbdd23a9d0006",
-     "scorecard": "47d4d9c41d7fe542"
+     "games": "94a0d4fa71a8607f",
+     "game_seeds": "f37184eecb58c9cd",
+     "registry": "748bf2b29abd795d",
+     "scorecard": "532422ec3ecb3379"
     },
     "library": {}
    },
-   "ran_at": "2026-11-28T02:12:42Z",
+   "ran_at": "2026-11-28T03:17:49Z",
    "owner": null,
    "status": "ok",
    "layers": [],
@@ -5726,14 +5846,14 @@
   "note": "no built neighbour"
  },
  "licence_audit": {
-  "at": "2026-11-28T02:12:42Z",
+  "at": "2026-11-28T03:17:49Z",
   "problems": [],
   "warnings": [],
   "occurrence_records": 0,
   "non_commercial_fraction": 0
  },
  "build_audit": {
-  "at": "2026-11-28T02:12:42Z",
+  "at": "2026-11-28T03:17:49Z",
   "problems": []
  }
 }

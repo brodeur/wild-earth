@@ -1,0 +1,46 @@
+{
+ "format": 2,
+ "code": "anthracoceros_malayanus",
+ "scientific": "Anthracoceros malayanus",
+ "common": "black hornbill",
+ "sex": "male",
+ "regions": {
+  "head": {
+   "colours": [
+    "yellowish"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 1,
+ "dropped": {
+  "other taxa": 2
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Black_hornbill",
+   "title": "Black hornbill",
+   "revision": 1313849162,
+   "facts": 1
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "head yellowish",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

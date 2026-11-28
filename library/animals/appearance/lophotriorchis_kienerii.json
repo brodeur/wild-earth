@@ -1,0 +1,84 @@
+{
+ "format": 2,
+ "code": "lophotriorchis_kienerii",
+ "scientific": "Lophotriorchis kienerii",
+ "common": "rufous-bellied eagle",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "underparts": {
+   "colours": [
+    "chestnut",
+    "white"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  },
+  "neck": {
+   "colours": [
+    "white"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "bars",
+     "colours": [
+      "dark"
+     ]
+    }
+   ]
+  },
+  "wings": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 8,
+ "dropped": {
+  "regional": 1,
+  "no body word": 1,
+  "young": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Rufous-bellied_eagle",
+   "title": "Rufous-bellied eagle",
+   "revision": 1369442517,
+   "facts": 8
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black; belly and underparts chestnut, white; head black; neck white; tail dark bars; wings black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

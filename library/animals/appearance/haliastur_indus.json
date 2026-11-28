@@ -1,0 +1,59 @@
+{
+ "format": 2,
+ "code": "haliastur_indus",
+ "scientific": "Haliastur indus",
+ "common": "brahminy kite",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "chestnut"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "white"
+   ],
+   "markings": []
+  },
+  "wings": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 3,
+ "dropped": {
+  "other taxa": 3,
+  "young": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Brahminy_kite",
+   "title": "Brahminy kite",
+   "revision": 1387760581,
+   "facts": 3
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body chestnut; head white; wings black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "format": 2,
+ "code": "gonocephalus_bornensis",
+ "scientific": "Gonocephalus bornensis",
+ "common": "borneo forest dragon",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "brown",
+    "olive",
+    "green"
+   ],
+   "markings": []
+  },
+  "upperparts": {
+   "colours": [
+    "green"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 4,
+ "dropped": {
+  "no body word": 1,
+  "female": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Gonocephalus_bornensis",
+   "title": "Gonocephalus bornensis",
+   "revision": 1347426975,
+   "facts": 4
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body brown, olive, green; back green",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": [
+    0.215,
+    0.275
+   ]
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

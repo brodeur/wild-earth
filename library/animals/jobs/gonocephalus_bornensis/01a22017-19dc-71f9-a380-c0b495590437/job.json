@@ -1,0 +1,72 @@
+{
+  "species": "gonocephalus_bornensis",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22017-19dc-71f9-a380-c0b495590437",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a22016-66f2-712f-a00c-f2bd4eb342b7",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural skin and scale colours and markings of a wild adult Borneo forest dragon (Gonocephalus bornensis) as seen in Brunei. Coloured as the adult male is described: body brown, olive, green; back green. Realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail in their true colours, eyes and claws in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural skin and scale colours and markings of a wild adult Borneo forest dragon (Gonocephalus bornensis) as seen in Brunei. Coloured as the adult male is described: body brown, olive, green; back green. Realistic, evenly lit albedo with no baked shadows or highlights; the back, flanks, belly, legs and tail in their true colours, eyes and claws in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/gonocephalus_bornensis/01a22016-66f2-712f-a00c-f2bd4eb342b7",
+  "estimated_credits": 10,
+  "balance_before": 3420,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T02:58:34+00:00",
+    "created_at": "2026-11-28T02:58:37+00:00",
+    "started_at": "2026-11-28T02:58:37+00:00",
+    "finished_at": "2026-11-28T02:59:00+00:00",
+    "downloaded": "2026-11-28T02:59:03+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22017-19dc-71f9-a380-c0b495590437",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795834717085,
+    "started_at": 1795834717102,
+    "finished_at": 1795834740258,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5402004,
+      "sha256": "ce56fb918ffbc9e5f0e653a1c3b7a982af57c83627ff8fc9d147a4a31c4448a4",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22017-19dc-71f9-a380-c0b495590437/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 7267039,
+      "sha256": "a3e844a81332edbccde06b533387dd4ce9b28ceeb8c19c2e7efaa3a217deebc2",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22017-19dc-71f9-a380-c0b495590437/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 101060,
+      "sha256": "a006a2c0a8a3b00fce05caaed8cff8f89088ab63b70df0a5187b7346af967af6",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22017-19dc-71f9-a380-c0b495590437/output/preview.png"
+    }
+  ],
+  "balance_after": 3410
+}

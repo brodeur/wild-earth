@@ -1,0 +1,83 @@
+{
+ "format": 2,
+ "code": "buceros_rhinoceros",
+ "scientific": "Buceros rhinoceros",
+ "common": "rhinoceros hornbill",
+ "sex": "male",
+ "regions": {
+  "body": {
+   "colours": [
+    "black",
+    "reddish",
+    "yellow"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "white"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "white"
+   ],
+   "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "wings": {
+   "colours": [
+    "black",
+    "white"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 13,
+ "dropped": {
+  "not the body": 3,
+  "no body word": 2,
+  "young": 2
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Rhinoceros_hornbill",
+   "title": "Rhinoceros hornbill",
+   "revision": 1387167363,
+   "facts": 4
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Buceros_rhinoceros/",
+   "title": "ADW: Buceros rhinoceros",
+   "facts": 9
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body black, reddish, yellow; legs white; tail white with black bands; wings black, white",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

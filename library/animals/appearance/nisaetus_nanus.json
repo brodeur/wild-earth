@@ -1,0 +1,30 @@
+{
+ "format": 2,
+ "code": "nisaetus_nanus",
+ "scientific": "Nisaetus nanus",
+ "common": "wallace's hawk-eagle",
+ "sex": "either",
+ "regions": {},
+ "facts": 0,
+ "dropped": {},
+ "sources": [],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

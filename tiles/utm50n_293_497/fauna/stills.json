@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-11-28T02:12:32Z",
+ "generated": "2026-11-28T03:17:48Z",
  "generator": "pipeline/stills.py",
  "note": "Per fauna.json slot: the still its chip shows (client/assets/opening/<file>) and how it was made (model: its own model rendered; stand_in: its kin's still; tinted: its kin's body tinted; static: the client's own species; missing: none, the chip shows the kin's still or a glyph).",
  "chips": {
@@ -19,9 +19,8 @@
    "kin": "sciurus_griseus"
   },
   "buceros_rhinoceros": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "buceros_rhinoceros.webp",
+   "how": "model"
   },
   "hirundo_javanica": {
    "file": "cyanocitta_stelleri.webp",
@@ -34,9 +33,8 @@
    "kin": "cyanocitta_stelleri"
   },
   "anthracoceros_malayanus": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "anthracoceros_malayanus.webp",
+   "how": "model"
   },
   "chloropsis_cyanopogon": {
    "file": "cyanocitta_stelleri.webp",
@@ -44,9 +42,8 @@
    "kin": "cyanocitta_stelleri"
   },
   "rhyticeros_undulatus": {
-   "file": "cyanocitta_stelleri.webp",
-   "how": "stand_in",
-   "kin": "cyanocitta_stelleri"
+   "file": "rhyticeros_undulatus.webp",
+   "how": "model"
   },
   "copsychus_malabaricus": {
    "file": "cyanocitta_stelleri.webp",
@@ -54,9 +51,8 @@
    "kin": "cyanocitta_stelleri"
   },
   "egretta_garzetta": {
-   "file": "ardea_herodias.webp",
-   "how": "stand_in",
-   "kin": "ardea_herodias"
+   "file": "egretta_garzetta.webp",
+   "how": "model"
   },
   "anhinga_melanogaster": {
    "file": "mergus_merganser.webp",
@@ -69,9 +65,8 @@
    "kin": "cyanocitta_stelleri"
   },
   "ardea_alba": {
-   "file": "ardea_herodias.webp",
-   "how": "stand_in",
-   "kin": "ardea_herodias"
+   "file": "ardea_alba.webp",
+   "how": "model"
   },
   "anthreptes_simplex": {
    "file": "cyanocitta_stelleri.webp",
@@ -79,9 +74,8 @@
    "kin": "cyanocitta_stelleri"
   },
   "spilornis_cheela": {
-   "file": "buteo_jamaicensis.webp",
-   "how": "stand_in",
-   "kin": "buteo_jamaicensis"
+   "file": "spilornis_cheela.webp",
+   "how": "model"
   },
   "pycnonotus_brunneus": {
    "file": "cyanocitta_stelleri.webp",
@@ -89,9 +83,8 @@
    "kin": "cyanocitta_stelleri"
   },
   "pelargopsis_capensis": {
-   "file": "megaceryle_alcyon.webp",
-   "how": "stand_in",
-   "kin": "megaceryle_alcyon"
+   "file": "pelargopsis_capensis.webp",
+   "how": "model"
   },
   "cyornis_turcosus": {
    "file": "cyanocitta_stelleri.webp",
@@ -164,9 +157,8 @@
    "kin": "cyanocitta_stelleri"
   },
   "ketupa_ketupu": {
-   "file": "strix_varia.webp",
-   "how": "stand_in",
-   "kin": "strix_varia"
+   "file": "ketupa_ketupu.webp",
+   "how": "model"
   },
   "rhaphidura_leucopygialis": {
    "file": "cyanocitta_stelleri.webp",
@@ -189,9 +181,8 @@
    "kin": "buteo_jamaicensis"
   },
   "haliastur_indus": {
-   "file": "buteo_jamaicensis.webp",
-   "how": "stand_in",
-   "kin": "buteo_jamaicensis"
+   "file": "haliastur_indus.webp",
+   "how": "model"
   },
   "alcedo_meninting": {
    "file": "megaceryle_alcyon.webp",
@@ -199,9 +190,8 @@
    "kin": "megaceryle_alcyon"
   },
   "gonocephalus_bornensis": {
-   "file": "sceloporus_occidentalis.webp",
-   "how": "stand_in",
-   "kin": "sceloporus_occidentalis"
+   "file": "gonocephalus_bornensis.webp",
+   "how": "model"
   },
   "chaperina_fusca": {
    "file": "plethodon_vehiculum.webp",
@@ -227,7 +217,7 @@
  "rendered": [],
  "failed": {},
  "counts": {
-  "model": 1,
-  "stand_in": 43
+  "model": 11,
+  "stand_in": 33
  }
 }

@@ -1,0 +1,74 @@
+{
+ "format": 2,
+ "code": "nisaetus_alboniger",
+ "scientific": "Nisaetus alboniger",
+ "common": "blyth's hawk-eagle",
+ "sex": "either",
+ "regions": {
+  "upperparts": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "white"
+     ]
+    },
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  },
+  "underparts": {
+   "colours": [],
+   "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "white"
+     ]
+    },
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    }
+   ]
+  }
+ },
+ "facts": 4,
+ "dropped": {
+  "young": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Blyth%27s_hawk-eagle",
+   "title": "Blyth's hawk-eagle",
+   "revision": 1313748951,
+   "facts": 4
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "back white bands with black spots; belly and underparts white bands with black spots",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

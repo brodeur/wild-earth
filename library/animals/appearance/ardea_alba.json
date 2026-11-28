@@ -1,0 +1,69 @@
+{
+ "format": 2,
+ "code": "ardea_alba",
+ "scientific": "Ardea alba",
+ "common": "great egret",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "white",
+    "blue",
+    "grey"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "yellow"
+   ],
+   "markings": []
+  },
+  "legs": {
+   "colours": [
+    "dark gray"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 6,
+ "dropped": {
+  "other taxa": 3,
+  "age change": 1,
+  "morph": 1
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Great_egret",
+   "title": "Great egret",
+   "revision": 1386477526,
+   "facts": 3
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Ardea_alba/",
+   "title": "ADW: Ardea alba",
+   "facts": 3
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body white, blue, grey; head yellow; legs dark gray",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [
+    "long"
+   ],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

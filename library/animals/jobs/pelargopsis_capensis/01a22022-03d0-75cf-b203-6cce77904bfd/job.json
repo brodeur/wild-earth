@@ -1,0 +1,72 @@
+{
+  "species": "pelargopsis_capensis",
+  "mode": "refine",
+  "kind": "text-to-3d",
+  "task_id": "01a22022-03d0-75cf-b203-6cce77904bfd",
+  "endpoint": "https://api.meshy.ai/openapi/v2/text-to-3d",
+  "request": {
+    "mode": "refine",
+    "preview_task_id": "01a22021-4df1-726b-89cd-79bbfe7729a9",
+    "texture_resolution": "2k",
+    "enable_pbr": false,
+    "target_formats": [
+      "glb"
+    ],
+    "texture_prompt": "Natural plumage colours and markings of a wild adult Stork-billed kingfisher (Pelargopsis capensis) as seen in Brunei. Coloured as the adult is described: back green; belly and underparts buff; head brown, olive-brown, bright red; neck buff; legs bright red; wings blue. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+    "moderation": false
+  },
+  "prompt": "Natural plumage colours and markings of a wild adult Stork-billed kingfisher (Pelargopsis capensis) as seen in Brunei. Coloured as the adult is described: back green; belly and underparts buff; head brown, olive-brown, bright red; neck buff; legs bright red; wings blue. Realistic, evenly lit albedo with no baked shadows or highlights; bill, eyes, bare skin, legs and feet in their true colours.",
+  "image": null,
+  "preview_job": "library/animals/jobs/pelargopsis_capensis/01a22021-4df1-726b-89cd-79bbfe7729a9",
+  "estimated_credits": 10,
+  "balance_before": 3230,
+  "status": "SUCCEEDED",
+  "timestamps": {
+    "submitted": "2026-11-28T03:10:29+00:00",
+    "created_at": "2026-11-28T03:10:31+00:00",
+    "started_at": "2026-11-28T03:10:31+00:00",
+    "finished_at": "2026-11-28T03:11:05+00:00",
+    "downloaded": "2026-11-28T03:11:15+00:00"
+  },
+  "tool": "tools/meshy_generate.py",
+  "pricing_source": {
+    "url": "https://docs.meshy.ai/en/api/pricing",
+    "read": "2026-10-24"
+  },
+  "licence_note": "Generated through the Meshy API, which requires a paid plan (402 on a free plan). Meshy Terms of Use (https://www.meshy.ai/terms-of-use, last updated 2026-09-19), section 3.2: customers on a paid plan own their Customer Output to the extent permitted by law (free-plan output is owned by Meshy and offered under CC BY 4.0 with credit to Meshy). As owner, the account holder may license this model under the project's CC BY-SA 4.0 asset licence, to the extent copyright subsists in AI-generated output. Section 2.4: do not remove or alter AI-identifying metadata or watermarks Meshy embeds; carry them into adopted tiers. Section 2.5: API output is deleted by Meshy 3 days after generation, so keep this folder until the model is adopted. Credit: \"generated with Meshy (meshy.ai)\".",
+  "maintainer": "agent (Claude) for Aaron Brodeur, world pipeline",
+  "progress": 100,
+  "task": {
+    "id": "01a22022-03d0-75cf-b203-6cce77904bfd",
+    "type": "text-to-3d-refine",
+    "status": "SUCCEEDED",
+    "created_at": 1795835431798,
+    "started_at": 1795835431812,
+    "finished_at": 1795835465970,
+    "expires_at": null,
+    "consumed_credits": 10,
+    "task_error": null
+  },
+  "credits_charged": 10,
+  "files": [
+    {
+      "file": "model.glb",
+      "bytes": 5927032,
+      "sha256": "a7fc2d33ac5dae2acb48aad35afe554dd02d31eba63feb1028dcef8ce07de503",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22022-03d0-75cf-b203-6cce77904bfd/output/model.glb"
+    },
+    {
+      "file": "texture_base_color.png",
+      "bytes": 6299716,
+      "sha256": "450e561143453d95ae0fff4f9f50a68545ff12da04f7f012f293310cae0283e2",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22022-03d0-75cf-b203-6cce77904bfd/output/texture_0.png"
+    },
+    {
+      "file": "thumbnail.png",
+      "bytes": 119860,
+      "sha256": "fca2b83dbb1bf48ce9289a776afade74e8b97890540c1e84417337bb2d197c13",
+      "source": "https://assets.meshy.ai/<account>/tasks/01a22022-03d0-75cf-b203-6cce77904bfd/output/preview.png"
+    }
+  ],
+  "balance_after": 3220
+}
