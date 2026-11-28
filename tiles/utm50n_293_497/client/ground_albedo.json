@@ -1,0 +1,29 @@
+{
+ "derived_from": [
+  "client.texture_imagery",
+  "client.season_rgb",
+  "client.canopy",
+  "client.habitat"
+ ],
+ "encoding": "gain: per channel (linear R G B) the factor from the ground texture's linear colour to surface reflectance; the client multiplies the ground and the herb layer's albedo by it (by its luminance, gain_luminance, by default); saturation: the chroma scale about the luminance (Rec. 601) that the client applies with the luminance factor",
+ "method": "sum of the reference month's L2A reflectance over the sum of the texture's linear colour, open ground (tree < 10 %, shrub < 15 %, not water or built), 20 m",
+ "imagery": [
+  "sentinel2_l2a",
+  null
+ ],
+ "basis": "nearest_same_acquisition",
+ "why": "478 open pixels (under 500)",
+ "from_tile": "utm50n_582_543",
+ "distance_km": 292,
+ "gain": [
+  0.4314,
+  0.4312,
+  0.4518
+ ],
+ "gain_luminance": 0.4322,
+ "saturation": 0.973,
+ "encoding_check": {
+  "stretch_gain": 0.4,
+  "note": "the texture's own encoding (2.5 x the three-year median reflectance); the fit also carries the reference month against that median"
+ }
+}

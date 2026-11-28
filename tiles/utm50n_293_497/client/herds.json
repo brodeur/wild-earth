@@ -1,0 +1,37 @@
+{
+ "format": 1,
+ "rule": "pipeline/herds.py",
+ "grid_m": 30.03,
+ "herds": {},
+ "plan": {},
+ "flocks": {},
+ "flock_data": {},
+ "skeins": {},
+ "valley_axis": [
+  -0.688,
+  0.726
+ ],
+ "rut": {
+  "bison_bison": [
+   7,
+   8
+  ],
+  "cervus_canadensis": [
+   9,
+   10
+  ],
+  "odocoileus_hemionus": [
+   11,
+   12
+  ]
+ },
+ "fine_tunes": {},
+ "sources": [
+  "pantheria",
+  "library/herds/tiles.json",
+  "library/herds/species.json",
+  "library/herds/flocks.json",
+  "avonet",
+  "gbif (CC0 and CC BY records only)"
+ ]
+}

@@ -36,6 +36,11 @@ for what no rank above says. resolve(code) merges the chain kingdom -> phylum ->
   catch                  the family's catch move, passed through as the tree gives it (a cat's leap and neck bite, a
                          canid's mousing pounce, a hawk's talon strike and mantle, a corvid's bill stab; a species block
                          may override its reach): the client's hunters catch by it (docs/movement.md "The catch")
+  hood                   a hooded snake's display, passed through as the client's numbers (hood_of): the share of the body
+                         reared, the raised column's pitch, the hood's place along the body, its width and its depth. The
+                         tree states it at the taxon that has a hood (the genus: Ophiophagus, Naja), so a snake gets one by
+                         its place in the tree; the snake builds write it into the model's file (extras.rig.hood) and the
+                         client's snake template draws it (client/src/animalModels.js SN_HOOD, client/src/hood.js)
   dive                   a bird's fall with the wings closed (the tree's `dive` block: the body's drag coefficient and the
                          steepest angle, set at the class and overridden where a group's own is measured): the frontal
                          area S_b = 0.00813 M^0.666 m^2 (Pennycuick 1989, the allometry the measured drag coefficients
@@ -99,6 +104,35 @@ def load_record(code: str) -> dict | None:
 def chain(rec: dict, tree: dict) -> list[str]:
     tax = rec.get("taxonomy") or {}
     return [tax[r] for r in RANKS if tax.get(r) in tree["taxa"]]
+
+
+def tree_block(taxonomy: dict, key: str, code: str | None = None, tree: dict | None = None) -> dict | None:
+    """What the tree says under `key` for an animal of this taxonomy (kingdom to genus) and, if given, this species
+    code: the chain merged as resolve() merges it (deeper wins), without the notes; None when no taxon says it."""
+    tree = tree or load_tree()
+    merged: dict = {}
+    for taxon in chain({"taxonomy": taxonomy or {}}, tree):
+        merged = _merge(merged, tree["taxa"][taxon])
+    if code:
+        merged = _merge(merged, tree.get("species", {}).get(code, {}))
+    v = merged.get(key)
+    return _no_notes(v) if isinstance(v, dict) else None
+
+
+# The tree's hood block, in its own words, and the client's key for each (client/src/animalModels.js HOOD_KEYS; angles in
+# radians there). A block missing any of them is no hood.
+HOOD = {"rear_of_length": ("rear", 1.0), "column_pitch_deg": ("pitch", math.pi / 180), "nape_of_rear": ("nape", 1.0),
+        "face_deg": ("turn", math.pi / 180), "from_of_length": ("from", 1.0), "to_of_length": ("to", 1.0),
+        "widest_at": ("peak", 1.0), "parallel_to": ("hold", 1.0), "width_of_neck": ("width", 1.0), "depth_kept": ("flat", 1.0)}
+
+
+def hood_of(taxonomy: dict, code: str | None = None, tree: dict | None = None) -> dict | None:
+    """A hooded snake's display as the client draws it (extras.rig.hood), from the tree's `hood` block at its taxon; None
+    for an animal whose taxa state none."""
+    b = tree_block(taxonomy, "hood", code, tree)
+    if not b or any(k not in b for k in HOOD):
+        return None
+    return {out: round(float(b[k]) * f, 4) for k, (out, f) in HOOD.items()}
 
 
 def vmax_garland(mass_kg: float) -> float:
@@ -179,6 +213,9 @@ def resolve(code: str, tree: dict | None = None, rec: dict | None = None) -> dic
         d = _differs(_no_notes(merged["idle"]), _no_notes(tree["taxa"].get("Mammalia", {}).get("idle", {})))
         if d:
             out["idle"] = d
+    hood = hood_of(rec.get("taxonomy") or {}, code, tree)
+    if hood:   # a hooded snake's display (the genus's block: the client's snake template draws it from the model's file)
+        out["hood"] = hood
     if merged.get("catch"):   # the family's catch move (docs/movement.md "The catch"): the client picks a hunter's catch by it
         out["catch"] = merged["catch"]
     return out

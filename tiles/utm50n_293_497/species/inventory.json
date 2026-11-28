@@ -1,0 +1,1672 @@
+[
+ {
+  "gbif_key": 10332233,
+  "group": "bird",
+  "scientific": "Hirundo javanica",
+  "family": "Hirundinidae",
+  "genus": "Hirundo",
+  "order": "Passeriformes",
+  "common": "pacific swallow",
+  "occurrences": 51
+ },
+ {
+  "gbif_key": 2476004,
+  "group": "bird",
+  "scientific": "Buceros rhinoceros",
+  "family": "Bucerotidae",
+  "genus": "Buceros",
+  "order": "Bucerotiformes",
+  "common": "rhinoceros hornbill",
+  "occurrences": 43
+ },
+ {
+  "gbif_key": 5230729,
+  "group": "bird",
+  "scientific": "Chloropsis cyanopogon",
+  "family": "Chloropseidae",
+  "genus": "Chloropsis",
+  "order": "Passeriformes",
+  "common": "lesser green leafbird",
+  "occurrences": 37
+ },
+ {
+  "gbif_key": 2492675,
+  "group": "bird",
+  "scientific": "Copsychus malabaricus",
+  "family": "Muscicapidae",
+  "genus": "Copsychus",
+  "order": "Passeriformes",
+  "common": "white-rumped shama",
+  "occurrences": 33
+ },
+ {
+  "gbif_key": 2480876,
+  "group": "bird",
+  "scientific": "Egretta garzetta",
+  "family": "Ardeidae",
+  "genus": "Egretta",
+  "order": "Pelecaniformes",
+  "common": "little egret/western reef-heron",
+  "occurrences": 29
+ },
+ {
+  "gbif_key": 2484632,
+  "group": "bird",
+  "scientific": "Anthreptes malacensis",
+  "family": "Nectariniidae",
+  "genus": "Anthreptes",
+  "order": "Passeriformes",
+  "common": "plain-throated sunbird",
+  "occurrences": 28
+ },
+ {
+  "gbif_key": 2484635,
+  "group": "bird",
+  "scientific": "Anthreptes simplex",
+  "family": "Nectariniidae",
+  "genus": "Anthreptes",
+  "order": "Passeriformes",
+  "common": "plain sunbird",
+  "occurrences": 27
+ },
+ {
+  "gbif_key": 2486149,
+  "group": "bird",
+  "scientific": "Pycnonotus brunneus",
+  "family": "Pycnonotidae",
+  "genus": "Pycnonotus",
+  "order": "Passeriformes",
+  "common": "red-eyed bulbul",
+  "occurrences": 27
+ },
+ {
+  "gbif_key": 2492436,
+  "group": "bird",
+  "scientific": "Cyornis turcosus",
+  "family": "Muscicapidae",
+  "genus": "Cyornis",
+  "order": "Passeriformes",
+  "common": "malaysian blue flycatcher",
+  "occurrences": 27
+ },
+ {
+  "gbif_key": 5229961,
+  "group": "bird",
+  "scientific": "Prionochilus xanthopygius",
+  "family": "Dicaeidae",
+  "genus": "Prionochilus",
+  "order": "Passeriformes",
+  "common": "yellow-rumped flowerpecker",
+  "occurrences": 25
+ },
+ {
+  "gbif_key": 2475930,
+  "group": "bird",
+  "scientific": "Anorrhinus galeritus",
+  "family": "Bucerotidae",
+  "genus": "Anorrhinus",
+  "order": "Bucerotiformes",
+  "common": "bushy-crested hornbill",
+  "occurrences": 24
+ },
+ {
+  "gbif_key": 2493619,
+  "group": "bird",
+  "scientific": "Lonchura fuscans",
+  "family": "Estrildidae",
+  "genus": "Lonchura",
+  "order": "Passeriformes",
+  "common": "dusky munia",
+  "occurrences": 23
+ },
+ {
+  "gbif_key": 2484548,
+  "group": "bird",
+  "scientific": "Eurylaimus ochromalus",
+  "family": "Eurylaimidae",
+  "genus": "Eurylaimus",
+  "order": "Passeriformes",
+  "common": "black-and-yellow broadbill",
+  "occurrences": 22
+ },
+ {
+  "gbif_key": 2484095,
+  "group": "bird",
+  "scientific": "Aegithina viridissima",
+  "family": "Aegithinidae",
+  "genus": "Aegithina",
+  "order": "Passeriformes",
+  "common": "green iora",
+  "occurrences": 21
+ },
+ {
+  "gbif_key": 2484653,
+  "group": "bird",
+  "scientific": "Arachnothera longirostra",
+  "family": "Nectariniidae",
+  "genus": "Arachnothera",
+  "order": "Passeriformes",
+  "common": "little spiderhunter",
+  "occurrences": 21
+ },
+ {
+  "gbif_key": 2475916,
+  "group": "bird",
+  "scientific": "Rhyticeros undulatus",
+  "family": "Bucerotidae",
+  "genus": "Rhyticeros",
+  "order": "Bucerotiformes",
+  "common": "wreathed hornbill",
+  "occurrences": 20
+ },
+ {
+  "gbif_key": 2486137,
+  "group": "bird",
+  "scientific": "Pycnonotus simplex",
+  "family": "Pycnonotidae",
+  "genus": "Pycnonotus",
+  "order": "Passeriformes",
+  "common": "cream-vented bulbul",
+  "occurrences": 20
+ },
+ {
+  "gbif_key": 2475989,
+  "group": "bird",
+  "scientific": "Anthracoceros malayanus",
+  "family": "Bucerotidae",
+  "genus": "Anthracoceros",
+  "order": "Bucerotiformes",
+  "common": "black hornbill",
+  "occurrences": 19
+ },
+ {
+  "gbif_key": 2493031,
+  "group": "bird",
+  "scientific": "Orthotomus ruficeps",
+  "family": "Cisticolidae",
+  "genus": "Orthotomus",
+  "order": "Passeriformes",
+  "common": "ashy tailorbird",
+  "occurrences": 18
+ },
+ {
+  "gbif_key": 10896049,
+  "group": "bird",
+  "scientific": "Rubigula erythropthalmos",
+  "family": "Pycnonotidae",
+  "genus": "Rubigula",
+  "order": "Passeriformes",
+  "common": "spectacled bulbul",
+  "occurrences": 17
+ },
+ {
+  "gbif_key": 5228417,
+  "group": "bird",
+  "scientific": "Pelargopsis capensis",
+  "family": "Alcedinidae",
+  "genus": "Pelargopsis",
+  "order": "Coraciiformes",
+  "common": "stork-billed kingfisher",
+  "occurrences": 16
+ },
+ {
+  "gbif_key": 5228605,
+  "group": "bird",
+  "scientific": "Rhaphidura leucopygialis",
+  "family": "Apodidae",
+  "genus": "Rhaphidura",
+  "order": "Apodiformes",
+  "common": "silver-rumped needletail",
+  "occurrences": 16
+ },
+ {
+  "gbif_key": 2486749,
+  "group": "bird",
+  "scientific": "Hemipus hirundinaceus",
+  "family": "Tephrodornithidae",
+  "genus": "Hemipus",
+  "order": "Passeriformes",
+  "common": "black-winged flycatcher-shrike",
+  "occurrences": 15
+ },
+ {
+  "gbif_key": 2493420,
+  "group": "bird",
+  "scientific": "Stachyris erythroptera",
+  "family": "Timaliidae",
+  "genus": "Stachyris",
+  "order": "Passeriformes",
+  "common": "chestnut-winged babbler",
+  "occurrences": 15
+ },
+ {
+  "gbif_key": 7885381,
+  "group": "bird",
+  "scientific": "Psilopogon duvaucelii",
+  "family": "Megalaimidae",
+  "genus": "Psilopogon",
+  "order": "Piciformes",
+  "common": "blue-eared barbet",
+  "occurrences": 15
+ },
+ {
+  "gbif_key": 10727772,
+  "group": "bird",
+  "scientific": "Rubigula cyaniventris",
+  "family": "Pycnonotidae",
+  "genus": "Rubigula",
+  "order": "Passeriformes",
+  "common": "gray-bellied bulbul",
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 2477440,
+  "group": "bird",
+  "scientific": "Hemiprocne comata",
+  "family": "Hemiprocnidae",
+  "genus": "Hemiprocne",
+  "order": "Apodiformes",
+  "common": "whiskered treeswift",
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 2481800,
+  "group": "bird",
+  "scientific": "Actitis hypoleucos",
+  "family": "Scolopacidae",
+  "genus": "Actitis",
+  "order": "Charadriiformes",
+  "common": "common sandpiper",
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 2482081,
+  "group": "bird",
+  "scientific": "Anhinga melanogaster",
+  "family": "Anhingidae",
+  "genus": "Anhinga",
+  "order": "Suliformes",
+  "common": "oriental darter",
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 2484543,
+  "group": "bird",
+  "scientific": "Cymbirhynchus macrorhynchos",
+  "family": "Eurylaimidae",
+  "genus": "Cymbirhynchus",
+  "order": "Passeriformes",
+  "common": "black-and-red broadbill",
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 2478987,
+  "group": "bird",
+  "scientific": "Caloramphus fuliginosus",
+  "family": "Megalaimidae",
+  "genus": "Caloramphus",
+  "order": "Piciformes",
+  "common": "brown barbet",
+  "occurrences": 12
+ },
+ {
+  "gbif_key": 2484677,
+  "group": "bird",
+  "scientific": "Aethopyga siparaja",
+  "family": "Nectariniidae",
+  "genus": "Aethopyga",
+  "order": "Passeriformes",
+  "common": "crimson sunbird",
+  "occurrences": 12
+ },
+ {
+  "gbif_key": 7497537,
+  "group": "bird",
+  "scientific": "Psilopogon chrysopogon",
+  "family": "Megalaimidae",
+  "genus": "Psilopogon",
+  "order": "Piciformes",
+  "common": "gold-whiskered barbet",
+  "occurrences": 12
+ },
+ {
+  "gbif_key": 9478106,
+  "group": "bird",
+  "scientific": "Collocalia affinis",
+  "family": "Apodidae",
+  "genus": "Collocalia",
+  "order": "Apodiformes",
+  "common": "plume-toed swiftlet",
+  "occurrences": 12
+ },
+ {
+  "gbif_key": 2486122,
+  "group": "bird",
+  "scientific": "Pycnonotus plumosus",
+  "family": "Pycnonotidae",
+  "genus": "Pycnonotus",
+  "order": "Passeriformes",
+  "common": "olive-winged bulbul",
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 2486625,
+  "group": "bird",
+  "scientific": "Hypothymis azurea",
+  "family": "Monarchidae",
+  "genus": "Hypothymis",
+  "order": "Passeriformes",
+  "common": "black-naped monarch",
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 2493038,
+  "group": "bird",
+  "scientific": "Orthotomus sericeus",
+  "family": "Cisticolidae",
+  "genus": "Orthotomus",
+  "order": "Passeriformes",
+  "common": "rufous-tailed tailorbird",
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 5229960,
+  "group": "bird",
+  "scientific": "Prionochilus maculatus",
+  "family": "Dicaeidae",
+  "genus": "Prionochilus",
+  "order": "Passeriformes",
+  "common": "yellow-breasted flowerpecker",
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 2480433,
+  "group": "bird",
+  "scientific": "Spilornis cheela",
+  "family": "Accipitridae",
+  "genus": "Spilornis",
+  "order": "Accipitriformes",
+  "common": "crested serpent-eagle",
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 2484724,
+  "group": "bird",
+  "scientific": "Dicaeum trigonostigma",
+  "family": "Dicaeidae",
+  "genus": "Dicaeum",
+  "order": "Passeriformes",
+  "common": "orange-bellied flowerpecker",
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 2437386,
+  "group": "mammal",
+  "scientific": "Exilisciurus exilis",
+  "family": "Sciuridae",
+  "genus": "Exilisciurus",
+  "order": "Rodentia",
+  "common": "least pygmy squirrel",
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 2437397,
+  "group": "mammal",
+  "scientific": "Callosciurus prevostii",
+  "family": "Sciuridae",
+  "genus": "Callosciurus",
+  "order": "Rodentia",
+  "common": "prevost's squirrel",
+  "occurrences": 3
+ },
+ {
+  "gbif_key": 2432626,
+  "group": "mammal",
+  "scientific": "Rhinolophus acuminatus",
+  "family": "Rhinolophidae",
+  "genus": "Rhinolophus",
+  "order": "Chiroptera",
+  "common": "acuminate horseshoe bat",
+  "occurrences": 1
+ },
+ {
+  "gbif_key": 2432650,
+  "group": "mammal",
+  "scientific": "Rhinolophus trifoliatus",
+  "family": "Rhinolophidae",
+  "genus": "Rhinolophus",
+  "order": "Chiroptera",
+  "common": "trefoil horseshoe bat",
+  "occurrences": 1
+ },
+ {
+  "gbif_key": 2432837,
+  "group": "mammal",
+  "scientific": "Cynopterus brachyotis",
+  "family": "Pteropodidae",
+  "genus": "Cynopterus",
+  "order": "Chiroptera",
+  "common": "lesser short-nosed fruit bat",
+  "occurrences": 1
+ },
+ {
+  "gbif_key": 2434708,
+  "group": "mammal",
+  "scientific": "Paradoxurus hermaphroditus",
+  "family": "Viverridae",
+  "genus": "Paradoxurus",
+  "order": "Carnivora",
+  "common": "asian palm civet",
+  "occurrences": 1
+ },
+ {
+  "gbif_key": 2434742,
+  "group": "mammal",
+  "scientific": "Arctogalidia trivirgata",
+  "family": "Viverridae",
+  "genus": "Arctogalidia",
+  "order": "Carnivora",
+  "common": "small-toothed palm civet",
+  "occurrences": 1
+ },
+ {
+  "gbif_key": 5339665,
+  "group": "plant",
+  "scientific": "Gaertnera junghuhniana",
+  "family": "Rubiaceae",
+  "genus": "Gaertnera",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 34
+ },
+ {
+  "gbif_key": 4096637,
+  "group": "plant",
+  "scientific": "Dipterocarpus nudus",
+  "family": "Dipterocarpaceae",
+  "genus": "Dipterocarpus",
+  "order": "Malvales",
+  "common": null,
+  "occurrences": 22
+ },
+ {
+  "gbif_key": 2919637,
+  "group": "plant",
+  "scientific": "Myrmeconauclea strigosa",
+  "family": "Rubiaceae",
+  "genus": "Myrmeconauclea",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 18
+ },
+ {
+  "gbif_key": 4025061,
+  "group": "plant",
+  "scientific": "Microsorum membranifolium",
+  "family": "Polypodiaceae",
+  "genus": "Microsorum",
+  "order": "Polypodiales",
+  "common": "pimple fern",
+  "occurrences": 18
+ },
+ {
+  "gbif_key": 7289022,
+  "group": "plant",
+  "scientific": "Diplazium pallidum",
+  "family": "Athyriaceae",
+  "genus": "Diplazium",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 18
+ },
+ {
+  "gbif_key": 7581924,
+  "group": "plant",
+  "scientific": "Cystodium sorbifolium",
+  "family": "Cystodiaceae",
+  "genus": "Cystodium",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 18
+ },
+ {
+  "gbif_key": 3037266,
+  "group": "plant",
+  "scientific": "Osmoxylon borneense",
+  "family": "Araliaceae",
+  "genus": "Osmoxylon",
+  "order": "Apiales",
+  "common": null,
+  "occurrences": 17
+ },
+ {
+  "gbif_key": 3770281,
+  "group": "plant",
+  "scientific": "Ptyssiglottis psychotriifolia",
+  "family": "Acanthaceae",
+  "genus": "Ptyssiglottis",
+  "order": "Lamiales",
+  "common": null,
+  "occurrences": 17
+ },
+ {
+  "gbif_key": 3695903,
+  "group": "plant",
+  "scientific": "Neckia serrata",
+  "family": "Ochnaceae",
+  "genus": "Neckia",
+  "order": "Malpighiales",
+  "common": null,
+  "occurrences": 16
+ },
+ {
+  "gbif_key": 2739308,
+  "group": "plant",
+  "scientific": "Pinanga tenella",
+  "family": "Arecaceae",
+  "genus": "Pinanga",
+  "order": "Arecales",
+  "common": null,
+  "occurrences": 15
+ },
+ {
+  "gbif_key": 3679314,
+  "group": "plant",
+  "scientific": "Erycibe stenophylla",
+  "family": "Convolvulaceae",
+  "genus": "Erycibe",
+  "order": "Solanales",
+  "common": null,
+  "occurrences": 15
+ },
+ {
+  "gbif_key": 3860644,
+  "group": "plant",
+  "scientific": "Oxyspora beccarii",
+  "family": "Melastomataceae",
+  "genus": "Oxyspora",
+  "order": "Myrtales",
+  "common": null,
+  "occurrences": 15
+ },
+ {
+  "gbif_key": 4158026,
+  "group": "plant",
+  "scientific": "Begonia cyanescens",
+  "family": "Begoniaceae",
+  "genus": "Begonia",
+  "order": "Cucurbitales",
+  "common": null,
+  "occurrences": 15
+ },
+ {
+  "gbif_key": 2853015,
+  "group": "plant",
+  "scientific": "Curculigo racemosa",
+  "family": "Hypoxidaceae",
+  "genus": "Curculigo",
+  "order": "Asparagales",
+  "common": null,
+  "occurrences": 14
+ },
+ {
+  "gbif_key": 5609626,
+  "group": "plant",
+  "scientific": "Callicarpa involucrata",
+  "family": "Lamiaceae",
+  "genus": "Callicarpa",
+  "order": "Lamiales",
+  "common": null,
+  "occurrences": 14
+ },
+ {
+  "gbif_key": 2757758,
+  "group": "plant",
+  "scientific": "Globba atrosanguinea",
+  "family": "Zingiberaceae",
+  "genus": "Globba",
+  "order": "Zingiberales",
+  "common": "\"dancing lady\" ginger",
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 2759002,
+  "group": "plant",
+  "scientific": "Plagiostachys strobilifera",
+  "family": "Zingiberaceae",
+  "genus": "Plagiostachys",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 3076696,
+  "group": "plant",
+  "scientific": "Antidesma neurocarpum",
+  "family": "Phyllanthaceae",
+  "genus": "Antidesma",
+  "order": "Malpighiales",
+  "common": null,
+  "occurrences": 13
+ },
+ {
+  "gbif_key": 5340342,
+  "group": "plant",
+  "scientific": "Urophyllum arboreum",
+  "family": "Rubiaceae",
+  "genus": "Urophyllum",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 12
+ },
+ {
+  "gbif_key": 7289189,
+  "group": "plant",
+  "scientific": "Diplazium cordifolium",
+  "family": "Athyriaceae",
+  "genus": "Diplazium",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 12
+ },
+ {
+  "gbif_key": 2736539,
+  "group": "plant",
+  "scientific": "Areca minuta",
+  "family": "Arecaceae",
+  "genus": "Areca",
+  "order": "Arecales",
+  "common": null,
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 2757801,
+  "group": "plant",
+  "scientific": "Globba tricolor",
+  "family": "Zingiberaceae",
+  "genus": "Globba",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 4024274,
+  "group": "plant",
+  "scientific": "Drynaria sparsisora",
+  "family": "Polypodiaceae",
+  "genus": "Drynaria",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 4024721,
+  "group": "plant",
+  "scientific": "Selliguea lateritia",
+  "family": "Polypodiaceae",
+  "genus": "Selliguea",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 4077201,
+  "group": "plant",
+  "scientific": "Rinorea belalongii",
+  "family": "Violaceae",
+  "genus": "Rinorea",
+  "order": "Malpighiales",
+  "common": null,
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 5329853,
+  "group": "plant",
+  "scientific": "Alocasia scabriuscula",
+  "family": "Araceae",
+  "genus": "Alocasia",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 7287970,
+  "group": "plant",
+  "scientific": "Macrosolen cochinchinensis",
+  "family": "Loranthaceae",
+  "genus": "Macrosolen",
+  "order": "Santalales",
+  "common": null,
+  "occurrences": 11
+ },
+ {
+  "gbif_key": 10747018,
+  "group": "plant",
+  "scientific": "Codonoboea amoena",
+  "family": "Gesneriaceae",
+  "genus": "Codonoboea",
+  "order": "Lamiales",
+  "common": null,
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 2705656,
+  "group": "plant",
+  "scientific": "Paspalum conjugatum",
+  "family": "Poaceae",
+  "genus": "Paspalum",
+  "order": "Poales",
+  "common": "sourgrass, sour paspalum, hilo grass, buffalo grass, carabao grass, johnston grass, cow grass, johnston river grass",
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 2731281,
+  "group": "plant",
+  "scientific": "Paramapania radians",
+  "family": "Cyperaceae",
+  "genus": "Paramapania",
+  "order": "Poales",
+  "common": null,
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 2870238,
+  "group": "plant",
+  "scientific": "Amydrium medium",
+  "family": "Araceae",
+  "genus": "Amydrium",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 3156342,
+  "group": "plant",
+  "scientific": "Polyalthia flagellaris",
+  "family": "Annonaceae",
+  "genus": "Polyalthia",
+  "order": "Magnoliales",
+  "common": null,
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 4158407,
+  "group": "plant",
+  "scientific": "Begonia fuscisetosa",
+  "family": "Begoniaceae",
+  "genus": "Begonia",
+  "order": "Cucurbitales",
+  "common": null,
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 5675444,
+  "group": "plant",
+  "scientific": "Temburongia simplex",
+  "family": "Poaceae",
+  "genus": "Temburongia",
+  "order": "Poales",
+  "common": null,
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 7271396,
+  "group": "plant",
+  "scientific": "Aglaia elliptica",
+  "family": "Meliaceae",
+  "genus": "Aglaia",
+  "order": "Sapindales",
+  "common": "segera",
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 7722074,
+  "group": "plant",
+  "scientific": "Hellenia globosa",
+  "family": "Costaceae",
+  "genus": "Hellenia",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 10
+ },
+ {
+  "gbif_key": 2713932,
+  "group": "plant",
+  "scientific": "Cyperus diffusus",
+  "family": "Cyperaceae",
+  "genus": "Cyperus",
+  "order": "Poales",
+  "common": "diffused flatsedge",
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 2869475,
+  "group": "plant",
+  "scientific": "Bucephalandra motleyana",
+  "family": "Araceae",
+  "genus": "Bucephalandra",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 2907575,
+  "group": "plant",
+  "scientific": "Praravinia parviflora",
+  "family": "Rubiaceae",
+  "genus": "Praravinia",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 2918019,
+  "group": "plant",
+  "scientific": "Acranthera involucrata",
+  "family": "Rubiaceae",
+  "genus": "Acranthera",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 3157668,
+  "group": "plant",
+  "scientific": "Pseuduvaria bruneiensis",
+  "family": "Annonaceae",
+  "genus": "Pseuduvaria",
+  "order": "Magnoliales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 3865753,
+  "group": "plant",
+  "scientific": "Medinilla muricata",
+  "family": "Melastomataceae",
+  "genus": "Medinilla",
+  "order": "Myrtales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 3867763,
+  "group": "plant",
+  "scientific": "Medinilla crassifolia",
+  "family": "Melastomataceae",
+  "genus": "Medinilla",
+  "order": "Myrtales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 4097834,
+  "group": "plant",
+  "scientific": "Dipteris lobbiana",
+  "family": "Dipteridaceae",
+  "genus": "Dipteris",
+  "order": "Gleicheniales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 4105416,
+  "group": "plant",
+  "scientific": "Ottochloa nodosa",
+  "family": "Poaceae",
+  "genus": "Ottochloa",
+  "order": "Poales",
+  "common": "slender-panic grass",
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 5292701,
+  "group": "plant",
+  "scientific": "Mapania monostachya",
+  "family": "Cyperaceae",
+  "genus": "Mapania",
+  "order": "Poales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 5302114,
+  "group": "plant",
+  "scientific": "Alpinia glabra",
+  "family": "Zingiberaceae",
+  "genus": "Alpinia",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 5329978,
+  "group": "plant",
+  "scientific": "Alocasia longiloba",
+  "family": "Araceae",
+  "genus": "Alocasia",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 5648455,
+  "group": "plant",
+  "scientific": "Pyrrosia angustata",
+  "family": "Polypodiaceae",
+  "genus": "Pyrrosia",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 8407671,
+  "group": "plant",
+  "scientific": "Phlegmariurus nummulariifolius",
+  "family": "Lycopodiaceae",
+  "genus": "Phlegmariurus",
+  "order": "Lycopodiales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 9250522,
+  "group": "plant",
+  "scientific": "Saurauia bruneiensis",
+  "family": "Actinidiaceae",
+  "genus": "Saurauia",
+  "order": "Ericales",
+  "common": null,
+  "occurrences": 9
+ },
+ {
+  "gbif_key": 2868331,
+  "group": "plant",
+  "scientific": "Epipremnum falcifolium",
+  "family": "Araceae",
+  "genus": "Epipremnum",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 2896881,
+  "group": "plant",
+  "scientific": "Streblosa bracteata",
+  "family": "Rubiaceae",
+  "genus": "Streblosa",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 2896900,
+  "group": "plant",
+  "scientific": "Cyanoneuron cyaneum",
+  "family": "Rubiaceae",
+  "genus": "Cyanoneuron",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 2917206,
+  "group": "plant",
+  "scientific": "Argostemma hameliifolium",
+  "family": "Rubiaceae",
+  "genus": "Argostemma",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 3182686,
+  "group": "plant",
+  "scientific": "Syzygium rejangense",
+  "family": "Myrtaceae",
+  "genus": "Syzygium",
+  "order": "Myrtales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 3588682,
+  "group": "plant",
+  "scientific": "Thottea penitilobata",
+  "family": "Aristolochiaceae",
+  "genus": "Thottea",
+  "order": "Piperales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 3605223,
+  "group": "plant",
+  "scientific": "Lindsaea lucida",
+  "family": "Lindsaeaceae",
+  "genus": "Lindsaea",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 3605900,
+  "group": "plant",
+  "scientific": "Tapeinidium luzonicum",
+  "family": "Lindsaeaceae",
+  "genus": "Tapeinidium",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 3774156,
+  "group": "plant",
+  "scientific": "Staurogyne jaherii",
+  "family": "Acanthaceae",
+  "genus": "Staurogyne",
+  "order": "Lamiales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 4181852,
+  "group": "plant",
+  "scientific": "Litsea oppositifolia",
+  "family": "Lauraceae",
+  "genus": "Litsea",
+  "order": "Laurales",
+  "common": null,
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 5304502,
+  "group": "plant",
+  "scientific": "Dracaena angustifolia",
+  "family": "Asparagaceae",
+  "genus": "Dracaena",
+  "order": "Asparagales",
+  "common": "suji",
+  "occurrences": 8
+ },
+ {
+  "gbif_key": 11608751,
+  "group": "plant",
+  "scientific": "Abacopteris nitida",
+  "family": "Thelypteridaceae",
+  "genus": "Abacopteris",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 12262828,
+  "group": "plant",
+  "scientific": "Nephrolepis biserrata",
+  "family": "Nephrolepidaceae",
+  "genus": "Nephrolepis",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 2712379,
+  "group": "plant",
+  "scientific": "Scleria purpurascens",
+  "family": "Cyperaceae",
+  "genus": "Scleria",
+  "order": "Poales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 2757177,
+  "group": "plant",
+  "scientific": "Zingiber pseudopungens",
+  "family": "Zingiberaceae",
+  "genus": "Zingiber",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 2758963,
+  "group": "plant",
+  "scientific": "Plagiostachys breviramosa",
+  "family": "Zingiberaceae",
+  "genus": "Plagiostachys",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4017187,
+  "group": "plant",
+  "scientific": "Diplazium riparium",
+  "family": "Athyriaceae",
+  "genus": "Diplazium",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4017795,
+  "group": "plant",
+  "scientific": "Diplazium xiphophyllum",
+  "family": "Athyriaceae",
+  "genus": "Diplazium",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4050415,
+  "group": "plant",
+  "scientific": "Epirixanthes elongata",
+  "family": "Polygalaceae",
+  "genus": "Epirixanthes",
+  "order": "Fabales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4076648,
+  "group": "plant",
+  "scientific": "Rinorea congesta",
+  "family": "Violaceae",
+  "genus": "Rinorea",
+  "order": "Malpighiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4078789,
+  "group": "plant",
+  "scientific": "Blechnopsis finlaysoniana",
+  "family": "Blechnaceae",
+  "genus": "Blechnopsis",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4158232,
+  "group": "plant",
+  "scientific": "Begonia baramensis",
+  "family": "Begoniaceae",
+  "genus": "Begonia",
+  "order": "Cucurbitales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4158429,
+  "group": "plant",
+  "scientific": "Begonia awongii",
+  "family": "Begoniaceae",
+  "genus": "Begonia",
+  "order": "Cucurbitales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4933186,
+  "group": "plant",
+  "scientific": "Homalomena humilis",
+  "family": "Araceae",
+  "genus": "Homalomena",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 4940372,
+  "group": "plant",
+  "scientific": "Selaginella involvens",
+  "family": "Selaginellaceae",
+  "genus": "Selaginella",
+  "order": "Selaginellales",
+  "common": "tree spikemoss",
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 5290099,
+  "group": "plant",
+  "scientific": "Garnotia stricta",
+  "family": "Poaceae",
+  "genus": "Garnotia",
+  "order": "Poales",
+  "common": "blue lawngrass",
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 5293587,
+  "group": "plant",
+  "scientific": "Calamus periacanthus",
+  "family": "Arecaceae",
+  "genus": "Calamus",
+  "order": "Arecales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 5303013,
+  "group": "plant",
+  "scientific": "Phrynium maximum",
+  "family": "Marantaceae",
+  "genus": "Phrynium",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 7276499,
+  "group": "plant",
+  "scientific": "Christensenia aesculifolia",
+  "family": "Marattiaceae",
+  "genus": "Christensenia",
+  "order": "Marattiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 7289120,
+  "group": "plant",
+  "scientific": "Diplazium dilatatum",
+  "family": "Athyriaceae",
+  "genus": "Diplazium",
+  "order": "Polypodiales",
+  "common": "widened twin-sorus fern",
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 8259355,
+  "group": "plant",
+  "scientific": "Tectaria pleiosora",
+  "family": "Tectariaceae",
+  "genus": "Tectaria",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 9860059,
+  "group": "plant",
+  "scientific": "Polydictyum ternatum",
+  "family": "Tectariaceae",
+  "genus": "Polydictyum",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 7
+ },
+ {
+  "gbif_key": 10954889,
+  "group": "plant",
+  "scientific": "Sphaerostephanos polycarpos",
+  "family": "Thelypteridaceae",
+  "genus": "Sphaerostephanos",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 2653160,
+  "group": "plant",
+  "scientific": "Gnetum cuspidatum",
+  "family": "Gnetaceae",
+  "genus": "Gnetum",
+  "order": "Gnetales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 2758500,
+  "group": "plant",
+  "scientific": "Boesenbergia urceoligena",
+  "family": "Zingiberaceae",
+  "genus": "Boesenbergia",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 2758991,
+  "group": "plant",
+  "scientific": "Plagiostachys albiflora",
+  "family": "Zingiberaceae",
+  "genus": "Plagiostachys",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 2760062,
+  "group": "plant",
+  "scientific": "Etlingera belalongensis",
+  "family": "Zingiberaceae",
+  "genus": "Etlingera",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 2762899,
+  "group": "plant",
+  "scientific": "Musa borneensis",
+  "family": "Musaceae",
+  "genus": "Musa",
+  "order": "Zingiberales",
+  "common": "angkadan banana",
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 2870365,
+  "group": "plant",
+  "scientific": "Gamogyne burbidgei",
+  "family": "Araceae",
+  "genus": "Gamogyne",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 3076554,
+  "group": "plant",
+  "scientific": "Antidesma tomentosum",
+  "family": "Phyllanthaceae",
+  "genus": "Antidesma",
+  "order": "Malpighiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 3188511,
+  "group": "plant",
+  "scientific": "Melastoma malabathricum",
+  "family": "Melastomataceae",
+  "genus": "Melastoma",
+  "order": "Myrtales",
+  "common": "malabar melastome",
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 3606083,
+  "group": "plant",
+  "scientific": "Lindsaea borneensis",
+  "family": "Lindsaeaceae",
+  "genus": "Lindsaea",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 3643903,
+  "group": "plant",
+  "scientific": "Symplocos henschelii",
+  "family": "Symplocaceae",
+  "genus": "Symplocos",
+  "order": "Ericales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 3648484,
+  "group": "plant",
+  "scientific": "Maasia sumatrana",
+  "family": "Annonaceae",
+  "genus": "Maasia",
+  "order": "Magnoliales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 3858749,
+  "group": "plant",
+  "scientific": "Anerincleistus hispidissimus",
+  "family": "Melastomataceae",
+  "genus": "Anerincleistus",
+  "order": "Myrtales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 4083176,
+  "group": "plant",
+  "scientific": "Pronephrium hosei",
+  "family": "Thelypteridaceae",
+  "genus": "Pronephrium",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 4083468,
+  "group": "plant",
+  "scientific": "Mesophlebion beccarianum",
+  "family": "Thelypteridaceae",
+  "genus": "Mesophlebion",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 4121687,
+  "group": "plant",
+  "scientific": "Scrotochloa urceolata",
+  "family": "Poaceae",
+  "genus": "Scrotochloa",
+  "order": "Poales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 4123208,
+  "group": "plant",
+  "scientific": "Schizostachyum latifolium",
+  "family": "Poaceae",
+  "genus": "Schizostachyum",
+  "order": "Poales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 4157284,
+  "group": "plant",
+  "scientific": "Begonia stenogyna",
+  "family": "Begoniaceae",
+  "genus": "Begonia",
+  "order": "Cucurbitales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 5302075,
+  "group": "plant",
+  "scientific": "Alpinia nieuwenhuizii",
+  "family": "Zingiberaceae",
+  "genus": "Alpinia",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 5330417,
+  "group": "plant",
+  "scientific": "Pothos beccarianus",
+  "family": "Araceae",
+  "genus": "Pothos",
+  "order": "Alismatales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 5340266,
+  "group": "plant",
+  "scientific": "Urophyllum hirsutum",
+  "family": "Rubiaceae",
+  "genus": "Urophyllum",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 5348811,
+  "group": "plant",
+  "scientific": "Parkia speciosa",
+  "family": "Fabaceae",
+  "genus": "Parkia",
+  "order": "Fabales",
+  "common": "stink bean",
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 6365209,
+  "group": "plant",
+  "scientific": "Cyrtandra penduliflora",
+  "family": "Gesneriaceae",
+  "genus": "Cyrtandra",
+  "order": "Lamiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 7271465,
+  "group": "plant",
+  "scientific": "Aglaia tomentosa",
+  "family": "Meliaceae",
+  "genus": "Aglaia",
+  "order": "Sapindales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 7308026,
+  "group": "plant",
+  "scientific": "Orthosiphon aristatus",
+  "family": "Lamiaceae",
+  "genus": "Orthosiphon",
+  "order": "Lamiales",
+  "common": "whiskerplant",
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 7328657,
+  "group": "plant",
+  "scientific": "Rhododendron javanicum",
+  "family": "Ericaceae",
+  "genus": "Rhododendron",
+  "order": "Ericales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 7383551,
+  "group": "plant",
+  "scientific": "Phlegmariurus squarrosus",
+  "family": "Lycopodiaceae",
+  "genus": "Phlegmariurus",
+  "order": "Lycopodiales",
+  "common": "rock tassel-fern",
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 7540970,
+  "group": "plant",
+  "scientific": "Micrechites serpyllifolia",
+  "family": "Apocynaceae",
+  "genus": "Micrechites",
+  "order": "Gentianales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 8007836,
+  "group": "plant",
+  "scientific": "Prosaptia alata",
+  "family": "Polypodiaceae",
+  "genus": "Prosaptia",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 8266327,
+  "group": "plant",
+  "scientific": "Tectaria jacobsii",
+  "family": "Tectariaceae",
+  "genus": "Tectaria",
+  "order": "Polypodiales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 8588437,
+  "group": "plant",
+  "scientific": "Curculigo latifolia",
+  "family": "Hypoxidaceae",
+  "genus": "Curculigo",
+  "order": "Asparagales",
+  "common": null,
+  "occurrences": 6
+ },
+ {
+  "gbif_key": 2739388,
+  "group": "plant",
+  "scientific": "Pinanga dumetosa",
+  "family": "Arecaceae",
+  "genus": "Pinanga",
+  "order": "Arecales",
+  "common": null,
+  "occurrences": 5
+ },
+ {
+  "gbif_key": 2739522,
+  "group": "plant",
+  "scientific": "Pinanga veitchii",
+  "family": "Arecaceae",
+  "genus": "Pinanga",
+  "order": "Arecales",
+  "common": null,
+  "occurrences": 5
+ },
+ {
+  "gbif_key": 2758315,
+  "group": "plant",
+  "scientific": "Wurfbainia uliginosa",
+  "family": "Zingiberaceae",
+  "genus": "Wurfbainia",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 5
+ },
+ {
+  "gbif_key": 2758504,
+  "group": "plant",
+  "scientific": "Boesenbergia orbiculata",
+  "family": "Zingiberaceae",
+  "genus": "Boesenbergia",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 5
+ },
+ {
+  "gbif_key": 2758967,
+  "group": "plant",
+  "scientific": "Plagiostachys crocydocalyx",
+  "family": "Zingiberaceae",
+  "genus": "Plagiostachys",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 5
+ },
+ {
+  "gbif_key": 2759967,
+  "group": "plant",
+  "scientific": "Etlingera brevilabrum",
+  "family": "Zingiberaceae",
+  "genus": "Etlingera",
+  "order": "Zingiberales",
+  "common": null,
+  "occurrences": 5
+ }
+]

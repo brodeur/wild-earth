@@ -379,6 +379,13 @@ common = traits.get('common') or SPECIES
 rig = {'kind': 'snake', 'archetype': 'snake', 'snout_z': round(-snout_y, 4), 'tail_end_z': round(-tail_y, 4),
        'neck_z': round(-(snout_y + NECKm), 4), 'length_m': round(length, 3), 'radius_m': round(RMAX * SC, 4),
        'belly_y': 0.0, 'back_y': round(back, 4), 'taper': round(taper, 3)}
+try:   # a hooded snake's display, from the tree's hood block at its taxon (pipeline/locomotion.py hood_of; tools/build_snake_proc.py writes the same)
+    if ROOT not in sys.path: sys.path.insert(0, ROOT)
+    from pipeline.locomotion import hood_of
+    _hood = hood_of(traits.get('taxonomy') or {}, SPECIES)
+    if _hood: rig['hood'] = _hood
+except Exception as _e:
+    print('INFO no hood block read:', _e)
 A.write_glb(OUT, tiers, 'wild-earth tools/build_snake.py (Blender)',
             f'{common} generated with Meshy (meshy.ai), task {TASK}, for Wild Earth; CC BY-SA 4.0; straightened, scaled, coloured from its texture, decimated',
             extras={'species': SPECIES, 'archetype': 'snake', 'mass_kg': MASS, 'length_m': round(length, 3), 'size_by': f'mass at {RHO:g} kg/m3',

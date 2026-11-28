@@ -1,0 +1,102 @@
+{
+ "format": 2,
+ "code": "ophiophagus_hannah",
+ "scientific": "Ophiophagus hannah",
+ "common": "king cobra",
+ "sex": "either",
+ "regions": {
+  "body": {
+   "colours": [
+    "olive green",
+    "cream"
+   ],
+   "markings": [
+    {
+     "pattern": "spots",
+     "colours": [
+      "black"
+     ]
+    },
+    {
+     "pattern": "bars",
+     "colours": [
+      "yellowish",
+      "white"
+     ]
+    }
+   ]
+  },
+  "upperparts": {
+   "colours": [
+    "yellowish green",
+    "black"
+   ],
+   "markings": []
+  },
+  "head": {
+   "colours": [
+    "black"
+   ],
+   "markings": [
+    {
+     "pattern": "bands",
+     "colours": [
+      "black",
+      "white"
+     ]
+    }
+   ]
+  },
+  "neck": {
+   "colours": [
+    "light yellow"
+   ],
+   "markings": []
+  },
+  "tail": {
+   "colours": [
+    "black"
+   ],
+   "markings": []
+  }
+ },
+ "facts": 13,
+ "dropped": {
+  "regional": 2,
+  "not the body": 1,
+  "no body word": 2,
+  "young": 2
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/King_cobra",
+   "title": "King cobra",
+   "revision": 1386607263,
+   "facts": 9
+  },
+  {
+   "url": "https://animaldiversity.org/accounts/Ophiophagus_hannah/",
+   "title": "ADW: Ophiophagus hannah",
+   "facts": 4
+  }
+ ],
+ "retrieved": "2026-11-27",
+ "by": "pipeline/appearance.py",
+ "licence": "facts (colours by body region) read from the sources listed; no text copied",
+ "summary": "body olive green, cream with black spots with yellowish, white bars; back yellowish green, black; head black with black, white bands; neck light yellow; tail black",
+ "features": {
+  "horns": {
+   "described": false,
+   "words": [],
+   "colours": [],
+   "length_m": null
+  },
+  "tail": {
+   "words": [],
+   "length_m": null
+  },
+  "shoulder_m": null,
+  "head_body_m": null,
+  "total_m": null
+ }
+}

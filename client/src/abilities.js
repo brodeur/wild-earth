@@ -48,6 +48,7 @@
 // control (the moves: groundMoves, FLIER_AIR / FLIER_FOOT, SQUIRREL, WOODPECKER, SPIRIT). The slots are rebuilt when the
 // body changes and otherwise only have their classes toggled (lit, tired, hidden) when they change, every frame.
 import { setStill } from './stills.js';
+import { hoodOf, ask as hoodAsk } from './hood.js';   // a hooded snake's display (the king cobra: hood.js)
 
 const on = (name, key, lit = null, more = {}) => ({ name, key, built: true, lit, ...more });
 const no = (name, key = '', more = {}) => ({ name, key, built: false, ...more });
@@ -80,9 +81,14 @@ const DIG_DEN = on('dig den', '1', c => !!(c.ground.dig?.denOn || c.ground.dig?.
 const DIG_FORM = on('dig', 'Q', c => !!c.ground.digging, { title: 'Q held: scrape a shallow form under the chest (30 cm across, 7 cm deep); X hunches in it' });
 const DIG_PIT = on('dig', 'Q', c => !!c.ground.digging, { title: 'Q held (or E with no prey within reach): a pit at the paws at 1.27 cm/s; a vole tunnel it meets opens and glows toward the voles in it' });
 
+// A hooded snake's display (hood.js; the king cobra): shown only for a snake whose model carries a hood (the tree's hood
+// block), lit while it is reared. Q, since 1 is the strike's while prey is targeted; with none targeted 1 does it too.
+const HOOD = on('hood', 'Q', c => !!c.ground.sn?.hoodOn, { show: c => !!hoodOf(c.ground.body?.model),
+  press: (c, down) => { if (down) hoodAsk(c.ground); },
+  title: 'Q (or 1 while no prey is targeted): stop, rear the front third of the body and spread the hood; A D turn the raised head to face, W creeps forward still reared; Q again, X or a dash lowers it' });
 // The walkers' moves, from groundControl's species entry S.
 function groundMoves(S) {
-  if (S.rig === 'snake') return [on('raise head', 'shift', c => c.ground.sit > 0.5, { title: 'Shift held still: the fore body raised, watching' })];
+  if (S.rig === 'snake') return [HOOD, on('raise head', 'shift', c => c.ground.sit > 0.5, { title: 'Shift held still: the fore body raised, watching' })];
   const alert = S.alert?.pushups ? 'push-ups' : S.alert?.pose ? 'sit up' : 'alert';
   return [on(alert, 'shift', c => c.ground.sit > 0.5, { title: 'Shift held still' })];   // (the moves themselves are keys only, 2026-11-06: the strip over the slots names them)
 }

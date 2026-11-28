@@ -8,8 +8,15 @@
 # What it does:
 #   - size: the body's volume is its mass (the trait card's, the amniote life-history database's for the reptiles) at RHO
 #     1,000 kg/m3, as build_snake.py sizes a mesh. Its length comes from the snout-vent length where the amniote database
-#     has one (plus the family's tail), else from the family's slenderness (FAMILY: total length over the largest girth;
-#     a viper is stout, about 18, a colubrid or an elapid slim, about 30). The girth follows from the volume.
+#     has one (plus the family's tail); else a measured total length recorded on the trait card with its source
+#     (size.length_m with size.length_source: a king cobra is half again as slender as its family's rule; with it a
+#     measured head length, size.head_length_m, which sets the head's share of the body); else from the
+#     family's slenderness (FAMILY: total length over the largest girth; a viper is stout, about 18, a colubrid or an
+#     elapid slim, about 30). The girth follows from the volume.
+#   - a hooded snake (the tree's hood block at its taxon, pipeline/locomotion.py hood_of): the block goes into
+#     extras.rig.hood for the client to draw (the fore body reared, the neck spread: client/src/animalModels.js SN_HOOD),
+#     and the rings are set closer along the part that rears (HOOD_RINGS times as close, to a little past it), since
+#     that part bends up through a right angle and its sections are stretched wide.
 #   - shape (FAMILY, by family): the profile of the girth along the body (the head's length and width over the neck, the
 #     neck, where the body is thickest, the vent, the tail's share and its taper), the head's flatness (a viper's broad
 #     flat triangle, a colubrid's narrow rounded head), the cross-section a flattened ellipse with the belly on the floor.
@@ -19,7 +26,8 @@
 #     head the wider end; across the body at each step along it the colours from one flank over the back to the other,
 #     unrolled into a strip (along x across), each across-column brought to the strip's mean lightness (the photo's light
 #     from above taken out). On the body: the back and the upper flanks from the strip, the belly from the appearance
-#     card's first underparts colour (pipeline/appearance.py), blended over the lower flanks. Each face of each tier takes
+#     card's first underparts colour (pipeline/appearance.py; its neck's when no underparts are described: the throat is
+#     the front of the belly), blended over the lower flanks. Each face of each tier takes
 #     its strip colour, the palette made from them (k-means, 10, as build_snake.py) and each face the nearest palette
 #     colour.
 #   - the tiers as structured tubes (build_snake.py's): rings of 16, 10 and 6 points round, spaced evenly to the tier's
@@ -56,6 +64,19 @@ FAMILY = {
 }
 GROUP = {"Viperidae": "viper", "Boidae": "constrictor", "Pythonidae": "constrictor", "Elapidae": "elapid"}
 AROUND = {"lod0": 16, "lod1": 10, "lod2": 6}
+HOOD_RINGS = 2.5   # a hooded snake's rings: this many times as close along the part that rears as along the rest
+
+
+def ring_us(nr: int, hood: dict | None) -> np.ndarray:
+    """Where the nr rings sit along the body (0 the snout, 1 the tail tip): evenly, or for a hooded snake HOOD_RINGS times
+    as close from the snout to 1.15 of the part that rears."""
+    t = (np.arange(nr) + 0.5) / nr
+    if not hood:
+        return t
+    a = min(0.9, 1.15 * float(hood["rear"])); k = HOOD_RINGS
+    tot = k * a + (1 - a)   # the density's integral: k to a, 1 after
+    c = t * tot
+    return np.where(c < k * a, c / k, a + (c - k * a))
 
 
 def smooth(e0, e1, x):
@@ -143,6 +164,9 @@ def unroll(photo: Path, n_along=240, n_across=48, debug: Path | None = None):
     small = np.asarray(Image.fromarray(full).resize((max(1, int(full.shape[1] * s)), max(1, int(full.shape[0] * s)))))
     prob = rp.subject_mask(small)
     fg = (prob >= 128).astype(np.uint8)
+    if fg.mean() < 0.01:   # the segmenters unsure of the whole subject (a dim photo: the king cobra's, a brown snake in evening light, read 100-130 all along): cut at the map's own valley (Otsu) instead of its middle
+        thr, _ = cv2.threshold(prob.astype(np.uint8), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        fg = (prob >= max(40.0, thr)).astype(np.uint8)
     n, lab_, stats, _ = cv2.connectedComponentsWithStats(fg)
     if n < 2:
         raise SystemExit("no snake found in the photo")
@@ -224,11 +248,20 @@ def build(code: str, out: Path, photo: Path | None = None, strip_debug: Path | N
         mass = float(a.get("mass_kg") or mass); svl = a.get("svl_m")
     except Exception:
         pass
+    from pipeline.locomotion import hood_of
+    hood = hood_of(tax, code)
     V = mass / RHO
     u = np.linspace(0, 1, 2001)
     K = float(np.trapz(width_profile(u, F) * height_profile(u, F), u))   # V = pi R^2 L K
+    size = traits.get("size") or {}
     if svl:
         L = svl / (1 - F["tail"]); R = math.sqrt(V / (math.pi * L * K)); length_by = "the amniote database's snout-vent length and the family's tail"
+    elif size.get("length_m") and size.get("length_source"):
+        L = float(size["length_m"])
+        if size.get("head_length_m"):   # and its measured head: a long snake's head is a smaller share of it than its family's rule says
+            F = dict(F, head=float(size["head_length_m"]) / L)
+            K = float(np.trapz(width_profile(u, F) * height_profile(u, F), u))
+        R = math.sqrt(V / (math.pi * L * K)); length_by = f"the trait card's measured total length ({size['length_source']})"
     else:
         L = (4 * F["slender"] ** 2 * V / (math.pi * K)) ** (1 / 3); R = L / (2 * F["slender"]); length_by = f"the family's slenderness ({F['slender']} girths long)"
     # the pattern
@@ -245,7 +278,8 @@ def build(code: str, out: Path, photo: Path | None = None, strip_debug: Path | N
         app = json.loads((ROOT / "library" / "animals" / "appearance" / f"{code}.json").read_text())
     except (OSError, ValueError):
         pass
-    belly_word = next(iter((app.get("regions") or {}).get("underparts", {}).get("colours") or []), None)
+    regs = app.get("regions") or {}   # the belly: the card's underparts colour; with none described, the neck's (a snake's throat is the front of its belly)
+    belly_word = next(iter(regs.get("underparts", {}).get("colours") or regs.get("neck", {}).get("colours") or []), None)
     bl = colour_lab(belly_word) if belly_word else None
     belly = _hex_lin(lab_to_hex(bl)) if bl is not None else np.array(strip[:, [0, -1]].reshape(-1, 3).mean(0)) * 1.3
     na_, nc_ = strip.shape[:2]
@@ -268,7 +302,7 @@ def build(code: str, out: Path, photo: Path | None = None, strip_debug: Path | N
     tiers = []
     for name, target in tiers_spec:
         na = AROUND[name]; nr = max(8, int(target / (2 * na)))
-        us = (np.arange(nr) + 0.5) / nr
+        us = ring_us(nr, hood)
         wr, hr = width_profile(us, F) * R, height_profile(us, F) * width_profile(us, F) * R
         verts, piv, part = [], [], []
         for k in range(nr):
@@ -322,6 +356,8 @@ def build(code: str, out: Path, photo: Path | None = None, strip_debug: Path | N
     rig = {"kind": "snake", "archetype": "snake", "snout_z": round(zS, 4), "tail_end_z": round(zT, 4), "neck_z": round(zS - neck_u * L, 4),
            "length_m": round(L, 3), "radius_m": round(R, 4), "belly_y": 0.0, "back_y": round(2 * R * F["body_h"], 4),
            "taper": round(float(width_profile(np.array([1 - F["tail"] / 2]), F)[0]), 3)}
+    if hood:   # a hooded snake's display, from the tree's hood block at its taxon (pipeline/locomotion.py hood_of): the client draws it
+        rig["hood"] = {**hood, "from": round(max(hood["from"], neck_u + 0.002), 4)}   # (the hood starts behind this model's own head)
     credit = f"; the pattern from {ref['attribution']}" if ref else ""
     extras = {"species": code, "archetype": "snake", "mass_kg": mass, "length_m": round(L, 3), "size_by": f"mass at {RHO:g} kg/m3",
               "length_by": length_by, "family": fam, "shape": group, "colour": "photo (unrolled along the body)", "reference": ref,

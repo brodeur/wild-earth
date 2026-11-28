@@ -1,0 +1,3225 @@
+{
+ "reaches": [
+  {
+   "id": 0,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.7275,
+   "width": 1.39,
+   "cls": 2,
+   "samples": 101,
+   "length_m": 249.5
+  },
+  {
+   "id": 1,
+   "name": null,
+   "order": 3,
+   "area_km2": 8.003,
+   "width": 4.08,
+   "cls": 2,
+   "samples": 110,
+   "length_m": 272.1
+  },
+  {
+   "id": 2,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2894,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 115,
+   "length_m": 283.0
+  },
+  {
+   "id": 3,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1906,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 134,
+   "length_m": 330.6
+  },
+  {
+   "id": 4,
+   "name": null,
+   "order": 3,
+   "area_km2": 5.8306,
+   "width": 3.54,
+   "cls": 2,
+   "samples": 126,
+   "length_m": 312.2
+  },
+  {
+   "id": 5,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.194,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 116,
+   "length_m": 286.5
+  },
+  {
+   "id": 6,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.3748,
+   "width": 1.85,
+   "cls": 2,
+   "samples": 149,
+   "length_m": 368.2
+  },
+  {
+   "id": 7,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.0126,
+   "width": 1.61,
+   "cls": 2,
+   "samples": 16,
+   "length_m": 35.4
+  },
+  {
+   "id": 8,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.1232,
+   "width": 1.69,
+   "cls": 2,
+   "samples": 7,
+   "length_m": 14.1
+  },
+  {
+   "id": 9,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.5695,
+   "width": 1.96,
+   "cls": 2,
+   "samples": 191,
+   "length_m": 472.8
+  },
+  {
+   "id": 10,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2202,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 94,
+   "length_m": 232.7
+  },
+  {
+   "id": 11,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1555,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 52,
+   "length_m": 125.6
+  },
+  {
+   "id": 12,
+   "name": null,
+   "order": 3,
+   "area_km2": 7.6263,
+   "width": 3.99,
+   "cls": 2,
+   "samples": 240,
+   "length_m": 596.5
+  },
+  {
+   "id": 13,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.8219,
+   "width": 1.46,
+   "cls": 2,
+   "samples": 296,
+   "length_m": 735.9
+  },
+  {
+   "id": 14,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.5468,
+   "width": 1.95,
+   "cls": 2,
+   "samples": 167,
+   "length_m": 414.2
+  },
+  {
+   "id": 15,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2226,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 75,
+   "length_m": 184.7
+  },
+  {
+   "id": 16,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.163,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 64,
+   "length_m": 156.2
+  },
+  {
+   "id": 17,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3904,
+   "width": 1.05,
+   "cls": 0,
+   "samples": 139,
+   "length_m": 343.8
+  },
+  {
+   "id": 18,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2545,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 195,
+   "length_m": 483.1
+  },
+  {
+   "id": 19,
+   "name": null,
+   "order": 3,
+   "area_km2": 7.1668,
+   "width": 3.88,
+   "cls": 2,
+   "samples": 79,
+   "length_m": 195.0
+  },
+  {
+   "id": 20,
+   "name": null,
+   "order": 3,
+   "area_km2": 4.5098,
+   "width": 3.15,
+   "cls": 2,
+   "samples": 102,
+   "length_m": 250.8
+  },
+  {
+   "id": 21,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2429,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 124,
+   "length_m": 306.1
+  },
+  {
+   "id": 22,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2408,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 109,
+   "length_m": 269.2
+  },
+  {
+   "id": 23,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3906,
+   "width": 1.05,
+   "cls": 0,
+   "samples": 205,
+   "length_m": 509.5
+  },
+  {
+   "id": 24,
+   "name": null,
+   "order": 3,
+   "area_km2": 4.0785,
+   "width": 3.01,
+   "cls": 2,
+   "samples": 94,
+   "length_m": 231.1
+  },
+  {
+   "id": 25,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.8707,
+   "width": 1.5,
+   "cls": 2,
+   "samples": 440,
+   "length_m": 1095.8
+  },
+  {
+   "id": 26,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3118,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 249,
+   "length_m": 619.7
+  },
+  {
+   "id": 27,
+   "name": null,
+   "order": 2,
+   "area_km2": 5.5714,
+   "width": 3.47,
+   "cls": 2,
+   "samples": 147,
+   "length_m": 364.7
+  },
+  {
+   "id": 28,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1755,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 54,
+   "length_m": 131.1
+  },
+  {
+   "id": 29,
+   "name": null,
+   "order": 2,
+   "area_km2": 5.3388,
+   "width": 3.4,
+   "cls": 2,
+   "samples": 91,
+   "length_m": 223.7
+  },
+  {
+   "id": 30,
+   "name": null,
+   "order": 1,
+   "area_km2": 1.0675,
+   "width": 1.65,
+   "cls": 2,
+   "samples": 713,
+   "length_m": 1778.7
+  },
+  {
+   "id": 31,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.0004,
+   "width": 1.6,
+   "cls": 2,
+   "samples": 357,
+   "length_m": 888.3
+  },
+  {
+   "id": 32,
+   "name": null,
+   "order": 1,
+   "area_km2": 1.1127,
+   "width": 1.68,
+   "cls": 2,
+   "samples": 901,
+   "length_m": 2249.2
+  },
+  {
+   "id": 33,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1846,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 88,
+   "length_m": 217.6
+  },
+  {
+   "id": 34,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3737,
+   "width": 1.03,
+   "cls": 0,
+   "samples": 28,
+   "length_m": 66.5
+  },
+  {
+   "id": 35,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.941,
+   "width": 1.56,
+   "cls": 2,
+   "samples": 312,
+   "length_m": 777.7
+  },
+  {
+   "id": 36,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.5417,
+   "width": 1.21,
+   "cls": 2,
+   "samples": 78,
+   "length_m": 191.8
+  },
+  {
+   "id": 37,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1789,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 45,
+   "length_m": 110.0
+  },
+  {
+   "id": 38,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.2793,
+   "width": 1.79,
+   "cls": 2,
+   "samples": 121,
+   "length_m": 298.8
+  },
+  {
+   "id": 39,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3336,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 274,
+   "length_m": 681.8
+  },
+  {
+   "id": 40,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.0592,
+   "width": 2.65,
+   "cls": 2,
+   "samples": 288,
+   "length_m": 716.9
+  },
+  {
+   "id": 41,
+   "name": null,
+   "order": 2,
+   "area_km2": 4.2036,
+   "width": 3.05,
+   "cls": 2,
+   "samples": 325,
+   "length_m": 808.4
+  },
+  {
+   "id": 42,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.86,
+   "width": 1.5,
+   "cls": 2,
+   "samples": 815,
+   "length_m": 2033.3
+  },
+  {
+   "id": 43,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3161,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 237,
+   "length_m": 589.6
+  },
+  {
+   "id": 44,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1703,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 97,
+   "length_m": 240.2
+  },
+  {
+   "id": 45,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.9143,
+   "width": 1.54,
+   "cls": 2,
+   "samples": 627,
+   "length_m": 1565.0
+  },
+  {
+   "id": 46,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.5885,
+   "width": 1.26,
+   "cls": 2,
+   "samples": 301,
+   "length_m": 749.2
+  },
+  {
+   "id": 47,
+   "name": null,
+   "order": 3,
+   "area_km2": 2.0722,
+   "width": 2.22,
+   "cls": 2,
+   "samples": 89,
+   "length_m": 217.9
+  },
+  {
+   "id": 48,
+   "name": null,
+   "order": 2,
+   "area_km2": 3.0078,
+   "width": 2.63,
+   "cls": 2,
+   "samples": 146,
+   "length_m": 361.1
+  },
+  {
+   "id": 49,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1573,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 28,
+   "length_m": 67.4
+  },
+  {
+   "id": 50,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2462,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 139,
+   "length_m": 343.5
+  },
+  {
+   "id": 51,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.8931,
+   "width": 1.52,
+   "cls": 2,
+   "samples": 850,
+   "length_m": 2120.7
+  },
+  {
+   "id": 52,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4371,
+   "width": 1.1,
+   "cls": 0,
+   "samples": 370,
+   "length_m": 922.5
+  },
+  {
+   "id": 53,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.7483,
+   "width": 2.52,
+   "cls": 2,
+   "samples": 63,
+   "length_m": 154.3
+  },
+  {
+   "id": 54,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.6725,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 267,
+   "length_m": 663.0
+  },
+  {
+   "id": 55,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.7566,
+   "width": 1.41,
+   "cls": 2,
+   "samples": 148,
+   "length_m": 366.3
+  },
+  {
+   "id": 56,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.8768,
+   "width": 2.12,
+   "cls": 2,
+   "samples": 614,
+   "length_m": 1532.7
+  },
+  {
+   "id": 57,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2068,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 79,
+   "length_m": 194.8
+  },
+  {
+   "id": 58,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.212,
+   "width": 1.74,
+   "cls": 2,
+   "samples": 368,
+   "length_m": 915.7
+  },
+  {
+   "id": 59,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3275,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 158,
+   "length_m": 391.5
+  },
+  {
+   "id": 60,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.1681,
+   "width": 2.27,
+   "cls": 2,
+   "samples": 164,
+   "length_m": 405.9
+  },
+  {
+   "id": 61,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2032,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 160,
+   "length_m": 396.2
+  },
+  {
+   "id": 62,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 51.3225,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 315,
+   "length_m": 784.9
+  },
+  {
+   "id": 63,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.0084,
+   "width": 1.61,
+   "cls": 2,
+   "samples": 400,
+   "length_m": 996.9
+  },
+  {
+   "id": 64,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2616,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 237,
+   "length_m": 588.0
+  },
+  {
+   "id": 65,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.161,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 28,
+   "length_m": 66.2
+  },
+  {
+   "id": 66,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.8208,
+   "width": 1.46,
+   "cls": 2,
+   "samples": 651,
+   "length_m": 1623.0
+  },
+  {
+   "id": 67,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6721,
+   "width": 1.34,
+   "cls": 2,
+   "samples": 593,
+   "length_m": 1478.5
+  },
+  {
+   "id": 68,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4158,
+   "width": 1.08,
+   "cls": 0,
+   "samples": 247,
+   "length_m": 614.0
+  },
+  {
+   "id": 69,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.7911,
+   "width": 2.08,
+   "cls": 2,
+   "samples": 129,
+   "length_m": 318.8
+  },
+  {
+   "id": 70,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2113,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 18,
+   "length_m": 41.1
+  },
+  {
+   "id": 71,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.5389,
+   "width": 1.94,
+   "cls": 2,
+   "samples": 40,
+   "length_m": 96.6
+  },
+  {
+   "id": 72,
+   "name": null,
+   "order": 1,
+   "area_km2": 1.0897,
+   "width": 1.66,
+   "cls": 2,
+   "samples": 875,
+   "length_m": 2183.5
+  },
+  {
+   "id": 73,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1794,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 90,
+   "length_m": 221.9
+  },
+  {
+   "id": 74,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 53.1295,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 592,
+   "length_m": 1477.5
+  },
+  {
+   "id": 75,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 51.7579,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 157,
+   "length_m": 388.7
+  },
+  {
+   "id": 76,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 49.1884,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 8,
+   "length_m": 16.1
+  },
+  {
+   "id": 77,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 50.4393,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 331,
+   "length_m": 823.8
+  },
+  {
+   "id": 78,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2064,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 185,
+   "length_m": 458.2
+  },
+  {
+   "id": 79,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 47.3107,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 75,
+   "length_m": 184.5
+  },
+  {
+   "id": 80,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4238,
+   "width": 1.09,
+   "cls": 0,
+   "samples": 293,
+   "length_m": 730.0
+  },
+  {
+   "id": 81,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4298,
+   "width": 1.09,
+   "cls": 0,
+   "samples": 188,
+   "length_m": 466.5
+  },
+  {
+   "id": 82,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2787,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 221,
+   "length_m": 550.0
+  },
+  {
+   "id": 83,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 47.0868,
+   "width": 60.0,
+   "cls": 2,
+   "samples": 45,
+   "length_m": 108.9
+  },
+  {
+   "id": 84,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.7049,
+   "width": 1.37,
+   "cls": 2,
+   "samples": 184,
+   "length_m": 457.7
+  },
+  {
+   "id": 85,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.7069,
+   "width": 1.37,
+   "cls": 2,
+   "samples": 347,
+   "length_m": 864.2
+  },
+  {
+   "id": 86,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.5827,
+   "width": 1.25,
+   "cls": 2,
+   "samples": 176,
+   "length_m": 436.1
+  },
+  {
+   "id": 87,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1767,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 52,
+   "length_m": 125.8
+  },
+  {
+   "id": 88,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3346,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 121,
+   "length_m": 299.9
+  },
+  {
+   "id": 89,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6347,
+   "width": 1.3,
+   "cls": 2,
+   "samples": 400,
+   "length_m": 997.7
+  },
+  {
+   "id": 90,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1653,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 65,
+   "length_m": 158.9
+  },
+  {
+   "id": 91,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1984,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 138,
+   "length_m": 341.9
+  },
+  {
+   "id": 92,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4299,
+   "width": 1.09,
+   "cls": 0,
+   "samples": 135,
+   "length_m": 333.1
+  },
+  {
+   "id": 93,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2827,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 127,
+   "length_m": 315.2
+  },
+  {
+   "id": 94,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.7792,
+   "width": 1.43,
+   "cls": 2,
+   "samples": 186,
+   "length_m": 462.6
+  },
+  {
+   "id": 95,
+   "name": "Sungai Temburong",
+   "order": 4,
+   "area_km2": 21.0333,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 22,
+   "length_m": 52.7
+  },
+  {
+   "id": 96,
+   "name": "Sungai Temburong",
+   "order": 4,
+   "area_km2": 21.3956,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 72,
+   "length_m": 175.8
+  },
+  {
+   "id": 97,
+   "name": null,
+   "order": 1,
+   "area_km2": 1.2353,
+   "width": 1.76,
+   "cls": 2,
+   "samples": 524,
+   "length_m": 1307.3
+  },
+  {
+   "id": 98,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6591,
+   "width": 1.33,
+   "cls": 2,
+   "samples": 312,
+   "length_m": 777.7
+  },
+  {
+   "id": 99,
+   "name": "Sungai Temburong",
+   "order": 4,
+   "area_km2": 22.4749,
+   "width": 43.38,
+   "cls": 2,
+   "samples": 570,
+   "length_m": 1421.4
+  },
+  {
+   "id": 100,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.9188,
+   "width": 1.54,
+   "cls": 2,
+   "samples": 340,
+   "length_m": 845.4
+  },
+  {
+   "id": 101,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.35,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 177,
+   "length_m": 438.4
+  },
+  {
+   "id": 102,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4438,
+   "width": 1.11,
+   "cls": 0,
+   "samples": 327,
+   "length_m": 813.1
+  },
+  {
+   "id": 103,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.2316,
+   "width": 1.76,
+   "cls": 2,
+   "samples": 147,
+   "length_m": 364.2
+  },
+  {
+   "id": 104,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.1958,
+   "width": 29.9,
+   "cls": 1,
+   "samples": 75,
+   "length_m": 185.2
+  },
+  {
+   "id": 105,
+   "name": null,
+   "order": 3,
+   "area_km2": 2.1053,
+   "width": 2.24,
+   "cls": 2,
+   "samples": 129,
+   "length_m": 318.9
+  },
+  {
+   "id": 106,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.0634,
+   "width": 2.65,
+   "cls": 2,
+   "samples": 206,
+   "length_m": 510.7
+  },
+  {
+   "id": 107,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2392,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 96,
+   "length_m": 236.4
+  },
+  {
+   "id": 108,
+   "name": "Sungai Temburong",
+   "order": 5,
+   "area_km2": 46.8498,
+   "width": 9.04,
+   "cls": 2,
+   "samples": 386,
+   "length_m": 962.6
+  },
+  {
+   "id": 109,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.4181,
+   "width": 1.87,
+   "cls": 2,
+   "samples": 58,
+   "length_m": 140.3
+  },
+  {
+   "id": 110,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4081,
+   "width": 1.07,
+   "cls": 0,
+   "samples": 124,
+   "length_m": 305.8
+  },
+  {
+   "id": 111,
+   "name": "Sungai Temburong",
+   "order": 4,
+   "area_km2": 20.348,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 316,
+   "length_m": 786.3
+  },
+  {
+   "id": 112,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1623,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 21,
+   "length_m": 49.4
+  },
+  {
+   "id": 113,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.7578,
+   "width": 1.41,
+   "cls": 2,
+   "samples": 362,
+   "length_m": 901.7
+  },
+  {
+   "id": 114,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4773,
+   "width": 1.15,
+   "cls": 0,
+   "samples": 374,
+   "length_m": 931.9
+  },
+  {
+   "id": 115,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3919,
+   "width": 1.05,
+   "cls": 0,
+   "samples": 190,
+   "length_m": 470.9
+  },
+  {
+   "id": 116,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.6886,
+   "width": 2.88,
+   "cls": 2,
+   "samples": 134,
+   "length_m": 331.8
+  },
+  {
+   "id": 117,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3882,
+   "width": 1.05,
+   "cls": 0,
+   "samples": 254,
+   "length_m": 631.5
+  },
+  {
+   "id": 118,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.187,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 24,
+   "length_m": 55.3
+  },
+  {
+   "id": 119,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.6764,
+   "width": 2.02,
+   "cls": 2,
+   "samples": 186,
+   "length_m": 461.4
+  },
+  {
+   "id": 120,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.5849,
+   "width": 2.45,
+   "cls": 2,
+   "samples": 141,
+   "length_m": 348.2
+  },
+  {
+   "id": 121,
+   "name": "Sungai Temburong",
+   "order": 4,
+   "area_km2": 18.5878,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 192,
+   "length_m": 477.4
+  },
+  {
+   "id": 122,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2015,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 150,
+   "length_m": 371.2
+  },
+  {
+   "id": 123,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2209,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 145,
+   "length_m": 359.0
+  },
+  {
+   "id": 124,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4234,
+   "width": 1.09,
+   "cls": 0,
+   "samples": 302,
+   "length_m": 750.3
+  },
+  {
+   "id": 125,
+   "name": null,
+   "order": 3,
+   "area_km2": 4.1371,
+   "width": 3.03,
+   "cls": 2,
+   "samples": 193,
+   "length_m": 480.0
+  },
+  {
+   "id": 126,
+   "name": "Sungai Belalong",
+   "order": 4,
+   "area_km2": 23.8067,
+   "width": 6.66,
+   "cls": 2,
+   "samples": 265,
+   "length_m": 658.4
+  },
+  {
+   "id": 127,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.189,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 82,
+   "length_m": 202.3
+  },
+  {
+   "id": 128,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.0268,
+   "width": 2.2,
+   "cls": 2,
+   "samples": 239,
+   "length_m": 594.8
+  },
+  {
+   "id": 129,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.397,
+   "width": 1.06,
+   "cls": 0,
+   "samples": 162,
+   "length_m": 401.4
+  },
+  {
+   "id": 130,
+   "name": null,
+   "order": 3,
+   "area_km2": 4.6631,
+   "width": 3.2,
+   "cls": 2,
+   "samples": 152,
+   "length_m": 377.4
+  },
+  {
+   "id": 131,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2795,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 165,
+   "length_m": 408.8
+  },
+  {
+   "id": 132,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.5265,
+   "width": 1.2,
+   "cls": 2,
+   "samples": 286,
+   "length_m": 711.6
+  },
+  {
+   "id": 133,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.145,
+   "width": 2.26,
+   "cls": 2,
+   "samples": 196,
+   "length_m": 485.3
+  },
+  {
+   "id": 134,
+   "name": "Sungai Temburong",
+   "order": 4,
+   "area_km2": 18.0147,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 528,
+   "length_m": 1317.1
+  },
+  {
+   "id": 135,
+   "name": "Sungai Temburong",
+   "order": 3,
+   "area_km2": 7.9588,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 264,
+   "length_m": 657.7
+  },
+  {
+   "id": 136,
+   "name": "Sungai Temburong",
+   "order": 4,
+   "area_km2": 16.7498,
+   "width": 5.69,
+   "cls": 2,
+   "samples": 181,
+   "length_m": 447.8
+  },
+  {
+   "id": 137,
+   "name": "Sungai Temburong",
+   "order": 3,
+   "area_km2": 8.5606,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 131,
+   "length_m": 324.0
+  },
+  {
+   "id": 138,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.6967,
+   "width": 2.5,
+   "cls": 2,
+   "samples": 16,
+   "length_m": 35.4
+  },
+  {
+   "id": 139,
+   "name": null,
+   "order": 3,
+   "area_km2": 7.1822,
+   "width": 3.89,
+   "cls": 2,
+   "samples": 243,
+   "length_m": 603.5
+  },
+  {
+   "id": 140,
+   "name": null,
+   "order": 3,
+   "area_km2": 7.8547,
+   "width": 4.05,
+   "cls": 2,
+   "samples": 149,
+   "length_m": 369.0
+  },
+  {
+   "id": 141,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.9287,
+   "width": 1.55,
+   "cls": 2,
+   "samples": 87,
+   "length_m": 214.8
+  },
+  {
+   "id": 142,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2125,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 53,
+   "length_m": 129.7
+  },
+  {
+   "id": 143,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.7239,
+   "width": 1.38,
+   "cls": 2,
+   "samples": 437,
+   "length_m": 1088.0
+  },
+  {
+   "id": 144,
+   "name": "Sungai Temburong",
+   "order": 3,
+   "area_km2": 8.1411,
+   "width": 4.11,
+   "cls": 2,
+   "samples": 101,
+   "length_m": 248.3
+  },
+  {
+   "id": 145,
+   "name": "Sungai Temburong",
+   "order": 2,
+   "area_km2": 2.9634,
+   "width": 29.9,
+   "cls": 2,
+   "samples": 318,
+   "length_m": 791.4
+  },
+  {
+   "id": 146,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1753,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 77,
+   "length_m": 188.7
+  },
+  {
+   "id": 147,
+   "name": "Sungai Belalong",
+   "order": 4,
+   "area_km2": 23.1804,
+   "width": 6.58,
+   "cls": 2,
+   "samples": 368,
+   "length_m": 917.1
+  },
+  {
+   "id": 148,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3698,
+   "width": 1.02,
+   "cls": 0,
+   "samples": 257,
+   "length_m": 638.9
+  },
+  {
+   "id": 149,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6037,
+   "width": 1.27,
+   "cls": 2,
+   "samples": 312,
+   "length_m": 777.0
+  },
+  {
+   "id": 150,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.2928,
+   "width": 26.53,
+   "cls": 1,
+   "samples": 65,
+   "length_m": 159.3
+  },
+  {
+   "id": 151,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2232,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 60,
+   "length_m": 146.0
+  },
+  {
+   "id": 152,
+   "name": "Sungai Temburong",
+   "order": 3,
+   "area_km2": 7.7844,
+   "width": 4.03,
+   "cls": 2,
+   "samples": 134,
+   "length_m": 332.2
+  },
+  {
+   "id": 153,
+   "name": "Sungai Temburong",
+   "order": 3,
+   "area_km2": 4.2833,
+   "width": 26.53,
+   "cls": 2,
+   "samples": 311,
+   "length_m": 774.3
+  },
+  {
+   "id": 154,
+   "name": "Sungai Temburong",
+   "order": 3,
+   "area_km2": 7.4295,
+   "width": 3.95,
+   "cls": 2,
+   "samples": 75,
+   "length_m": 183.4
+  },
+  {
+   "id": 155,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2314,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 153,
+   "length_m": 377.9
+  },
+  {
+   "id": 156,
+   "name": "Sungai Belalong",
+   "order": 4,
+   "area_km2": 22.1724,
+   "width": 6.45,
+   "cls": 2,
+   "samples": 80,
+   "length_m": 197.6
+  },
+  {
+   "id": 157,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.2318,
+   "width": 1.0,
+   "cls": 1,
+   "samples": 36,
+   "length_m": 87.4
+  },
+  {
+   "id": 158,
+   "name": "Sungai Belalong",
+   "order": 4,
+   "area_km2": 20.9428,
+   "width": 6.29,
+   "cls": 2,
+   "samples": 49,
+   "length_m": 118.2
+  },
+  {
+   "id": 159,
+   "name": null,
+   "order": 1,
+   "area_km2": 1.3125,
+   "width": 1.81,
+   "cls": 2,
+   "samples": 735,
+   "length_m": 1833.2
+  },
+  {
+   "id": 160,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6494,
+   "width": 1.32,
+   "cls": 2,
+   "samples": 417,
+   "length_m": 1039.1
+  },
+  {
+   "id": 161,
+   "name": "Sungai Temburong",
+   "order": 3,
+   "area_km2": 3.0264,
+   "width": 26.53,
+   "cls": 2,
+   "samples": 224,
+   "length_m": 556.6
+  },
+  {
+   "id": 162,
+   "name": "Sungai Temburong",
+   "order": 2,
+   "area_km2": 0.7079,
+   "width": 1.37,
+   "cls": 2,
+   "samples": 7,
+   "length_m": 14.1
+  },
+  {
+   "id": 163,
+   "name": "Sungai Belalong",
+   "order": 4,
+   "area_km2": 19.98,
+   "width": 6.16,
+   "cls": 2,
+   "samples": 174,
+   "length_m": 430.8
+  },
+  {
+   "id": 164,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4626,
+   "width": 1.13,
+   "cls": 0,
+   "samples": 365,
+   "length_m": 909.8
+  },
+  {
+   "id": 165,
+   "name": "Sungai Belalong",
+   "order": 1,
+   "area_km2": 0.2434,
+   "width": 1.0,
+   "cls": 1,
+   "samples": 24,
+   "length_m": 57.3
+  },
+  {
+   "id": 166,
+   "name": null,
+   "order": 1,
+   "area_km2": 1.0921,
+   "width": 1.66,
+   "cls": 2,
+   "samples": 769,
+   "length_m": 1919.3
+  },
+  {
+   "id": 167,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2434,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 75,
+   "length_m": 183.4
+  },
+  {
+   "id": 168,
+   "name": "Sungai Belalong",
+   "order": 4,
+   "area_km2": 19.5364,
+   "width": 6.1,
+   "cls": 2,
+   "samples": 74,
+   "length_m": 180.6
+  },
+  {
+   "id": 169,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.9368,
+   "width": 1.55,
+   "cls": 2,
+   "samples": 285,
+   "length_m": 708.8
+  },
+  {
+   "id": 170,
+   "name": null,
+   "order": 3,
+   "area_km2": 7.1592,
+   "width": 3.88,
+   "cls": 2,
+   "samples": 562,
+   "length_m": 1400.8
+  },
+  {
+   "id": 171,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1851,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 31,
+   "length_m": 73.1
+  },
+  {
+   "id": 172,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.192,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 56,
+   "length_m": 136.9
+  },
+  {
+   "id": 173,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.0983,
+   "width": 2.23,
+   "cls": 2,
+   "samples": 240,
+   "length_m": 595.7
+  },
+  {
+   "id": 174,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2072,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 118,
+   "length_m": 292.6
+  },
+  {
+   "id": 175,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.456,
+   "width": 1.12,
+   "cls": 0,
+   "samples": 283,
+   "length_m": 703.2
+  },
+  {
+   "id": 176,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.3463,
+   "width": 1.83,
+   "cls": 2,
+   "samples": 218,
+   "length_m": 540.7
+  },
+  {
+   "id": 177,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.5358,
+   "width": 1.21,
+   "cls": 2,
+   "samples": 262,
+   "length_m": 650.5
+  },
+  {
+   "id": 178,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.5851,
+   "width": 1.26,
+   "cls": 2,
+   "samples": 346,
+   "length_m": 860.4
+  },
+  {
+   "id": 179,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4558,
+   "width": 1.12,
+   "cls": 0,
+   "samples": 243,
+   "length_m": 604.0
+  },
+  {
+   "id": 180,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2933,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 137,
+   "length_m": 340.2
+  },
+  {
+   "id": 181,
+   "name": null,
+   "order": 3,
+   "area_km2": 6.1129,
+   "width": 3.61,
+   "cls": 2,
+   "samples": 140,
+   "length_m": 346.5
+  },
+  {
+   "id": 182,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2481,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 173,
+   "length_m": 428.3
+  },
+  {
+   "id": 183,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.5156,
+   "width": 1.19,
+   "cls": 2,
+   "samples": 202,
+   "length_m": 501.9
+  },
+  {
+   "id": 184,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.4252,
+   "width": 1.88,
+   "cls": 2,
+   "samples": 171,
+   "length_m": 424.5
+  },
+  {
+   "id": 185,
+   "name": null,
+   "order": 3,
+   "area_km2": 5.4458,
+   "width": 3.43,
+   "cls": 2,
+   "samples": 150,
+   "length_m": 372.6
+  },
+  {
+   "id": 186,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.176,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 55,
+   "length_m": 133.5
+  },
+  {
+   "id": 187,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2756,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 198,
+   "length_m": 491.6
+  },
+  {
+   "id": 188,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6002,
+   "width": 1.27,
+   "cls": 2,
+   "samples": 259,
+   "length_m": 644.0
+  },
+  {
+   "id": 189,
+   "name": "Sungai Belalong",
+   "order": 4,
+   "area_km2": 19.1704,
+   "width": 6.04,
+   "cls": 2,
+   "samples": 329,
+   "length_m": 818.8
+  },
+  {
+   "id": 190,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6335,
+   "width": 1.3,
+   "cls": 2,
+   "samples": 408,
+   "length_m": 1016.0
+  },
+  {
+   "id": 191,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.125,
+   "width": 1.69,
+   "cls": 2,
+   "samples": 187,
+   "length_m": 465.2
+  },
+  {
+   "id": 192,
+   "name": null,
+   "order": 3,
+   "area_km2": 5.0578,
+   "width": 3.32,
+   "cls": 2,
+   "samples": 144,
+   "length_m": 357.5
+  },
+  {
+   "id": 193,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.332,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 165,
+   "length_m": 410.1
+  },
+  {
+   "id": 194,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3676,
+   "width": 1.02,
+   "cls": 0,
+   "samples": 289,
+   "length_m": 720.0
+  },
+  {
+   "id": 195,
+   "name": null,
+   "order": 3,
+   "area_km2": 4.674,
+   "width": 3.2,
+   "cls": 2,
+   "samples": 127,
+   "length_m": 314.2
+  },
+  {
+   "id": 196,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1708,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 29,
+   "length_m": 70.0
+  },
+  {
+   "id": 197,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.6772,
+   "width": 1.34,
+   "cls": 2,
+   "samples": 54,
+   "length_m": 131.9
+  },
+  {
+   "id": 198,
+   "name": "Sungai Belalong",
+   "order": 1,
+   "area_km2": 0.1599,
+   "width": 1.0,
+   "cls": 1,
+   "samples": 26,
+   "length_m": 60.6
+  },
+  {
+   "id": 199,
+   "name": "Sungai Belalong",
+   "order": 3,
+   "area_km2": 10.3479,
+   "width": 4.58,
+   "cls": 2,
+   "samples": 322,
+   "length_m": 801.3
+  },
+  {
+   "id": 200,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.1557,
+   "width": 1.71,
+   "cls": 2,
+   "samples": 161,
+   "length_m": 398.6
+  },
+  {
+   "id": 201,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2049,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 82,
+   "length_m": 201.3
+  },
+  {
+   "id": 202,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.5516,
+   "width": 1.22,
+   "cls": 2,
+   "samples": 114,
+   "length_m": 282.1
+  },
+  {
+   "id": 203,
+   "name": null,
+   "order": 3,
+   "area_km2": 4.4461,
+   "width": 3.13,
+   "cls": 2,
+   "samples": 123,
+   "length_m": 303.9
+  },
+  {
+   "id": 204,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.0467,
+   "width": 1.63,
+   "cls": 2,
+   "samples": 283,
+   "length_m": 705.1
+  },
+  {
+   "id": 205,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2712,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 61,
+   "length_m": 147.9
+  },
+  {
+   "id": 206,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2029,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 19,
+   "length_m": 43.6
+  },
+  {
+   "id": 207,
+   "name": "Sungai Belalong",
+   "order": 3,
+   "area_km2": 9.6956,
+   "width": 4.45,
+   "cls": 2,
+   "samples": 70,
+   "length_m": 170.9
+  },
+  {
+   "id": 208,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1894,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 50,
+   "length_m": 122.2
+  },
+  {
+   "id": 209,
+   "name": null,
+   "order": 3,
+   "area_km2": 8.4002,
+   "width": 4.17,
+   "cls": 2,
+   "samples": 296,
+   "length_m": 737.2
+  },
+  {
+   "id": 210,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.8147,
+   "width": 2.92,
+   "cls": 2,
+   "samples": 75,
+   "length_m": 184.9
+  },
+  {
+   "id": 211,
+   "name": null,
+   "order": 3,
+   "area_km2": 6.8119,
+   "width": 3.79,
+   "cls": 2,
+   "samples": 34,
+   "length_m": 81.6
+  },
+  {
+   "id": 212,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.29,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 215,
+   "length_m": 534.8
+  },
+  {
+   "id": 213,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2225,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 128,
+   "length_m": 316.0
+  },
+  {
+   "id": 214,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4086,
+   "width": 1.07,
+   "cls": 0,
+   "samples": 328,
+   "length_m": 817.0
+  },
+  {
+   "id": 215,
+   "name": "Sungai Belalong",
+   "order": 3,
+   "area_km2": 9.2786,
+   "width": 4.36,
+   "cls": 2,
+   "samples": 84,
+   "length_m": 207.6
+  },
+  {
+   "id": 216,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2307,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 51,
+   "length_m": 122.9
+  },
+  {
+   "id": 217,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2794,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 78,
+   "length_m": 190.4
+  },
+  {
+   "id": 218,
+   "name": "Sungai Belalong",
+   "order": 3,
+   "area_km2": 8.8484,
+   "width": 4.27,
+   "cls": 2,
+   "samples": 212,
+   "length_m": 526.6
+  },
+  {
+   "id": 219,
+   "name": null,
+   "order": 1,
+   "area_km2": 2.2312,
+   "width": 2.3,
+   "cls": 2,
+   "samples": 1172,
+   "length_m": 2926.0
+  },
+  {
+   "id": 220,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3232,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 193,
+   "length_m": 477.9
+  },
+  {
+   "id": 221,
+   "name": "Sungai Belalong",
+   "order": 3,
+   "area_km2": 8.4655,
+   "width": 4.18,
+   "cls": 2,
+   "samples": 72,
+   "length_m": 177.5
+  },
+  {
+   "id": 222,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.4988,
+   "width": 2.81,
+   "cls": 2,
+   "samples": 229,
+   "length_m": 569.9
+  },
+  {
+   "id": 223,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.7267,
+   "width": 1.39,
+   "cls": 2,
+   "samples": 458,
+   "length_m": 1141.6
+  },
+  {
+   "id": 224,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3326,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 164,
+   "length_m": 407.5
+  },
+  {
+   "id": 225,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4672,
+   "width": 1.14,
+   "cls": 0,
+   "samples": 177,
+   "length_m": 439.7
+  },
+  {
+   "id": 226,
+   "name": "Sungai Belalong",
+   "order": 1,
+   "area_km2": 0.1886,
+   "width": 1.0,
+   "cls": 1,
+   "samples": 62,
+   "length_m": 152.1
+  },
+  {
+   "id": 227,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4062,
+   "width": 1.07,
+   "cls": 0,
+   "samples": 230,
+   "length_m": 571.3
+  },
+  {
+   "id": 228,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1784,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 98,
+   "length_m": 241.3
+  },
+  {
+   "id": 229,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.069,
+   "width": 2.65,
+   "cls": 2,
+   "samples": 73,
+   "length_m": 179.9
+  },
+  {
+   "id": 230,
+   "name": null,
+   "order": 3,
+   "area_km2": 8.0237,
+   "width": 4.08,
+   "cls": 2,
+   "samples": 147,
+   "length_m": 364.6
+  },
+  {
+   "id": 231,
+   "name": null,
+   "order": 3,
+   "area_km2": 6.3381,
+   "width": 3.67,
+   "cls": 2,
+   "samples": 328,
+   "length_m": 817.2
+  },
+  {
+   "id": 232,
+   "name": null,
+   "order": 3,
+   "area_km2": 4.5335,
+   "width": 3.16,
+   "cls": 2,
+   "samples": 148,
+   "length_m": 366.8
+  },
+  {
+   "id": 233,
+   "name": "Sungai Belalong",
+   "order": 3,
+   "area_km2": 8.2443,
+   "width": 4.13,
+   "cls": 2,
+   "samples": 162,
+   "length_m": 400.4
+  },
+  {
+   "id": 234,
+   "name": "Sungai Belalong",
+   "order": 1,
+   "area_km2": 0.1551,
+   "width": 1.0,
+   "cls": 1,
+   "samples": 32,
+   "length_m": 76.4
+  },
+  {
+   "id": 235,
+   "name": "Sungai Belalong",
+   "order": 2,
+   "area_km2": 1.7388,
+   "width": 2.05,
+   "cls": 2,
+   "samples": 79,
+   "length_m": 194.8
+  },
+  {
+   "id": 236,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3558,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 174,
+   "length_m": 430.8
+  },
+  {
+   "id": 237,
+   "name": null,
+   "order": 3,
+   "area_km2": 2.6557,
+   "width": 2.48,
+   "cls": 2,
+   "samples": 196,
+   "length_m": 487.4
+  },
+  {
+   "id": 238,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.312,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 139,
+   "length_m": 344.6
+  },
+  {
+   "id": 239,
+   "name": "Sungai Belalong",
+   "order": 2,
+   "area_km2": 1.5236,
+   "width": 1.93,
+   "cls": 2,
+   "samples": 226,
+   "length_m": 562.4
+  },
+  {
+   "id": 240,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1867,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 51,
+   "length_m": 123.6
+  },
+  {
+   "id": 241,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.9821,
+   "width": 1.59,
+   "cls": 2,
+   "samples": 226,
+   "length_m": 562.7
+  },
+  {
+   "id": 242,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.3351,
+   "width": 1.82,
+   "cls": 2,
+   "samples": 178,
+   "length_m": 441.8
+  },
+  {
+   "id": 243,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1623,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 59,
+   "length_m": 143.6
+  },
+  {
+   "id": 244,
+   "name": null,
+   "order": 2,
+   "area_km2": 6.3516,
+   "width": 3.68,
+   "cls": 2,
+   "samples": 259,
+   "length_m": 644.2
+  },
+  {
+   "id": 245,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3059,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 158,
+   "length_m": 391.5
+  },
+  {
+   "id": 246,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1798,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 59,
+   "length_m": 145.1
+  },
+  {
+   "id": 247,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6272,
+   "width": 1.3,
+   "cls": 2,
+   "samples": 204,
+   "length_m": 507.6
+  },
+  {
+   "id": 248,
+   "name": "Sungai Belalong",
+   "order": 2,
+   "area_km2": 0.9691,
+   "width": 1.58,
+   "cls": 2,
+   "samples": 115,
+   "length_m": 284.9
+  },
+  {
+   "id": 249,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3636,
+   "width": 1.01,
+   "cls": 0,
+   "samples": 256,
+   "length_m": 636.9
+  },
+  {
+   "id": 250,
+   "name": null,
+   "order": 2,
+   "area_km2": 5.9113,
+   "width": 3.56,
+   "cls": 2,
+   "samples": 60,
+   "length_m": 145.3
+  },
+  {
+   "id": 251,
+   "name": null,
+   "order": 3,
+   "area_km2": 7.1801,
+   "width": 3.88,
+   "cls": 2,
+   "samples": 309,
+   "length_m": 768.4
+  },
+  {
+   "id": 252,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.371,
+   "width": 1.02,
+   "cls": 0,
+   "samples": 424,
+   "length_m": 1056.7
+  },
+  {
+   "id": 253,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.6835,
+   "width": 1.35,
+   "cls": 2,
+   "samples": 10,
+   "length_m": 21.2
+  },
+  {
+   "id": 254,
+   "name": "Sungai Belalong",
+   "order": 2,
+   "area_km2": 0.7329,
+   "width": 1.39,
+   "cls": 2,
+   "samples": 24,
+   "length_m": 56.6
+  },
+  {
+   "id": 255,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2699,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 39,
+   "length_m": 94.2
+  },
+  {
+   "id": 256,
+   "name": "Sungai Belalong",
+   "order": 1,
+   "area_km2": 0.1856,
+   "width": 1.0,
+   "cls": 1,
+   "samples": 67,
+   "length_m": 162.8
+  },
+  {
+   "id": 257,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4511,
+   "width": 1.12,
+   "cls": 0,
+   "samples": 165,
+   "length_m": 409.6
+  },
+  {
+   "id": 258,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.0342,
+   "width": 1.62,
+   "cls": 2,
+   "samples": 124,
+   "length_m": 306.4
+  },
+  {
+   "id": 259,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.9369,
+   "width": 2.96,
+   "cls": 2,
+   "samples": 530,
+   "length_m": 1322.7
+  },
+  {
+   "id": 260,
+   "name": null,
+   "order": 3,
+   "area_km2": 2.8465,
+   "width": 2.56,
+   "cls": 2,
+   "samples": 27,
+   "length_m": 65.1
+  },
+  {
+   "id": 261,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2905,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 134,
+   "length_m": 331.9
+  },
+  {
+   "id": 262,
+   "name": null,
+   "order": 2,
+   "area_km2": 5.4935,
+   "width": 3.44,
+   "cls": 2,
+   "samples": 144,
+   "length_m": 357.0
+  },
+  {
+   "id": 263,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2025,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 85,
+   "length_m": 209.2
+  },
+  {
+   "id": 264,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.5463,
+   "width": 1.22,
+   "cls": 2,
+   "samples": 75,
+   "length_m": 182.9
+  },
+  {
+   "id": 265,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2191,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 96,
+   "length_m": 236.8
+  },
+  {
+   "id": 266,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1982,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 17,
+   "length_m": 40.0
+  },
+  {
+   "id": 267,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.9453,
+   "width": 1.56,
+   "cls": 2,
+   "samples": 134,
+   "length_m": 331.6
+  },
+  {
+   "id": 268,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.2602,
+   "width": 2.31,
+   "cls": 2,
+   "samples": 180,
+   "length_m": 447.4
+  },
+  {
+   "id": 269,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6049,
+   "width": 1.28,
+   "cls": 2,
+   "samples": 163,
+   "length_m": 405.2
+  },
+  {
+   "id": 270,
+   "name": "Sungai Belalong",
+   "order": 1,
+   "area_km2": 0.5409,
+   "width": 1.21,
+   "cls": 2,
+   "samples": 291,
+   "length_m": 723.7
+  },
+  {
+   "id": 271,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2987,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 164,
+   "length_m": 406.7
+  },
+  {
+   "id": 272,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.342,
+   "width": 1.83,
+   "cls": 2,
+   "samples": 395,
+   "length_m": 982.8
+  },
+  {
+   "id": 273,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1951,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 85,
+   "length_m": 208.8
+  },
+  {
+   "id": 274,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.4299,
+   "width": 1.88,
+   "cls": 2,
+   "samples": 329,
+   "length_m": 818.7
+  },
+  {
+   "id": 275,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3397,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 251,
+   "length_m": 622.8
+  },
+  {
+   "id": 276,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1776,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 63,
+   "length_m": 153.7
+  },
+  {
+   "id": 277,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.8429,
+   "width": 2.11,
+   "cls": 2,
+   "samples": 123,
+   "length_m": 305.2
+  },
+  {
+   "id": 278,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1597,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 61,
+   "length_m": 149.7
+  },
+  {
+   "id": 279,
+   "name": null,
+   "order": 3,
+   "area_km2": 6.1393,
+   "width": 3.62,
+   "cls": 2,
+   "samples": 273,
+   "length_m": 678.8
+  },
+  {
+   "id": 280,
+   "name": null,
+   "order": 3,
+   "area_km2": 5.5048,
+   "width": 3.45,
+   "cls": 2,
+   "samples": 170,
+   "length_m": 421.1
+  },
+  {
+   "id": 281,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3054,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 59,
+   "length_m": 144.5
+  },
+  {
+   "id": 282,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3682,
+   "width": 1.02,
+   "cls": 0,
+   "samples": 172,
+   "length_m": 426.9
+  },
+  {
+   "id": 283,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4153,
+   "width": 1.08,
+   "cls": 0,
+   "samples": 292,
+   "length_m": 726.3
+  },
+  {
+   "id": 284,
+   "name": "Sungai Belalong",
+   "order": 2,
+   "area_km2": 1.233,
+   "width": 1.76,
+   "cls": 2,
+   "samples": 231,
+   "length_m": 574.0
+  },
+  {
+   "id": 285,
+   "name": null,
+   "order": 2,
+   "area_km2": 5.1987,
+   "width": 3.36,
+   "cls": 2,
+   "samples": 318,
+   "length_m": 792.2
+  },
+  {
+   "id": 286,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4451,
+   "width": 1.11,
+   "cls": 0,
+   "samples": 285,
+   "length_m": 710.1
+  },
+  {
+   "id": 287,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1858,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 86,
+   "length_m": 212.1
+  },
+  {
+   "id": 288,
+   "name": null,
+   "order": 2,
+   "area_km2": 4.1022,
+   "width": 3.02,
+   "cls": 2,
+   "samples": 85,
+   "length_m": 209.9
+  },
+  {
+   "id": 289,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3405,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 39,
+   "length_m": 94.2
+  },
+  {
+   "id": 290,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.9769,
+   "width": 2.98,
+   "cls": 2,
+   "samples": 258,
+   "length_m": 641.7
+  },
+  {
+   "id": 291,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3522,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 156,
+   "length_m": 386.1
+  },
+  {
+   "id": 292,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.7151,
+   "width": 1.38,
+   "cls": 2,
+   "samples": 204,
+   "length_m": 507.6
+  },
+  {
+   "id": 293,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2836,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 111,
+   "length_m": 274.0
+  },
+  {
+   "id": 294,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1657,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 42,
+   "length_m": 100.6
+  },
+  {
+   "id": 295,
+   "name": null,
+   "order": 2,
+   "area_km2": 3.6775,
+   "width": 2.87,
+   "cls": 2,
+   "samples": 116,
+   "length_m": 286.6
+  },
+  {
+   "id": 296,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2033,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 59,
+   "length_m": 145.0
+  },
+  {
+   "id": 297,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1905,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 114,
+   "length_m": 281.5
+  },
+  {
+   "id": 298,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.2289,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 81,
+   "length_m": 200.0
+  },
+  {
+   "id": 299,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.1891,
+   "width": 1.73,
+   "cls": 2,
+   "samples": 119,
+   "length_m": 295.2
+  },
+  {
+   "id": 300,
+   "name": null,
+   "order": 1,
+   "area_km2": 1.3633,
+   "width": 1.84,
+   "cls": 2,
+   "samples": 468,
+   "length_m": 1165.5
+  },
+  {
+   "id": 301,
+   "name": null,
+   "order": 2,
+   "area_km2": 3.145,
+   "width": 2.68,
+   "cls": 2,
+   "samples": 644,
+   "length_m": 1607.1
+  },
+  {
+   "id": 302,
+   "name": null,
+   "order": 2,
+   "area_km2": 2.4287,
+   "width": 2.39,
+   "cls": 2,
+   "samples": 713,
+   "length_m": 1778.8
+  },
+  {
+   "id": 303,
+   "name": null,
+   "order": 3,
+   "area_km2": 3.1467,
+   "width": 2.68,
+   "cls": 2,
+   "samples": 145,
+   "length_m": 358.0
+  },
+  {
+   "id": 304,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.6247,
+   "width": 1.29,
+   "cls": 2,
+   "samples": 4,
+   "length_m": 7.1
+  },
+  {
+   "id": 305,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1706,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 25,
+   "length_m": 59.3
+  },
+  {
+   "id": 306,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.9262,
+   "width": 2.15,
+   "cls": 2,
+   "samples": 117,
+   "length_m": 289.9
+  },
+  {
+   "id": 307,
+   "name": null,
+   "order": 2,
+   "area_km2": 1.5751,
+   "width": 1.96,
+   "cls": 2,
+   "samples": 244,
+   "length_m": 606.5
+  },
+  {
+   "id": 308,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4142,
+   "width": 1.08,
+   "cls": 0,
+   "samples": 219,
+   "length_m": 543.5
+  },
+  {
+   "id": 309,
+   "name": null,
+   "order": 2,
+   "area_km2": 0.8611,
+   "width": 1.5,
+   "cls": 2,
+   "samples": 182,
+   "length_m": 450.5
+  },
+  {
+   "id": 310,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4971,
+   "width": 1.17,
+   "cls": 0,
+   "samples": 256,
+   "length_m": 635.5
+  },
+  {
+   "id": 311,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.4381,
+   "width": 1.1,
+   "cls": 0,
+   "samples": 356,
+   "length_m": 885.7
+  },
+  {
+   "id": 312,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.1772,
+   "width": 1.0,
+   "cls": 0,
+   "samples": 58,
+   "length_m": 141.3
+  },
+  {
+   "id": 313,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.6182,
+   "width": 1.29,
+   "cls": 2,
+   "samples": 305,
+   "length_m": 760.0
+  },
+  {
+   "id": 314,
+   "name": null,
+   "order": 1,
+   "area_km2": 0.3943,
+   "width": 1.05,
+   "cls": 0,
+   "samples": 119,
+   "length_m": 293.2
+  },
+  {
+   "id": 315,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.15,
+   "width": 26.53,
+   "cls": 0,
+   "samples": 21,
+   "length_m": 50.0
+  },
+  {
+   "id": 316,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.15,
+   "width": 26.53,
+   "cls": 0,
+   "samples": 16,
+   "length_m": 60.0
+  },
+  {
+   "id": 317,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.15,
+   "width": 26.53,
+   "cls": 0,
+   "samples": 15,
+   "length_m": 60.0
+  },
+  {
+   "id": 318,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.15,
+   "width": 29.9,
+   "cls": 0,
+   "samples": 21,
+   "length_m": 80.0
+  },
+  {
+   "id": 319,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.15,
+   "width": 29.9,
+   "cls": 0,
+   "samples": 17,
+   "length_m": 40.0
+  },
+  {
+   "id": 320,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.15,
+   "width": 29.9,
+   "cls": 0,
+   "samples": 8,
+   "length_m": 50.0
+  },
+  {
+   "id": 321,
+   "name": "Sungai Temburong",
+   "order": 1,
+   "area_km2": 0.15,
+   "width": 29.9,
+   "cls": 0,
+   "samples": 17,
+   "length_m": 50.0
+  }
+ ],
+ "ponds": []
+}

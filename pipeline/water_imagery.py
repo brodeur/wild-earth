@@ -793,8 +793,9 @@ def water_imagery(tile: Tile) -> tuple[dict, dict]:
             rw = [ctx.local(shape(f["geometry"])) for f in ctx.load("hydro/human_water.geojson")
                   if f["properties"].get("rewilded") and f.get("geometry")]
             dry_g, bad_g = [], []
+            from .fetch_hydro import is_river_area
             for i, f in enumerate(ctx.load("hydro/waterbodies.geojson")):
-                if not f.get("geometry"):
+                if not f.get("geometry") or is_river_area(f.get("properties")):   # (a river area is the river's own surface: no waterbody to test)
                     continue
                 g = ctx.local(shape(f["geometry"]))
                 c = classes.get(body_id(f["properties"], i))

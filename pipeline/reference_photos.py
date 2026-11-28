@@ -263,6 +263,8 @@ LEAN_DEG = 15.0         # all legs leaning together more than this (a lunge, a s
 LIFT = 0.06             # a leg ending this far (of the animal's height) above the ground line is lifting; 0.08 more scores 0
 CLEAR_PX = 4.0         # an uncertain band wider than this (pixels, at 512 px) is an animal not clearly seen; 12 more scores 0
 COLOUR_REACH = 16.0    # CIEDE2000 (kL 2) within which a photo's pixel is in a described colour: the check's own MATCH_DE
+GREY_SUBJECT = 6.0     # a subject whose median CIELAB chroma is under this shows no hue (a grey photo); HUE_NAMED: a described colour with this chroma or more is a hue
+HUE_NAMED = 15.0
 SOLID = 0.35           # a mask filling under this share of its convex hull is a frame (a skeleton), not a body
 USABLE = {"quadruped": {"whole": 0.5, "size": 0.5, "side": 0.5, "legs": 0.5, "stance": 0.6, "solid": 0.5, "clear": 0.3},
           # a snake's photo is a texture reference (its pattern), not image-to-3D's pose: its tail may leave the frame
@@ -430,6 +432,12 @@ def score(img: np.ndarray, plan: str = "quadruped", described: np.ndarray | None
         px = img[comp][:: max(1, int(area // 4000))].astype(np.float64) / 255
         lin = np.where(px <= 0.04045, px / 12.92, ((px + 0.055) / 1.055) ** 2.4)
         colour = float((de2000(_lab(lin), described).min(1) <= COLOUR_REACH).mean())
+        # a photo with no colour in its subject (taken in the dark, in fog, or of a wake on grey water: the king cobra's
+        # first pick, 2026-11-27, was a swimming snake's white wake, in reach of the description's "white" and "cream")
+        # cannot show a described hue: when the description names one, the score falls with the subject's chroma
+        sub = _lab(lin)
+        if float(np.hypot(described[:, 1], described[:, 2]).max()) >= HUE_NAMED:
+            colour *= float(np.clip(np.median(np.hypot(sub[:, 1], sub[:, 2])) / GREY_SUBJECT, 0.15, 1.0))
     whole = p["whole"] if plan != "snake" else 0.4 + 0.6 * p["whole"]   # a snake's photo is a texture reference
     total = (whole * p["size"] * (0.4 + 0.6 * p["single"]) * p["clear"] * p["side"] * (0.5 + 0.5 * p["head_end"]) * p["solid"]
              * (0.3 + 0.7 * p["legs"]) * p["stance"] * (0.5 + 0.5 * plain) * (0.3 + 0.7 * colour))

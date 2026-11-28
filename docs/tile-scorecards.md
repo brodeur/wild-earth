@@ -30,6 +30,7 @@ Worst finding: the tile's finding that affects the largest share of its layer, a
 | Manu (`utm19s_233_8679`) | 0/100/0/0 | 0/100/0/0 | 0/0/100/0 | 0/100/0/0 | 0/8/92/0 | 14/84/0/2 | 93/0/7/0 | 3/0/69/28 | no ground species at all |
 | Lofoten (`utm33n_412_7531`) | 0/100/0/0 | 0/100/0/0 | 0/0/100/0 | 0/100/0/0 | 0/99/1/0 | 6/81/0/13 | 100/0/0/0 | 9/0/57/35 | 99% of cells draw recorded species weighted by niche, not a community rule |
 | Serengeti (`utm36s_698_9724`) | 0/100/0/0 | 0/100/0/0 | 0/0/100/0 | 0/100/0/0 | 0/100/0/0 | 27/67/0/6 | 100/0/0/0 | 24/0/30/45 | 100% of cells draw recorded species weighted by niche, not a community rule |
+| Ulu Temburong (`utm50n_293_497`) | 0/100/0/0 | 0/100/0/0 | 0/0/100/0 | 0/100/0/0 | 0/1/99/0 | 15/82/0/3 | 48/2/50/0 | 2/0/86/12 | no ground species at all |
 | Danum Valley (`utm50n_582_543`) | 0/100/0/0 | 0/100/0/0 | 0/0/100/0 | 0/100/0/0 | 0/13/87/0 | 10/90/0/0 | 93/0/7/0 | 0/0/67/33 | no ground species at all |
 
 ## Per layer: what each share means
@@ -109,6 +110,7 @@ The baseline decided 2026-11-10: today's ecosystems; introduced species filtered
 | Manu | 0% | no status field in this build (68 unknown) | no status field in this build (10 unknown) |
 | Lofoten | 0% | no status field in this build (69 unknown) | no status field in this build (5 unknown) |
 | Serengeti | 0% | no status field in this build (86 unknown) | no status field in this build (5 unknown) |
+| Ulu Temburong | 0% | no status field in this build (50 unknown) | no status field in this build (4 unknown) |
 | Danum Valley | 0% | no status field in this build (69 unknown) | no status field in this build (4 unknown) |
 
 ## The same on every tile
@@ -257,6 +259,14 @@ Kept out of the per-tile findings because no tile differs:
 - one shrub species only (vachellia_drepanolobium)
 - no fish species listed (none in the tile's GBIF records)
 
+**Ulu Temburong** (`utm50n_293_497`)
+- no ground species at all
+- no shrub species at all
+- 100% of cells draw recorded species weighted by niche, not a community rule
+- 99% of the ground texture is painted in, not photographed
+- 43 of 50 listed animals wear a kin's body
+- 25 of 50 listed animals have generated traits
+
 **Danum Valley** (`utm50n_582_543`)
 - no ground species at all
 - no shrub species at all
@@ -286,6 +296,7 @@ Kept out of the per-tile findings because no tile differs:
 | Manu | 10 | 0 | 0 | 0 | 0 |
 | Lofoten | 2 | 1 | 2 | 0 | 0 |
 | Serengeti | 3 | 1 | 1 | 0 | 0 |
+| Ulu Temburong | 4 | 0 | 0 | 0 | 0 |
 | Danum Valley | 4 | 0 | 0 | 0 | 0 |
 
 ## What a layer could not be scored on

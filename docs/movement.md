@@ -569,6 +569,55 @@ middle of the view, looking down on it between the grass.
 body's mean point and mean heading (where the AI's draw centres a snake), the wave's phase advanced as `snUpdate`
 advances it, the gait, the turn's C, the coil and the raised head (`bodySample.js`).
 
+## The hood (2026-11-27): a display stated in the tree
+
+Aaron, 2026-11-27: the king cobra's "hood flare thing". A cobra that cannot leave rears the front of its body, spreads
+the ribs of its neck into a hood, turns it to the threat and holds. It is a principle of a few genera, not of snakes
+and not of the cobras' family: the tree (`library/animals/locomotion.json`) has no hood at Elapidae and a `hood` block
+at *Ophiophagus* and at *Naja*. `pipeline/locomotion.py hood_of` reads it for a taxonomy, both snake builds write it
+into the model (`extras.rig.hood`), and the client draws and plays it for any snake whose model carries one
+(`client/src/hood.js hoodOf`). Nothing in the client names a species.
+
+| the tree's key | king cobra | Naja | what it is |
+|---|---|---|---|
+| `rear_of_length` | 0.33 | 0.33 | the share of the body raised |
+| `column_pitch_deg` | 82 | 82 | the raised column's steepest pitch |
+| `nape_of_rear` | 0.12 | 0.12 | the share of the raised part over which the neck bends from the level head into the column |
+| `face_deg` | 115 | 115 | how far the raised part turns to face, either way |
+| `from_of_length`, `to_of_length` | 0.015 to 0.11 | 0.02 to 0.12 | the hood along the body, from the snout |
+| `widest_at`, `parallel_to` | 0.2, 0.55 | 0.38, 0.38 | where along the hood it is widest, and how far its sides stay near parallel (an oval has them equal) |
+| `width_of_neck` | 2.0 | 2.4 | its width over the unspread neck's |
+| `depth_kept` | 0.6 | 0.6 | how much of the neck's depth is left |
+
+The tree's notes say where each was read and which are by eye. The head's height follows from them: 0.26 of the
+length, 0.86 m on a 3.3 m king cobra.
+
+**Drawn** by the snake template (`animalModels.js`, `SN_HOOD`). The display is one number, 0 to 1, on the template's
+spare instance channel (`aAnim2.w`): the body rears over the first 0.7 of it (`snRearK`) and the hood spreads from 0.35
+on (`snHoodK`). Each of the curve's 40 steps in the raised part is pitched (`snPitch`: flat at the ground, up to the
+column's pitch over the lowest third, level again at the neck), so it covers less ground and rises: the snout is drawn
+back to where the body leaves the ground, and the tail stays where it lay. Each section there is pitched with the body
+and, in the hood, scaled wide and flat, thinner toward its edges. Reared, the flick's channel turns the raised part
+to face (`snFace`, most of the twist low in the column) and no longer the head about the neck. On the player's path
+mode the raised part stands on the ground where the body leaves it. `hood.js rear` is the same sum on the CPU, for the
+tongue, the strike and the camera.
+
+**Played** (`snake.js`): Q, or 1 while no prey is targeted, toggles it. Reared, the snake stops; A and D turn the raised
+head, and held past the tree's `face_deg` the body creeps round under it; W creeps forward still reared at 0.6 of the
+crawl; Shift W, a coil (X) or the key again lowers it; it does not rear in water. Up in 0.9 s, down in 1.2 s
+(`hood.js ease`). The camera's point moves most of the way to the raised head and the camera comes in to 0.42 of its
+distance.
+
+**The AI's display** (`animals.js snUpdate` calls `hood.js aiStep` for a snake whose model has a hood; state 175). It
+needs a reason: a threat the snake has noticed within 1.5 of its flight distance, or an animal at least four times its
+mass (and 5 kg) that close, looked for twice a second. It rears, spreads and faces the threat (the body turning under
+the raised part past what it can face) for 8 to 16 s. The threat gone for 2 s: down, watching. The threat within 0.45
+of its length: a mock strike, then to its cover. Held to the end with the threat still there: it gives way and goes.
+No display again for 20 s. A snake that is cold, in its cover or fleeing does not display.
+
+**For the group**: the stream's `e3` is the display's target and `flick` the facing; each page eases its own drawn
+value to the target, so a mirror's samples draw as smoothly as the host's.
+
 ## The dive (2026-11-11): a fall with the wings closed
 
 Aaron, 2026-11-11: "Every bird should have a "dive" ability - when used, they angle downwards and tuck their wings and

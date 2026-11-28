@@ -3620,6 +3620,81 @@
      ]
     }
    ]
+  },
+  "ophiophagus_hannah": {
+   "kind": "snake",
+   "archetype": "snake",
+   "glb": "client/assets/fauna/ophiophagus_hannah.glb",
+   "build": "tools/build_snake_proc.py",
+   "served_by": "rule",
+   "built": "2026-11-27",
+   "tile": "utm50n_293_497",
+   "reference": {
+    "source": "inaturalist",
+    "id": "inat_635550554",
+    "licence": "CC BY 4.0",
+    "author": "Huey",
+    "attribution": "(c) Huey, some rights reserved (CC BY)",
+    "page": "https://www.inaturalist.org/observations/348478386",
+    "photo_page": "https://www.inaturalist.org/photos/635550554",
+    "url_large": "https://inaturalist-open-data.s3.amazonaws.com/photos/635550554/large.jpg"
+   },
+   "colour_check": {
+    "ok": true,
+    "score": 0.75,
+    "fails": []
+   },
+   "procedural": {
+    "at": "2026-11-27",
+    "build": "tools/build_snake_proc.py",
+    "glb": "library/animals/procedural/ophiophagus_hannah.glb",
+    "check": {
+     "ok": true,
+     "score": 0.75,
+     "fails": []
+    },
+    "pattern_contrast": 13.57,
+    "served": true,
+    "why": "the procedural model passes the check; it replaces the earlier procedural build"
+   },
+   "acceptance": {
+    "format": 2,
+    "at": "2026-11-27",
+    "model": null,
+    "glb_sha1": "7b1609c4aefa31c97c924d4e471bbb18c253dab6",
+    "rule": {
+     "decision": "accepted",
+     "why": [],
+     "stages": {
+      "model": {
+       "ok": true
+      },
+      "gate": {
+       "ok": true,
+       "by": "built: the GLB exists only if the build's gate passed when it was built"
+      },
+      "check": {
+       "ok": true,
+       "score": 0.75,
+       "fails": [],
+       "geometry": [],
+       "texture": [],
+       "params": "library/animals/check_fit.json"
+      },
+      "provenance": {
+       "rung": null,
+       "mode": null,
+       "why": "no job recorded in the GLB",
+       "decides": false
+      }
+     }
+    },
+    "override": null,
+    "agrees": null,
+    "served": true,
+    "served_by": "rule",
+    "due": null
+   }
   }
  },
  "acceptance_rule": {

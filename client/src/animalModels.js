@@ -1453,12 +1453,32 @@ const int SN_N = 40;
 #ifdef SN_PATH
 uniform vec2 uSnPath[41];
 #endif
+#ifdef SN_HOOD
+// The hood's display (a hooded snake's alone: the model's rig.hood, from the tree's hood block; see SNAKE_BODY's note).
+// aAnim2.w is the display, 0 to 1: the fore body rears first (snRearK), the hood spreads behind it (snHoodK).
+float snRearK() { return smoothstep(0.0, 0.7, clamp(aAnim2.w, 0.0, 1.0)); }
+float snHoodK() { return smoothstep(0.35, 1.0, clamp(aAnim2.w, 0.0, 1.0)); }
+// how far up the raised part the arc s is: 0 at the snout, 1 where the body leaves the ground
+float snRearU(float s) { return max(s, sn_snoutZ - sn_neckZ) / (hd_rear * (sn_snoutZ - sn_tailZ)); }
+// the body's pitch at arc s (rad, up toward the head): flat on the ground, bending up over the lowest third of the raised
+// part to the column's pitch, and level again at the neck, so the head is carried level on top of the column
+float snPitch(float s) {
+  float u = snRearU(s), hu = (sn_snoutZ - sn_neckZ) / (hd_rear * (sn_snoutZ - sn_tailZ));
+  return snRearK() * hd_pitch * smoothstep(hu, hu + hd_nape, u) * (1.0 - smoothstep(0.65, 1.0, u));
+}
+// the raised part turned to face (the flick's channel, of hd_turn): the column twists, most of it low down
+float snFace(float s) { return aAnim.w * hd_turn * snRearK() * (1.0 - smoothstep(0.3, 1.0, snRearU(s))); }
+#endif
 float snTheta(float s) {
   float L = sn_snoutZ - sn_tailZ, sh = max(s, sn_snoutZ - sn_neckZ);
 #ifdef SN_PATH
   float pu = clamp(sh / L * float(SN_N) - 0.5, 0.0, float(SN_N - 1));
   int p0 = int(floor(pu)), p1 = min(p0 + 1, SN_N - 1);
+#ifdef SN_HOOD
+  return mix(uSnPath[p0].x, uSnPath[p1].x, pu - floor(pu)) + snFace(s);
+#else
   return mix(uSnPath[p0].x, uSnPath[p1].x, pu - floor(pu));
+#endif
 #endif
   float g = clamp(aAnim.y, 0.0, 1.0);
   float A = mix(rig_restA, rig_waveA, g), k = 6.28318 * mix(rig_restN, rig_waveN, g) / L;
@@ -1466,21 +1486,41 @@ float snTheta(float s) {
   float wave = A * env * sin(aAnim.x - k * sh) - aAnim2.x * rig_bendA * sh / L;
   float d = 2.0 * sn_rad, b = d * rig_coilGap / 6.28318, r0 = d * rig_coilR, u = L - sh;
   float coil = (aAnim2.y < 0.0 ? 1.0 : -1.0) * (sqrt(r0 * r0 + 2.0 * b * u) - r0) / b;
+#ifdef SN_HOOD
+  return mix(wave, coil, clamp(aAnim.z, 0.0, 1.0)) + snFace(s);
+#else
   return mix(wave, coil, clamp(aAnim.z, 0.0, 1.0));
+#endif
 }
 // the centreline in the ground plane (x, z) from the snout: the point at arc sv, the neck's, the mean point and heading
-void snCurve(float sv, out vec2 Pv, out vec2 Pn, out vec2 Pm, out float thm) {
+// (a hooded snake's display, SN_HOOD: the raised part's steps are pitched, so they cover less ground and the snout is
+// drawn back toward where the body leaves it, the tail staying put; Yv, Yn the rise of the points at sv and the neck)
+void snCurve(float sv, out vec2 Pv, out vec2 Pn, out vec2 Pm, out float thm, out float Yv, out float Yn) {
   float L = sn_snoutZ - sn_tailZ, ds = L / float(SN_N), sn = sn_snoutZ - sn_neckZ;
-  vec2 P = vec2(0.0); Pv = vec2(0.0); Pn = vec2(0.0); Pm = vec2(0.0); thm = 0.0;
+  vec2 P = vec2(0.0); Pv = vec2(0.0); Pn = vec2(0.0); Pm = vec2(0.0); thm = 0.0; Yv = 0.0; Yn = 0.0;
   int iv = min(int(sv / ds), SN_N - 1), in_ = min(int(sn / ds), SN_N - 1);   // the steps holding sv and the neck (the tail tip in the last)
+#ifdef SN_HOOD
+  vec2 Pu = vec2(0.0), Pc = vec2(0.0); float Y = 0.0;   // the body as it lies unraised; the ground the pitch gave up; the rise so far, from the snout
+#endif
   for (int i = 0; i < SN_N; i++) {
     float s0 = float(i) * ds, th = snTheta(s0 + 0.5 * ds);
+#ifdef SN_HOOD
+    float ph = snPitch(s0 + 0.5 * ds), cp = cos(ph), sp = sin(ph);
+    vec2 D = vec2(-sin(th), -cos(th)), P1 = P + D * (ds * cp), Pu1 = Pu + D * ds;
+    if (i == iv) { Pv = P + D * ((sv - s0) * cp); Yv = Y + sp * (sv - s0); }
+    if (i == in_) { Pn = P + D * ((sn - s0) * cp); Yn = Y + sp * (sn - s0); }
+    Pm += 0.5 * (Pu + Pu1); thm += th - snFace(s0 + 0.5 * ds); Pc += D * (ds * (1.0 - cp)); Y += sp * ds; P = P1; Pu = Pu1;
+#else
     vec2 D = vec2(-sin(th), -cos(th)), P1 = P + D * ds;
     if (i == iv) Pv = P + D * (sv - s0);
     if (i == in_) Pn = P + D * (sn - s0);
     Pm += 0.5 * (P + P1); thm += th; P = P1;
+#endif
   }
   Pm /= float(SN_N); thm /= float(SN_N);
+#ifdef SN_HOOD
+  Pv += Pc; Pn += Pc; Yv = Y - Yv; Yn = Y - Yn;
+#endif
 #ifdef SN_PATH
   Pm = vec2(0.0); thm = 0.0;
 #endif
@@ -1492,21 +1532,50 @@ mat3 animR = mat3(1.0);
 vec3 transformed;
 {
   float snL = sn_snoutZ - sn_tailZ, snSv = clamp(sn_snoutZ - aPivot.z, 0.0, snL), snNeck = sn_snoutZ - sn_neckZ;
-  vec2 snPv, snPn, snPm; float snThm;
-  snCurve(snSv, snPv, snPn, snPm, snThm);
+  vec2 snPv, snPn, snPm; float snThm, snYv, snYn;
+  snCurve(snSv, snPv, snPn, snPm, snThm, snYv, snYn);
   mat3 snM = animRY(-snThm);
   float snZ0 = sn_snoutZ - 0.5 * snL;
   vec3 snC = snM * vec3(snPv.x - snPm.x, 0.0, snPv.y - snPm.y) + vec3(0.0, aPivot.y, snZ0);
   animR = animRY(snTheta(snSv) - snThm);
+  float snU = snSv / snL, snCoil = clamp(aAnim.z, 0.0, 1.0);
+#ifdef SN_HOOD
+  // The hood (rig.hood): the ribs of the neck swung out and forward, so the section there widens (hd_width of its
+  // width at the widest, hd_peak of the way from hd_from to hd_to along the body, the sides near parallel on to hd_hold
+  // of the way, then tapering) and flattens (hd_flat of its depth
+  // kept), thinning to its edges as a flap of skin over ribs does; then the section pitched with the raised body.
+  // The normals take the section's inverse scale (animR is theirs too).
+  float snHk = snHoodK() * (1.0 - snCoil);
+  float snHp = mix(hd_from, hd_to, hd_peak), snHw = snHk * smoothstep(hd_from, snHp, snU) * (1.0 - smoothstep(mix(hd_from, hd_to, max(hd_peak, hd_hold)), hd_to, snU));
+  vec3 snHs = vec3(1.0 + (hd_width - 1.0) * snHw, 1.0 - (1.0 - hd_flat) * snHw, 1.0);
+  float snEdge = clamp(abs(animP.x) / max(0.75 * sn_rad, 1e-5), 0.0, 1.0);
+  snHs.y *= 1.0 - 0.55 * snHw * snEdge * snEdge;
+  animP *= snHs;
+  animR = animR * animRX(-snPitch(snSv)) * mat3(1.0 / snHs.x, 0.0, 0.0, 0.0, 1.0 / snHs.y, 0.0, 0.0, 0.0, 1.0);
+  transformed = snC + animR * (animP * snHs);
+  float snRise = snYv;
+#else
   transformed = snC + animR * animP;
+#endif
   if (snSv < snNeck) {   // the head: rigid, turned about the neck by the flick
     vec3 snN = snM * vec3(snPn.x - snPm.x, 0.0, snPn.y - snPm.y) + vec3(0.0, aPivot.y, snZ0);
+#ifdef SN_HOOD
+    mat3 snF = animRY(aAnim.w * rig_flickYaw * (1.0 - snRearK()));   // (reared, the flick's channel turns the whole raised part: snFace)
+    snRise = snYn;
+#else
     mat3 snF = animRY(aAnim.w * rig_flickYaw);
+#endif
     transformed = snN + snF * (transformed - snN); animR = snF * animR;
   }
-  float snU = snSv / snL, snCoil = clamp(aAnim.z, 0.0, 1.0);
+#ifdef SN_HOOD
+  transformed.y += snRise * (1.0 - snCoil);
+#endif
 #ifdef SN_PATH
+#ifdef SN_HOOD
+  { float pq = clamp(mix(snU, max(snU, hd_rear), snRearK()) * float(SN_N), 0.0, float(SN_N)); int q0 = int(floor(pq)), q1 = min(q0 + 1, SN_N); transformed.y += mix(uSnPath[q0].y, uSnPath[q1].y, pq - floor(pq)); }   // the ground the head crossed; the raised part stands on the ground where the body leaves it
+#else
   { float pq = clamp(snU * float(SN_N), 0.0, float(SN_N)); int q0 = int(floor(pq)), q1 = min(q0 + 1, SN_N); transformed.y += mix(uSnPath[q0].y, uSnPath[q1].y, pq - floor(pq)); }   // the ground the head crossed
+#endif
 #else
   transformed.y += aAnim2.z * 4.0 * snU * (1.0 - snU) * (1.0 - snCoil);   // the ground's sag or hump under the body
 #endif
@@ -1700,6 +1769,14 @@ const animBody = model => (model.skin ? SKIN_BODY : model.rig?.kind === 'reptile
 const RIG_KEYS = ['spine', 'spinePhase', 'sit', 'foreFold', 'tipLag', 'tipWave', 'tipCurl', 'abduct', 'bob', 'handLag', 'handAmp', 'bow', 'spread', 'collapse', 'flickLift', 'flickOpen',
   'wave', 'waveK', 'envS', 'pushPitch', 'baskAbduct', 'squash', 'legLift', 'hindK', 'bend', 'flickYaw', 'turnFore', 'turnHead', 'eatHead', 'eatTip', 'eatDrop'];
 const SNAKE_KEYS = ['waveA', 'waveN', 'restA', 'restN', 'envH', 'coilR', 'coilGap', 'bendA', 'lift'];   // the snake template's own (RIG.snake; declared for it alone)
+// A hooded snake's display (library/animals/locomotion.json's `hood` block at the taxon that has one, written into the
+// model's file by the snake builds: extras.rig.hood): rear the share of the body's length raised, pitch the raised
+// column's steepest pitch (rad), nape the share of the raised part over which the neck bends from the level head down
+// into the column, turn (rad) how far the raised part twists to face; the hood from `from` to `to` along the body (of
+// its length, from the snout), widest `peak` of the way along it at `width` times the unspread neck, its sides near
+// parallel on to `hold` of the way (a king cobra's long hood; a Naja's oval has hold at its peak), `flat` of its depth kept. hoodOf: the block, complete, or null (no hood: the program is as it was).
+export const HOOD_KEYS = ['rear', 'pitch', 'nape', 'turn', 'from', 'to', 'peak', 'hold', 'width', 'flat'];
+export const hoodOf = model => { const h = model?.rig?.piv?.hood; return h && model.rig.kind === 'snake' && HOOD_KEYS.every(k => Number.isFinite(+h[k])) ? h : null; };
 // aAnim2 is declared for the rig templates, the quadrupeds' gait selector and the antlers (the geometry must then
 // carry it: a missing instanced attribute reads (0, 0, 0, 1), a bound gait and no antler growth).
 const hasAnim2 = model => !!(model.rig || model.gait || model.antler);
@@ -1736,6 +1813,8 @@ function rigDecl(model) {
     d += `#define RIG_SNAKE\nconst float sn_snoutZ = ${f(sz)};\nconst float sn_tailZ = ${f(tz)};\nconst float sn_neckZ = ${f(piv.neck_z ?? sz - 0.045 * (sz - tz))};\n`
       + `const float sn_rad = ${f(piv.radius_m ?? 0.02 * (sz - tz))};\n`;
     for (const k of SNAKE_KEYS) d += `const float rig_${k} = ${f(r.k[k])};\n`;
+    const H = hoodOf(model);   // a hooded snake (the tree's hood block, written into the file by its build): the display's constants
+    if (H) d += '#define SN_HOOD\n' + HOOD_KEYS.map(k => `const float hd_${k} = ${f(H[k])};\n`).join('');
     d += SNAKE_DECL + '\n';
   }
   return d;
@@ -1743,7 +1822,7 @@ function rigDecl(model) {
 // (the skin path declares aAnim too, for the decay: the deer's twelve attribute slots, the buck's fifteen, under Metal's sixteen)
 const animDecl = model => (model.skin ? 'attribute vec4 aAnim;\n' + (model.antler ? 'attribute vec4 aAnim2;\n' : '') + antlerDecl(model) + skinDecl(model)
   : (model.weighted ? '#define ANIM_WEIGHTED\nattribute float aPartW;' : '') + ANIM_DECL_BASE + '\n' + extraDecl(model)) + decayConsts(model).decl;
-const programKey = model => `${model.amp.join(',')}|${model.pose.join(',')}|${model.weighted ? 'w' : ''}|${model.rig ? model.rig.name : ''}|${model.gait ? 'g' : ''}|${model.antler ? 'a' : ''}|${model.skin ? `s${model.skin.ratio.toFixed(4)}:${model.skin.key}${model.live ? ':live' : ''}` : ''}|${decayConsts(model).key}${model.wing ? '|' + model.wing.key : ''}`;
+const programKey = model => `${model.amp.join(',')}|${model.pose.join(',')}|${model.weighted ? 'w' : ''}|${model.rig ? model.rig.name : ''}${hoodOf(model) ? 'h' + HOOD_KEYS.map(k => (+hoodOf(model)[k]).toFixed(3)).join(',') : ''}|${model.gait ? 'g' : ''}|${model.antler ? 'a' : ''}|${model.skin ? `s${model.skin.ratio.toFixed(4)}:${model.skin.key}${model.live ? ':live' : ''}` : ''}|${decayConsts(model).key}${model.wing ? '|' + model.wing.key : ''}`;
 export { hasAnim2 };
 // The snake template's centreline on the CPU (SNAKE_DECL's snTheta and snCurve, line for line, without SN_PATH): for a
 // snake model (model.rig.kind 'snake') posed by (phase, gait, pose, flick) and (bend, hand), the SN_N + 1 nodes from the

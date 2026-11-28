@@ -6,6 +6,7 @@ import { seasonOfDate, parseDate } from './season.js';
 import { uniforms as atmo } from './atmosphere.js';
 import { fieldGuide } from './fieldguide.js';
 import { scentCarry } from './wind.js';
+import * as Hood from './hood.js';   // a hooded snake's display (snUpdate; the drawn hood eased per page)
 import { LegsPool } from './legs.js';   // the quadrupeds' leg engine (gait.js; docs/movement.md "The legs")
 import { NF, F, FL_AIR, FL_GM, FL_BURIED, FL_HIDDEN, FL_DEAD } from './animalNet.js';
 import { MOVES, bodyOf, maxHp, damage, reachOf, movesFor, venomous, REGEN, REGEN_DELAY, FIGHT_K, FIGHT_P } from './strikes.js';   // the hunt's strikes: health and damage from the bodies (hurt)   // the shared animals' stream (the mirror below)
@@ -667,6 +668,7 @@ const RP = { croc: { walk: 0.35, dash: 1.8, swim: 0.3, flee: 7, bask: [[7, 11], 
 // a tile's own snakes (snUpdate; fauna.json `reptile` 'snake'): basking stretched out or coiled, crawling, raised and
 // alert, fleeing into cover, hidden in it
 const SN_BASK = 170, SN_CRAWL = 171, SN_ALERT = 172, SN_FLEE = 173, SN_HIDE = 174;
+const SN_STATES = { BASK: SN_BASK, CRAWL: SN_CRAWL, ALERT: SN_ALERT, FLEE: SN_FLEE, HIDE: SN_HIDE };   // for hood.js aiStep (a hooded snake's display, state Hood.SN_DISPLAY 175)
 // crawl and dash (m/s) for a 0.4 kg snake, slower the heavier (times (0.4 kg / mass)^0.1, 0.5-1.1: a garter snake's
 // dash is about 1 m/s, a python's crawl a slow glide); flee (m, times the root of the body's length in m: a player within
 // it sends it to cover), alert (the same, times 1.8: it raises its head and watches first); hide (s in cover); bask and
@@ -743,7 +745,7 @@ const DOING = {
   lz: { [L_BASK]: 'bask', [L_ALERT]: 'alert', [L_PUSH]: 'court:pushup', [L_TURN]: 'alert', [L_SPRINT]: 'flee:cover', [L_HIDE]: 'hide', [L_MOVE]: 'travel' },
   rp: { [RP_LIE]: 'bask', [RP_WALK]: 'travel', [RP_FLOAT]: 'swim:float', [RP_SWIM]: 'swim', [RP_SINK]: 'hide:sink', [RP_GRAZE]: 'forage:graze', [RP_REST]: 'rest',
     [RP_HIDE]: 'hide:withdraw' },
-  sn: { [SN_BASK]: 'bask', [SN_CRAWL]: 'travel', [SN_ALERT]: 'alert', [SN_FLEE]: 'flee:cover', [SN_HIDE]: 'hide' },
+  sn: { [SN_BASK]: 'bask', [SN_CRAWL]: 'travel', [SN_ALERT]: 'alert', [SN_FLEE]: 'flee:cover', [SN_HIDE]: 'hide', [Hood.SN_DISPLAY]: 'alert:display' },
   sl: { [SL_CRAWL]: 'travel', [SL_REST]: 'rest', [SL_IN]: 'hide:withdraw' },
   qu: { [Q_FORAGE]: 'forage', [Q_WAIT]: 'alert:crouch', [Q_FLY]: 'fly:flush', [Q_DIVE]: 'swim:dive' },
   sj: { [J_PERCH]: 'perch', [J_GROUND]: 'forage:ground', [J_FLY]: 'fly', [J_RAID]: 'forage:raid' },
@@ -5891,7 +5893,13 @@ export class Animals {
     const out = this.lzWarm;   // an ectotherm's day is its warmth (as the basking lizards'), not the slot's diet-guessed hours
     const T = this.threat(a.sp, a, a.x, a.y, a.z, px, py, pz), near = Math.hypot(a.x - T.x, a.z - T.z), fleeD = SNK.flee * Math.sqrt(Math.max(0.2, L));
     const shown = a.state !== SN_HIDE;
-    if (shown && a.state !== SN_FLEE && this.danger(a.sp, a, near, fleeD, T.n)) { this.snGo(a, a.cx, a.cz, SN_FLEE, 6); a.coil = 0; }
+    // a hooded snake (its model's hood block: hood.js) displays before it flees: reared, the hood spread, facing the threat
+    const hood = shown && a.state !== SN_FLEE && out ? Hood.hoodOf(this.drawn[a.sp]?.model) : null;
+    const disp = hood ? Hood.aiStep(this, a, hood, dt, T, near, this.danger(a.sp, a, near, fleeD, T.n), L, fleeD, SN_STATES) : null;
+    if (!hood) { a.hoodT = 0; if (a.state === Hood.SN_DISPLAY) { a.state = SN_BASK; a.t = 5; } }
+    if (disp === 'flee') { this.snGo(a, a.cx, a.cz, SN_FLEE, 6); a.coil = 0; }
+    else if (disp === 'hold') { /* the display holds: neither the flight nor the watch below */ }
+    else if (shown && a.state !== SN_FLEE && this.danger(a.sp, a, near, fleeD, T.n)) { this.snGo(a, a.cx, a.cz, SN_FLEE, 6); a.coil = 0; }
     else if (shown && (a.state === SN_BASK || a.state === SN_CRAWL && !a.toCover) && near < fleeD * SNK.alert && T.n) { a.state = SN_ALERT; a.t = 3 + r() * 5; a.yaw += wrapAngle(Math.atan2(T.x - a.x, T.z - a.z) - a.yaw) * 0.3; }
     if (!out && (a.state === SN_BASK || a.state === SN_ALERT || a.state === SN_CRAWL && !a.toCover)) { this.snGo(a, a.cx, a.cz, SN_CRAWL, 60); a.toCover = true; a.coil = 0; }
     let speed = 0, gait = 0, pose = a.coil;
@@ -5903,6 +5911,7 @@ export class Animals {
           else { a.t = SNK.bask[0] + r() * (SNK.bask[1] - SNK.bask[0]); a.coil = this.airT < SNK.cool ? (r() < 0.75 ? 1 : 0) : (r() < 0.2 ? 1 : 0); }
         }
         break;
+      case Hood.SN_DISPLAY: pose = 0; break;   // reared, the hood spread (hood.js aiStep set the facing and the target)
       case SN_ALERT:   // the fore body raised, watching
         pose = -0.8; if (r() < dt * 0.5) a.fl = (r() - 0.5) * 0.8;
         if (a.t <= 0) { a.state = SN_BASK; a.t = 10 + r() * 30; }
@@ -5930,7 +5939,7 @@ export class Animals {
     const hf = H.atXZ(a.x + sy * h2, a.z + cy * h2), hb = H.atXZ(a.x - sy * h2, a.z - cy * h2), mid = (hf + hb) / 2;
     a.pitch = -Math.atan2(hf - hb, 2 * h2);
     a.sag = (a.y - mid) / Math.max(a.size, 1e-3) * (1 - c); a.y = mid + (a.y - mid) * c;
-    a.fl = (a.fl || 0) * Math.exp(-1.0 * dt);
+    if (a.state !== Hood.SN_DISPLAY) a.fl = (a.fl || 0) * Math.exp(-1.0 * dt);
     a.flick = damp(a.flick, a.fl, 5, dt);
     a.amp = damp(a.amp, gait, 3, dt);
     const waves = N ? N.restN + (N.waveN - N.restN) * clamp01(a.amp) : 1;
@@ -6672,7 +6681,7 @@ export class Animals {
       const an = mesh.geometry.attributes.aAnim.array;
       an[o * 4] = dead && a.fall >= 1 ? -(1 + Math.min(0.999, a.decay || 0) + 2 * Math.round((a.fed || 0) * 15)) : a.phase % TAU; an[o * 4 + 1] = a.amp; an[o * 4 + 2] = a.pose; an[o * 4 + 3] = a.flick;   // a fallen body's phase channel carries its decay and the share eaten (carrion.js; animalModels.js DECAY_BODY)
       const a2 = this.anim2[sp];
-      if (a2) { if (!a.mirror || kn === BK) this.extra(a, dt); a2[o * 4] = a.e0; a2[o * 4 + 1] = a.e1; a2[o * 4 + 2] = a.e2; a2[o * 4 + 3] = VARIANT.has(sp) ? a.variant : a.e3; }
+      if (a2) { if (!a.mirror || kn === BK) this.extra(a, dt); a2[o * 4] = a.e0; a2[o * 4 + 1] = a.e1; a2[o * 4 + 2] = a.e2; a2[o * 4 + 3] = VARIANT.has(sp) ? a.variant : REPT[sp] === 'snake' ? (a.hk = Hood.ease(a.hk || 0, a.e3 || 0, dt)) : a.e3; }   // (a snake's e3 is its display's target: each page eases its own drawn hood to it, hood.js)
       // the skinned models (deer, buck): clip and phase from the speed, pose, flick and turn (animalModels.js driveClips)
       if (sk && !LG) { driveClips(sk, DEER_DRIVE, a.cs, a.spd || 0, a.pose, a.flick, dt, this.clip[sp], o); bendOf(DEER_DRIVE, a.cs, a.spd || 0, a.yaw, sk, this.bend[sp], o); }
       else if (LG) {   // the leg engine (legs.js): live within reach, the baked cycles beyond; dead: bedded, on its side by the matrix
@@ -7158,7 +7167,7 @@ export class Animals {
       a.e0 = damp(a.e0, fly && a.amp < 0.5 ? 1 : 0, 5, dt);                          // wings set and bowed in the glide
       a.e1 = damp(a.e1, fly ? (a.u > 0.85 ? 1 : 0.3) : 0, 6, dt);                    // tail fanned to land
     } else if (kn === GS) { a.e0 = 0; a.e1 = damp(a.e1, a.flick, 5, dt); }       // the tail tip lags the flick
-    else if (kn === LZ && REPT[a.sp] === 'snake') { a.e0 = damp(a.e0, a.bend || 0, 4, dt); a.e1 = a.hand || 1; a.e2 = a.sag || 0; a.e3 = 0; }   // the turn's C, the coil's hand, the ground's sag (snUpdate)
+    else if (kn === LZ && REPT[a.sp] === 'snake') { a.e0 = damp(a.e0, a.bend || 0, 4, dt); a.e1 = a.hand || 1; a.e2 = a.sag || 0; a.e3 = a.hoodT || 0; }   // the turn's C, the coil's hand, the ground's sag (snUpdate)
     else if (kn === LZ && (REPT[a.sp] === 'water' || REPT[a.sp] === 'walk')) {   // the C-bend; a swimming crocodile's tail sculls
       a.e0 = a.bend || 0; a.e1 = damp(a.e1, a.state === RP_SWIM ? 0.8 * Math.sin(a.phase) : 0, 6, dt); a.e2 = 0; a.e3 = 0;
     }

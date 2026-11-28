@@ -9948,3 +9948,126 @@ over the hold's last 0.3 s.
   `legacyMarks` still draws. No shader error in the console.
 - **Not seen**: it in motion at a real frame rate; a group's column coming and going (no covey was lit in the captured
   runs); the marks from a ground predator's eye; any person.
+
+## 2026-11-27: a Brunei tile at Ulu Temburong, and the king cobra with its hood (tiles/utm50n_293_497; client/src/hood.js, snake.js, animalModels.js, animals.js; library/animals/locomotion.json, range_listed.json; pipeline/fauna.py, channels.py, fetch_hydro.py; tools/build_snake_proc.py)
+
+Aaron: "Can you start a new lane generating a tile for somewhere remarkable on Brunei - in your species list make sure
+you include king cobra and add an ability for it to do its hood flare thing". Branch `claude/brunei-tile-1b09f0`.
+Captures in `scratch/brunei-tile/`.
+
+- **The place: Ulu Temburong, `utm50n_293_497`** (293-303 km E, 497-507 km N, zone 50N; 4.494-4.585 N, 115.134-115.224 E).
+  Unlogged lowland and hill dipterocarp forest round the Kuala Belalong field studies centre, 20 to 774 m.
+  - Checked first: GBIF holds 8,601 records in the tile (7,944 CC0 or CC BY; 2,783 birds, 238 amphibians, 159 squamates,
+    21 mammals). The fallbacks hold too little for a species list: Tasek Merimbun 4,620, nearly all plants (354 birds, 6
+    mammals, 1 reptile); the Selirong mangroves 70 in all.
+  - The corner: every 10 km square from 289 to 299 km E is 99.8 % tree cover or more (WorldCover) and the border is 5 km
+    off on both sides, so the choice was the rivers and the relief. At 293, 497 the mapped Temburong runs the tile's
+    length and its tributaries and ridges to 774 m are in; Batang Duri's road end (291.5, 507) is out. 0.11 % of the
+    tile is not forest.
+- **Built by `build_tile --all`** like the other tiles without lidar: Copernicus 30 m ground, Meta and ETH canopy height,
+  WorldCover, Sentinel-2, OSM streams, ERA5. The forest is the same four library trees as Danum's (kapur paji, light
+  red meranti, white seraya, giant mahang), by the same rule: the tile's records name no canopy tree with a card.
+  `--status` is clean but for `plants: missing species.ground`, which Danum shows too (no ground species at all).
+  - Scorecard, measured / ruled / guessed / blank, against Danum's: terrain 0/100/0/0 (the same), canopy 0/100/0/0 (the
+    same), communities 0/0/100/0 (the same), plant species 0/100/0/0 (the same), ground 0/1/99/0 (Danum 0/13/87/0),
+    streams 15/82/0/3 (10/90/0/0), animals 48/2/50/0 (93/0/7/0), bodies 2/0/86/12 (0/0/67/33). The animals' 50 %
+    guessed is this first build's 25 trait cards (a card counts as generated in the run that writes it); the 2 % ruled
+    is the king cobra.
+  - **Canopy research not adopted.** A subagent wrote a description entry and eight research records for the canopy
+    rule. The park's Wikipedia article names only genera (Shorea, Dryobalanops, Dipterocarpus), no open plot inventory
+    with species exists (the Kuala Belalong 25 ha census is by request; Hédl et al. 2009 is CC BY-NC-ND in its PDF),
+    and the one name that could be resolved (Dipterocarpus humeratus, from its own Wikipedia article) would have taken
+    60 % of the canopy by the rule, the rest going to understorey treelets from the records. That is a weaker forest
+    than the four dipterocarp-forest cards, so the inputs are parked in the lane's notes folder
+    (`brunei-tile/canopy-research/`), not in the library. Open: the rule's 60 % to a single named tree.
+- **Species.** 50 listed from the tile's own records (36 birds, 2 mammals, 6 reptiles, 4 amphibians, 2 snails) and 44
+  drawn: the least pygmy squirrel and Prevost's squirrel as tree squirrels; the rhinoceros, bushy-crested, black and
+  wreathed hornbills, the birds of prey, kingfishers, herons and darter and the small birds on bird kins; the Borneo
+  forest dragon and a gecko as lizards; three frogs. Six are over the reptiles' and amphibians' cap: the giant forest
+  dragon, the striped bronzeback, the Bornean keeled pit viper, a frog and two snails.
+  - **No primate is in the tile's own records at all**, so none had to be left out for want of a rig: in the 10 km
+    round it GBIF has the long-tailed macaque 6 times and the Bornean gibbon twice (under the 3 the list asks), and
+    no proboscis monkey (a mangrove animal). The mammals recorded once each on the tile: two horseshoe bats and a
+    fruit bat (no rig: `SKIP_ORDERS`), the common palm civet and the small-toothed palm civet. The mammal list is the
+    thinnest of any tile: the forest's mammals are seen at night or on camera traps, and those records are not in GBIF.
+- **The king cobra is listed by a rule, not a record** (`pipeline/fauna.py range_listed`,
+  `library/animals/range_listed.json`). GBIF has no record of it within 10 km of the tile. The file holds an entry per
+  animal a hand lists on its documented range: who asked, why, the sources, a range box, an elevation band, the
+  ecosystem groups it lives in, and a taxon GBIF must hold near the tile (here the genus, 10 records within 150 km,
+  five of them Das et al.'s Brunei specimens 45 km away). The entry applies to any tile that passes, never to one
+  tile; the row carries rule `range` and the reason, and the scorecard counts it as ruled. An animal listed this way
+  takes its slot ahead of the ranking (`fauna_slots.py`): with no records it would always fall to the caps.
+  - **The name.** Das et al. 2024 (Eur J Taxon 961) split the king cobra in four; Borneo's is the Sunda king cobra,
+    *Ophiophagus bungarus*. The entry stays `ophiophagus_hannah`, the name Aaron gave and the one GBIF's backbone, the
+    amniote database and Wikipedia still file it under; its size is the Sunda form's. To rename when the backbone does.
+- **Its model: built procedurally by the pipeline, no credits** (`fauna_models --procedural`): 8.0 kg (the amniote
+  database), 3.3 m long and 6.5 cm thick, the skin unrolled from Huey's CC BY 4.0 photograph on iNaturalist
+  (observation 348478386: an unbanded brown adult), the throat light yellow from the described neck. Check 0.76,
+  served. Four rules changed to get there, each for every snake:
+  - A measured total length and head length on the trait card set the length and the head's share
+    (`size.length_source`, `head_length_m`; from the range-listed entry). The elapids' slenderness rule made an 8 kg
+    king cobra 2.6 m long with a 14 cm head; it is 3.1 to 3.5 m with a 6 cm head.
+  - A photo whose subject has no colour scores low when a hue is described (`reference_photos.py GREY_SUBJECT`). The
+    rule's first pick was a swimming snake's white wake on grey water, in reach of the description's "white" and "cream".
+  - A dim photo's mask is cut at the map's own valley (Otsu) when the segmenters are unsure of the whole subject.
+  - The belly takes the described neck's colour when no underparts are described (the throat is the belly's front).
+- **The hood is the tree's, not the species'** (`library/animals/locomotion.json`, `pipeline/locomotion.py hood_of`).
+  Hooding is not a trait of Elapidae: it arose at least twice (Panagides et al. 2017), and kraits, coral snakes and
+  most others have none. So a `hood` block is stated at the genus that has one, *Ophiophagus* and *Naja*, and nothing
+  at the family. Both snake builds write the block into the model's file (`extras.rig.hood`), and a snake whose taxa
+  state none compiles the old program unchanged. A Naja on a later tile gets its broad oval hood by its place in the tree.
+  - **What the numbers are and where they were read.** A third of the body raised (National Geographic, PBS Nature;
+    the head about 1 m up on a large animal, Animal Diversity Web, the Smithsonian). No paper measures a king cobra's
+    hood, so its shape was measured off five openly licensed Wikimedia Commons photographs (listed in the tree's note
+    and in `scratch/brunei-tile/hood-research.md`): 1.6 to 2.0 head widths wide, 1.5 to 2.1 times the unspread neck,
+    2 to 2.5 times as long as wide, the sides near parallel, more than 23 vertebrae long. A Naja's by Young and Kardong
+    2010 (at least 20 ribs, the span greatest at ribs 7 to 8) and three photographs (2.0 to 2.8 times the neck, an
+    oval). The column's pitch (82 degrees), the neck's bend and how far the raised part turns to face (115 degrees)
+    have no source and are by eye.
+- **How it is drawn** (`animalModels.js SN_HOOD`). One number, the display, on the snake template's spare instance
+  channel (`aAnim2.w`): the body rears over its first 0.7 and the hood spreads from 0.35 on. In the template's 40-step
+  curve each step of the raised part is pitched, so it covers less ground: the snout is drawn back to where the body
+  leaves the ground and the tail does not move. The neck's sections are scaled wide and flat (thinner toward the edges,
+  as a flap of skin over ribs) with the normals' inverse scale; the head is carried level on the column; the flick's
+  channel turns the raised part to face instead of the head about the neck. Considered: a second mesh swapped in.
+  Rejected: the brief asked for ribs spreading, and the template could carry it.
+  - **Slots.** No new attribute and no new uniform: the hooded program declares the same attributes as any snake's (16
+    is this machine's limit). The build sets the rings 2.5 times as close along the part that rears.
+- **The player** (`snake.js`, `hood.js`; the action bar's `hood` slot). Q, or 1 while no prey is targeted (1 is the
+  strike's with a target), toggles it as the birds' dive is toggled. Reared, the snake stops; A and D turn the raised
+  head up to 115 degrees either way, then the body creeps round under it; W creeps forward still reared; Shift W, X or
+  the key again lowers it; the tongue and a strike come from the raised head; it does not rear while swimming. The
+  camera comes in to under half its distance, behind the hood. Up in 0.9 s, down in 1.2 s.
+- **The AI** (`animals.js snUpdate`, `hood.js aiStep`). A hooded snake that would have fled displays first, and only
+  with a reason: a threat it has noticed (the player, a hunter) within 1.5 flight distances (about 6 m for a 3 m
+  snake), or an animal at least four times its mass and 5 kg within the same distance. It rears, spreads, turns the
+  raised part to the threat and holds 8 to 16 s. Then: the threat gone for 2 s, it lowers and watches; the threat
+  within 0.45 of its length, a mock strike (0.6 s) and it goes to cover; held to the end with the threat still there,
+  it gives way and goes. It will not display again for 20 s. These distances and times have no source.
+- **For the group.** The stream carries the display's target on `e3` (0, 1, or 0.4 in a mock strike) and the facing on
+  `flick`; every page eases its own drawn hood to the target, so 4 Hz samples draw smoothly. State 175.
+- **A river is not a pond** (`pipeline/fetch_hydro.py is_river_area`, `channels.py river_area_width`). OSM maps the
+  Temburong's surface as `natural=water, water=river` polygons; the fallback filed them with the waterbodies and they
+  were drawn as ponds: flat sheets at one level along reaches that fall 20 to 40 m, one of them 6 m above the ground
+  where the first build put the player. Now a river area is the river's own surface: no reader of the waterbodies
+  layer takes it for a pond, a dry bed, a reservoir or a body to judge by season, the channel is not flattened or
+  split through it, and it gives the reach its width (twice the area over the perimeter; chords across the routed
+  line read double on a 30 m DEM's wandering centreline). The Temburong is now 27, 30 and 43 m wide going down, where
+  the drainage-area rule drew 3 to 10 m (it counts only the catchment inside the tile). Below that the mapped areas
+  are crude, 90 to 180 m, and are capped at 60 m with the reach saying so. Manu, the Serengeti and Lofoten have river
+  areas too (1, 7 and 1): their water steps are stale until rebuilt.
+- **Sound: none added.** No openly licensed recording of a king cobra's hiss was found (Commons, Freesound, the
+  Internet Archive; the one iNaturalist sound is CC BY-NC). A synthesised growl from Young 1991's figures (energy under
+  2.5 kHz, a peak near 600 Hz, read second hand) would fit the client's synthesised sounds; not built.
+- **Seen** (a worktree server on 8796, headless Chrome over CDP, 10 to 16 frames a second, the clear day 2026-08-21 at
+  10 to 13 h): the tile from the air and the river from a swimming cobra; the player's rear and hood from the side
+  (the head 0.75 m up on a 2.93 m animal), close from four sides, and from the player's own camera with the head
+  turned to -2.0 rad and back and a creep forward at 0.05 m/s; an AI cobra watching from 7.0 m, displaying from 5.7 m
+  for 12 s and giving way, mock-striking with the player put 1.4 m off, and lowering 5 s after the player was taken
+  54 m away; the sample a group member would get (e3 1, flick -0.95, state 175); the `hood: Q` slot on the bar.
+- **Measured**: with the game's camera held still, the GPU time of one render from a fixed camera 2.5 m off (timer
+  query, a fence before each, seven alternating rounds of eight): 60.0 ms lowered, 60.3 ms reared; the page's frame
+  interval 66.4 and 65.7 ms. No difference. Nothing here is a frame rate.
+- **Not seen**: a second page (a group member's view of a player's hood; the AI's draw is the same code path, the
+  sample was read); a mirror page of an AI display; the large-animal reason with a real large animal (the tile draws
+  none); the hood in motion at a real frame rate; a Naja; a touch screen; any person.

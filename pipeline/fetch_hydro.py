@@ -9,6 +9,19 @@ from .http import get
 
 PLUS = SOURCES["nhdplus_hr"]["url"]
 FLOWLINE_LAYER, WATERBODY_LAYER = 3, 9  # NetworkNHDFlowline, NHDWaterbody
+
+# A mapped river area (2026-11-27, Ulu Temburong: the Temburong's surface is OSM natural=water, water=river polygons,
+# which the fallback files with the waterbodies; they were drawn as ponds, flat sheets at one level along reaches that
+# fall 20 to 40 m, one of them 6 m over the ground where the Belalong comes in). A river's area is the river's own
+# surface, not a waterbody: every reader of hydro/waterbodies.geojson leaves it out (is_river_area: no pond, no dry
+# bed, no body to judge by season or as a reservoir, no flattening of the channel through it), and the channels step
+# reads it as a measurement of what the drainage-area rule guesses, the water's width (pipeline/channels.py
+# river_area_width). The file keeps them, so nothing fetched is thrown away.
+RIVER_AREA_TYPES = {"river", "riverbank", "stream", "canal"}   # OSM's water= and waterway= values for a channel's area (NHD's ftype is a number)
+
+
+def is_river_area(props: dict | None) -> bool:
+    return str((props or {}).get("ftype") or "").lower() in RIVER_AREA_TYPES
 FLOWLINE_FIELDS = "permanent_identifier,gnis_name,fcode,ftype,lengthkm,streamorde,totdasqkm"
 WATERBODY_FIELDS = "permanent_identifier,gnis_name,fcode,ftype,areasqkm"
 PAGE = 200

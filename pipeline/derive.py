@@ -521,6 +521,7 @@ def client_features(tile: Tile) -> dict | None:
     # the imagery's verdict per waterbody (pipeline/water_seasons.py): `water` permanent | seasonal (water.js draws a
     # seasonal one as its intermittent ponds), the months it holds open water; the ones dry in every month are listed
     # apart under dry_waterbodies (no surface, no water mask, no pond on the mini-map), with their bed
+    from .fetch_hydro import is_river_area
     from .water_seasons import body_id, load_classes
     classes = load_classes(tile) or {}
     dry_waterbodies = []
@@ -528,6 +529,8 @@ def client_features(tile: Tile) -> dict | None:
         found = True
         for i, ft in enumerate(feats):
             pr = ft.get("properties") or {}
+            if is_river_area(pr):   # a mapped river area: the river's own surface (its reach is drawn at the area's width), not a waterbody
+                continue
             ice_mass = str(pr.get("ftype")) == "378"   # NHD Ice Mass: a glacier, listed apart (not water for the client)
             c = classes.get(body_id(pr, i))
             for ring in _rings(ft.get("geometry") or {}):

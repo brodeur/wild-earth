@@ -1,0 +1,1952 @@
+{
+ "tile": "utm50n_293_497",
+ "regions": [
+  "borneo"
+ ],
+ "communities": [
+  {
+   "source": "evt",
+   "code": 9001,
+   "name": "T1.1 Tropical/subtropical lowland rainforests",
+   "cells": 110796
+  },
+  {
+   "source": "evt",
+   "code": 9029,
+   "name": "F2 Lakes",
+   "cells": 79
+  }
+ ],
+ "unread": [],
+ "needs": [
+  {
+   "id": "oncosperma_horridum",
+   "kind": "tree",
+   "why": [
+    "canopy: records (GBIF: 2 records on the tile; height not yet screened)"
+   ],
+   "cover": 0.9992,
+   "records": 0,
+   "scientific": "Oncosperma horridum",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 1
+  },
+  {
+   "id": "gaertnera_junghuhniana",
+   "kind": "forb",
+   "why": [
+    "GBIF: 34 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 34,
+   "scientific": "Gaertnera junghuhniana",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 2
+  },
+  {
+   "id": "dipterocarpus_nudus",
+   "kind": "forb",
+   "why": [
+    "GBIF: 22 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 22,
+   "scientific": "Dipterocarpus nudus",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 3
+  },
+  {
+   "id": "cystodium_sorbifolium",
+   "kind": "forb",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 18,
+   "scientific": "Cystodium sorbifolium",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 4
+  },
+  {
+   "id": "diplazium_pallidum",
+   "kind": "fern",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 18,
+   "scientific": "Diplazium pallidum",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 5
+  },
+  {
+   "id": "microsorum_membranifolium",
+   "kind": "fern",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 18,
+   "scientific": "Microsorum membranifolium",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 6
+  },
+  {
+   "id": "myrmeconauclea_strigosa",
+   "kind": "forb",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 18,
+   "scientific": "Myrmeconauclea strigosa",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 7
+  },
+  {
+   "id": "osmoxylon_borneense",
+   "kind": "shrub",
+   "why": [
+    "GBIF: 17 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 17,
+   "scientific": "Osmoxylon borneense",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 8
+  },
+  {
+   "id": "ptyssiglottis_psychotriifolia",
+   "kind": "forb",
+   "why": [
+    "GBIF: 17 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 17,
+   "scientific": "Ptyssiglottis psychotriifolia",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 9
+  },
+  {
+   "id": "neckia_serrata",
+   "kind": "forb",
+   "why": [
+    "GBIF: 16 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 16,
+   "scientific": "Neckia serrata",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 10
+  },
+  {
+   "id": "begonia_cyanescens",
+   "kind": "forb",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 15,
+   "scientific": "Begonia cyanescens",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 11
+  },
+  {
+   "id": "erycibe_stenophylla",
+   "kind": "forb",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 15,
+   "scientific": "Erycibe stenophylla",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 12
+  },
+  {
+   "id": "oxyspora_beccarii",
+   "kind": "forb",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 15,
+   "scientific": "Oxyspora beccarii",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 13
+  },
+  {
+   "id": "pinanga_tenella",
+   "kind": "forb",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 15,
+   "scientific": "Pinanga tenella",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 14
+  },
+  {
+   "id": "callicarpa_involucrata",
+   "kind": "forb",
+   "why": [
+    "GBIF: 14 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 14,
+   "scientific": "Callicarpa involucrata",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 15
+  },
+  {
+   "id": "curculigo_racemosa",
+   "kind": "forb",
+   "why": [
+    "GBIF: 14 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 14,
+   "scientific": "Curculigo racemosa",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 16
+  },
+  {
+   "id": "antidesma_neurocarpum",
+   "kind": "forb",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 13,
+   "scientific": "Antidesma neurocarpum",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 17
+  },
+  {
+   "id": "globba_atrosanguinea",
+   "kind": "forb",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 13,
+   "scientific": "Globba atrosanguinea",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 18
+  },
+  {
+   "id": "plagiostachys_strobilifera",
+   "kind": "forb",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 13,
+   "scientific": "Plagiostachys strobilifera",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 19
+  },
+  {
+   "id": "diplazium_cordifolium",
+   "kind": "fern",
+   "why": [
+    "GBIF: 12 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 12,
+   "scientific": "Diplazium cordifolium",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 20
+  },
+  {
+   "id": "urophyllum_arboreum",
+   "kind": "forb",
+   "why": [
+    "GBIF: 12 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 12,
+   "scientific": "Urophyllum arboreum",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 21
+  },
+  {
+   "id": "alocasia_scabriuscula",
+   "kind": "forb",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 11,
+   "scientific": "Alocasia scabriuscula",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 22
+  },
+  {
+   "id": "areca_minuta",
+   "kind": "forb",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 11,
+   "scientific": "Areca minuta",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 23
+  },
+  {
+   "id": "drynaria_sparsisora",
+   "kind": "fern",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 11,
+   "scientific": "Drynaria sparsisora",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 24
+  },
+  {
+   "id": "globba_tricolor",
+   "kind": "forb",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 11,
+   "scientific": "Globba tricolor",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 25
+  },
+  {
+   "id": "rinorea_belalongii",
+   "kind": "forb",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 11,
+   "scientific": "Rinorea belalongii",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 26
+  },
+  {
+   "id": "selliguea_lateritia",
+   "kind": "fern",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 11,
+   "scientific": "Selliguea lateritia",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 27
+  },
+  {
+   "id": "temburongia_simplex",
+   "kind": "grass",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ],
+   "cover": 0.0,
+   "records": 11,
+   "scientific": "Temburongia simplex",
+   "record": false,
+   "card": false,
+   "drawn_as": null,
+   "queued": "needs a trait card (library/plant_cards/): an agent's research, then automatic",
+   "rank": 28
+  },
+  {
+   "id": "dryobalanops_lanceolata",
+   "kind": "tree",
+   "why": [
+    "regional: a library species of borneo"
+   ],
+   "cover": 0.0,
+   "records": 0,
+   "record": true,
+   "card": true,
+   "drawn_as": "dryobalanops_lanceolata",
+   "rank": 29
+  },
+  {
+   "id": "macaranga_gigantea",
+   "kind": "tree",
+   "why": [
+    "regional: a library species of borneo"
+   ],
+   "cover": 0.0,
+   "records": 0,
+   "record": true,
+   "card": true,
+   "drawn_as": "macaranga_gigantea",
+   "rank": 30
+  },
+  {
+   "id": "parashorea_malaanonan",
+   "kind": "tree",
+   "why": [
+    "regional: a library species of borneo"
+   ],
+   "cover": 0.0,
+   "records": 0,
+   "record": true,
+   "card": true,
+   "drawn_as": "parashorea_malaanonan",
+   "rank": 31
+  },
+  {
+   "id": "shorea_leprosula",
+   "kind": "tree",
+   "why": [
+    "regional: a library species of borneo"
+   ],
+   "cover": 0.0,
+   "records": 0,
+   "record": true,
+   "card": true,
+   "drawn_as": "shorea_leprosula",
+   "rank": 32
+  }
+ ],
+ "gbif_plants": [
+  {
+   "id": "gaertnera_junghuhniana",
+   "scientific": "Gaertnera junghuhniana",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 34,
+   "known": false
+  },
+  {
+   "id": "dipterocarpus_nudus",
+   "scientific": "Dipterocarpus nudus",
+   "family": "Dipterocarpaceae",
+   "kind": "forb",
+   "records": 22,
+   "known": false
+  },
+  {
+   "id": "myrmeconauclea_strigosa",
+   "scientific": "Myrmeconauclea strigosa",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 18,
+   "known": false
+  },
+  {
+   "id": "microsorum_membranifolium",
+   "scientific": "Microsorum membranifolium",
+   "family": "Polypodiaceae",
+   "kind": "fern",
+   "records": 18,
+   "known": false
+  },
+  {
+   "id": "diplazium_pallidum",
+   "scientific": "Diplazium pallidum",
+   "family": "Athyriaceae",
+   "kind": "fern",
+   "records": 18,
+   "known": false
+  },
+  {
+   "id": "cystodium_sorbifolium",
+   "scientific": "Cystodium sorbifolium",
+   "family": "Cystodiaceae",
+   "kind": "forb",
+   "records": 18,
+   "known": false
+  },
+  {
+   "id": "osmoxylon_borneense",
+   "scientific": "Osmoxylon borneense",
+   "family": "Araliaceae",
+   "kind": "shrub",
+   "records": 17,
+   "known": false
+  },
+  {
+   "id": "ptyssiglottis_psychotriifolia",
+   "scientific": "Ptyssiglottis psychotriifolia",
+   "family": "Acanthaceae",
+   "kind": "forb",
+   "records": 17,
+   "known": false
+  },
+  {
+   "id": "neckia_serrata",
+   "scientific": "Neckia serrata",
+   "family": "Ochnaceae",
+   "kind": "forb",
+   "records": 16,
+   "known": false
+  },
+  {
+   "id": "pinanga_tenella",
+   "scientific": "Pinanga tenella",
+   "family": "Arecaceae",
+   "kind": "forb",
+   "records": 15,
+   "known": false
+  },
+  {
+   "id": "erycibe_stenophylla",
+   "scientific": "Erycibe stenophylla",
+   "family": "Convolvulaceae",
+   "kind": "forb",
+   "records": 15,
+   "known": false
+  },
+  {
+   "id": "oxyspora_beccarii",
+   "scientific": "Oxyspora beccarii",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 15,
+   "known": false
+  },
+  {
+   "id": "begonia_cyanescens",
+   "scientific": "Begonia cyanescens",
+   "family": "Begoniaceae",
+   "kind": "forb",
+   "records": 15,
+   "known": false
+  },
+  {
+   "id": "curculigo_racemosa",
+   "scientific": "Curculigo racemosa",
+   "family": "Hypoxidaceae",
+   "kind": "forb",
+   "records": 14,
+   "known": false
+  },
+  {
+   "id": "callicarpa_involucrata",
+   "scientific": "Callicarpa involucrata",
+   "family": "Lamiaceae",
+   "kind": "forb",
+   "records": 14,
+   "known": false
+  },
+  {
+   "id": "globba_atrosanguinea",
+   "scientific": "Globba atrosanguinea",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 13,
+   "known": false
+  },
+  {
+   "id": "plagiostachys_strobilifera",
+   "scientific": "Plagiostachys strobilifera",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 13,
+   "known": false
+  },
+  {
+   "id": "antidesma_neurocarpum",
+   "scientific": "Antidesma neurocarpum",
+   "family": "Phyllanthaceae",
+   "kind": "forb",
+   "records": 13,
+   "known": false
+  },
+  {
+   "id": "urophyllum_arboreum",
+   "scientific": "Urophyllum arboreum",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 12,
+   "known": false
+  },
+  {
+   "id": "diplazium_cordifolium",
+   "scientific": "Diplazium cordifolium",
+   "family": "Athyriaceae",
+   "kind": "fern",
+   "records": 12,
+   "known": false
+  },
+  {
+   "id": "areca_minuta",
+   "scientific": "Areca minuta",
+   "family": "Arecaceae",
+   "kind": "forb",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "globba_tricolor",
+   "scientific": "Globba tricolor",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "drynaria_sparsisora",
+   "scientific": "Drynaria sparsisora",
+   "family": "Polypodiaceae",
+   "kind": "fern",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "selliguea_lateritia",
+   "scientific": "Selliguea lateritia",
+   "family": "Polypodiaceae",
+   "kind": "fern",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "rinorea_belalongii",
+   "scientific": "Rinorea belalongii",
+   "family": "Violaceae",
+   "kind": "forb",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "alocasia_scabriuscula",
+   "scientific": "Alocasia scabriuscula",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "temburongia_simplex",
+   "scientific": "Temburongia simplex",
+   "family": "Poaceae",
+   "kind": "grass",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "macrosolen_cochinchinensis",
+   "scientific": "Macrosolen cochinchinensis",
+   "family": "Loranthaceae",
+   "kind": "forb",
+   "records": 11,
+   "known": false
+  },
+  {
+   "id": "codonoboea_amoena",
+   "scientific": "Codonoboea amoena",
+   "family": "Gesneriaceae",
+   "kind": "forb",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "paspalum_conjugatum",
+   "scientific": "Paspalum conjugatum",
+   "family": "Poaceae",
+   "kind": "grass",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "paramapania_radians",
+   "scientific": "Paramapania radians",
+   "family": "Cyperaceae",
+   "kind": "emergent",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "amydrium_medium",
+   "scientific": "Amydrium medium",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "polyalthia_flagellaris",
+   "scientific": "Polyalthia flagellaris",
+   "family": "Annonaceae",
+   "kind": "forb",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "begonia_fuscisetosa",
+   "scientific": "Begonia fuscisetosa",
+   "family": "Begoniaceae",
+   "kind": "forb",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "aglaia_elliptica",
+   "scientific": "Aglaia elliptica",
+   "family": "Meliaceae",
+   "kind": "forb",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "hellenia_globosa",
+   "scientific": "Hellenia globosa",
+   "family": "Costaceae",
+   "kind": "forb",
+   "records": 10,
+   "known": false
+  },
+  {
+   "id": "cyperus_diffusus",
+   "scientific": "Cyperus diffusus",
+   "family": "Cyperaceae",
+   "kind": "emergent",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "bucephalandra_motleyana",
+   "scientific": "Bucephalandra motleyana",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "praravinia_parviflora",
+   "scientific": "Praravinia parviflora",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "acranthera_involucrata",
+   "scientific": "Acranthera involucrata",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "pseuduvaria_bruneiensis",
+   "scientific": "Pseuduvaria bruneiensis",
+   "family": "Annonaceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "medinilla_muricata",
+   "scientific": "Medinilla muricata",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "medinilla_crassifolia",
+   "scientific": "Medinilla crassifolia",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "dipteris_lobbiana",
+   "scientific": "Dipteris lobbiana",
+   "family": "Dipteridaceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "ottochloa_nodosa",
+   "scientific": "Ottochloa nodosa",
+   "family": "Poaceae",
+   "kind": "grass",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "mapania_monostachya",
+   "scientific": "Mapania monostachya",
+   "family": "Cyperaceae",
+   "kind": "emergent",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "alpinia_glabra",
+   "scientific": "Alpinia glabra",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "alocasia_longiloba",
+   "scientific": "Alocasia longiloba",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "pyrrosia_angustata",
+   "scientific": "Pyrrosia angustata",
+   "family": "Polypodiaceae",
+   "kind": "fern",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "phlegmariurus_nummulariifolius",
+   "scientific": "Phlegmariurus nummulariifolius",
+   "family": "Lycopodiaceae",
+   "kind": "fern",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "saurauia_bruneiensis",
+   "scientific": "Saurauia bruneiensis",
+   "family": "Actinidiaceae",
+   "kind": "forb",
+   "records": 9,
+   "known": false
+  },
+  {
+   "id": "epipremnum_falcifolium",
+   "scientific": "Epipremnum falcifolium",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "streblosa_bracteata",
+   "scientific": "Streblosa bracteata",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "cyanoneuron_cyaneum",
+   "scientific": "Cyanoneuron cyaneum",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "argostemma_hameliifolium",
+   "scientific": "Argostemma hameliifolium",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "syzygium_rejangense",
+   "scientific": "Syzygium rejangense",
+   "family": "Myrtaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "thottea_penitilobata",
+   "scientific": "Thottea penitilobata",
+   "family": "Aristolochiaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "lindsaea_lucida",
+   "scientific": "Lindsaea lucida",
+   "family": "Lindsaeaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "tapeinidium_luzonicum",
+   "scientific": "Tapeinidium luzonicum",
+   "family": "Lindsaeaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "staurogyne_jaherii",
+   "scientific": "Staurogyne jaherii",
+   "family": "Acanthaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "litsea_oppositifolia",
+   "scientific": "Litsea oppositifolia",
+   "family": "Lauraceae",
+   "kind": "tree",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "dracaena_angustifolia",
+   "scientific": "Dracaena angustifolia",
+   "family": "Asparagaceae",
+   "kind": "forb",
+   "records": 8,
+   "known": false
+  },
+  {
+   "id": "abacopteris_nitida",
+   "scientific": "Abacopteris nitida",
+   "family": "Thelypteridaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "nephrolepis_biserrata",
+   "scientific": "Nephrolepis biserrata",
+   "family": "Nephrolepidaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "scleria_purpurascens",
+   "scientific": "Scleria purpurascens",
+   "family": "Cyperaceae",
+   "kind": "emergent",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "zingiber_pseudopungens",
+   "scientific": "Zingiber pseudopungens",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "plagiostachys_breviramosa",
+   "scientific": "Plagiostachys breviramosa",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "diplazium_riparium",
+   "scientific": "Diplazium riparium",
+   "family": "Athyriaceae",
+   "kind": "fern",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "diplazium_xiphophyllum",
+   "scientific": "Diplazium xiphophyllum",
+   "family": "Athyriaceae",
+   "kind": "fern",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "epirixanthes_elongata",
+   "scientific": "Epirixanthes elongata",
+   "family": "Polygalaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "rinorea_congesta",
+   "scientific": "Rinorea congesta",
+   "family": "Violaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "blechnopsis_finlaysoniana",
+   "scientific": "Blechnopsis finlaysoniana",
+   "family": "Blechnaceae",
+   "kind": "fern",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "begonia_baramensis",
+   "scientific": "Begonia baramensis",
+   "family": "Begoniaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "begonia_awongii",
+   "scientific": "Begonia awongii",
+   "family": "Begoniaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "homalomena_humilis",
+   "scientific": "Homalomena humilis",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "selaginella_involvens",
+   "scientific": "Selaginella involvens",
+   "family": "Selaginellaceae",
+   "kind": "fern",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "garnotia_stricta",
+   "scientific": "Garnotia stricta",
+   "family": "Poaceae",
+   "kind": "grass",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "calamus_periacanthus",
+   "scientific": "Calamus periacanthus",
+   "family": "Arecaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "phrynium_maximum",
+   "scientific": "Phrynium maximum",
+   "family": "Marantaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "aglaia_tomentosa",
+   "scientific": "Aglaia tomentosa",
+   "family": "Meliaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "christensenia_aesculifolia",
+   "scientific": "Christensenia aesculifolia",
+   "family": "Marattiaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "diplazium_dilatatum",
+   "scientific": "Diplazium dilatatum",
+   "family": "Athyriaceae",
+   "kind": "fern",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "micrechites_serpyllifolia",
+   "scientific": "Micrechites serpyllifolia",
+   "family": "Apocynaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "prosaptia_alata",
+   "scientific": "Prosaptia alata",
+   "family": "Polypodiaceae",
+   "kind": "fern",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "tectaria_pleiosora",
+   "scientific": "Tectaria pleiosora",
+   "family": "Tectariaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "polydictyum_ternatum",
+   "scientific": "Polydictyum ternatum",
+   "family": "Tectariaceae",
+   "kind": "forb",
+   "records": 7,
+   "known": false
+  },
+  {
+   "id": "sphaerostephanos_polycarpos",
+   "scientific": "Sphaerostephanos polycarpos",
+   "family": "Thelypteridaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "gnetum_cuspidatum",
+   "scientific": "Gnetum cuspidatum",
+   "family": "Gnetaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "boesenbergia_urceoligena",
+   "scientific": "Boesenbergia urceoligena",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "plagiostachys_albiflora",
+   "scientific": "Plagiostachys albiflora",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "etlingera_belalongensis",
+   "scientific": "Etlingera belalongensis",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "musa_borneensis",
+   "scientific": "Musa borneensis",
+   "family": "Musaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "gamogyne_burbidgei",
+   "scientific": "Gamogyne burbidgei",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "antidesma_tomentosum",
+   "scientific": "Antidesma tomentosum",
+   "family": "Phyllanthaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "melastoma_malabathricum",
+   "scientific": "Melastoma malabathricum",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "lindsaea_borneensis",
+   "scientific": "Lindsaea borneensis",
+   "family": "Lindsaeaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "symplocos_henschelii",
+   "scientific": "Symplocos henschelii",
+   "family": "Symplocaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "maasia_sumatrana",
+   "scientific": "Maasia sumatrana",
+   "family": "Annonaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "anerincleistus_hispidissimus",
+   "scientific": "Anerincleistus hispidissimus",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "pronephrium_hosei",
+   "scientific": "Pronephrium hosei",
+   "family": "Thelypteridaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "mesophlebion_beccarianum",
+   "scientific": "Mesophlebion beccarianum",
+   "family": "Thelypteridaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "scrotochloa_urceolata",
+   "scientific": "Scrotochloa urceolata",
+   "family": "Poaceae",
+   "kind": "grass",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "schizostachyum_latifolium",
+   "scientific": "Schizostachyum latifolium",
+   "family": "Poaceae",
+   "kind": "grass",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "begonia_stenogyna",
+   "scientific": "Begonia stenogyna",
+   "family": "Begoniaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "alpinia_nieuwenhuizii",
+   "scientific": "Alpinia nieuwenhuizii",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "pothos_beccarianus",
+   "scientific": "Pothos beccarianus",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "urophyllum_hirsutum",
+   "scientific": "Urophyllum hirsutum",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "parkia_speciosa",
+   "scientific": "Parkia speciosa",
+   "family": "Fabaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "cyrtandra_penduliflora",
+   "scientific": "Cyrtandra penduliflora",
+   "family": "Gesneriaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "orthosiphon_aristatus",
+   "scientific": "Orthosiphon aristatus",
+   "family": "Lamiaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "rhododendron_javanicum",
+   "scientific": "Rhododendron javanicum",
+   "family": "Ericaceae",
+   "kind": "shrub",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "knema_latericia",
+   "scientific": "Knema latericia",
+   "family": "Myristicaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "phlegmariurus_squarrosus",
+   "scientific": "Phlegmariurus squarrosus",
+   "family": "Lycopodiaceae",
+   "kind": "fern",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "tectaria_jacobsii",
+   "scientific": "Tectaria jacobsii",
+   "family": "Tectariaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "curculigo_latifolia",
+   "scientific": "Curculigo latifolia",
+   "family": "Hypoxidaceae",
+   "kind": "forb",
+   "records": 6,
+   "known": false
+  },
+  {
+   "id": "pinanga_dumetosa",
+   "scientific": "Pinanga dumetosa",
+   "family": "Arecaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "pinanga_veitchii",
+   "scientific": "Pinanga veitchii",
+   "family": "Arecaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "wurfbainia_uliginosa",
+   "scientific": "Wurfbainia uliginosa",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "boesenbergia_orbiculata",
+   "scientific": "Boesenbergia orbiculata",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "plagiostachys_crocydocalyx",
+   "scientific": "Plagiostachys crocydocalyx",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "etlingera_brevilabrum",
+   "scientific": "Etlingera brevilabrum",
+   "family": "Zingiberaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "cystorchis_variegata",
+   "scientific": "Cystorchis variegata",
+   "family": "Orchidaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "rhaphidophora_beccarii",
+   "scientific": "Rhaphidophora beccarii",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "homalomena_ovata",
+   "scientific": "Homalomena ovata",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "hedyotis_pinaster",
+   "scientific": "Hedyotis pinaster",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "rubus_moluccanus",
+   "scientific": "Rubus moluccanus",
+   "family": "Rosaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "macaranga_hullettii",
+   "scientific": "Macaranga hullettii",
+   "family": "Euphorbiaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "leptonychia_caudata",
+   "scientific": "Leptonychia caudata",
+   "family": "Malvaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "barclaya_rotundifolia",
+   "scientific": "Barclaya rotundifolia",
+   "family": "Nymphaeaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "knema_minima",
+   "scientific": "Knema minima",
+   "family": "Myristicaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "dyschoriste_oligosperma",
+   "scientific": "Dyschoriste oligosperma",
+   "family": "Acanthaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "chisocheton_setosus",
+   "scientific": "Chisocheton setosus",
+   "family": "Meliaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "anerincleistus_bracteatus",
+   "scientific": "Anerincleistus bracteatus",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "campimia_auriculata",
+   "scientific": "Campimia auriculata",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "driessenia_inaequalifolia",
+   "scientific": "Driessenia inaequalifolia",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "dalenia_beccariana",
+   "scientific": "Dalenia beccariana",
+   "family": "Melastomataceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "pleocnemia_irregularis",
+   "scientific": "Pleocnemia irregularis",
+   "family": "Dryopteridaceae",
+   "kind": "fern",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "schizostachyum_khoonmengii",
+   "scientific": "Schizostachyum khoonmengii",
+   "family": "Poaceae",
+   "kind": "grass",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "leea_indica",
+   "scientific": "Leea indica",
+   "family": "Vitaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "rhaphidophora_latevaginata",
+   "scientific": "Rhaphidophora latevaginata",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "alocasia_princeps",
+   "scientific": "Alocasia princeps",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "alocasia_robusta",
+   "scientific": "Alocasia robusta",
+   "family": "Araceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "lasianthus_stipularis",
+   "scientific": "Lasianthus stipularis",
+   "family": "Rubiaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "ficus_rubromidotis",
+   "scientific": "Ficus rubromidotis",
+   "family": "Moraceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "ficus_beccarii",
+   "scientific": "Ficus beccarii",
+   "family": "Moraceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "aglaia_simplicifolia",
+   "scientific": "Aglaia simplicifolia",
+   "family": "Meliaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "pyrrosia_longifolia",
+   "scientific": "Pyrrosia longifolia",
+   "family": "Polypodiaceae",
+   "kind": "fern",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "tectaria_decurrens",
+   "scientific": "Tectaria decurrens",
+   "family": "Tectariaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "mesophlebion_falcatilobum",
+   "scientific": "Mesophlebion falcatilobum",
+   "family": "Thelypteridaceae",
+   "kind": "forb",
+   "records": 5,
+   "known": false
+  },
+  {
+   "id": "selaginella_cupressina",
+   "scientific": "Selaginella cupressina",
+   "family": "Selaginellaceae",
+   "kind": "fern",
+   "records": 5,
+   "known": false
+  }
+ ],
+ "generated": [],
+ "target": {
+  "tree": 21,
+  "shrub": 23,
+  "ground": 26
+ },
+ "by_layer": {
+  "tree": 5,
+  "shrub": 1,
+  "ground": 26
+ },
+ "hands": [
+  {
+   "id": "oncosperma_horridum",
+   "kind": "tree",
+   "what": "a trait card",
+   "why": [
+    "canopy: records (GBIF: 2 records on the tile; height not yet screened)"
+   ]
+  },
+  {
+   "id": "gaertnera_junghuhniana",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 34 records on the tile"
+   ]
+  },
+  {
+   "id": "dipterocarpus_nudus",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 22 records on the tile"
+   ]
+  },
+  {
+   "id": "cystodium_sorbifolium",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "diplazium_pallidum",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "microsorum_membranifolium",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "myrmeconauclea_strigosa",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 18 records on the tile"
+   ]
+  },
+  {
+   "id": "osmoxylon_borneense",
+   "kind": "shrub",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 17 records on the tile"
+   ]
+  },
+  {
+   "id": "ptyssiglottis_psychotriifolia",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 17 records on the tile"
+   ]
+  },
+  {
+   "id": "neckia_serrata",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 16 records on the tile"
+   ]
+  },
+  {
+   "id": "begonia_cyanescens",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "erycibe_stenophylla",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "oxyspora_beccarii",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "pinanga_tenella",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 15 records on the tile"
+   ]
+  },
+  {
+   "id": "callicarpa_involucrata",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 14 records on the tile"
+   ]
+  },
+  {
+   "id": "curculigo_racemosa",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 14 records on the tile"
+   ]
+  },
+  {
+   "id": "antidesma_neurocarpum",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ]
+  },
+  {
+   "id": "globba_atrosanguinea",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ]
+  },
+  {
+   "id": "plagiostachys_strobilifera",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 13 records on the tile"
+   ]
+  },
+  {
+   "id": "diplazium_cordifolium",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 12 records on the tile"
+   ]
+  },
+  {
+   "id": "urophyllum_arboreum",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 12 records on the tile"
+   ]
+  },
+  {
+   "id": "alocasia_scabriuscula",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "areca_minuta",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "drynaria_sparsisora",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "globba_tricolor",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "rinorea_belalongii",
+   "kind": "forb",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "selliguea_lateritia",
+   "kind": "fern",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  },
+  {
+   "id": "temburongia_simplex",
+   "kind": "grass",
+   "what": "a trait card",
+   "why": [
+    "GBIF: 11 records on the tile"
+   ]
+  }
+ ],
+ "summary": {
+  "needed": 32,
+  "with_record": 4,
+  "generated_now": 0,
+  "queued": 28,
+  "unread_communities": 0,
+  "by_layer": {
+   "tree": 5,
+   "shrub": 1,
+   "ground": 26
+  },
+  "meets_target": {
+   "tree": false,
+   "shrub": false,
+   "ground": true
+  },
+  "hands": 28
+ }
+}
