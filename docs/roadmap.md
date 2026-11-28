@@ -312,6 +312,16 @@ gated by reach tests and a behaviour lineup, with a symbolic tier for a species 
 
 No lane has started; the order (variation first or carrying first) is Aaron's call.
 
+**Gait from video, a probe (2026-11-27; `docs/gait-from-video.md`; the engine untouched).** Stride timing can be measured
+from open side-on footage with an Apache-licensed pose model (ViTPose+; DeepLabCut's SuperAnimal weights are
+non-commercial), but about one clip in thirty is usable: of some 120 looked at for elk, bison and wolf, an elk's trot, a
+bison's walk and a wolf's walk, and no gallop. Against them the engine's footfall order, duty factor and nod hold; its
+cadence at a speed is 16 to 25 % off, the walk too quick and the trot too slow. Proposed, Aaron's call: a table of
+measured clips that judges the engine (`tools/gait_measure.mjs` at each clip's relative speed), a cadence curve per gait
+and the walk's stride cap looked at against more walks and trots (domestic stand-ins, our own filming at a high frame
+rate, Muybridge's plates for the gallop), and the plentiful footage of standing and grazing animals put to the idle
+layer's by-eye rates. Not a stage of the tile pipeline.
+
 ## Next: the visual pass, in order of effect per hour
 
 1. ~~Horizon~~ done 2026-10-23: two crossed-quad impostors with a canopy cap per

@@ -1,0 +1,25 @@
+{
+ "about": "The clips of the probe (docs/gait-from-video.md). The clips themselves are not kept: fetch file_url, cut segment_s with ffmpeg (-ss A -to B -an -c:v libx264 -crf 16), and pose_track.py gives tracks/<id>.npz again. hip_m is the one number not read from the clip: the animal's assumed hip height (the engine model's Hips joint for the elk bull; a cow bison and a wolf of usual size by my estimate).",
+ "clips": [
+  {"id": "elk_trot_1", "species": "cervus_canadensis", "sex": "bull", "gait_seen": "trot", "model": "elk_bull", "hip_m": 1.10,
+   "clip": "elk/usfws_elk/seg_trot_1.mp4", "page_url": "https://commons.wikimedia.org/wiki/File:Elk_(Cervus_canadensis).webm",
+   "file_url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cd/Elk_%28Cervus_canadensis%29.webm/Elk_%28Cervus_canadensis%29.webm.720p.vp9.webm",
+   "licence": "Public domain (PD-USGov-FWS: the work of a U.S. Fish and Wildlife Service employee)", "author": "U.S. Fish and Wildlife Service, National Conservation Training Center", "date": "2014",
+   "segment_s": [75.42, 82.6], "frames": "all 174 of the segment (23.976 fps, 1280x720, the animal about 480 px long)", "camera": "pan"},
+  {"id": "bison_walk_1", "species": "bison_bison", "sex": "cow (captive, with a calf)", "gait_seen": "walk", "model": "bison_bison", "hip_m": 1.05, "mass_kg": 450,
+   "clip": "bison/juraparc_06_07_2013_buffalo_walking_with/seg_walk_1.mp4", "page_url": "https://commons.wikimedia.org/wiki/File:Juraparc_06-07-2013_-_Buffalo_walking_with_its_calf.webm",
+   "file_url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5a/Juraparc_06-07-2013_-_Buffalo_walking_with_its_calf.webm/Juraparc_06-07-2013_-_Buffalo_walking_with_its_calf.webm.480p.vp9.webm",
+   "licence": "CC BY-SA 3.0", "author": "Clément Bucco-Lechat", "date": "2013",
+   "segment_s": [2.0, 11.5], "to": 170, "frames": "0 to 169 of the segment's 285 (30 fps, 854x480, about 390 px long); after that she grazes and the calf covers her hind legs", "camera": "pan"},
+  {"id": "wolf_walk_2", "species": "canis_lupus", "sex": "unknown (captive; the file calls it an eastern wolf, it looks like an arctic one)", "gait_seen": "walk", "model": "canis_lupus", "hip_m": 0.58, "mass_kg": 40,
+   "clip": "wolf/walk_eastern/seg_walk_2.mp4", "page_url": "https://commons.wikimedia.org/wiki/File:Eastern_Wolves.webm",
+   "file_url": "(the 720p VP9 transcode linked from the page)",
+   "licence": "CC BY-SA 3.0", "author": "The Nature Box", "date": "2013",
+   "segment_s": [130.9, 136.2], "to": 125, "frames": "0 to 124 of the segment's 159 (29.97 fps, 1280x720, about 470 px long); after that it stands and turns", "camera": "pan"},
+  {"id": "wolf_walk_1", "species": "canis_lupus", "sex": "unknown (wild, Soda Butte Creek, Yellowstone)", "gait_seen": "a slow trot falling to a walk and a halt", "model": "canis_lupus", "hip_m": 0.58, "mass_kg": 40,
+   "clip": "wolf/walk_nps_elkchase/seg_walk_1.mp4", "page_url": "https://www.nps.gov/media/video/view.htm?id=C7CB1B10-155D-451F-67D5E45F1EE41AE0",
+   "file_url": "(the mp4 linked from the page)",
+   "licence": "US federal work (National Park Service staff; 17 USC 105). The page adds that NPS multimedia 'should not be presumed to be public domain'; no third party is credited on it", "author": "NPS / Neal Herbert", "date": "2015",
+   "segment_s": [6.3, 11.3], "to": 78, "period": 0.82, "frames": "0 to 77 of the segment's 150 (29.97 fps, 1280x720, about 300 px long); the period set by hand; not a steady gait", "camera": "pan in steps"}
+ ]
+}
