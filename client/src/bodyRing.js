@@ -41,6 +41,7 @@ import { avatarFor } from './social.js';
 //   pin({ cam, earth, p0, hw, top })   each frame: the earth camera, the earth group, the tile's centre (unit vector, the
 //                     earth's frame), its half-width and its relief's highest point over the sphere (earth radii); null: nothing drawn
 //   show(tileId)      the tile's animals teleport in (a previous tile's go first); resolves when the list is known
+//   loaded()          resolves when every model of that list has loaded and compiled (the heavy part: title.js builds the world after it)
 //   clear()           every animal goes (beamed out)
 //   select(code)      'spirit' or a species code: its ring alone swings that animal to the front
 //   grab(code), turn(ring, px), letGo(ring, px/s)   the pointer's drag on a ring
@@ -280,12 +281,11 @@ export class BodyRing {
   get selected() { return this.sel; }
 
   // ---- the list ---------------------------------------------------------------------------------------------------
-  // hold: load now (the flight to the place), pop in on release() (landed)
-  async show(tileId, { hold = false } = {}) {
-    if (tileId === this.tile) { if (!hold) this.release(); return this.list; }
+  async show(tileId) {
+    if (tileId === this.tile) return this.list;
     if (this.items.size || this.tile) this.clear();
     const gen = ++this.gen;
-    this.held = hold; this.waiting = [];
+    this.popAt = Math.max(this.popAt || 0, this.time + 0.35);   // the spirit first
     this.tile = tileId; this.sel = 'spirit';
     const list = await bodiesOf(tileId);
     if (gen !== this.gen) return null;
@@ -315,9 +315,10 @@ export class BodyRing {
     // load in a random order, a few at once; each pops in when ready, its slot kept
     const queue = [...this.items.values()].sort(() => Math.random() - 0.5);
     const next = async () => { while (queue.length && gen === this.gen) { const it = queue.shift(); await this.load(it, gen); } };
-    for (let i = 0; i < LOADS; i++) next();
+    this.loads = Promise.all(Array.from({ length: LOADS }, next));
     return list;
   }
+  loaded() { return this.loads || Promise.resolve(); }
 
   async load(it, gen) {
     let model;
@@ -375,7 +376,6 @@ export class BodyRing {
     // compiled before it is drawn, off the main thread where the browser can (KHR_parallel_shader_compile)
     try { await this.renderer.compileAsync(it.holder, this.cam, this.scene); } catch (e) { /* compiled on first draw instead */ }
     if (gen !== this.gen || this.items.get(it.code) !== it) return;
-    if (this.held) { this.waiting.push(it); return; }
     this.pop(it);
   }
   pop(it) {
@@ -383,12 +383,6 @@ export class BodyRing {
     this.popAt = at + POP_GAP[0] + Math.random() * (POP_GAP[1] - POP_GAP[0]);
     it.state = 'in'; it.t = now - at;
     for (const r of this.rings) if (r.spinAt == null) r.spinAt = at;
-  }
-  // The held ones pop in (in the random order they loaded), the rest as they load
-  release() {
-    if (!this.held) return;
-    this.held = false; this.popAt = Math.max(this.popAt || 0, this.time + 0.35);   // the spirit first
-    for (const it of this.waiting.splice(0)) if (this.items.get(it.code) === it) this.pop(it);
   }
   colourOf(code) {
     const r = this.rarity[code] ?? this.rarity[TWIN[code]];
@@ -400,7 +394,7 @@ export class BodyRing {
   }
   // Every animal beams out (a new tile's come in after them); the spirit stays.
   clear() {
-    this.gen++; this.tile = null; this.list = null; this.sel = 'spirit'; this.held = false; this.waiting = [];
+    this.gen++; this.tile = null; this.list = null; this.sel = 'spirit'; this.loads = null;
     for (const it of this.items.values()) {
       if (it.state === 'in') { it.state = 'out'; it.t = 0; this.leaving().push(it); } else this.free(it);
     }
@@ -497,7 +491,7 @@ export class BodyRing {
     } else if (this.sel === 'spirit') { H0.mesh.position.set(0, this.spiritY + 0.003, 0); H0.mesh.scale.set(D_SPIRIT * 1.2, 1, D_SPIRIT * 1.2); }
     H0.u.uA.value = H0.a * (0.75 + 0.25 * Math.sin(this.time * 2.2));
     // the spirit: in first, circling a little where the rings' middle is, swelling when chosen
-    this.wispIn = clamp(this.wispIn + (this.tile && !this.held ? 1 : -1.6) * dt / (this.reduced ? FADE_S : 0.9), 0, 1);
+    this.wispIn = clamp(this.wispIn + (this.tile ? 1 : -1.6) * dt / (this.reduced ? FADE_S : 0.9), 0, 1);
     this.wispT += dt;
     const sw = this.reduced ? 0.7 : 1, wr = WISP_R / U, ww = TAU / WISP_LAP * sw;
     this.wispP.set(Math.cos(this.wispT * ww) * wr, this.spiritY + WISP_UP + Math.sin(this.wispT * 0.9) * 0.02, -Math.sin(this.wispT * ww) * wr);

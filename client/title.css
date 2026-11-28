@@ -57,7 +57,9 @@ html.opening:not(.tt-side) #social { opacity:0; visibility:hidden; pointer-event
   color:#f3f6f1; font:500 13px/1 'DM Sans', system-ui, sans-serif; cursor:pointer; backdrop-filter:blur(6px); }
 .tt-loginpill:hover, .tt-loginpill[aria-expanded=true] { background:#1a241ef0; border-color:#f3f6f1; }
 
-/* the names on the map: a label beside each place's dot (the busiest first, none over another), and the hovered name */
+/* the names on the map: a place's label beside its dot, only while the pointer is on the dot or on the place's row (or
+   the keyboard's focus is on the row, or a finger just pressed or chose it): title.js syncPlaces sets .on; none at rest
+   (Aaron, 2026-11-27) */
 .tt-labels { position:absolute; inset:0; pointer-events:none; transition:opacity .9s ease; }
 .tt-wrap:not(.listed) .tt-labels { opacity:0; }
 .tt-label { position:absolute; left:0; top:0; display:flex; align-items:center; gap:6px; margin:-13px 0 0 10px; padding:4px 10px; height:26px; box-sizing:border-box; border:0; border-radius:8px; background:#0b0f0dcc;
@@ -71,15 +73,13 @@ html.opening:not(.tt-side) #social { opacity:0; visibility:hidden; pointer-event
 .tt-label .tt-faces .so-avatar { margin-left:-2px; box-shadow:0 0 0 1.5px #0b0f0d; }
 .tt-label.sel .tt-faces .so-avatar { box-shadow:0 0 0 1.5px #f3f6f1; }
 .tt-wrap:not(.listed) .tt-label, .tt-wrap.dragging .tt-label { pointer-events:none; }
-.tt-dotname { position:absolute; left:0; top:0; pointer-events:none; padding:0 0 0 14px; font-size:13.5px; color:#f3f6f1; text-shadow:0 1px 3px #000c, 0 0 8px #0008; white-space:nowrap; margin-top:-.7em; }
-.tt-dotname[hidden] { display:none; }
 /* a place found by the search outside the built tiles */
 .tt-pin { position:absolute; left:0; top:0; display:flex; align-items:center; gap:4px; margin:-26px 0 0 -11px; pointer-events:none; color:#ffd9a8; font-size:12.5px; white-space:nowrap; text-shadow:0 1px 3px #000c; }
 .tt-pin svg { width:22px; height:26px; filter:drop-shadow(0 1px 3px #000a); }
 .tt-pin span { padding:1px 7px; border-radius:999px; background:#0b0f0db8; color:#f3f6f1; }
 .tt-pin[hidden] { display:none; }
 
-/* the places, on the left: the search box, the heading with the sort's mode, the rows */
+/* the places, on the left: the search box and the rows (no heading: Aaron, 2026-11-27) */
 .tt-places { position:absolute; left:var(--side); top:24px; bottom:92px; width:var(--listw); display:flex; flex-direction:column; gap:14px;
   opacity:0; pointer-events:none; cursor:default; }
 .tt-wrap.listed .tt-places { opacity:1; pointer-events:auto; }
@@ -99,11 +99,6 @@ html.opening:not(.tt-side) #social { opacity:0; visibility:hidden; pointer-event
 .tt-sclear { position:absolute; right:8px; width:22px; height:22px; padding:0; border:0; border-radius:50%; background:#ffffff14; color:#d3ddd5; font:16px/22px 'DM Sans', sans-serif; cursor:pointer; }
 .tt-sclear:hover { background:#ffffff2a; }
 .tt-sclear[hidden] { display:none; }
-.tt-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 4px 0; flex:none; }
-.tt-head[hidden] { display:none; }
-.tt-mode { margin:0; font-size:12px; font-weight:400; letter-spacing:.16em; text-transform:uppercase; color:#b7c4ba; }
-.tt-modebtn { padding:2px 0; border:0; background:transparent; color:#8fa094; font:400 12px/1.4 'DM Sans', sans-serif; cursor:pointer; border-bottom:1px solid transparent; }
-.tt-modebtn:hover, .tt-modebtn:focus-visible { color:#f3f6f1; border-bottom-color:#d3ddd566; outline:none; }
 .tt-rows, .tt-found { display:flex; flex-direction:column; gap:8px; overflow-y:auto; scrollbar-width:none; min-height:0; padding:2px; }
 .tt-rows::-webkit-scrollbar, .tt-found::-webkit-scrollbar { display:none; }
 .tt-rows[hidden], .tt-found[hidden] { display:none; }
@@ -268,16 +263,6 @@ html.opening:not(.tt-side) #social { opacity:0; visibility:hidden; pointer-event
 .tt-attrib a { color:inherit; text-decoration:none; border-bottom:1px solid #8fa09444; }
 .tt-attrib a:hover { color:#d3ddd5; }
 .tt-wrap.listed .tt-attrib { opacity:1; pointer-events:auto; }
-/* the Layers menu (title.js): above the attribution, under the places list; its list opens upward */
-.tt-layers { position:absolute; left:var(--side); bottom:48px; z-index:3; opacity:0; pointer-events:none; font-size:12px; }
-.tt-wrap.listed .tt-layers { opacity:1; pointer-events:auto; }
-.tt-wrap.leaving .tt-layers, .tt-wrap.chosen .tt-layers { opacity:0; pointer-events:none; }
-.tt-layersbtn { font:inherit; color:#d3ddd5; background:#0f1512cc; border:1px solid #2a352e; border-radius:7px; padding:5px 11px; cursor:pointer; backdrop-filter:blur(4px); }
-.tt-layersbtn:hover, .tt-layersbtn[aria-expanded="true"] { background:#1a241ecc; }
-.tt-layerlist { position:absolute; left:0; bottom:calc(100% + 6px); display:flex; flex-direction:column; gap:6px; padding:9px 12px; min-width:190px; background:#0f1512e6; border:1px solid #2a352e; border-radius:9px; color:#d3ddd5; backdrop-filter:blur(6px); }
-.tt-layerlist[hidden] { display:none; }
-.tt-layerlist label { display:flex; align-items:center; gap:8px; cursor:pointer; white-space:nowrap; }
-.tt-layerlist input { accent-color:#c9a86a; margin:0; }
 .tt-wrap.leaving .tt-attrib { opacity:0; }
 
 /* to black before the world's first frame (title.js begin), then the whole screen fades (#opening.out) */
@@ -291,14 +276,11 @@ html.opening:not(.tt-side) #social { opacity:0; visibility:hidden; pointer-event
   .tt-places { top:42px; bottom:96px; gap:10px; }
   .tt-search input { height:40px; padding:0 30px 0 36px; font-size:14px; }
   .tt-search svg { left:13px; }
-  .tt-mode { letter-spacing:.1em; font-size:11px; white-space:nowrap; }
-  .tt-modebtn { font-size:11px; }
   .tt-rows { gap:6px; }
   .tt-row { padding:9px 12px; border-radius:10px; }
   .tt-rregion { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; }
   .tt-rcount { margin-top:5px; font-size:12px; }
   .tt-attrib { max-width:calc(100vw - 24px); bottom:10px; font-size:10px; }
-  .tt-layers { bottom:34px; }
   .tt-gate { right:12px; width:calc(100vw - 24px); }
   .tt-wrap.guest .tt-loginpill:not([hidden]) { display:block; }
   .tt-wrap.guest:not(.gate-open) .tt-gate { opacity:0; visibility:hidden; pointer-events:none; }
