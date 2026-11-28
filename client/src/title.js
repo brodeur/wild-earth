@@ -24,8 +24,8 @@ export { latLonToXYZ };
 // the panels slide in, all at once: the sign-in (account.js, through onGate; Explore when there is no hub) on the right,
 // where the social panel will be, the earth a crescent behind it; signed in (or a session already known), the places
 // from the left and the social column from the right together (sideIn). Signed in, the sun swings round, the map comes up over the
-// earth (mapGlobe.js: OpenStreetMap's map from OpenFreeMap's vector tiles, draped on the globe, a globe from space and a
-// map at a few kilometres), a dot marks each built tile, and the places are listed on the left with a search box at the
+// earth (mapGlobe.js: OpenStreetMap's map from OpenFreeMap's vector tiles, with no names on it at any zoom, draped on the
+// globe, a globe from space and a map at a few kilometres), a dot marks each built tile, and the places are listed on the left with a search box at the
 // top: first every place, the most active first; once the player drags or zooms the earth, the places in view, the most
 // active first; zoomed back out to the whole earth, every place again (setMode; no heading and no button: Aaron,
 // 2026-11-27). Each row names the friends there with their wisps (friendsAt), as a place's label on the map does: the
@@ -268,15 +268,6 @@ const PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
-// The Layers menu's choices, kept per viewer: town names off by default (the world has no towns), waters and peaks on.
-const LAYERS_KEY = 'wild-earth:map-layers';
-function loadLayers() {
-  const d = { places: false, nature: true };
-  try { const v = JSON.parse(localStorage.getItem(LAYERS_KEY) || 'null'); if (v && typeof v === 'object') return { places: !!v.places, nature: v.nature !== false }; } catch {}
-  return d;
-}
-function saveLayers(v) { try { localStorage.setItem(LAYERS_KEY, JSON.stringify(v)); } catch {} }
-
 export class TitleScreen {
   // root: #opening; renderer: the page's; index: tiles/index.json; tileId: a hint for the facing tile (?tile=), else
   // the last tile played, else the first; pending: a { lat, lon } to arrive over (its tile faces, if built); hub:
@@ -300,7 +291,6 @@ export class TitleScreen {
     this.body = 'spirit'; this.joinWith = null;   // the body Start arrives in (the rings, bodyRing.js), and the member it goes beside
     this.user = null; this.config = null;
     this.hubParam = hub;
-    this.layers = loadLayers();   // the Layers menu: which names the map draws (per viewer, localStorage)
     this.mode = 'global';        // the list: every place ('global') or the places in view ('visible')
     this.query = ''; this.found = null; this.pin = null;
     this.places = index.tiles.map(t => {
@@ -333,7 +323,7 @@ export class TitleScreen {
     window.__weScreen = window.__weTitle = this;   // debugging handle
     // Keys typed on the screen stay on the screen (flight, peek, sound and the rest listen on window).
     this.guard = e => {
-      if (e.type === 'keydown' && e.key === 'Escape' && this.sel && !e.target?.closest?.('input, textarea, .tt-layers, #social, #chat, #invite, #invitePick')) this.back();   // the X's key
+      if (e.type === 'keydown' && e.key === 'Escape' && this.sel && !e.target?.closest?.('input, textarea, #social, #chat, #invite, #invitePick')) this.back();   // the X's key
       if (!e.target?.closest?.('#opening, #social, #chat, #invite, #invitePick')) e.stopImmediatePropagation();
     };
     for (const ev of ['keydown', 'keyup']) { addEventListener(ev, this.guard, true); root.addEventListener(ev, e => e.stopPropagation()); }
@@ -384,24 +374,11 @@ export class TitleScreen {
           <div class="tt-progress" role="progressbar" aria-label="loading the place" aria-valuemin="0" aria-valuemax="100"><i></i></div>
         </div>
         <p class="tt-attrib">Map <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · search <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a></p>
-        <div class="tt-layers"><button type="button" class="tt-layersbtn" aria-expanded="false">Layers</button>
-          <div class="tt-layerlist" hidden>
-            <label><input type="checkbox" data-layer="places"> Town and city names</label>
-            <label><input type="checkbox" data-layer="nature"> Water and peak names</label>
-          </div></div>
         <div class="tt-fade" aria-hidden="true"></div>
       </div>`;
     this.wrap = this.$('.tt-wrap'); this.card = this.$('.tt-pcard'); this.bar = this.$('.tt-bar'); this.list = this.$('.tt-places');
     this.wrap.style.setProperty('--hl', seasonHighlight(this.season));
     this.$('.tt-explore').onclick = () => this.onSignedIn(null);
-    {   // the Layers menu (Aaron, 2026-11-04: "we can remove place names from the globe, or its a toggle under a Layers menu")
-      const btn = this.$('.tt-layersbtn'), list = this.$('.tt-layerlist');
-      btn.onclick = () => { list.hidden = !list.hidden; btn.setAttribute('aria-expanded', String(!list.hidden)); };
-      for (const box of list.querySelectorAll('input')) {
-        box.checked = !!this.layers[box.dataset.layer];
-        box.onchange = () => { this.layers[box.dataset.layer] = box.checked; saveLayers(this.layers); this.map?.restyle(this.layers); };
-      }
-    }
     {   // Start; signed out it is greyed (aria-disabled, so it still takes hover and focus for its tooltip) and a tap shows the tip
       const start = this.$('.tt-start'), tip = this.$('.tt-tip');
       start.onclick = () => { if (this.guest) this.showTip(); else this.begin(); };
@@ -638,7 +615,6 @@ export class TitleScreen {
     this.globe = new THREE.Mesh(new THREE.SphereGeometry(0.996, 128, 80), new THREE.ShaderMaterial({ uniforms: this.earthU, vertexShader: EARTH_VERT, fragmentShader: EARTH_FRAG }));
     earth.add(this.globe);
     this.map = new MapGlobe({ group: earth, renderer: this.renderer, sunDir });
-    this.map.restyle(this.layers);
     this.relief = new Relief(earth, sunDir);   // the chosen place as an exaggerated relief model (relief.js)
     const n = this.places.length, dg = new THREE.BufferGeometry(), dp = new Float32Array(n * 3);
     this.places.forEach((p, i) => { dp[3 * i] = p.p0.x; dp[3 * i + 1] = p.p0.y; dp[3 * i + 2] = p.p0.z; });
@@ -733,7 +709,7 @@ export class TitleScreen {
     if (!this.wrap.classList.contains('listed')) {
       this.wrap.classList.add('listed');
       this.syncPlaces(innerWidth, innerHeight, 0);   // the rows in their order before they are measured
-      items.push(...this.root.querySelectorAll('.tt-search, .tt-rows > .tt-row, .tt-layers, .tt-attrib'));
+      items.push(...this.root.querySelectorAll('.tt-search, .tt-rows > .tt-row, .tt-attrib'));
     }
     if (this.guest) items.push(...this.root.querySelectorAll('.tt-loginpill:not([hidden]), .tt-gate .ac-modal, .tt-gate .ac-modal > :not(form), .tt-gate .ac-form > *'));
     else if (!html.classList.contains('tt-side')) {

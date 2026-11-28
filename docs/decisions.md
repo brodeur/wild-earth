@@ -10000,3 +10000,28 @@ bottom right of the center column."
   reader; friends' faces on a label (the test account has no friends); the screen with no hub (Explore); a window
   between 721 and about 950 px wide beyond one look at 900, where the open menu overlaps the list's edge by 12 px;
   any person.
+
+## 2026-11-27: the earth's map draws no names at any zoom; the Layers button is gone (client/src/mapTiles.worker.js, mapGlobe.js, title.js, client/title.css)
+
+Aaron: "if its possible to render the globe tiles without any placenames at any scale, I think that would improve the
+experience." Asked "Remove the Layers button, now that the map will draw no names?": "Yes, remove it".
+
+- **The map** (mapTiles.worker.js) draws the land, the water, the boundaries and the roads, and no names: not of
+  countries, states, towns or neighbourhoods, not of oceans, lakes or peaks, at any zoom. The three name layers of the
+  vector tiles (`place`, `water_name`, `mountain_peak`) are no longer decoded, and the label drawing, its colours and
+  the peaks' triangles are deleted. Boundary lines and roads stay.
+- **Layers** is removed whole, superseding this morning's move of the button to the centre column's bottom right
+  (commit 4ce6532 moved it; this commit removes it): the button, its menu and styles, the stored choice
+  (`wild-earth:map-layers`, `loadLayers`, `saveLayers`), the worker's `opts` message, `MapGlobe.restyle` with its style
+  version and the old picture kept while a restyle redrew, and `.tt-layers` in the Escape handler.
+- **A viewer's old stored choice** is not read any more, so it cannot bring names back. The key is left in their
+  browser's storage (a few bytes); nothing deletes it.
+- **The names that remain on the screen** are the screen's own: a place's label on hover, the list, a chosen place's
+  bar, a search's pin.
+- **Seen** in a headless Chrome on the worktree server with every name switched on in storage beforehand
+  (`{"places":true,"nature":true}`): the whole earth, then San Francisco Bay from 0.5, 0.06, 0.008 and 0.0012 earth
+  radii (map zooms 5, 8, 13 and 15, where countries, cities, towns, and neighbourhoods and peaks were named), a chosen
+  place at rest (El Dorado, where "Thompson Hill" and its neighbours stood this morning), and a phone's width: no name
+  in any of them; no Layers button; Escape still lets a place go. Captures: `scratch/start-screen-tidy/names-off-*.jpg`
+  in the worktree.
+- **Not seen**: every zoom between those; places outside North America; any person.
