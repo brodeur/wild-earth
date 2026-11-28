@@ -118,7 +118,8 @@ window.__slice = sliceStats;   // debugging: steps of the sliced build that ran 
 
 // ---- worlds ------------------------------------------------------------------------------------------------------
 // The page makes the renderer, the camera and the opening screen once; a world (a tile's terrain, forest, animals,
-// controls, HUD wiring) is built only when the screen's card is chosen (onSelect), at once on the direct paths
+// controls, HUD wiring) is built only when the screen asks for a chosen place's (onSelect: the title screen asks once the
+// flight to the place has landed and its animals are in, title.js settle), at once on the direct paths
 // (?skip=1, ?game=1, ?as=), or in place of the world played when the game's Location box goes to another tile
 // (switchWorld). Choosing another card while a world builds, or after it is ready but before Begin, abandons it, and
 // so does a Go to another tile while one builds or is played: its build stops at its next slice (w.wait / w.sliced

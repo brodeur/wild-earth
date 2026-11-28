@@ -39,14 +39,16 @@ export { latLonToXYZ };
 // panel (the camera's view offset). A drag moves the map under the pointer, with inertia; the wheel zooms toward the
 // pointer.
 //
-// Choosing a place (a row, a dot or the label beside a dot) flies to it: 10,000 ft above the ground south of the tile looking
+// Choosing a place (a row, a dot or the label beside a dot) flies to it, and from then the camera is the place's: a drag
+// and the wheel no longer move the earth, and Escape or the X lets the place go (Aaron, 2026-11-27; back). The flight: 10,000 ft above the ground south of the tile looking
 // north across it, the list sliding away and an X in its place (back: the list returns), the tile's square outlined on
 // the ground and framed in the stage (stageArea: the width left of the right column, from under the place's bar at the
 // top to the viewport's bottom), the place's title in that bar beside the X (its name and players' pill, its
 // territories, the body Start arrives in, its players' avatars, which open the list of them), and once it has landed its animals teleport in over the
 // tile as two rings, walkers and fliers, the spirit in the middle and chosen (bodyRing.js; 2026-11-07): a click chooses a
 // body, the group sees each member's choice, and choosing a member's animal goes in beside them (docs/multiplayer.md
-// "Bodies"). The tile starts building at once (main.js, onSelect) and the bar shows how far under Invite and Start (at its right end); Invite asks groups or friends along (multiplayer.js, onInvite), and Start, once built,
+// "Bodies"). Only when the animals' models have loaded does the tile start building (main.js, onSelect; settle, build), so there are bodies to look
+// over and choose while it does, and the bar shows how far under Invite and Start (at its right end); Invite asks groups or friends along (multiplayer.js, onInvite), and Start, once built,
 // goes in: the camera sinks toward the place while the screen fades to black, then onBegin enters the world through
 // main.js's enterWorld. Each player starts on their own; one who joined an invite arrives behind and above the one who
 // asked (multiplayer.js and arrival.js). choose(id) is the one function group travel wraps.
@@ -70,14 +72,14 @@ const TILT_ALT = [0.03, 0.0009];                           // the altitudes (ear
 // narrower lens, 11-12 degrees, rests a tile 45-50 km out on a desktop, farther on a phone's narrow width)
 const TILT_MAX = 75.5 * DEG, TILT_AT = [0.03, 0.011];
 const ALT0 = 2.5, ALT_MIN = 0.6 / R_KM, ALT_MAX = 3.6;      // the camera's distance from the point it looks at
-// Flying to a chosen place is slow (Aaron, 2026-11-06: "slow enough so that the world has a chance to render ... by the
-// time they arrive at the tile, it's mostly loaded"): PLACE_SLOW times the free flight's time, within PLACE_MS; its last
-// stretch is paced by the world's build (flyToPlace: the flight's clock runs slower as it gets ahead of the loading bar,
-// down to PACE_MIN, so it eases into a hold a few times the final height above the tile and goes on as the build does).
-const PLACE_SLOW = 1.8, PLACE_MS = [5000, 8000], PACE_FROM = 0.55, PACE_SLACK = 0.12, PACE_MIN = 0.04;
-const LAT_END = 0.48;                                      // a paced flight's travel over the earth is done by this share of its progress (before PACE_FROM)
+// Flying to a chosen place is slow: PLACE_SLOW times the free flight's time, within PLACE_MS (Aaron, 2026-11-06, when the
+// world built during it: "slow enough so that the world has a chance to render"). Nothing of the place loads during it
+// now (2026-11-27: "we shouldn't start loading the tile assets until after the animation has settled - right now it's
+// causing so many jumps and jitters"): the flight, then the place's animals, then its world (flyToPlace, settle, build).
+const PLACE_SLOW = 1.8, PLACE_MS = [5000, 8000];
+const LAT_END = 0.48;                                      // a place's flight's travel over the earth is done by this share of its progress; the rest is the descent, the tile centred
+const RING_WAIT_MS = 12000;                                // the world's build waits at most this long after the landing for the animals' models
 const FOCUS_MARGIN = [22, 12];                             // px around the stage inside the free centre (desktop, phone)
-const UNCHOOSE_AT = [0.3, 0.14, 350];                       // a chosen tile's width over the free centre's: armed at or over [0], deselected under [1] held [2] ms
 // A chosen tile's resting frame (Aaron, 2026-11-08: "When a tile is selected the search/place menu disappears while the
 // zoom happens and a X appears. Name of tile and metadata appear up there near the X. This frees up space for the tile to
 // take up more horizontal space. The bottom orange border of the tile can be right at the bottom of the viewport, and the
@@ -315,6 +317,7 @@ export class TitleScreen {
     this.sun = [...SUN_CRESCENT]; this.mapFade = 0; this.offX = null; this.landed = false; this.reserveRight = true;
     this.tweens = []; this.time = 0; this.last = this.bornMs = performance.now();
     this.px = -1; this.py = -1; this.listKey = ''; this.press = null; this.tap = null; this.byTouch = false;
+    this.choice = null;          // the place chosen and how far its arrival has come: { id, landed, ringIn, building } (choose, settle, build)
     this._v = new THREE.Vector3(); this._w = new THREE.Vector3(); this._q = new THREE.Quaternion(); this._size = new THREE.Vector2(); this._cc = new THREE.Color(); this._e = new THREE.Euler();
     this._ray = new THREE.Raycaster(); this._ndc = new THREE.Vector2(); this._sph = new THREE.Sphere(new THREE.Vector3(), 1); this._m = new THREE.Matrix4();
     this.geo = new Geocoder();
@@ -503,6 +506,9 @@ export class TitleScreen {
   tapped(id) { if (this.byTouch) this.tap = { id, until: performance.now() + TAP_LABEL_MS }; }
   // The drag moves the map (inertia on release), a still click on a dot chooses it, the wheel zooms toward the pointer.
   // A finger has no hover: its press on a dot shows the place's label and its still tap chooses the place (press, tapped).
+  // With a place chosen the camera is locked (Aaron, 2026-11-27: "after the transition-to-location animation has settled,
+  // lock the camera. Escape should release them"): the drag and the wheel move nothing, during the flight too (a flight
+  // stopped half way would never settle); a body can still be chosen and its ring turned, another place's dot clicked.
   wirePointer() {
     const w = this.wrap;
     w.addEventListener('pointerdown', e => { this.byTouch = e.pointerType === 'touch'; }, true);
@@ -518,9 +524,10 @@ export class TitleScreen {
         w.setPointerCapture(e.pointerId);
         return;
       }
-      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, t: performance.now() };
-      this.press = e.pointerType === 'touch' ? this.dotAt(e.clientX, e.clientY, PRESS_PX) : null;
-      w.setPointerCapture(e.pointerId); this.vyaw = this.vpitch = 0; this.stopFlight(); this.anchor = null;
+      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), locked: !!this.sel };
+      this.press = this.dotAt(e.clientX, e.clientY, e.pointerType === 'touch' ? PRESS_PX : HOVER_PX);   // the dot pressed: the hover is off while the button is down
+      w.setPointerCapture(e.pointerId);
+      if (!this.sel) { this.vyaw = this.vpitch = 0; this.stopFlight(); this.anchor = null; }
       e.preventDefault();
     });
     w.addEventListener('pointermove', e => {
@@ -538,6 +545,7 @@ export class TitleScreen {
       }
       const d = this.drag; if (!d || d.id !== e.pointerId) return;
       const dx = e.clientX - d.x, dy = e.clientY - d.y, now = performance.now(), dt = Math.max(4, now - d.t) / 1000;
+      if (d.locked) { d.x = e.clientX; d.y = e.clientY; d.moved += Math.hypot(dx, dy); if (d.moved > 4) this.press = null; return; }
       const [ky, kp] = this.dragRates();
       this.yaw += dx * ky; this.pitch = clamp(this.pitch + dy * kp, -PITCH_MAX, PITCH_MAX);
       this.vyaw = clamp(lerp(this.vyaw, dx * ky / dt, 0.4), -FLING_MAX, FLING_MAX); this.vpitch = clamp(lerp(this.vpitch, dy * kp / dt, 0.4), -FLING_MAX, FLING_MAX);
@@ -555,7 +563,7 @@ export class TitleScreen {
       }
       const d = this.drag; if (!d || d.id !== e.pointerId) return;
       this.drag = null; w.classList.remove('dragging');
-      const at = e.pointerType === 'touch' ? this.press : this.hover; this.press = null;
+      const at = this.press; this.press = null;
       if (d.moved <= 4) { this.vyaw = this.vpitch = 0; if (at && this.phase === 'lit' && e.type === 'pointerup') { this.tapped(at); this.choose(at); } }
       else if (performance.now() - d.t > 90) { this.vyaw = this.vpitch = 0; }   // held still before the release: no fling
     };
@@ -564,7 +572,7 @@ export class TitleScreen {
     w.addEventListener('wheel', e => {
       if (e.target.closest('.tt-places, .tt-gate, .tt-pcard, .tt-bar')) return;
       e.preventDefault();
-      if (this.phase !== 'lit' || this.begun || !this.landed) return;
+      if (this.phase !== 'lit' || this.begun || !this.landed || this.sel) return;
       this.stopFlight();
       const k = Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0022));
       this.altGoal = clamp(this.altGoal * k, ALT_MIN, ALT_MAX);
@@ -772,12 +780,12 @@ export class TitleScreen {
   // landing's end (run), or once the sign-in has faded (SIDE_AFTER_SIGNIN_MS).
   onSignedIn(user, landing = false) {
     if (this.closed) return;
-    if (this.guest) {   // a visitor signed in while browsing: Start, Invite and the social column; the chosen place's world builds now
+    if (this.guest) {   // a visitor signed in while browsing: Start, Invite and the social column; the chosen place's world builds now (if it has settled, else when it has)
       if (!user) return;
       this.guest = false; this.user = user; this.wrap.classList.remove('guest', 'gate-open'); if (this.ring) this.ring.guest = false; this.$('.tt-loginpill').hidden = true; clearInterval(this.countsT);
       this.hub.watch?.(true);
       this.onLit?.(this.user);
-      if (this.sel) this.onSelect?.(this.sel);
+      this.build();
       this.renderBar(); if (this.sel) this.renderPeople();
       setTimeout(() => this.sideIn(), SIDE_AFTER_SIGNIN_MS);
       return;
@@ -806,26 +814,25 @@ export class TitleScreen {
   }
   // Fly to look at lat, lon from alt earth radii away: over the earth in an arc whose height grows with the distance
   // flown, the camera tilting and the lens widening as it comes down (tiltFor, fovFor).
-  // pace(u): the flight's clock rate at raw progress u (flyToPlace), for a flight timed by something else.
-  flyTo(lat, lon, alt, ms = null, pace = null) {
+  // place: the slow flight to a chosen place (flyToPlace).
+  flyTo(lat, lon, alt, ms = null, place = false) {
     this.vyaw = this.vpitch = 0; this.stopFlight(); this.anchor = null;
     const y0 = this.yaw, p0 = this.pitch, a0 = this.alt, dy = wrapPi(yawOfLon(lon) - y0), pT = clamp(lat * DEG, -PITCH_MAX, PITCH_MAX);
     const ang = Math.acos(clamp(latLonToXYZ(lat, lon).dot(latLonToXYZ(p0 / DEG, lonOfYaw(y0))), -1, 1));
     const peak = Math.max(a0, alt, Math.min(2.4, ang * 1.1)), la0 = Math.log(a0), la1 = Math.log(alt), bump = Math.log(peak) - Math.max(la0, la1);
     const free = clamp(1400 + 900 * Math.sqrt(ang) + 250 * Math.abs(la1 - la0), 1400, 4200);
-    ms ??= pace ? clamp(free * PLACE_SLOW, PLACE_MS[0], PLACE_MS[1]) : free;
+    ms ??= place ? clamp(free * PLACE_SLOW, PLACE_MS[0], PLACE_MS[1]) : free;
     this.altGoal = alt;
-    // a paced flight (flyToPlace) is over the place before its pace can slow (Aaron, 2026-11-07: "the view zooms to
-    // somewhere not the tile, and I have to drag around to find the tile": the travel was 60% done where the hold began,
-    // the tile off screen for as long as the world took to build): it crosses the earth by LAT_END of its progress, its
-    // arc's top in the middle of that, and only the descent waits for the world, the tile centred all the while
-    const latEnd = pace ? LAT_END : 1;
+    // a place's flight is over the place early (Aaron, 2026-11-07: "the view zooms to somewhere not the tile, and I have to
+    // drag around to find the tile"): it crosses the earth by LAT_END of its progress, its arc's top in the middle of that,
+    // and the rest is the descent, the tile centred all the while
+    const latEnd = place ? LAT_END : 1;
     const t = this.flying = this.tween(ms, u => {
       const v = Math.min(1, u / latEnd), e = easeInOut(v);
       this.yaw = y0 + dy * e; this.pitch = lerp(p0, pT, e);
       this.alt = this.altGoal = Math.exp(lerp(la0, la1, easeInOut(u)) + Math.max(0, bump) * 4 * v * (1 - v));
     }, u => u);
-    t.view = true; t.rate = pace;
+    t.view = true;
     return t.p;
   }
   stopFlight() {
@@ -886,20 +893,38 @@ export class TitleScreen {
     this.aim = { id, offY, W, H, b: st.b, t: st.t, relief: reliefM, alt: Math.exp(hi) };
     return { lat, lon, alt: Math.exp(hi) };
   }
+  // The flight to a chosen place. Nothing of the place loads while it flies but the relief it lands on (relief.js, at the
+  // choice); when it has landed, the rest follows in order (settle). A flight overtaken by another (the place chosen again,
+  // another place, the X) settles nothing: the one that lands does.
   flyToPlace(id) {
-    const c = this.chosenPose(id);
+    const c = this.chosenPose(id), ch = this.choice;
     this.card.classList.remove('on');
-    // the last stretch keeps behind the loading bar (this.shown, eased and continuous, so the pace never jumps): to pass
-    // raw progress u the build must be about smooth(PACE_FROM, 1, u) along; ahead of that the clock slows smoothly
-    const pace = u => {
-      const load = this.readyIds.has(id) || this.sel !== id || this.guest ? 1 : (this.shown || 0);   // a visitor's: nothing loads, the slow pace alone
-      return clamp(1 - (smooth(PACE_FROM, 1, u) - load) / PACE_SLACK, PACE_MIN, 1);
-    };
-    return this.flyTo(c.lat, c.lon, c.alt, null, pace).then(() => {
-      if (this.sel !== id || this.closed) return;
-      this.card.classList.add('on'); this.selArmed = true;
-      this.ringFor = null; this.ring?.show(id).then(list => { if (list && this.sel === id && !this.closed) this.renderBody(); });   // the bodies teleport in once it has landed (loaded during the flight, or now)
+    return this.flyTo(c.lat, c.lon, c.alt, null, true).then(() => {
+      if (this.choice !== ch || this.sel !== id || this.closed || this.flying) return;
+      this.card.classList.add('on'); this.settle(ch);
     });
+  }
+  // The chosen place's flight has landed (Aaron, 2026-11-27: "Animals load first, so you have something to do while the tile
+  // loads. In fact, we shouldn't start loading the tile assets until after the animation has settled"): its animals
+  // teleport in (bodyRing.js show: each as its model loads), and only when their models have all loaded (RING_WAIT_MS at
+  // most) does its world start building (build), so the build's long frames fall on a still view with bodies to choose.
+  // Once per choice; a choice let go or overtaken meanwhile stops here.
+  async settle(ch) {
+    if (!ch || ch.landed) return;
+    ch.landed = true;
+    const list = await this.ring.show(ch.id);
+    if (this.choice !== ch || this.closed) return;
+    if (list) this.renderBody();
+    await Promise.race([this.ring.loaded(), wait(RING_WAIT_MS)]);
+    if (this.choice !== ch || this.closed) return;
+    ch.ringIn = true; this.build();
+  }
+  // The chosen place's world starts building (main.js onSelect), once: when its animals are in (settle), or when a visitor
+  // who chose it signs in after that (a visitor's choice builds nothing: they cannot start it).
+  build() {
+    const ch = this.choice; if (!ch || ch.building || !ch.ringIn || this.guest || this.closed || this.begun) return;
+    ch.building = true; this.renderBar();
+    this.onSelect?.(ch.id);
   }
   refit() {
     const id = this.sel; if (!id || this.closed || this.begun || this.flying || !this.landed || this.phase !== 'lit') return;
@@ -941,62 +966,48 @@ export class TitleScreen {
   }
 
   // ---- choosing a place and entering it -------------------------------------------------------------------------------
-  // The one function group travel wraps: a dot, a label or a row was chosen; the earth flies to it, its card comes up and
-  // main.js builds its world behind the earth (abandoning any other). Choosing the chosen place again flies back to it.
+  // The one function group travel wraps: a dot, a label or a row was chosen; the earth flies to it and its bar comes up; once
+  // it has landed its animals come in and then main.js builds its world behind the earth (flyToPlace, settle, build). Another
+  // place chosen meanwhile lets the first go at once, whatever of it was loading (onDeselect). Choosing the chosen place
+  // again flies back to it.
   choose(id) {
     if (this.phase !== 'lit' || this.begun || !this.byId[id]) return;
     if (id === this.sel) { this.flyToPlace(id); return; }
     const prev = this.sel;
-    if (prev) { this.byId[prev].el.classList.remove('sel'); this.byId[prev].label.classList.remove('sel'); }
-    this.sel = id; this.tileId = id; this.pin = null;
+    if (prev) { this.byId[prev].el.classList.remove('sel'); this.byId[prev].label.classList.remove('sel'); if (!this.guest) this.onDeselect?.(prev); }
+    this.sel = id; this.tileId = id; this.pin = null; this.choice = { id, landed: false, ringIn: false, building: false };
     this.byId[id].el.classList.add('sel'); this.byId[id].label.classList.add('sel');
-    this.progress[id] = this.readyIds.has(id) ? 1 : (this.progress[id] || 0); this.shown = this.progress[id];
+    this.progress[id] = this.shown = this.readyIds.has(id) ? 1 : 0; this.status[id] = ''; this.stepEnd = null;   // a build let go earlier left its numbers
     if (!this.ring) this.ring = new BodyRing({ renderer: this.renderer, box: this.$('.tt-ring'), guest: !!this.guest, onPick: code => this.pickedBody(code) });
     if (this.ring.tile && this.ring.tile !== id) this.ring.clear();   // the last place's bodies go while the earth flies on
-    // its bodies load during the flight, but behind the world's heavy steps (terrain, vegetation...) so they do not slow
-    // the paced zoom: once the build is past its animals step (ringLoad, from setProgress), at once when nothing builds
-    this.ringFor = id;
-    if (this.guest || this.readyIds.has(id)) this.ringLoad(id);
-    this.body = 'spirit'; this.joinWith = null; this.autoStart = null; this.selArmed = false; this.smallSince = null;
+    this.body = 'spirit'; this.joinWith = null; this.autoStart = null;
     this.renderCard(); this.renderBar();
     if (!prev) this.backAlt = this.alt;   // where the X flies back out to
     this.wrap.classList.add('chosen');
     this.flyToPlace(id);
     this.relief?.show(id);
-    // a visitor's choice builds nothing (they cannot start it); the group sees the place chosen, as the spirit until a body is
-    if (!this.guest) { this.onSelect?.(id); this.onBody?.(id, 'spirit'); }
+    if (!this.guest) this.onBody?.(id, 'spirit');   // the group sees the place chosen, as the spirit until a body is
   }
-  // Zoomed away from the chosen place (Aaron, 2026-11-07: "If I zoom too far away from the selected tile, the tile becomes
-  // deselected and the button and animals and title fade away"): its tile drawn under UNCHOOSE_AT[1] of the free centre's
-  // width for UNCHOOSE_AT[2] ms, once it has been framed (armed at UNCHOOSE_AT[0]: the flight in from afar never counts).
-  // Checked each frame by syncPlaces; one way: zooming back in does not choose it again.
-  watchZoom(W) {
-    const p = this.byId[this.sel]; if (!p || this.begun || this.flying || this.autoStart) return;
-    const [w, s, e, n] = p.bounds, lat = (s + n) / 2, [fl, fr] = this.freeArea(W);
-    const a = this.screenOf(latLonToXYZ(lat, w)), b = this.screenOf(latLonToXYZ(lat, e));
-    if (!a || !b) return;
-    const share = Math.abs(b[0] - a[0]) / Math.max(1, fr - fl);
-    if (share >= UNCHOOSE_AT[0]) this.selArmed = true;
-    if (!this.selArmed || share >= UNCHOOSE_AT[1]) { this.smallSince = null; return; }
-    const now = performance.now(); this.smallSince ??= now;
-    if (now - this.smallSince >= UNCHOOSE_AT[2]) this.unchoose();
-  }
-  // No place chosen any more: the rings beam out (fade, reduced motion), the title, Invite and Start fade with the bar, the
-  // tile's outline and its row and label go back to a place among others, its world is let go (main.js onDeselect: as a
-  // second choice lets the first go), and the group no longer sees a body chosen there.
+  // No place chosen any more: the rings beam out (fade, reduced motion) and their models are freed, the relief goes, the
+  // title, Invite and Start fade with the bar, the tile's outline and its row and label go back to a place among others,
+  // whatever of its arrival was still to come is dropped (choice), its world is let go, building or built (main.js
+  // onDeselect: the build stops at its next slice, its fetches abort, what it made is freed), and the group no longer sees a
+  // body chosen there.
   unchoose() {
     const id = this.sel; if (!id || this.begun) return;
     this.byId[id].el.classList.remove('sel'); this.byId[id].label.classList.remove('sel');
-    this.sel = null; this.ringFor = null; this.autoStart = null; this.joinWith = null; this.body = 'spirit'; this.selArmed = false; this.smallSince = null;
+    this.sel = null; this.choice = null; this.autoStart = null; this.joinWith = null; this.body = 'spirit';
     this.ring?.clear(); this.relief?.hide();
     this.wrap.classList.remove('chosen');
     this.renderBar();   // the bar's .on goes: it fades out with the title in it (title.css)
     if (!this.guest) { this.onBody?.(null, null); this.onDeselect?.(id); }
     this.listKey = '';
-    this.unchosen = { id, at: Math.round(performance.now()) };   // debugging
   }
-  // The X (or Escape): the place let go as zooming away lets it go (unchoose), and the earth flown back out over it to the
-  // distance it was chosen from, so the list comes back over the view it was chosen in; the place's row takes the focus.
+  // The X (or Escape), the one way out of a chosen place now that its camera is locked (Aaron, 2026-11-27: "Escape should
+  // release them from the view, unload the assets, stop any loading in progresss and zoom back out to a higher
+  // perspective"), at any stage, the flight included: the place let go (unchoose), and the earth flown back out over it to
+  // the distance it was chosen from (within BACK_ALT: its neighbours in view), so the list comes back over the view it was
+  // chosen in; the place's row takes the focus.
   back() {
     const id = this.sel; if (!id || this.begun) return;
     const p = this.byId[id], alt = clamp(this.backAlt ?? BACK_ALT[0], BACK_ALT[0], BACK_ALT[1]);
@@ -1149,7 +1160,8 @@ export class TitleScreen {
     inv.hidden = g || (this.first && !this.user);   // (the first session's visitor has no one to invite yet)
     inv.disabled = !id || this.begun || !this.onInvite;
     inv.title = this.onInvite ? 'invite a group or friends to this place' : 'sign in to invite friends';
-    this.$('.tt-bstatus').textContent = !id || g ? '' : this.autoStart && !this.begun ? `Going with ${this.autoStart}${ready ? '' : `: ${this.status[id] || 'loading…'}`}` : ready ? `${this.byId[id].name} is ready` : (this.status[id] || 'loading…');
+    const doing = ready ? '' : this.choice?.building ? this.status[id] || 'loading…' : '';   // nothing is said to load until the build starts (build)
+    this.$('.tt-bstatus').textContent = !id || g ? '' : this.autoStart && !this.begun ? `Going with ${this.autoStart}${doing ? `: ${doing}` : ''}` : ready ? `${this.byId[id].name} is ready` : doing;
     if (ready && !this.begun && document.activeElement?.closest?.('.tt-places, .tt-search') == null) start.focus({ preventScroll: true });
   }
   // main.js reports "preparing <tileId>: <status>" while a world builds, each step's name (setProgress), and setReady.
@@ -1163,18 +1175,10 @@ export class TitleScreen {
   setProgress(id, step) {
     const at = STEP_AT[step]; if (!id || !at || this.readyIds.has(id)) return;
     this.progress[id] = Math.max(at[0], this.progress[id] || 0); this.stepEnd = at[1]; this.stepAt = performance.now();
-    if (at[0] >= STEP_AT.animals[1]) this.ringLoad(id);
-  }
-  // The chosen place's bodies start loading (bodyRing.js show, held until the flight lands), once per choice
-  ringLoad(id) {
-    if (this.ringFor !== id || this.sel !== id || !this.ring || this.closed) return;
-    this.ringFor = null;
-    this.ring.show(id, { hold: true }).then(list => { if (list && this.sel === id && !this.closed) this.renderBody(); });
   }
   setReady(id = this.tileId) {
     if (!id) return;
     this.readyIds.add(id); this.progress[id] = 1;
-    this.ringLoad(id);
     if (id === this.sel) { this.renderBar(); if (this.autoStart) this.begin(); }
   }
   // Start with a group member who just started here (multiplayer.js: the same body chosen at this place in the rings):
@@ -1228,7 +1232,7 @@ export class TitleScreen {
     this.raf = requestAnimationFrame(this.frameFn);
     const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now; this.time += dt;
     for (const t of this.tweens.slice()) {
-      t.t += dt * 1000 * (t.rate && t.t > 0 ? t.rate(Math.min(1, t.t / t.ms)) : 1); if (t.t < 0) continue;
+      t.t += dt * 1000; if (t.t < 0) continue;
       const u = Math.min(1, t.t / t.ms); t.fn(t.ease(u));
       if (u >= 1) { const i = this.tweens.indexOf(t); if (i >= 0) this.tweens.splice(i, 1); if (this.flying === t) this.flying = null; t.done(); }
     }
@@ -1371,7 +1375,6 @@ export class TitleScreen {
     const pin = this.$('.tt-pin');
     if (this.pin && !this.begun) { const [x, y, near] = project(this.pin.p, 1); pin.hidden = !near; pin.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
     else pin.hidden = true;
-    if (this.sel) this.watchZoom(W);
     // the chosen place (its name over the buttons now: renderCard; the label on the map is left out above)
     if (this.sel) {
       // the bar: toward the step's end while it runs (never past it), all of it when ready
@@ -1380,7 +1383,7 @@ export class TitleScreen {
       const pct = Math.round(this.shown * 100);
       this.$('.tt-progress i').style.transform = `scaleX(${this.shown.toFixed(4)})`;
       this.$('.tt-progress').setAttribute('aria-valuenow', String(pct));
-      const t = this.readyIds.has(this.sel) ? '' : `${pct}%`; const b = this.$('.tt-bpct'); if (b.textContent !== t) b.textContent = t;
+      const t = this.readyIds.has(this.sel) || !this.choice?.building ? '' : `${pct}%`; const b = this.$('.tt-bpct'); if (b.textContent !== t) b.textContent = t;
     }
     // the list
     if (this.found) return;

@@ -10025,3 +10025,77 @@ experience." Asked "Remove the Layers button, now that the map will draw no name
   in any of them; no Layers button; Escape still lets a place go. Captures: `scratch/start-screen-tidy/names-off-*.jpg`
   in the worktree.
 - **Not seen**: every zoom between those; places outside North America; any person.
+
+## 2026-11-27: choosing a place: the flight, then its animals, then its world; the camera locked; Escape lets go (client/src/title.js, bodyRing.js)
+
+Aaron: "Lets work on the transition from clicking on a location. Right now the tile starts loading right away, and
+then the animals load once the tile is 95+%. I think it should be the opposite. Animals load first, so you have
+something to do while the tile loads. In fact, we shouldn't start loading the tile assets until after the animation has
+settled - right now it's causing so many jumps and jitters." And: "When a user has selected a tile, after the
+transition-to-location animation has settled, lock the camera. Escape should release them from the view, unload the
+assets, stop any loading in progresss and zoom back out to a higher perspective."
+
+- **What "the animals load once the tile is 95+%" was**: both a wait and a starved main thread. The rings' models
+  were not asked for until the build had passed its `animals` step (74% of the bar's weights, 16 to 20 s after the
+  click); they were shown only when the flight landed, and the flight's clock was slowed to keep behind the bar, so it
+  landed at `compile.wait` (94%); and the build then starved their loading, so the first animal stood 5 to 6 s after the
+  landing, 1 to 2 s after the place read ready.
+- **The order now** (`flyToPlace`, `settle`, `build`): the click starts the flight and nothing else; when it has
+  landed, the place's animals teleport in, each as its model loads; when all their models have loaded (12 s at most)
+  the world starts building (`onSelect`), the bar following it and Start coming on when it is ready, as before. The
+  bar says nothing about loading until the build starts.
+- **The flight is no longer paced by the build.** It is the flight a signed-out visitor already had (1.8 times the
+  free flight's time, within 5 to 8 s): 5.8 s from the whole earth to El Dorado. It was slowed on 2026-11-06 to cover
+  the build; whether it should be quicker now is Aaron's (the free flight is 1.4 to 4.2 s).
+- **The animals load after the landing, not during the flight.** Loading them during it is what a visitor's flight
+  did, and it hitched: 30 frames over 50 ms, the worst 430 to 490 ms, in an 8 s flight (three runs). The ring's `hold`
+  and `release` are gone with it.
+- **One thing of the tile still loads at the click: the relief** the flight lands on (relief.js: `heights.png`,
+  `canopy_height.png`, `water.png`, `herds.json`, asked 0.2 s after the click and built at 192 x 192). Held to the
+  landing it would pop up under a settled camera and move it. Its cost is in the flight's numbers below.
+- **The camera is locked from the choice**, not only once settled: a drag or the wheel during the flight used to stop
+  it half way, and a flight that never lands would never bring the animals or the build. Locked means the drag and the
+  wheel move nothing (the screen has no pinch and no camera keys). Still working: hovering and choosing a body, a drag
+  on a body turning its ring (the rings also turn slowly on their own, by design), a click on another place's dot, the
+  bar, Start, Invite, the chat, a resize's re-fit.
+- **Zooming out to let a place go is gone** (2026-11-07, "If I zoom too far away from the selected tile, the tile
+  becomes deselected"): the wheel is locked, so `watchZoom` and its numbers are deleted. Escape and the X are the way
+  out, at any stage: the place is let go, the rings' models and the relief freed, the world's build stopped and what
+  it made torn down (`onDeselect`, as before), and the earth flown back out to the distance the place was chosen from
+  (0.12 to 2.5 earth radii), the list back.
+- **Another place chosen meanwhile** lets the first go at once (`onDeselect` at the choice; it used to wait for the
+  second's `onSelect`, which now comes after its landing).
+- **A dot is chosen by the press, not the hover**: with the button held more than a frame the hover was off and a
+  click on a dot chose nothing; the labels beside the dots, which took the clicks, are hidden now.
+- **Measured**, El Dorado (83 animals), signed in, 1280 x 800, a headless Chrome with real frames (60 a second at
+  rest), the cache off, old and new served side by side and run in turn three times each while another lane's Blender
+  held the machine's load average at 18 to 35, so the seconds are slow ones and the comparison is the point:
+
+  | | before | after |
+  |---|---|---|
+  | landed | 18.9, 23.4, 21.3 s | 5.8, 5.8, 5.8 s |
+  | first animal on screen | 23.9, 29.6, 26.3 s | 6.8, 6.7, 6.8 s |
+  | build began | 0 s | 11.5, 12.9, 12.2 s |
+  | ready | 22.2, 28.5, 25.4 s | 36.4, 42.9, 37.9 s |
+  | the flight: frames over 50 ms, the worst | 154, 180, 175; 337, 433, 350 ms (10 a second) | 3, 1, 1; 101, 64, 72 ms (58 to 60 a second) |
+  | landing to the build (the animals loading) | none | 27, 26, 31; the worst 746, 539, 471 ms |
+  | the build: frames over 50 ms, the worst | 180, 218, 204; 424, 629, 380 ms | 194, 226, 197; 515, 530, 504 ms |
+
+  Ready comes about 12.5 s later (the middle runs: 25.4 to 37.9 s): 5.8 s of flight and 6 to 7 s for the 83 models,
+  the build itself taking the 24 to 30 s it took. The long frames are as many as before but none is in the flight:
+  they fall on a still view with the animals in it. Frame strips: `scratch/start-screen-tidy/transition-strip-before.jpg`
+  and `-after.jpg` in the worktree.
+- **Seen** at 1280 x 800 with a mouse and 375 x 812 with touch (the X there): during the flight only the relief's four
+  files are asked of the tile, and a drag and the wheel do not stop it; settled, they move nothing; a body's name on
+  hover, a click choosing it, a drag turning its ring by 0.23 rad with the camera still; Escape during the flight (no
+  late landing, no animals, no build after 7 s), with the animals coming in (no build after 9.5 s), mid-build and when
+  ready (the world gone, no request in the 2.5 s after, the list back, the earth at 2.5); a second place chosen
+  mid-build (the first world gone at once, the second to ready); five times choose, 7 s into the build, release: about
+  200 requests each time and none after the release, four of the five worlds with their tiles and scenes finalized
+  (the last dropped is held until the next: the old code does the same); Start pressed the moment it came on went in.
+- **Found, not fixed** (both in the old code too): a build aborted part way leaves 5 textures on the GPU each time
+  (the old order, aborted at 9 s: about 9); `disposeWorld`'s abort throws an uncaught `AbortError` now and then.
+- **Not seen**: a real hand or phone; a low load; another tile's numbers; a visitor signing in with a place chosen;
+  a group's invite or `startWith`; a follow Join's veil (`mp.step`, a path this does not touch); reduced motion;
+  `tools/home_zoom_check.mjs` and `tools/mp/visibility.mjs`, which call `choose` and may expect the old timing; any
+  person.
