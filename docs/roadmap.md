@@ -312,6 +312,12 @@ gated by reach tests and a behaviour lineup, with a symbolic tier for a species 
 
 No lane has started; the order (variation first or carrying first) is Aaron's call.
 
+**The rig bake-off (2026-11-27, `docs/rig-bakeoff.md`; stopped part-way for disk).** Our rig was measured in five
+poses; an outside rigger (UniRig, Tripo) was not compared beyond one wolf skeleton. Three follow-ups from it, none
+built: the rig fitter is given no posture for a pipeline species (the bison's hock stands 10 to 15 cm low); a neck of
+three joints halves the graze's inverted faces with the same weights (item 3 above gains a neck chain); and the
+comparison itself, on a machine with room for it or through Tripo for about $2, is Aaron's call.
+
 ## Next: the visual pass, in order of effect per hour
 
 1. ~~Horizon~~ done 2026-10-23: two crossed-quad impostors with a canopy cap per
