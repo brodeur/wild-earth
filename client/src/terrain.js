@@ -1686,13 +1686,13 @@ class FineTerrain {
 // Measured 2026-10-28 (GPU timer queries around 40 draws, the terrain alone, 1717 x 1363, the machine shared with
 // other work): the patch and the third octave add 1.0 ms over the fine mesh alone for a lizard, 0.9 a vole, 1.3 a
 // rabbit, 0.7 a deer; the CPU 0.07 ms a frame on average, a rebuild slice at most ~1.2 ms.
-const MICRO_CELLS = 96, MICRO_NRM = 384, MICRO_BAND = 0.15, MICRO_RECENTRE = 0.1, MICRO_NODES = 32, MICRO_BUDGET_MS = 1;
+export const MICRO_CELLS = 96, MICRO_NRM = 384, MICRO_BAND = 0.15, MICRO_RECENTRE = 0.1, MICRO_NODES = 32, MICRO_BUDGET_MS = 1;
 const MICRO_AMP = { rock: 0.12, gravel: 0.04, thatch: 0.1, litter: 0.02 };
 const MICRO_OCT = [[1.6, 0.42], [0.5, 1.37], [0.15, 2.29], [0.05, 0.93], [0.35, 2.71]];   // [lattice m, turn]
-const MICRO_STRETCH = 3, MICRO_FRAMES = 13;
+export const MICRO_STRETCH = 3, MICRO_FRAMES = 13;
 // Lattice frame k: u = M p + salt, p = (x, north) in metres, M row-major (m00, m01, m10, m11) as float32. Frames 0-4
 // the octaves; 5-8 the 1.6 m octave and 9-12 the 0.5 m one stretched along 0, 45, 90 and 135 degrees.
-const MICRO_M = new Float32Array(MICRO_FRAMES * 4), MICRO_SALT = new Float64Array(MICRO_FRAMES * 2);
+export const MICRO_M = new Float32Array(MICRO_FRAMES * 4), MICRO_SALT = new Float64Array(MICRO_FRAMES * 2);
 {
   const set = (k, a, along, across) => {
     const c = Math.cos(a), s = Math.sin(a);

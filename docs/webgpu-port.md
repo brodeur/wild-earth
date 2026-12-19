@@ -10,7 +10,7 @@ next module's plan. Update it with every commit of the port.
 | # | Module | State |
 |---|---|---|
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
-| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`. The micro patch and its bake are not ported (below) |
+| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4-11 | treegen/vegetation, impostors, shrubfield, grass, rocks, water, animals | Not started |
 
@@ -412,6 +412,62 @@ WebGL client's is 1.50 levels without AO, where step 2's table (same pose and ho
 difference is the same blotched pattern in the near ground as before, larger; nothing the AO touches (with and without
 AO the number is the same). Likely the light on the near detail on today's ground; not chased.
 
+### The micro patch (2026-12-19)
+
+**What was done** (`client/src/gpu/micro.js`, the micro form of `groundMaterial` in `gpu/terrain.js`): `MICRO_GLSL` in
+TSL (`microLib`: the hash, the 13 lattice frames' value noise, the material nodes' bilinear read, the stretch by the
+fall line, the four materials and the edge ease); the two bakes as quads into the patch's own targets (the relief at
+each vertex, 97 x 97 float; its gradient, 384 x 384 half float); the patch's mesh drawn with the chunks' material
+raised by the baked relief at its vertex (`vertexIndex` -> (column, row), `textureLoad`) and lit with the surface's
+slope plus the gradient, as the GLSL's `MICRO_PATCH` branch; its constant polygon offset. The client's `MicroPatch`
+(build, uniforms, scheduling) is unchanged: `portMicro` swaps its bake scenes and material and hands it the renderer
+and camera. The page draws it unless `?micro=0`; `state.js prep({ micro: true })` keeps it on in the WebGL client and
+the page follows the state's flag. One client edit: `export` added to three constant declarations in
+`client/src/terrain.js` (`MICRO_CELLS`..., `MICRO_STRETCH, MICRO_FRAMES`, `MICRO_M, MICRO_SALT`), nothing else.
+
+Three things r186.1 needed, found on the way:
+- The disp bake is a quad over the target, not one point per vertex (points are one pixel on WebGPU anyway): texel
+  (i, j) takes its vertex's position from the span, `x0 + side * i / 96`, the CPU's `lx[i]` to float32 rounding.
+- `MicroPatch.commit` writes the lattice offsets and bakes in the same call, before the frame's `syncShared`, so the
+  bake read the previous patch's offsets (the relief came out wrong everywhere); the offsets' table is synced inside
+  the bake now.
+- A uniform array read only inside a `Fn` with a parameter layout, or first made inside a shader build, was left
+  undeclared in r186.1's WGSL (`unresolved value NodeBuffer_...`): the noise is inline and the table's node made at
+  module load. And WebGPURenderer needs a camera with a projection for a bake (`THREE.Camera` throws).
+
+**Checks.**
+- The bakes against the CPU's own relief (`MicroPatch.local`, double precision), read back: the relief at all
+  9409 vertices within 2.7e-8 m on WebGPU (the WebGL client's own bake: 2.9e-8); the gradient at 1849 texels within
+  1.2e-5 (half float; the client's 1.5e-5). Rows the right way round (flipped, the error would be 0.008 m and 0.03).
+- Held frames at a coyote's eye, the patch on in both (`micro.sh`; 10:00, today's date). Mean levels against the WebGL
+  client's frame, with the patch / without:
+
+| Pose | WebGPU | WebGL2 fallback |
+|---|---|---|
+| Lamar | 2.06 / 1.50 | 2.04 / 0.001 |
+| home | 0.91 / 0.63 | 0.64 / (0.002 in step 2) |
+
+  **The frame with the patch does not match yet, and the cause is not found.** The fallback, exact without the
+  patch, is 2.04 levels from the WebGL client with it, so the difference is in the port, not in the two backends. Seen
+  side by side the ground is the same: the same relief, the same light and shade on it, nothing out of place; the
+  difference image is a blotched field of single-pixel speckle over the whole near ground, the size of the ground
+  detail's grain. Ruled out: the bakes (above); the polygon offset (-2 to -400 units changes nothing); the gradient's
+  orientation (reading it flipped moves the number by 0.004: at 1-2 cm of relief on these tiles it barely lights).
+  The likely place is what the patch switches on beside itself: the ground detail's third octave (`detailOct3.z`,
+  `dSample3`, the top material at a tenth of its repeat near the patch), which no comparison so far has run with on.
+  The test that would say (the third octave off in both frames of one held state) was spoiled by a reload of the
+  WebGL client not reproducing its own frame; it is the first thing to do next.
+- Time (wall ms; load 4.5-12):
+
+| Pose | WebGL without / with | WebGPU without / with (span with) | Fallback without / with |
+|---|---|---|---|
+| Lamar eye | 7.91 / 13.95 | 8.24 / 11.49 (11.52) | 10.9 / 20.75 |
+| home eye | 6.50 / 10.71 | 6.41 / 9.33 (8.75) | 8.42 / 15.39 |
+
+  With the patch on WebGPU is 13-18 % faster than the WebGL client (one draw more, the patch costs WebGL 4-6 ms and
+  WebGPU 3 ms here, most of it plausibly the third octave's extra fetches; not split). The home row's load rose to 12
+  during the "with" runs.
+
 ## Next
 
-The micro patch and its bake (step 2's gap), then vegetation (module 4), whose depth proxies and AO discs come with it.
+The third octave on its own (above), then vegetation (module 4): its plan below.

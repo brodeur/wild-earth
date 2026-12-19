@@ -14,7 +14,8 @@
     P.THREE ||= await import('https://unpkg.com/three@0.186.1/build/three.module.js');   // the client's own three (its import map's URL)
     const W = we();
     W.gpu.hold = true;
-    W.terrain.setMicro(false);
+    // the micro patch off (the default), or on (o.micro: the WebGPU page's port, gpu/micro.js), as the page will be
+    P.micro = !!o.micro; W.terrain.setMicro(P.micro);
     // the fine mesh rebuilt now, at once: built while the micro patch was on, its heights carry the patch's relief
     const F = W.terrain.fine; P.noFine = !!o.noFine; if (F && o.noFine) W.terrain.setFine(false); else if (F) { F.cur = null; F.job = null; W.terrain.update(W.camera.position.x, W.camera.position.z); }
     W.shadows = W.shadows || null;
@@ -73,7 +74,7 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null };
+      pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: !!P.micro };
   };
   P.capture = () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); return W.renderer.domElement.toDataURL('image/png'); };
   P.bench = (o = { k: 8, rounds: 15 }) => we().gpu.bench({ frame: () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); } }, o);

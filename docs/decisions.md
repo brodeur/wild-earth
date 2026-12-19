@@ -10817,3 +10817,17 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
 - **Not done**: the page cannot yet draw the trees' and shrubs' AO, since they are not on it; `Shadows` will need to
   take the node material for its tree proxies then. An unexplained rise in the plain frame difference at Lamar eye on
   today's date (1.50 against step 2's 0.51, without AO too) is recorded, not chased.
+
+## 2026-12-19: the micro patch on the WebGPU page: its bakes exact, its frame not yet matched (docs/webgpu-port.md, "The micro patch")
+
+- **What**: `client/src/gpu/micro.js` (MICRO_GLSL in TSL, the two bakes as quads into the patch's own targets, the
+  patch's mesh on the chunks' material raised by the relief) driving the client's own `MicroPatch`; `export` added to
+  three constant declarations in `client/src/terrain.js`, nothing else changed there.
+- **Why this way**: the CPU side stays one, as for the shadows; a quad bake avoids per-backend point mapping.
+- **Measured**: both bakes match the CPU's relief (2.7e-8 m; gradient 1.2e-5), as the WebGL client's do. Held frames
+  with the patch on: WebGPU 2.06 (Lamar) and 0.91 (home) levels from the WebGL client, the fallback 2.04 and 0.64,
+  against 1.50 / 0.001 without the patch. So the patch's frame differs in the port itself; seen side by side the relief
+  and its light are the same, the difference a speckle in the near ground's grain. Not the bakes, the offset or the
+  gradient (each tested); likely the third octave of the ground detail the patch turns on, untested. Time with it on:
+  WebGPU 11.5 / 9.3 ms against the WebGL client's 14.0 / 10.7 (load 4.5-12).
+- **Not done**: the cause above; the patch in motion (rebuilds, recentring) and a lizard's scale not measured.

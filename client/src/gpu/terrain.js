@@ -4,7 +4,7 @@ import {
   Fn, If, Loop, Break, Continue, Discard, select, vec2, vec3, vec4, float, int, uint, ivec2, uvec4,
   abs, max, min, clamp, mix, smoothstep, step, floor, fract, sqrt, pow, exp, sin, cos, dot, cross, length, normalize, distance,
   degrees, acos, dFdx, dFdy, fwidth, texture, textureLoad, textureSize, varying, attribute, uv, modelWorldMatrix,
-  cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionGeometry, mod,
+  cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionGeometry, mod, vertexIndex,
 } from 'three/tsl';
 import { clientOutput } from './output.js';
 import { su, st, Table } from './shared.js';
@@ -418,16 +418,28 @@ function cliffLib(U, G, D, tab) {
   return { stratN, stratBand, strataBand, strataColour, cliffLith, cliffCells, cliffSheets, cliffShade };
 }
 
+// the micro patch's vertex (column, row) from its index, and its position raised by the baked relief there
+const MCDIAG = new URLSearchParams(location.search).get('mcdiag');   // a diagnostic (docs/webgpu-port.md, "The micro patch")
+const microCell = M => { const n = M.cells + 1, vi = int(vertexIndex); return ivec2(vi.mod(n), vi.div(n)); };
+const microPosition = M => {
+  const m = textureLoad(texture(M.disp), microCell(M), int(0)).r;
+  return vec3(positionGeometry.x, positionGeometry.y.add(m), positionGeometry.z);
+};
+
 // ---- the chunks' material (VERT and FRAG). opts.noCliff: the NO_CLIFF program. opts.output: 'material' tone maps and
 // encodes in the material (as the GLSL does, onto the canvas), 'pass' leaves it to the renderer's output pass.
-export function groundFragment(U, { noCliff = false } = {}) {
+export function groundFragment(U, { noCliff = false, micro = null } = {}) {
   const G = groundLib(U), u = G.u, T = G.T;
   const tab = new Table();
   const D = detailLib(U, tab), C = noCliff ? null : cliffLib(U, G, D, tab);
   const vUv = varying(uv());
-  const vPosW = varying(modelWorldMatrix.mul(vec4(positionGeometry, 1.0)).xyz);
+  // the micro patch (opts.micro, gpu/micro.js): each vertex raised by the relief baked at its (column, row) of mcDisp
+  // (the grid row by row, south to north: MICRO_VERT's gl_VertexID), and where it is on the patch, for the gradient
+  const pos = micro ? microPosition(micro) : positionGeometry;
+  const vPosW = varying(modelWorldMatrix.mul(vec4(pos, 1.0)).xyz);
   const vNormalW = varying(normalize(modelWorldMatrix.mul(vec4(attribute('normal', 'vec3'), 0.0)).xyz));
-  const vRel = varying(modelWorldMatrix.mul(vec4(positionGeometry, 1.0)).xyz.sub(su(U.detailOrigin)));
+  const vRel = varying(modelWorldMatrix.mul(vec4(pos, 1.0)).xyz.sub(su(U.detailOrigin)));
+  const vMicroUv = micro ? varying(vec2(microCell(micro)).div(micro.cells)) : null;
   return Fn(() => {
     const digCuts = tab.add(U.digCuts, 'vec4'), digCutN = su(U.digCutN, 'int');
     Loop(8, ({ i }) => {
@@ -454,8 +466,11 @@ export function groundFragment(U, { noCliff = false } = {}) {
     const cov = cov3.rg;
     const dist = distance(vPosW, cameraPosition).toVar();
     const dpx = dFdx(vPosW).toVar(), dpy = dFdy(vPosW).toVar();
-    const nGeo = normalize(vNormalW).toVar(), nL = nGeo.toVar();
-    const nMac = nGeo;
+    // on the micro patch the material rules read the surface's normal beneath the relief (nMac) and the lighting the
+    // surface's slope plus the relief's gradient (mcNrm), as the GLSL's MICRO_PATCH branch
+    const nMac = normalize(vNormalW).toVar();
+    const nGeo = (micro ? normalize(nMac.div(max(nMac.y, 0.05)).add(Fn(() => { const mg = texture(micro.nrm, MCDIAG === 'flip' ? vec2(vMicroUv.x, vMicroUv.y.oneMinus()) : vMicroUv).rg; return vec3(mg.x.negate(), 0.0, mg.y); })())) : nMac).toVar();
+    const nL = nGeo.toVar();
     const foot = sqrt(length(dpx).mul(length(dpy))).toVar();
     const fade = su(U.detailReady).mul(su(U.detailOn)).mul(smoothstep(40.0, 250.0, dist).oneMinus()).mul(smoothstep(2.5 / 40.0, 2.5 / 12.0, foot).oneMinus()).toVar();
     const mk = texture(st(U.detailMask), vUv).level(0.0).toVar();
@@ -713,11 +728,13 @@ export function groundFragment(U, { noCliff = false } = {}) {
 // The chunks' node material. output 'material' (default): tone mapped and sRGB-encoded here, as the GLSL's
 // tonemapping_fragment and colorspace_fragment do, for a renderer drawing straight onto its multisampled canvas
 // (toneMapping NoToneMapping, outputColorSpace linear); 'pass': linear, for three's own output pass.
-export function groundMaterial(U, { noCliff = false, output = 'material' } = {}) {
+export function groundMaterial(U, { noCliff = false, output = 'material', micro = null } = {}) {
   const m = new MeshBasicNodeMaterial();
-  m.name = noCliff ? 'groundNoCliff' : 'ground';
-  const col = groundFragment(U, { noCliff });
-  m.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix.mul(modelWorldMatrix.mul(vec4(positionGeometry, 1.0))));
+  m.name = micro ? 'groundMicro' : noCliff ? 'groundNoCliff' : 'ground';
+  const col = groundFragment(U, { noCliff, micro });
+  m.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix.mul(modelWorldMatrix.mul(vec4(micro ? microPosition(micro) : positionGeometry, 1.0))));
+  // the patch's constant pull towards the camera (MicroPatch's material: polygonOffset 0, -2)
+  if (micro) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -2; }
   m.outputNode = output === 'material' ? clientOutput(col) : col;
   m.depthFunc = GROUND_DEPTH;
   return m;
