@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { float, vec2, vec3, vec4, texture, If, select, smoothstep, mix, abs, max } from 'three/tsl';
+import { NodeMaterial } from 'three/webgpu';
+import { float, vec2, vec3, vec4, texture, If, select, smoothstep, mix, abs, max, uv, uniform } from 'three/tsl';
 import { uniforms as atmo } from '../atmosphere.js';
 import { su, st } from './shared.js';
 
@@ -69,3 +70,20 @@ export function csmShadow(U, p, n, kN, kL, soft) {
   });
   return s;
 }
+
+// shadows.js's contact AO discs (AO_VERT / AO_FRAG) as a node material, for its top-down map (an RG half-float target,
+// max-blended): a = strength * (1 - d)^1.6 over the disc, d the distance from its centre in radii, written to r and g.
+// The GLSL lays the plane flat in its vertex shader (m[3] + mat3(m) * (x, 0, -y)); here the plane geometry is turned
+// flat once (aoDiscGeometry), and the instance matrix does the rest, which is the same sum. fragmentNode bypasses
+// lighting, tone mapping and the colour space, as the GLSL's raw gl_FragColor does.
+export const aoStrength = uniform(0.45);
+export function aoDiscMaterial() {
+  const m = new NodeMaterial();
+  const q = uv().mul(2.0).sub(1.0), a = aoStrength.mul(max(float(1.0).sub(q.length()), 0.0).pow(1.6));
+  m.fragmentNode = vec4(a, a, 0.0, 1.0);
+  m.transparent = true; m.blending = THREE.CustomBlending; m.blendEquation = THREE.MaxEquation;
+  m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneFactor; m.depthTest = false; m.depthWrite = false;
+  return m;
+}
+export function aoDiscGeometry(r) { return new THREE.PlaneGeometry(2 * r, 2 * r).rotateX(-Math.PI / 2); }
+

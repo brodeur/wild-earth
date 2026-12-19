@@ -10805,3 +10805,15 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
 - **Not checked by me**: the shadow function grid, the four-pose shadow tables and the fallback's CPU cost (the
   lane's numbers, not re-run).
 
+## 2026-12-19: contact AO on the WebGPU page (docs/webgpu-port.md, "Contact AO")
+
+- **What**: the ground reads `Shadows`' contact-AO map at (x, 1 - y), the same render-target flip as the cascades; the
+  AO disc material ported (`aoDiscMaterial`, max-blended, written through `fragmentNode`).
+- **Why**: the map was already rendered on the page by the client's own `Shadows`; only the lookup's coordinates and
+  a material for the discs were missing.
+- **Measured**: twelve test discs in both maps, Lamar eye: the darkening agrees (13.5 % against 13.4 % of pixels,
+  mean change 1.064 against 1.063, the two changes within 0.11 levels on average); one AO pass 0.15 ms on WebGPU
+  against 0.055 on the WebGL client (load 5.5-6.8; it runs only when the camera moves 48 m).
+- **Not done**: the page cannot yet draw the trees' and shrubs' AO, since they are not on it; `Shadows` will need to
+  take the node material for its tree proxies then. An unexplained rise in the plain frame difference at Lamar eye on
+  today's date (1.50 against step 2's 0.51, without AO too) is recorded, not chased.

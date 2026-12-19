@@ -15,7 +15,7 @@ import { syncShared } from './shared.js';
 import { groundMaterial } from './terrain.js';
 import { SkyDomeGPU } from './sky.js';
 import { Shadows } from '../shadows.js';
-import { shadowCoordinates } from './shadows.js';
+import { shadowCoordinates, aoDiscMaterial, aoDiscGeometry } from './shadows.js';
 import { glMipped } from './diag.js';
 
 const P = new URLSearchParams(location.search);
@@ -143,6 +143,13 @@ async function main() {
       if (s.towers && shadows) {
         const mat = new THREE.MeshBasicMaterial({ colorWrite: false });
         for (const [x, y, z, h, w] of s.towers) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); m.position.set(x, y + h / 2 - 1, z); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.layers.mask = 2 | 4 | 8; m.frustumCulled = false; shadows.scene.add(m); }
+      }
+      // the WebGL client's test contact-AO discs (state.js prep({ ao: true })), drawn into this page's AO map about the
+      // same centre, so both maps hold the same texels
+      if (s.ao && shadows) {
+        const mat = aoDiscMaterial(), A = shadows.ao;
+        for (const [x, y, z, r] of s.ao.discs) { const m = new THREE.InstancedMesh(aoDiscGeometry(r), mat, 1); m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x, y, z)); m.frustumCulled = false; m.matrixAutoUpdate = false; A.scene.add(m); }
+        A.centre = new THREE.Vector3().fromArray(s.ao.centre); A.version = 'held'; shadows.updateAO(camera); syncShared();
       }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); syncShared(); shadows.update(camera); shadows.force = false; syncShared(); }
       return 'applied';

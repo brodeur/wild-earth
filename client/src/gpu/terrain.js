@@ -111,10 +111,14 @@ export function groundLib(U) {
     const cov = texture(T.canopyMap, uv0).rg.mul(2.55).toVar();
     return float(1.0).sub(clamp(cov.r, 0.0, 1.0).mul(0.35)).sub(clamp(cov.g, 0.0, 1.0).mul(0.1));
   };
+  // (the map is shadows.js's render target when the page has its Shadows: read at (x, 1 - y) on both backends, as the
+  // cascades are, gpu/shadows.js; the function check's plain texture is read as the GLSL reads it)
+  const aoFlip = !!U.contactAO.value?.isRenderTargetTexture;
   const groundContactAO = posW => {
     const uv0 = u('contactAOMatrix').mul(vec4(posW, 1.0)).xy.toVar();
     const e = abs(uv0.sub(0.5)).mul(2.0).toVar(), m = max(e.x, e.y).toVar();
-    return select(m.greaterThanEqual(1.0), float(1.0), float(1.0).sub(texture(T.contactAO, uv0).r.mul(smoothstep(0.8, 1.0, m).oneMinus())));
+    const at = aoFlip ? vec2(uv0.x, uv0.y.oneMinus()) : uv0;
+    return select(m.greaterThanEqual(1.0), float(1.0), float(1.0).sub(texture(T.contactAO, at).r.mul(smoothstep(0.8, 1.0, m).oneMinus())));
   };
   // { c: the albedo, w: the habitat weights } (GLSL: groundAlbedo with its `out vec3 w`)
   const groundAlbedo = (posW, lod) => {

@@ -11,7 +11,7 @@ next module's plan. Update it with every commit of the port.
 |---|---|---|
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`. The micro patch and its bake are not ported (below) |
-| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows done: `gpu/shadows.js` `csmShadow`, the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" under Checks). Cast by the terrain only (101 chunk proxies), since nothing else is on the page yet. Contact AO not ported; `r186`'s `CSMShadowNode` not compared |
+| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4-11 | treegen/vegetation, impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -374,7 +374,44 @@ here (the fallback is outside the gate already); it is the first thing to look a
 and on WebGPU its uv will need the same v flip as the cascades); r186's `CSMShadowNode` not compared; the casters the
 plan lists (trees, shrubs, rocks, the raven, with the vertex wind) wait for their modules; a quiet machine.
 
+### Contact AO (2026-12-19)
+
+**What was done.** `Shadows` already renders its contact-AO map on the page (an RG half-float target, 512 x 512 over
+256 m about the camera, re-rendered when the camera moves 48 m or the near plants change); with no plants on the page
+it was empty. Two pieces make it usable:
+
+- `groundContactAO` (gpu/terrain.js) reads the map at (x, 1 - y), as the cascades are read: three marks a render
+  target's texture `isRenderTargetTexture` and flips v for it on the GLSL backend, and the WebGPU backend stores it top
+  down, so the flip is right on both (checked by the held frames below, where the discs land on the same ground; the
+  unflipped case was not run). The
+  flip is chosen when the material is built, from the texture in `contactAO`; the function check's plain texture is
+  read unflipped, as before (`ground.occlusion` still 0 against the GLSL).
+- `aoDiscMaterial()` / `aoDiscGeometry(r)` (gpu/shadows.js): the GLSL's AO_VERT / AO_FRAG as a node material, written
+  through `fragmentNode` (no lighting, tone mapping or colour space, as the GLSL's raw `gl_FragColor`), max-blended.
+  The plane is turned flat once in its geometry, so the instance matrix alone places it (the GLSL's
+  `m[3] + mat3(m) * (x, 0, -y)` is the same sum). `Shadows` builds its tree proxies with its own GLSL material, so when
+  the trees land the page will have to give `Shadows` this material for them (one small seam to add then).
+
+**Check** (`compare.sh` with `PREP='{ao:true}'`: `state.js` takes the client's plant discs out of its AO map and puts
+twelve test discs in, 6-60 m ahead of the camera, 2-9 m in radius; the page draws the same discs about the same
+centre). Lamar at a coyote's eye, 10:00, today's date, load 5.5-6.8:
+
+| | WebGL client | WebGPU |
+|---|---|---|
+| Pixels the AO darkens | 13.5 % | 13.4 % |
+| Mean change it makes (levels) | 1.064 | 1.063 |
+| The two changes compared | | mean 0.11; 0.06 % of pixels over 2, 0.002 % over 8; 29 at most (disc edges) |
+| Frame against the WebGL client's, with AO / without | | 1.48 / 1.50 |
+| One AO pass (40 forced re-renders, medians) | 0.055 ms (its 11 tree proxies and the shrub field) | 0.15 ms (12 discs; 0.09-0.28) |
+
+The AO pass runs only when the camera has moved 48 m, so it is not in a held frame's time; with the camera still,
+the frame times are those of the shadow table above.
+
+One thing found on the way and not explained: at this pose, hour and today's date the WebGPU frame's distance from the
+WebGL client's is 1.50 levels without AO, where step 2's table (same pose and hour, an earlier date) has 0.51. The
+difference is the same blotched pattern in the near ground as before, larger; nothing the AO touches (with and without
+AO the number is the same). Likely the light on the near detail on today's ground; not chased.
+
 ## Next
 
-Contact AO (above), then the micro patch and its bake (step 2's gap), then vegetation (module 4), whose depth
-proxies come with it.
+The micro patch and its bake (step 2's gap), then vegetation (module 4), whose depth proxies and AO discs come with it.

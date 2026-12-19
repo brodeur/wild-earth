@@ -41,8 +41,24 @@
     // the cloud shadow map baked whole at the held state (two maps: the swap lands), as the WebGPU page does; the
     // running bake is a quarter a frame with the clouds drifting between strips
     for (let i = 0; i < 8; i++) W.atmosphere.bakeClouds(W.renderer, W.camera);
+    // contact AO (o.ao): the plants' discs out of the client's AO map and twelve test discs in, 6-60 m ahead of the
+    // camera, 2-9 m across, the map re-rendered about the camera; the list and the map's centre go into the state, so
+    // the WebGPU page draws the same discs about the same centre (__wg.applyState)
+    P.ao = null;
+    if (o.ao) {
+      const S = window.__shadows, A = S.ao, THREE = P.THREE, mat = A.proxies[0]?.material;
+      if (!mat) throw new Error('prep ao: the client has no AO proxies to borrow the disc material from');
+      for (const p of [...A.scene.children]) A.scene.remove(p);
+      const c = W.camera, f = c.getWorldDirection(new THREE.Vector3()); f.y = 0; f.normalize();
+      const discs = [];
+      for (let i = 0; i < 12; i++) { const d = 6 + i * 4.9, sx = (i % 3 - 1) * (3 + d * 0.25), x = c.position.x + f.x * d + f.z * sx, z = c.position.z + f.z * d - f.x * sx; discs.push([x, W.tile.heights.atXZ(x, z), z, 2 + (i * 7 % 8)]); }
+      for (const [x, y, z, r] of discs) { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2 * r, 2 * r), mat, 1); m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x, y, z)); m.frustumCulled = false; m.matrixAutoUpdate = false; A.scene.add(m); }
+      W.terrain.uniforms.contactAO.value = A.rt.texture;
+      A.centre = null; A.version = 'prep'; S.updateAO(c);
+      P.ao = { discs, centre: A.centre.toArray() };
+    }
     if (P.shadows) { const S = window.__shadows; S.force = true; S.update(W.camera); S.update(W.camera); S.force = false; }
-    return 'prepped' + (P.shadows ? ` with shadows, ${P.casters} terrain casters` : '');
+    return 'prepped' + (P.shadows ? ` with shadows, ${P.casters} terrain casters` : '') + (P.ao ? `, ${P.ao.discs.length} AO discs` : '');
   };
   // boxes [x, ground y, z, height, width] into a Shadows' caster scene, every cascade (the page's main.js does the same)
   const towers = (S, list) => {
@@ -57,7 +73,7 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null };
+      pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null };
   };
   P.capture = () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); return W.renderer.domElement.toDataURL('image/png'); };
   P.bench = (o = { k: 8, rounds: 15 }) => we().gpu.bench({ frame: () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); } }, o);
