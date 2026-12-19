@@ -42,9 +42,10 @@ export function blank(kind = '2d') {
   let t;
   if (kind === 'array') t = new THREE.DataArrayTexture(new Uint8Array([128, 128, 255, 255]), 1, 1, 1);
   else if (kind === 'float') t = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
+  else if (kind === 'depth') { t = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); t.compareFunction = THREE.LessEqualCompare; }   // a shadow map's kind: compared
   else t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   t.magFilter = t.minFilter = THREE.LinearFilter;   // filterable: a sampler is bound (see st)
-  t.needsUpdate = true;
+  if (kind !== 'depth') t.needsUpdate = true;
   return (blanks[kind] = t);
 }
 // The shader a node material compiles to binds a sampler for a texture only if the texture it holds then is filterable

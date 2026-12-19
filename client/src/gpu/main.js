@@ -14,12 +14,18 @@ import { SEASON_LOOK, seasonOfDate, sunDirection, parseDate, setSeasonMonths } f
 import { syncShared } from './shared.js';
 import { groundMaterial } from './terrain.js';
 import { SkyDomeGPU } from './sky.js';
+import { Shadows } from '../shadows.js';
+import { shadowCoordinates } from './shadows.js';
 import { glMipped } from './diag.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
+
+// shadows.js reads these of the vegetation (vegetation.js Vegetation): nothing planted, so no proxies are made
+const STUB_VEG = () => ({ meshes: {}, canopyMat: {}, slots: {}, trunkMat: { near: { side: THREE.FrontSide, userData: {} } },
+  lodU: { lodEye: { value: new THREE.Vector3() } }, group: new THREE.Group(), nearVersion: 0, version: 0 });
 
 async function main() {
   const renderer = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: P.get('ts') !== '0' });
@@ -43,6 +49,15 @@ async function main() {
   const terrain = new Terrain(tile); await runSliced(terrain.build(), 'terrain'); scene.add(terrain.group);
   await terrain.detail?.ready;   // the near-detail arrays in place before the materials compile (shared.js st)
   if (P.get('daniso')) for (const k of ['detailAlbedo', 'detailNormal']) terrain.uniforms[k].value.anisotropy = +P.get('daniso');   // a diagnostic (docs/webgpu-port.md, "The CPU side")
+  // The sun's cascaded shadows: shadows.js's own Shadows (its targets, proxies and update() scheduling unchanged), drawn
+  // by this renderer. Only the terrain exists on the page, so the vegetation and the raven are empty stand-ins and the
+  // casters are the terrain's back faces, as the WebGL client's terrain proxies are. Made before the ground's materials,
+  // so their map nodes are built on the cascades' depth textures (shared.js st). ?shadows=0 leaves them out.
+  shadowCoordinates(renderer);
+  const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: STUB_VEG(), raven: { group: new THREE.Group(), mixer: null } });
+  // the cascade cameras in this renderer's coordinates from the start, so the first maps' matrices are made as later ones
+  // (three sets a camera's coordinate system when it first renders with it, after Shadows.update has made the matrix)
+  if (shadows) for (const c of [...shadows.cascades.map(c => c.cam), shadows.ao.cam]) { c.coordinateSystem = renderer.coordinateSystem; c.updateProjectionMatrix(); }
   // the node materials, over terrain.uniforms (the GLSL ShaderMaterials' own uniform objects)
   const mats = new Map([[terrain.material, groundMaterial(terrain.uniforms, { output: OUT })]]);
   if (terrain.materialNoCliff) mats.set(terrain.materialNoCliff, groundMaterial(terrain.uniforms, { noCliff: true, output: OUT }));
@@ -81,6 +96,7 @@ async function main() {
     }
     terrain.update(camera.position.x, camera.position.z);
     sky.update(camera);
+    if (shadows && !state.held) shadows.update(camera);
     syncShared();
   };
   const draw = () => renderer.render(scene, camera);
@@ -103,7 +119,7 @@ async function main() {
   };
   const tick = () => new Promise(r => setTimeout(r, 0));
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, tile, backend, out: OUT, state, syncShared,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -121,6 +137,14 @@ async function main() {
       syncShared();   // the nodes take the state before the bake draws with them
       for (let i = 0; i < 8; i++) sky.bake.bake(renderer, camera);   // two whole cloud maps, at the held state (state.js does the same)
       syncShared();
+      // the sun's shadows at the held state when the WebGL client's were on (state.js prep({ shadows: true })): every
+      // cascade rendered, twice, so the double-buffered cascade 0 shows a map of this state (state.js does the same)
+      // the WebGL client's test casters (state.js prep({ towers: true })), into this page's shadow scene the same way
+      if (s.towers && shadows) {
+        const mat = new THREE.MeshBasicMaterial({ colorWrite: false });
+        for (const [x, y, z, h, w] of s.towers) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); m.position.set(x, y + h / 2 - 1, z); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.layers.mask = 2 | 4 | 8; m.frustumCulled = false; shadows.scene.add(m); }
+      }
+      if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); syncShared(); shadows.update(camera); shadows.force = false; syncShared(); }
       return 'applied';
     },
     // one frame at the held state, as a PNG data URL (read in the same task as the draw)
@@ -148,13 +172,16 @@ async function main() {
     },
     // a cross-check on the timestamps, the same on every renderer (scratch/webgpu-port/state.js wall): the wall time
     // from the first of K frames submitted to the queue idle again, per frame; medians over rounds
-    async wall({ k = 16, rounds = 9 } = {}) {
+    // sh: 'c0' each frame runs the shadows' own update first (cascade 0 re-rendered, as in play at eye level), 'all'
+    // every cascade re-rendered each frame (shadows.force), anything else the main pass alone
+    async wall({ k = 16, rounds = 9, sh = null } = {}) {
       state.hold = true; await tick();
       const dev = renderer.backend.device, gl = renderer.backend.gl;
       const idle = async () => { if (dev) return dev.queue.onSubmittedWorkDone(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
-      syncShared(); draw(); await idle();
+      const frame = sh && shadows ? () => { shadows.force = sh === 'all'; shadows.update(camera); shadows.force = false; syncShared(); draw(); } : draw;
+      syncShared(); frame(); await idle();
       const out = [];
-      for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) draw(); await idle(); out.push((performance.now() - t0) / k); }
+      for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) frame(); await idle(); out.push((performance.now() - t0) / k); }
       out.sort((a, b) => a - b);
       return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) };
     },
@@ -177,7 +204,7 @@ async function main() {
     // pass's begin) / K, and beside it the sum of the passes' own durations / K (bench's number). When frames overlap on
     // the GPU (a tiler runs one frame's vertices under the last one's fragments) the sum counts the overlap twice and
     // overstates; the span does not. WebGPU only
-    async span({ k = 8, rounds = 15 } = {}) {
+    async span({ k = 8, rounds = 15, sh = null } = {}) {
       const dev = renderer.backend.device, pool = renderer.backend.timestampQueryPool?.render;
       if (!dev || !pool) return { error: 'WebGPU with timestamps only' };
       state.hold = true; await tick();
@@ -192,10 +219,11 @@ async function main() {
         for (let i = 0; i < n; i += 2) { const a = t[i], b = t[i + 1]; if (!a || !b || b < a) continue; sum += Number(b - a); if (lo === null || a < lo) lo = a; if (hi === null || b > hi) hi = b; }
         return { span: Number(hi - lo) / 1e6, sum: sum / 1e6 };
       };
+      const frame = sh && shadows ? () => { shadows.force = sh === 'all'; shadows.update(camera); shadows.force = false; syncShared(); draw(); } : draw;
       syncShared(); const sp = [], su = [];
       for (let r = 0; r < rounds; r++) {
-        draw(); await dev.queue.onSubmittedWorkDone(); await read();
-        for (let i = 0; i < k; i++) draw();
+        frame(); await dev.queue.onSubmittedWorkDone(); await read();
+        for (let i = 0; i < k; i++) frame();
         await dev.queue.onSubmittedWorkDone(); const x = await read(); if (x) { sp.push(x.span / k); su.push(x.sum / k); }
       }
       res.destroy(); rd.destroy();

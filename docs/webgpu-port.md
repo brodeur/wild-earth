@@ -11,7 +11,7 @@ next module's plan. Update it with every commit of the port.
 |---|---|---|
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`. The micro patch and its bake are not ported (below) |
-| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Not started (the CPU-side fixes came first: "The CPU side" under Checks). `gpu/shadows.js` is a stub: `csmShadow` returns 1 (lit), which is what the GLSL returns while `csmStrength` is 0 |
+| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows done: `gpu/shadows.js` `csmShadow`, the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" under Checks). Cast by the terrain only (101 chunk proxies), since nothing else is on the page yet. Contact AO not ported; `r186`'s `CSMShadowNode` not compared |
 | 4-11 | treegen/vegetation, impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -298,13 +298,83 @@ The picture is unchanged by both: the WebGPU frame before against after differs 
 below the GPU time of any frame measured, but it will matter for the frame in motion and on slower CPUs (not measured).
 The GPU side scales with how many anisotropic fetches each pixel makes: the trees, shrubs and grass will add theirs.
 
-## Next: shadows (`shadows.js`)
+### Shadows (step 3, 2026-12-19)
 
-The plan's step 3. The cascades' depth targets as `RenderTarget`s with `DepthTexture` (compare function set, so the
-node builder gives a comparison sampler); the depth proxies (trees, shrubs, rocks, the raven) drawn with
-`MeshBasicNodeMaterial`s that write depth only and run the same vertex wind; `csmShadow` in `gpu/shadows.js` over
-`atmo.csmMatrix`, `csmTexel`, `csmInvSize`, `csmStrength` and the three maps (`texture(depth).compare(ref)`, the GLSL's
-taps and soft blend); cascade 0 every frame, 1 and 2 on change, through the existing `Shadows.update` scheduling with
-the renderer calls swapped. Compare against r186's `CSMShadowNode` for picture and time and keep ours unless it matches
-and is not slower. Check: the same held frames with `csmStrength` on, and the contact AO (its own small depth pass)
-after.
+**What was done.** `gpu/shadows.js` `csmShadow` is the GLSL's function in TSL: the same cascade choice, the same
+four soft taps (offsets (-0.6,-1.4), (1.4,-0.6), (0.6,1.4), (-1.4,0.6) texels), the same 0.12 blend band at a cascade's
+edge, the same `mix(1, s, csmStrength)`. Each tap is `texture(depthMap, uv).compare(ref)`: the maps are `DepthTexture`s
+with `compareFunction` set, so the builder makes a comparison sampler (WGSL `textureSampleCompare`, GLSL
+`sampler2DShadow`). Two coordinate points, both read in r186.1's build and both checked: three flips v when it samples
+a render target's texture on *both* backends (the GLSL one through its flip uniform), so the map's uv is (x, 1-y) on
+both; and the depth reference is `2z-1` only on WebGPU's 0..1 clip depth (`shadowCoordinates(renderer)` sets which).
+
+The page does not have its own shadow scheduler. It constructs the WebGL client's `Shadows` class
+(`client/src/shadows.js`, not edited) with the page's renderer, scene, tile and terrain and empty stand-ins for the
+vegetation and the raven. `Shadows` only calls `renderer.setRenderTarget`, `clear` and `render`, which WebGPURenderer
+has, so cascade 0 every frame and 1 and 2 on change work as in the client. One thing the page sets up front: the cascade
+cameras' `coordinateSystem` (three sets it on a camera at its first render, and `Shadows` builds the cascade matrix
+before that). Turned off with `?shadows=0`.
+
+**What is cast**: the terrain's 101 chunk proxies (back faces, as in the client) and nothing else, because the
+trees, shrubs, rocks and raven are not on the page yet. For the held-frame check both renderers also get the same five
+test towers (boxes 12-188 m tall, 30 m to 1.2 km ahead of the camera, one in each cascade's reach) drawn into the shadow
+maps only (`state.js` `prep({ shadows: true, towers: true })`). The WebGL client gets them through its `__shadows`
+handle and the page through the state file.
+
+**Function check** (`fn.html`, case `csm.shadow`: 900 boxes cast into three cascades of 40/120/400 m, maps of
+256/256/128, compared at 128 x 128 points in four ways: terrain offsets with soft taps, one tap, normal offset only,
+lifted 0.3 m; about 10 % of points shadowed): WebGPU differs by at most 0.0047, the WebGL2 fallback by at most 2e-7. The
+WebGPU differences sit only on shadow edges: Metal's comparison sampler weights its 2 x 2 footprint a little
+differently from ANGLE's.
+
+**Held frames**: four poses, 15 July at 17:00 (the sun at about 25 degrees in the west, so the ground has shadows), the
+haze thinned to 0.0001 so the ground is visible from the air (`shadows.sh`; compare.sh's `GLQ`, `HOUR`, `OVR`). The
+first number is the frame against the WebGL client's, as in the step 2 table (mean levels; share over 2, share over 8;
+largest). The second is "the shadows' change": each renderer's frame with shadows minus its frame without, and those
+two changes compared (`shdelta.py`).
+
+| Pose | Shadowed pixels | WebGPU frame (with shadows / without) | Fallback frame | Shadows' change, WebGPU against WebGL | Fallback |
+|---|---|---|---|---|---|
+| Lamar air | 0.9 % | 0.047 / 0.047; 0.7 %, 0.03 %; 32 | 0.033; 0.7 %, 0 %; 9 | 0.004 mean; 0.002 % over 2; 27 at most | 0.003; 0 %; 2 |
+| Lamar eye | 1.3 % | 1.755 / 1.756; 11 %, 6 %; 78 | 0.02; 0.4 %, 0.09 %; 15 | 0.005; 0.01 %; 27 | 0.003; 0.004 %; 4 |
+| home air | 0.3 % | 0.015; 0.1 %, 0.01 %; 18 | 0.000; 0 %; 1 | 0.0001; 0.001 %; 5 | 0; 0 %; 0 |
+| home eye | (see below) | 1.45 / 1.456; 16 %, 6 %; 125 | 0.000; 0 %; 1 | (see below) | 0; 0 %; 1 |
+
+So the shadows add nothing to the WebGPU frame's distance from the WebGL client's: with and without, the numbers are
+the same to the third place. The frames' own distance at eye level here (1.76, 1.45) is larger than step 2's (0.51,
+0.63) because the light is low and the near ground's detail, which is where the two renderers' anisotropic sampling
+differs (above), is lit across. The changes agree to a few hundredths of a level; the largest single-pixel
+differences (27) are on shadow edges, as in the function check. At home eye the "with" and "without" frames came from
+two loads of the page whose eye heights settled slightly differently, so the whole near ground moved and the change
+cannot be separated; there the frame numbers carry the check (and the fallback, loaded the same way, matched exactly).
+Seen side by side: the same shadows on the same slopes.
+
+**Time** (wall ms, K=8 renders, medians; load 6-11 on 8 cores; `sh`: `c0` = the shadows' update before each frame as
+in play, cascade 0 redrawn, `all` = all three redrawn every frame):
+
+| Pose | WebGL: none / c0 / all | WebGPU: none / c0 / all (GPU span with all) | Fallback: none / c0 / all |
+|---|---|---|---|
+| Lamar air | 5.75 / 6.15 / 7.18 | 6.15 / 6.15 / 6.91 (7.29) | 7.58 / 7.44 / 7.96 |
+| Lamar eye | 7.59 / 9.78 / 9.35 | 8.03 / 8.27 / 9.35 (9.36) | 10.25 / 10.16 / 11.01 |
+| home air | 6.32 / 6.26 / 7.07 | 5.56 / 5.74 / 6.15 (6.32) | 6.98 / 7.21 / 7.54 |
+| home eye | 6.51 / 8.22 / 8.91 | 6.71 / 6.86 / 7.75 (7.58) | 8.71 / 8.72 / 9.20 |
+
+The shadow passes cost WebGPU 0.0-0.25 ms for cascade 0 and 0.6-1.3 ms for all three; the WebGL client 0-2.2 ms and
+0.8-2.4. WebGPU is level with or ahead of the WebGL client with shadows on at all four poses (c0, as in play: -0 %,
+-15 %, -8 %, -17 %). The WebGL client's c0 numbers at eye level are higher than its "all" (9.78 against 9.35): its frame
+is the noisier, and the spread between runs at this load is about 0.5 ms, so read the c0 column as "between 0 and 2 ms".
+The fallback's shadow passes cost about what WebGPU's do; its frame stays 25-35 % behind at eye level, as before.
+
+**Fallback CPU, found on the way**: the WebGL2 fallback spends 2.5-3.6 ms of CPU a frame with or without shadows
+(2.48 with `?shadows=0`, 2.51 with). A profile puts most of it in `TextureNode.update`: on the GLSL backend every
+sampled render-target texture carries a v-flip uniform, which makes the node an every-object update. Not addressed
+here (the fallback is outside the gate already); it is the first thing to look at if the fallback's frame matters.
+
+**Not done**: contact AO (its own small depth pass under the camera; `groundContactAO` already samples a blank map,
+and on WebGPU its uv will need the same v flip as the cascades); r186's `CSMShadowNode` not compared; the casters the
+plan lists (trees, shrubs, rocks, the raven, with the vertex wind) wait for their modules; a quiet machine.
+
+## Next
+
+Contact AO (above), then the micro patch and its bake (step 2's gap), then vegetation (module 4), whose depth
+proxies come with it.

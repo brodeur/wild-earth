@@ -10766,3 +10766,24 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
   span of the same timestamps (`__wg.span`, first begin to last end) agrees with the wall time and replaces it.
 - **Not measured**: a quiet machine; another GPU; the frame in motion (where the CPU side matters most); the CPU side at
   the full frame's 183 draws (estimated at 1.2 ms against WebGL's 0.5 from the per-draw cost).
+
+## 2026-12-19: the WebGPU page's sun shadows, checked against the WebGL client's (docs/webgpu-port.md, "Shadows")
+
+- **What**: `csmShadow` ported to TSL (`client/src/gpu/shadows.js`): the GLSL's cascade choice, four soft taps and edge
+  blend, over depth textures with a comparison sampler. The page drives it with the WebGL client's own `Shadows` class,
+  unedited, given the WebGPU renderer, so the scheduling (cascade 0 each frame, 1 and 2 on change) is the client's.
+  What casts: the terrain's 101 chunk proxies only, since no other module is on the page yet.
+- **Why this way**: one scheduler for both clients means a fix to it lands in both; `Shadows` calls only
+  `setRenderTarget`, `clear` and `render`, which WebGPURenderer has. The only set-up the page adds is the cascade
+  cameras' coordinate system (three sets it at a camera's first render, after `Shadows` has used the matrix).
+- **Measured**: the function check (900 boxes, three cascades, four sampling cases): WebGPU within 0.0047 (shadow edges,
+  the Metal comparison sampler's weights), fallback within 2e-7. Held frames at four poses, summer 17:00, haze thinned,
+  the same five test towers casting on both: the shadows add nothing to the WebGPU frame's distance from the WebGL
+  client's (with and without equal to the third place); the shadows' change itself agrees within 0.005 levels on
+  average. Time, with cascade 0 redrawn each frame as in play: WebGPU 6.15 / 8.27 / 5.74 / 6.86 ms against the WebGL
+  client's 6.15 / 9.78 / 6.26 / 8.22 (load 6-11): level or ahead at all four.
+- **Found**: the WebGL2 fallback spends 2.5 ms or more of CPU a frame in `TextureNode.update` (a v-flip uniform per
+  sampled render target, updated per object on the GLSL backend). Recorded, not changed.
+- **Not done or measured**: contact AO; r186's `CSMShadowNode` as an alternative; casters other than the terrain; the
+  home-eye shadows' change on its own (two page loads settled at different eye heights; the frame numbers carry it);
+  a quiet machine. The WebGL client is untouched: no file outside `client/src/gpu/` changed in the client.

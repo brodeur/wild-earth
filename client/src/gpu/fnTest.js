@@ -15,6 +15,7 @@ import { syncShared } from './shared.js';
 import * as TA from './atmosphere.js';
 import * as TW from './wind.js';
 import { CASES as GROUND_CASES, setupGround } from './groundTest.js';
+import { SHADOW_CASES } from './shadowTest.js';
 
 const P = new URLSearchParams(location.search);
 const N = +(P.get('n') || 64), ONLY = P.get('only')?.split(',');
@@ -53,6 +54,7 @@ const CASES = [
   { name: 'diag.noiseLod2', glsl: 'o = textureLod(cloudNoise, g * 3.7 + 0.013, 2.0);', tsl: g => TA.cloudNoiseLod(g.mul(3.7).add(0.013), 2.0) },
   { name: 'diag.noiseAuto', glsl: 'o = texture2D(cloudNoise, g * 23.7 + 0.013);', tsl: g => TA.cloudNoiseLod(g.mul(23.7).add(0.013), null) },
   ...GROUND_CASES,
+  ...SHADOW_CASES,
 ];
 
 const PROBE = { name: 'probe', glsl: 'o = vec4(g, 0.0, 1.0);', tsl: g => vec4(g, 0.0, 1.0) };
@@ -64,6 +66,7 @@ function glslRun(renderer, cases, uniformsAll, extraGLSL) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   const res = {};
   for (const c of cases) {
+    c.setup?.(renderer);
     quad.material = new THREE.ShaderMaterial({ uniforms: uniformsAll, toneMapped: false, depthTest: false, depthWrite: false,
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `varying vec2 vUv;\n${ATMOSPHERE_GLSL}\n${WIND_GLSL}\n${extraGLSL}\n${DIR_GLSL}\nvoid main() { vec2 g = vUv; vec4 o = vec4(0.0);\n${c.glsl}\n gl_FragColor = o; }` });
@@ -82,6 +85,7 @@ async function tslRun(renderer, cases) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat0); quad.frustumCulled = false; scene.add(quad);
   const res = {};
   for (const c of cases) {
+    c.setup?.(renderer);
     const m = new W.MeshBasicNodeMaterial({ depthTest: false, depthWrite: false });
     m.vertexNode = vec4(W.TSL.positionGeometry.xy, 0.0, 1.0);
     m.fragmentNode = Fn(() => c.tsl(uv()))();
@@ -152,6 +156,8 @@ async function main() {
     }
     r.dispose();
   }
+  // per case and channel, the reference's mean and the share of cells under 0.5 (a shadow case should hold both)
+  RESULT.spread = Object.fromEntries(cases.map(c => { const a = ref[c.name], m = [0, 0, 0, 0], lo = [0, 0, 0, 0]; for (let i = 0; i < a.length; i++) { m[i & 3] += a[i]; if (a[i] < 0.5) lo[i & 3]++; } return [c.name, { mean: m.map(v => +(v / (a.length / 4)).toPrecision(3)), under: lo.map(v => +(v / (a.length / 4)).toFixed(3)) }]; }));
   RESULT.sample = Object.fromEntries(cases.map(c => [c.name, Array.from(ref[c.name].slice(4 * (N * (N >> 1) + (N >> 1)), 4 * (N * (N >> 1) + (N >> 1)) + 4)).map(v => +v.toPrecision(5))]));
   RESULT.done = true; log('done');
 }
