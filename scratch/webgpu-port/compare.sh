@@ -4,6 +4,7 @@
 # HOUR= the hour (default 10); GLQ='&date=2026-07-15' more of the WebGL client's query; PREP='{shadows:true}' the sun shadows on, cast by the terrain alone.
 # NT=1 also captures each frame without the trees (<name>_gl_nt, <name>_wg[_q]_nt: treedelta.py).
 # GLX= / WGX= an expression evaluated after each renderer's capture, its value into <name>_glx.txt / <name>_wgx[_q].txt.
+# WQ= more of the page's query, kept out of the capture names (WQ=mid=casters).
 # AGL= the height above ground for air (default 150). NOTIME=1 skips the timings (captures only).
 # SHT=1 also times the frame with the shadows' update before it (wall_c0: cascade 0 as in play; wall_all: all three).
 # OVR='{"k":v}' sets terrain uniforms first (both renderers, through the state), to find where a difference comes from.
@@ -33,7 +34,9 @@ if [ "${SKIPGL:-0}" != 1 ]; then
   [ -n "$NT" ] && $N cdp.mjs evalo $OUT/${NAME}_gl_nt.txt "__p.noTrees()" >/dev/null
   [ -z "$NOTIME" ] && echo "{\"r\":\"webgl\",\"info\":$(ev 'JSON.stringify(__p.info())'),\"bench\":$(ev '__p.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__p.wall().then(JSON.stringify)'),\"cpu\":$(ev '__p.cpu().then(JSON.stringify)')$([ -n "$SHT" ] && echo ",\"wall_c0\":$(ev "__p.wall({sh:'c0'}).then(JSON.stringify)"),\"wall_all\":$(ev "__p.wall({sh:'all'}).then(JSON.stringify)")")}"
 fi
-$N cdp.mjs nav "http://127.0.0.1:$PORT/client/${PAGE:-webgpu.html}?tile=$T&$Q" >/dev/null
+# the client's date (GLQ's date=) to the page too: the trees' season (colour, leaf-on) is the page's own, from its date
+DQ=$(printf '%s' "$GLQ" | grep -o 'date=[^&]*')
+$N cdp.mjs nav "http://127.0.0.1:$PORT/client/${PAGE:-webgpu.html}?tile=$T&$Q${WQ:+&$WQ}${DQ:+&$DQ}" >/dev/null
 for i in $(seq 1 90); do r=$(ev "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 2; done
 [ "$r" = ERR ] && { ev "__wgError"; exit 1; }
 wait_s 3

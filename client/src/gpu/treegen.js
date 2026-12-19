@@ -73,13 +73,16 @@ export const plantPhase = p => fract(dot(p.xz, vec2(0.1031, 0.1173)));
 // ---- the near cards' vertex (canopyMaterial's vary block and shimmerVertex(k, sway = true)): the instance-local
 // position moved by the crown's sway and flex, and the shimmer. Called inside a Fn. I: the instance columns; IM their
 // mat4; t: the instance-local position (a var, moved in place); rank: leafRank. Returns vShim's value.
-export function shimmerSway(I, IM, t, rank, k) {
+// mid: the mid cards (shimmerVertex's mid branch): no sway or jitter, only the whole crown's bow with its trunk in a gale
+// (crownFlexW, when windTrunks() > 0)
+export function shimmerSway(I, IM, t, rank, k, mid = false) {
   const base = I[3].xyz;
   const P = IM.mul(vec4(t, 1.0)).xyz.toVar(), R = P.sub(base).toVar();
   const h = fract(rank.mul(173.37).add(dot(base.xz, vec2(0.1031, 0.1173)))).toVar();
   const lw = leafWave(P, h), W = lw.wave.toVar(), S = lw.slow, C = crownMicro(R, rank).toVar();
   const G = lw.gate.toVar(); G.mulAssign(C.mul(0.6).add(0.7));
-  t.addAssign(crownLocal(I, crownSwayW(R, C, S, rank, 1).add(crownFlexW(R, S, plantPhase(base)))));
+  if (mid) If(windTrunks().greaterThan(0.0), () => { t.addAssign(crownLocal(I, crownFlexW(R, S, plantPhase(base)))); });
+  else t.addAssign(crownLocal(I, crownSwayW(R, C, S, rank, 1).add(crownFlexW(R, S, plantPhase(base)))));
   return float(+k.toFixed(2)).mul(smoothstep(900.0, 1300.0, P.distance(cameraPosition)).oneMinus()).mul(leafShimmer(W, G, h));
 }
 

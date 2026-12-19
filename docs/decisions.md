@@ -10937,3 +10937,48 @@ Recorded as it stands: matched on the WebGL2 fallback, not matched on WebGPU alo
 the cause untested, likely the same float rounding class as the micro patch). The page's CPU figure did not reproduce
 in the pane (a fixed 2 ms a round there, trees or none), so the per-draw CPU numbers rest on the lane's headless Chrome
 alone. Not deployed: the game's client is unchanged in what it draws.
+
+## 2026-12-19: the port's mid tree tier, and its casters, on the WebGPU page
+
+The lane after the near tier (a session on Opus in its own worktree, branch `claude/webgpu-mid-far-trees-027656`)
+ported Douglas-fir's mid tier and the crown ellipsoids it casts with, as node materials in `client/src/gpu/` (docs/webgpu-port.md,
+"Module 4, step 2" and "step 3"). No change to the WebGL client's own modules: the ellipsoids come through the
+`nodeMaterials` seam's `depth()` (its `LOD_MID` defines), the far casters will come through `far.casterMaterial`,
+which `Shadows` already asks of whatever `far` it is given.
+
+Douglas-fir's mid canopy turned out to be the `'blobs'` kind (vertex-coloured crown shells, no cards, no `cardOff`),
+so the mid canopy material is a Lambert blob with the near canopy's shimmer, dither and leaf-rank patches, not a card
+material; a species with a card mid canopy (`cardOff`) is still to come and the material refuses one by name.
+
+Matched on the WebGL2 fallback at five poses (the four standard ones and a new one, Lamar from 150 m at 17:00 in July,
+where the mid casters shade 12 % of the frame); on WebGPU matched but for single pixels along the crowns' outlines,
+the near tier's class (93 % of the pixels over 8 are edges). The harness gave the page the client's date only from
+now on: before, a pose with `GLQ='&date=…'` grew the page's trees in the page's own season, which the near tier hid
+because the dump carries its colour. A terrain difference far off in Lamar's valley (a band of yellow-green on the
+page, blue-grey on the client, both of the page's renderers, trees off) was found and left for the terrain's owner.
+
+## 2026-12-19: the far tier's atlas is baked on the WebGPU page by the client's own bake, in a WebGL context of its own
+
+The far impostors' atlas (`impostorBake.js`) renders the baked trees with GLSL `ShaderMaterial`s and reads them back
+synchronously, neither of which WebGPURenderer does. Rather than port it, the page builds the client's own `Impostors`
+with no renderer, which makes the bake open a short-lived `WebGLRenderer` (a path the client already had): its atlas
+equals the WebGL client's to the bit (every mip of both atlases, the frames and extents, at Lamar). Chosen for now
+because it is exact and costs nothing to keep; the price is one extra WebGL context for about two seconds at load, and
+WebGL2 still needed by a WebGPU-only client. Porting the bake (node materials, the async readback yielded through
+`runSliced`, the CPU passes exported) is left for Aaron to call. The far draw itself is not ported yet (docs/webgpu-port.md,
+"Module 4, the far tier: where it stands").
+
+## 2026-12-19: the port's mid tree tier and the far tier's bake merged; what is left for Aaron on the bake
+
+Aaron said "Carry on" after the near tier; the first start of the lane failed for want of disk (5.2 GB free, 5.4
+needed), so on his yes the previous night's 930 MB of captures and a stopped Chrome profile were deleted from the
+orchestrating session's temp folder and the lane started again (a session on Opus, commits b3d5b14 and 723dad1).
+Merged after my own check at Lamar from the air (docs/webgpu-port.md, the orchestrator's check of the mid tier): the
+lane's numbers reproduced (1.09 levels over the trees' pixels on WebGPU, all of it the edge class; no tint), and
+WebGPU drew the 11.5 M triangle frame in 12.8-13.3 ms against WebGL's 15.2-15.7, level with every cascade re-rendered.
+No module of the WebGL client changed in this lane.
+
+Open, his call: the far tier's atlas is baked on the page by the client's own `Impostors.build(null)` in a short-lived
+WebGL context (bit-equal to the client's, 1.8 s against 0.5 s). Keeping it means a WebGPU client still needs WebGL2 at
+load; porting the bake to node materials removes that at the cost of a lane. Not decided here. The far draw, its
+casters in use, the close tier and the other species are not done. Not deployed.
