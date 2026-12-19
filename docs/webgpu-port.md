@@ -12,7 +12,7 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). The close tier and other species not started |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Other species not started |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -649,7 +649,8 @@ casters). Not re-run: Lamar air and high with the mid tier, the home poses with 
 The micro patch's derivatives (Aaron's call above). Douglas-fir's near, mid and far tree tiers are drawn ("Module 4", steps
 1-5 below); the far tier's casters are in (step 5). The two terrain patches at Lamar are closed ("The terrain's two
 patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both in the page's own code). The far tier and its
-casters now match on the fallback under a July sun as well. Next the close tier and the other species. The mid and far
+casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
+level). Next a second species (the broadleaf canopy is not ported at any tier), or the close tier's leaf level. The mid and far
 tiers' numbers at Lamar from the air and from high were taken before that fix and carry the first patch; re-take them
 when those poses are next run.
 
@@ -1276,6 +1277,79 @@ held state from the WebGL client applied to the page on WebGPU and on its fallba
   24 against 7.2, the same in every part of the frame; a Chrome of Aaron's was drawing on the same GPU through it, so
   it is put down to that and not to the page, but it was not proved. The WebGL client was not timed for the same reason.
 - Not re-run: the other poses, the July date, the casters alone, the function grid, `?far=all`.
+
+## Module 4, step 6: Douglas-fir's close tier (2026-12-19)
+
+**What was built** (`?close=1`, no change to the client's modules). The close tier is three meshes per near entry on one
+instance buffer that the client's own CPU code fills (`Vegetation.copyClose`: the near instances within
+`CLOSE_R + CLOSE_BAND + CLOSE_MOVE + 2` of the close eye, their matrices, seats and leans copied): the close cards, their
+twigs, and the surface roots. In `gpu/vegetation.js`:
+
+- `canopyNear(mat, spec, L, true)`, the near cards' program with the close side of lodPatch: kept inside
+  `closeR + CLOSE_BAND` of the close eye (3D, to the plant's base, `lodClose`), the share `vLodT` dithered in as the near
+  cards give it up; the leaf level's hand-over in the discard (`leafHand` per instance, inside `leafR`), and alpha to
+  coverage: no OPAQUE, the output alpha three's `smoothstep(alphaTest, alphaTest + fwidth(a), a)`, discarded at 0, and
+  `material.alphaToCoverage` set (three's WebGPU backend turns it into the pipeline's `alphaToCoverageEnabled` with 4
+  samples). It throws if the client's material and the call disagree on alpha to coverage.
+- `twigsClose`, the twigs (twigSway on the trunk material, as compiled): the card's wood swaying with the crown at its
+  `twigT` share (`crownSwayW` at rank 0.5 with no spray jitter, plus the crown's bow), three's Lambert, front faces only,
+  dithered in as the close cards are, with the cloud and sun shadows.
+- The roots draw with the near trunk's own node material, as the client draws them with the near bark material (it
+  throws if that changes).
+
+`gpu/main.js` keeps the close set as `Vegetation.updateClose` does (the close eye on the camera each frame, `copyClose`
+every `CLOSE_MOVE` m or after a near refresh), without the leaf level, which would add GLSL meshes the page cannot draw:
+so on the page no crown ever raises `leafHand`, and the close cards keep their pixels inside `leafR` where the client
+would hand them to its leaves. `applyState` runs `copyClose` about the dumped close eye and checks the result against the
+client's close sets (counts; checksums of the matrices, seats and leans). `state.js prep({ close: true })` keeps the
+client's close tier, rebuilds the set exactly about the close eye and lowers every `leafHand` flag (the leaf level is not
+in the held scene). Not ported: the squirrel's cut through the close cards (`sqCutA`, 0 in every held frame), the leaf
+level, the close tier of any other species.
+
+**A TSL trap.** The port's `crownMicro` and `crownSwayW` take the rank as a node; a JS number (0.5) built the twig
+material into "rank.sub is not a function" on the page, which three logs and then draws nothing with: the fallback's
+first close frame was 3.1 % over 8 from the missing twigs alone. `float(0.5)` fixed it.
+
+**Checks** (`trees.sh` with `PREP='{shadows:true,trees:"pseudotsuga_menziesii",close:true}' WQ='close=1'`, the client's
+date, 10:00, 1920 x 1200; tree change = the frame with the trees minus the frame without, compared over the pixels it
+touches; mean; share over 2, over 8; max):
+
+| Pose | Close sets, client = page | WebGPU frame | WebGPU tree change | Fallback frame | Fallback tree change |
+|---|---|---|---|---|---|
+| Lamar eye (4054, -4028) | 123 + 137 + 2 + 0 (near 441 + 454 + 17, mid equal) | 3.04; 16 %, 9.8 %; 201 | 7.09; 28 %, 18 %; 201 | 0.014; 0.09 %, 0.04 %; 108 | 0.047; 0.28 %, 0.14 %; 108 |
+| Home eye (5125, -5040) | 0 + 1 | 0.62; 2.7 %, 0.94 %; 163 | 11.0; 25 %, 22 %; 163 | 0.003; 0.02 %, 0 %; 57 | 0.038; 0.24 %, 0.10 %; 57 |
+
+The fallback matches. WebGPU differs by a per-pixel pattern over the close cards' foliage, with no colour shift (the
+mean signed difference over the frame -0.017 levels) that averages away: over 8 x 8 blocks Lamar's frame differs by 0.56
+(0.05 % of blocks over 8, 11 at most), home's by 0.12 (0.01 %, 10). The cause is alpha to coverage itself. With it off on
+both renderers for a test (the client's close material `alphaToCoverage = false`, the page the plain alpha test), the
+Lamar tree change on WebGPU falls from 7.09 to 1.13 (6.3 %, 3.1 %), and what is left is thin card outlines, the
+multisample edge class of the near tier (0.54 there; the close cards are larger on screen, so more outline). So the two
+backends turn the same alpha into different sample masks. Not proved, but the likely reason: Dawn hands it to Metal's
+own alpha to coverage, while the WebGL client and the fallback go through ANGLE, which makes its own. Three r186's
+TSL has no `sample_mask` output, so the page cannot write ANGLE's mask itself. Recorded as the alpha-to-coverage class,
+WebGPU only, with the edge class; not chased further. The terrain's own speckle at the bottom of Lamar's eye frame (5.3
+levels over its region, the same with and without the trees) is the micro patch's, not this tier's.
+
+The side-by-side: `scratch/webgpu-port/captures/close_tier_lamar_eye.jpg` (top: the WebGL client, the page on WebGPU,
+the page on its fallback; below each page frame its difference from the client x8).
+
+**Time** (`times.sh`, the near tier with and without the close tier, the same shadows; wall ms / with every
+cascade, WebGPU's span in brackets, the CPU slope; load average 5-7 from other sessions' CPU work, no other GPU drawing):
+
+| Pose | Draws, triangles | WebGL client | WebGPU | Fallback |
+|---|---|---|---|---|
+| Lamar eye, near only | 50, 2.71 M | 9.90 / 10.76, 0.11 | 7.60 (7.60) / 9.59, 0.32 | 9.55 / 11.63, 3.72 |
+| Lamar eye, near + close | 59, 3.75 M | 12.54 / 12.75, 0.13 | 9.32 (9.38) / 11.33, 0.36 | 11.91 / 13.80, 4.69 |
+| Home eye, near only | 39, 0.73 M | 6.41 / 5.82, 0.10 | 5.01 (4.95) / 5.15, 0.26 | 6.34 / 6.52, 3.04 |
+| Home eye, near + close | 42, 0.73 M | 6.19 / 5.93, 0.23 | 5.05 (4.97) / 5.38, 0.28 | 6.37 / 6.56, 3.18 |
+
+At Lamar's eye, in a stand, the close tier adds a million triangles: 2.6 ms on the WebGL client, 1.7 on WebGPU, 2.4 on the
+fallback (whose CPU submit grows by a millisecond for nine more draws). At home, one close tree, nothing measurable.
+
+**Open.** The leaf level (the hand-over inside `leafR` is drawn with the close cards on the page, where the client
+gives those pixels to its leaves; both checks above hold its flags down); the squirrel's cut; the other species' close
+tiers (the broadleaf canopy is not ported at any tier); the alpha-to-coverage class on WebGPU.
 
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 

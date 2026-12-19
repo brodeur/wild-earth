@@ -11050,3 +11050,18 @@ class; at home nothing moved. No WebGL-client module changed. Tree-tier numbers 
 before this carried the two patches (the far lane's July difference was the second); the records in
 docs/webgpu-port.md say which. The lesson for the port: a `{ value }` object handed to `su` must be mutated in place,
 never replaced, wherever a render can happen before the next `syncShared()`.
+
+## 2026-12-19: the WebGPU page's close tier keeps alpha to coverage, and its WebGPU pattern is a recorded class
+
+Douglas-fir's close tier is on the page (`?close=1`): the close cards with the client's alpha to coverage, the twigs and
+the surface roots, on the instances the client's own `copyClose` picks. On the WebGL2 fallback it matches the client
+(0.05 levels over the trees' pixels at Lamar's eye). On WebGPU the close foliage differs by a per-pixel pattern (18 % of
+the trees' pixels over 8 levels) that averages away over 8 x 8 blocks and shifts no colour; with alpha to coverage off
+on both renderers it falls to the near tier's edge class. So the backends draw different sample masks for the same alpha
+(Metal's own through Dawn, against ANGLE's), and three r186's TSL cannot write a sample mask to copy ANGLE's.
+
+Chosen: keep alpha to coverage on the page, as the game draws it, and record the WebGPU pattern as a class beside the
+edge class. Rejected: dropping to a plain alpha test on WebGPU (a different picture from the game on every backend, for a
+difference only visible as grain), and a dithered mask of our own in the shader (it would match neither renderer).
+Not ported: the leaf level (it adds GLSL meshes; the page's close cards keep the pixels inside `leafR` the client hands
+to its leaves) and the squirrel's cut.

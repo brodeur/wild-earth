@@ -34,7 +34,15 @@
       if (!ids.every(id => V.meshes[id])) throw new Error(`prep trees: ${o.trees} not planted here`);
       for (const id of ids) for (const e of V.meshes[id]) for (const m of [e.near.trunk, e.near.canopy]) { near.add(m); P.scene.add(m); }
       P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi);
-      V.lodU.closeEye.value.set(0, 1e9, 0);
+      // the close tier (o.close): kept where the client has it, the close set rebuilt exactly about the close eye (copyClose),
+      // its cards, twigs and roots into the scene, and the leaf level's hand-over off (every leafHand flag 0: the leaf
+      // level is not in the held scene, and the page has none), so the close cards keep their pixels inside leafR
+      P.close = !!o.close;
+      if (P.close) {
+        V.copyClose(V.lodU.closeEye.value.clone());
+        for (const id of ids) for (const e of V.meshes[id]) { const c = e.close; c.hand.array.fill(0); c.hand.clearUpdateRanges(); c.hand.needsUpdate = true;
+          for (const m of [c.canopy, c.twigs, c.roots]) if (m) P.scene.add(m); }
+      } else V.lodU.closeEye.value.set(0, 1e9, 0);
       P.trees = ids;
       // the mid tier (o.mid): 'casters' keeps its shadow casters (the crown ellipsoids, below) and nothing of it on screen;
       // true also draws its trunks and canopies (into the scene with the near tier)
@@ -119,7 +127,7 @@
   const treeState = W => {
     const V = W.veg, L = V.lodU, out = { ids: P.trees, lod: {}, aoCentre: P.aoCentre, species: {} };
     for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR', 'seatF', 'seatB', 'seatOn']) out.lod[k] = ser(L[k].value);
-    out.radius = V.radius; out.handR = V.handR; out.mid = P.mid;
+    out.radius = V.radius; out.handR = V.handR; out.mid = P.mid; out.close = P.close;
     const mats = P.treeMats;
     out.wind = { time: mats.windUniforms.time.value, windDir: ser(mats.windUniforms.windDir.value), windStrength: mats.windUniforms.windStrength.value };
     out.barkWx = ser(mats.barkUniforms.barkWx.value);
@@ -129,6 +137,7 @@
       out.species[id] = { canopy: { color: cm.color.toArray(), alphaTest: cm.alphaTest, u }, trunk: { color: bm.color.toArray(), normalScale: bm.normalScale.toArray(), barkSp: ser(bm.userData.barkSp.value) },
         mid: V.meshes[id].map(e => ({ seed: e.seed, n: e.mid.n, sum: sum(e.mid.trunk.instanceMatrix.array, e.mid.n * 16), seat: sum(e.mid.seat.array, e.mid.n),
           pos: e.mid.n <= 256 ? Array.from({ length: e.mid.n }, (_, i) => [12, 13, 14].map(k => e.mid.trunk.instanceMatrix.array[i * 16 + k])).flat() : null })),
+        close: P.close ? V.meshes[id].map(e => { const c = e.close; return { n: c.n, m: sum(c.canopy.instanceMatrix.array, c.n * 16), seat: sum(c.seat.array, c.n), lean: c.lean ? sum(c.lean.array, c.n * 2) : 0 }; }) : null,
         near: V.meshes[id].map(e => { const n = e.near.n; return { seed: e.seed, n, m: [...e.near.trunk.instanceMatrix.array.slice(0, n * 16)], seat: [...e.near.seat.array.slice(0, n)], lean: [...e.near.lean.array.slice(0, n * 2)] }; }) };
     }
     return out;

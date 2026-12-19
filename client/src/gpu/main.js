@@ -19,7 +19,7 @@ import { SkyDomeGPU } from './sky.js';
 import { Shadows } from '../shadows.js';
 import { shadowCoordinates, aoDiscMaterial, aoDiscGeometry } from './shadows.js';
 import { glMipped } from './diag.js';
-import { Vegetation, crownPlan } from '../vegetation.js';
+import { Vegetation, crownPlan, CLOSE_MOVE } from '../vegetation.js';
 import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
 import { Impostors } from '../impostors.js';
 import { portFar, farCasterMaterial } from './impostors.js';
@@ -31,6 +31,9 @@ const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
 const TREES = P.get('trees') ?? 'pseudotsuga_menziesii';
 // the mid tier: ?mid=casters its shadow casters only (the ellipsoids, the mid meshes kept out of the main camera)
 const MID = P.get('mid') || null;
+// ?close=1: the close tier too (the close cards, twigs and roots within CLOSE_R of the camera; the client's copyClose
+// fills the set, the leaf level is not ported)
+const CLOSE = P.get('close') === '1';
 // the far tier (impostors): ?far=1 that species' far trees (the client's Impostors, its records kept to the species by
 // farOnly), ?far=all every species'; the atlas is baked by the client's own code in a WebGL context of its own
 const FAR = P.get('far') || null; const FAR_CASTERS = FAR && P.get('farc') !== '0';
@@ -118,7 +121,7 @@ async function main() {
   const date = parseDate(P.get('date')) || new Date();
   await runSliced(terrain.setDateSteps(date), 'season colour');
   const season = seasonOfDate(date), look = SEASON_LOOK[season];
-  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, TREES, { mid: MID }); }
+  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, TREES, { mid: MID, close: CLOSE }); }
   if (far) { far.setSeason(season); farPort = portFar(far); }
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
 
@@ -142,6 +145,9 @@ async function main() {
     }
     terrain.update(camera.position.x, camera.position.z);
     if (veg && !state.held) veg.update(camera.position.x, camera.position.z);   // (the client's eye is the bird's; here the camera's)
+    // the close set as Vegetation.updateClose keeps it, without its leaf level (which would add GLSL meshes)
+    if (veg && CLOSE && !state.held) { const e = camera.position; veg.lodU.closeEye.value.copy(e);
+      if (!veg.lastClose || veg.closeVersion !== veg.nearVersion || veg.lastClose.distanceToSquared(e) >= CLOSE_MOVE * CLOSE_MOVE) veg.copyClose(e); }
     if (far && !state.held) far.update(camera, veg.radius);
     sky.update(camera);
     if (veg) syncInstances();
@@ -246,6 +252,15 @@ async function main() {
               N.trunk.instanceMatrix.needsUpdate = true;
               for (const a of [N.seat, N.lean]) { a.clearUpdateRanges(); a.needsUpdate = true; }
             });
+          }
+          // the close tier (state.js prep({ close: true })): the client's copyClose about the dumped close eye, from the near
+          // set just put in, checked against the client's close sets (counts; checksums of the matrices, seats and leans)
+          if (T.close && CLOSE) {
+            veg.copyClose(new THREE.Vector3().fromArray(T.lod.closeEye));
+            const sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+            for (const [id, D] of Object.entries(T.species)) if (D.close && veg.meshes[id]) check[id].close = veg.meshes[id].map((e, i) => {
+              const d = D.close[i], c = e.close, m = sum(c.canopy.instanceMatrix.array, c.n * 16), s = sum(c.seat.array, c.n), l = c.lean ? sum(c.lean.array, c.n * 2) : 0;
+              return d && d.n === c.n && d.m === m && d.seat === s && d.lean === l ? c.n : `${c.n}/${d?.n}: matrices ${(m - d?.m).toPrecision(3)}, seat ${(s - d?.seat).toPrecision(3)}, lean ${(l - d?.lean).toPrecision(3)} off`; });
           }
           veg.nearVersion++; port.hide(); syncInstances();
           // the far tier as the client's (state.js prep({ far: true })): its rebuild about the same centre at the same
