@@ -239,7 +239,10 @@ export function shadowNodeMaterials() {
         });
         return select(drop, OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(IM.mul(vec4(pos, 1.0))));
       })();
-      const leafOn = su(src.userData.leafOn || { value: 1 }), map = src.map && 'ALPHA' in defines ? st(ref(src, 'map')) : null;
+      // leafOn as an object-group uniform, not su's renderGroup one: read in this fragment stage, a renderGroup uniform
+      // cost about 4 ms of wall time over the three cascade renders on WebGPU (one Douglas-fir; docs/webgpu-port.md)
+      const LO = src.userData.leafOn || { value: 1 }, leafOn = uniform(LO.value).onObjectUpdate(() => LO.value);
+      const map = src.map && 'ALPHA' in defines ? st(ref(src, 'map')) : null;
       m.fragmentNode = Fn(() => {
         if (canopy) { Discard(vRank.greaterThanEqual(leafOn)); if (map) Discard(texture(map, vUv).a.lessThan(0.5)); }
         return vec4(1.0);

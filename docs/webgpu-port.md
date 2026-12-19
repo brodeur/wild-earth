@@ -95,6 +95,9 @@ target and tone maps in an output pass (`?out=pass` on the page shows that mode)
   Override `setupPosition` (return `positionLocal`) on a material that does its own instancing.
 - **A node first used inside an `If` gets its temporary declared and assigned in that branch.** A sibling `If` that uses
   the same node reads the (zero) variable unassigned. Make shared nodes `.toVar()` before the branches.
+- **A `renderGroup` uniform read in the fragment stage of a material drawn in several `render` calls a frame costs GPU
+  time each render** (about 1.3 ms a cascade for the tree casters here; an object-group uniform costs nothing): keep
+  shared `su` uniforms out of shadow-pass materials. Cause not found ("Module 4, step 1", Time).
 - A `uniform` with `.onRenderUpdate(fn)` is refreshed at every `renderer.render` call. `gpu/shared.js` `su` copies a
   number once a frame (`syncShared`), so a value `Shadows` changes between its cascade renders (`U.lodR`) is read
   through `onRenderUpdate` instead.
@@ -610,6 +613,52 @@ These are recorded here, not changed: the port matches the client.
 - *Per-cascade uniforms.* `Shadows` changes `U.lodR` between cascades inside one update, and `su` copies numbers once
   a frame, so the casters' `lodR` is an `onRenderUpdate` uniform reading `U.lodR` at each cascade's render.
 
+**Time** (held frames, `compare.sh` with `SHT=1`, wall times of 16 frames to the queue idle, medians of 9; the GPU
+span from WebGPU's timestamps, first begin to last end; three's timestamp sum and the WebGL `GpuTimer` were recorded
+but not used, the timer reading 1.1-1.9x the wall time under this load). The load average was 5-7 throughout (two
+unrelated processes held a core each; it reached 14 once, during the first home-eye run). Milliseconds, with the tree
+tier on (`tm2`, after the caster fix below), and the same frame without the trees from the first run beside it:
+
+| Pose (draws with / without trees) | WebGL wall | WebGPU wall (span) | Fallback wall | WebGL / WebGPU / fallback without trees |
+|---|---|---|---|---|
+| home air (37 / 35) | 6.20 | 6.36 (6.18) | 7.18 | 6.04 / 6.22 / 6.73 |
+| home eye (39 / 37) | 6.74 | 7.22 (7.32) | 8.31 | 7.78 / 6.79 / 8.32 |
+| Lamar air (57 / 51; 2.96 M triangles / 1.00 M) | 11.07 | 10.44 (9.16) | 10.16 | 6.61 / 7.22 / 8.05 |
+| Lamar eye (50 / 44; 2.71 M / 0.87 M) | 12.82 | 10.07 (10.49) | 13.26 | 10.03 / 9.81 / 12.03 |
+
+Run to run the same frame moved by up to 1.4 ms (the first run's trees-on walls: 6.27, 6.90, 9.66, 13.89 on WebGL;
+6.46, 6.84, 9.93, 11.26 on WebGPU), so the home poses' differences are noise. The stand at Lamar, 2 M triangles of
+fir, costs WebGL 2.8-4.5 ms, WebGPU 0.3-3.2 and the fallback 0.4-2.1 (trees-on minus trees-off across the two runs:
+noisy). With the trees WebGPU is faster than WebGL at Lamar (by 0.6 and 2.8 ms) and 0.2 and 0.5 ms behind at home,
+inside the run-to-run noise.
+
+With every cascade re-rendered (`wall_all`, what happens when the sun or the eye moves far enough):
+
+| Pose | WebGL | WebGPU (span) | Fallback |
+|---|---|---|---|
+| home air | 7.23 | 8.13 (7.26) | 7.74 |
+| home eye | 8.28 | 7.82 (8.21) | 9.19 |
+| Lamar air | 12.69 | 13.13 (13.93) | 14.19 |
+| Lamar eye | 15.83 | 14.42 (14.39) | 17.22 |
+
+**The casters' render-group uniform.** The first run had WebGPU's all-cascade time 4-5 ms above WebGL's at every pose
+with trees, for one tree at home as for 900 at Lamar (11.2 against 7.5 at home from the air). Taking the casters off
+the cascade layers one at a time put it on the canopy caster, and replacing pieces of its fragment put it on one
+uniform: `leafOn`, read through `su` (a `renderGroup` uniform). The same comparison with a constant, or with a default
+object-group `uniform`, cost nothing (7.0-7.7 against 10.4-11.7); a fresh `uniform().setGroup(renderGroup)` cost the
+same as `su`. No pipeline was built per render (13 pipelines before and after, CPU 0.4 ms an update). Not found: why a
+render-group uniform in the fragment stage of a material drawn in three `render` calls costs about 1.3 ms of GPU time
+a render (likely the render group's buffer rewritten between passes that read it, which serialises them; the
+vertex-stage `lodR` and eye uniforms of the same material, also render-group, cost nothing). The casters' `leafOn` is
+now an object-group uniform; all-cascade time with trees went from 11.22 / 12.09 / 16.86 / 18.47 to the table's.
+
+**CPU submit** (16 frames submitted back to back, the queue idle first; ms a frame, trees on): WebGL 0.14 / 0.13 /
+0.15 / 0.14; WebGPU 0.28 / 0.31 / 0.40 / 0.51; fallback 3.1 / 3.3 / 4.8 / 4.0. A draw of the tier, from the trees-on
+minus trees-off difference at Lamar (6 draws): WebGL 3-4 microseconds, WebGPU 8-12, the fallback 90-120. The fallback
+spends 3-5 ms of CPU a frame on this page before the trees (it did not show in step 2's wall times, which overlap CPU
+and GPU); at 100 microseconds a draw it will be the fallback's limit as the tiers come, which bears on clause 2 of the
+ship gate.
+
 **The seam in `Shadows`** (the first edit to the WebGL client beyond `export`s): a `nodeMaterials` constructor
 argument, `null` by default. When given, its `depth(defines, src, side, U)` may return a node material for a caster
 (the page's for the near trunk and canopy; `null` for anything else falls back to the GLSL one) and its `ao()` the
@@ -669,10 +718,13 @@ difference was traced to the same class of float32 rounding). Recorded as not ma
 - *Several species at once*: `canopyNear` refuses a species whose shaders use features it does not have (broadleaf
   cards without the needle aux, no `color_var`, `leaf_on_var`, the squirrel cut with `sqCutA.w` > 0, a canopy without
   `seatDc`). Each refusal names the feature, so the next species shows what to port.
-- *The CPU side*: the page now draws 2 near draws per variant (trunk and canopy) plus their casters per cascade; at
-  Lamar's stand that is 4 + 2 x 3 = 10 draws for one species. With every species and tier the draw count grows by an
-  order of magnitude, and the measured cost per draw on WebGPU (below) decides whether instancing across variants
-  (one draw per species) is needed before the other tiers come.
+- *The CPU side*: the tier adds two draws per seeded variant with trees in reach (trunk and canopy) to the frame and
+  the same again to each of cascades 0 and 1: at Lamar's stand 6 draws in the frame (three variants), up to 12 in the
+  shadow maps, for one species. At 8-12 microseconds a draw on WebGPU (below; 3-4 on WebGL) every species and tier
+  together stays well inside a frame, but the fallback's 90-120 microseconds a draw does not: see "Time".
+- *No `renderGroup` uniform in a material drawn several times a frame* (the casters, drawn once per cascade): see
+  "Time". The lit materials' `su` uniforms are drawn once a frame and cost nothing measurable; the casters now read
+  `leafOn` as an object-group uniform.
 
 **Function check** (`fn.html`, `gpu/treeTest.js`, 15 cases on the 64 x 64 grid): the wind tiers, `leafWave` with its
 gate, slow and `leafShimmer`, `crownMicro` and `crownSwayW` (cards), `crownFlexW` and the twigs' sway, each at a breeze

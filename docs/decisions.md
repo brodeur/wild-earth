@@ -10908,3 +10908,13 @@ Two r186.1 limits shaped the materials: WebGPU allows 8 vertex buffers a pipelin
 binds its own instance matrix for an `InstancedMesh` even when the material sets `vertexNode`. The tree materials
 turn three's instancing off (`setupPosition` overridden) and the page interleaves each near mesh's per-vertex
 attributes into one buffer (its own copy; the client's geometry is untouched).
+
+## 2026-12-19: shadow-pass node materials read no shared render-group uniforms
+
+The near tree casters on the WebGPU page read `leafOn` through `gpu/shared.js` `su`, a `renderGroup` uniform. Drawn
+in three cascade renders a frame, that one uniform cost about 4 ms of wall time on WebGPU whenever every cascade was
+re-rendered (found by taking the casters off the cascades one at a time, then the fragment apart); an object-group
+uniform with the same value costs nothing measurable, and so does the vertex stage's own render-group `lodR`. The
+casters now use an object-group uniform. Rule for the next tiers: a material drawn in several `render` calls a frame
+keeps shared values out of render-group uniforms in its fragment stage until the cause is understood
+(docs/webgpu-port.md, "Module 4, step 1", Time).
