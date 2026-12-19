@@ -423,8 +423,10 @@ browser stays the renderer.
      contact-AO discs) then ported and merged 2026-12-19 through a `nodeMaterials` seam in `Shadows`; matched on the fallback, single-pixel edge
      differences on WebGPU; WebGPU level with or ahead of WebGL with the stand drawn. The mid tier (crown-ellipsoid casters, Douglas-fir's mid trunk and blob canopy, the hand-overs) merged the same day with no change to the
      WebGL client; the far tier's atlas bakes on the page by the client's own bake in a WebGL context of its own (Aaron to decide whether that stays).
-     Next: the far draw and its casters, then the close tier and the other species; the fallback's CPU cost per draw (85-120 microseconds) bears on
-     the ship gate.
+     The far draw (Douglas-fir's impostors, the hand-over at `farR`) and its casters merged the same day with one bare export in the WebGL client:
+     records equal to the bit, the fallback matched, WebGPU differing on outline pixels only, WebGPU at or under WebGL at six poses. Open, both the
+     terrain's: a sun-lit patch at Lamar under a July sun and a dark patch of valley floor from 150 m.
+     Next: the close tier and the other species; the fallback's CPU cost (2-4 ms a frame at 69 draws) bears on the ship gate.
 
 ## The acorn game, version two
 

@@ -41,9 +41,18 @@
       P.mid = o.mid || null; P.midMeshes = new Set();
       for (const id of ids) for (const e of V.meshes[id]) for (const m of [e.mid.trunk, e.mid.canopy]) { P.midMeshes.add(m); if (P.mid === true) P.scene.add(m); }
     }
+    // the far tier (o.far: true for the species' far impostors, kept to that species by the page's own gpu/farOnly.js;
+    // 'all' every species'): the client's Impostors rebuilt about the camera and its sectors into the held scene; its
+    // shadow casters (the crown ellipses, shadows.js far proxies) kept with o.farCasters
+    P.far = null;
+    if (o.far) {
+      const F = W.far; if (!P.trees) throw new Error('prep far: needs trees');
+      if (o.far !== 'all') (await import(new URL('src/gpu/farOnly.js', location.href).href)).farOnly(F, P.trees[0]);
+      F.center = null; F.update(W.camera, W.veg.radius); P.scene.add(F.group); P.far = o.far;
+    }
     P.shadows = !!o.shadows;
     if (P.shadows) {
-      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src));
+      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh);
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
@@ -98,7 +107,7 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      trees: P.trees ? treeState(W) : null,
+      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null,
       lights: P.trees ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
@@ -124,11 +133,23 @@
     }
     return out;
   };
+  // the far tier's state: its rebuild's centre, radius and eye, the season's colours, the uniforms the page builds itself
+  // (checked there), and what the rebuild put in each mesh (gpu/farOnly.js farSums, the page sums its own)
+  const farState = async W => {
+    const F = W.far, u = F.uniforms, { farSums } = await import(new URL('src/gpu/farOnly.js', location.href).href);
+    return { center: F.center, R: F.R, eye: ser(u.eye.value), tint: ser(u.tint.value), leafT: ser(u.leafT.value), records: F.nRecords, count: F.count, castCount: F.castCount,
+      sums: farSums(F), u: Object.fromEntries(['thin', 'nearRadius', 'crownKeep', 'grid', 'frame', 'vext', 'hrange', 'needle'].map(k => [k, ser(u[k].value)])) };
+  };
   // the same held frame without the trees: their near meshes, casters and AO discs off (the shadows and the AO map
   // re-rendered), captured in the same evaluation (treedelta: what the trees change, against the page's change)
-  P.noTrees = () => { const W = we(), S = window.__shadows; W.veg.group.visible = false; for (const m of P.scene.children) if (m.isInstancedMesh) m.visible = false;
+  P.noTrees = () => { const W = we(), S = window.__shadows; W.veg.group.visible = false; if (W.far) W.far.group.visible = false; for (const m of P.scene.children) if (m.isInstancedMesh) m.visible = false;
     if (S) { S.force = true; S.update(W.camera); S.update(W.camera); S.force = false; } return P.capture(); };
-  P.capture = () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); return W.renderer.domElement.toDataURL('image/png'); };
+  // the canvas's alpha set to 1 after the render (the far impostors' alpha to coverage leaves it below 1 on partly covered
+  // pixels, and toDataURL would un-premultiply those into a pale salt): the capture is the drawing buffer's RGB as stored,
+  // what the screen shows over the page's black. The WebGPU page's canvas is opaque for the same reason.
+  P.capture = () => { const W = we(), gl = W.renderer.getContext(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); W.renderer.state.buffers.color.setMask(true);
+    const cc = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.colorMask(true, true, true, true); gl.clearColor(cc[0], cc[1], cc[2], cc[3]); return W.renderer.domElement.toDataURL('image/png'); };
   P.bench = (o = { k: 8, rounds: 15 }) => we().gpu.bench({ frame: () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); } }, o);
   P.info = () => { const W = we(), i = W.renderer.info; i.reset(); W.renderer.render(P.scene, W.camera); return { calls: i.render.calls, tris: i.render.triangles }; };
   // another WebGL client (unchanged.sh: the client before and after a shared-module change) set to a dumped state

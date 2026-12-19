@@ -130,7 +130,7 @@ export function planSlots(counts, maxTrees = MAX_TREES, library = SPECIES_IDS) {
 // A far tree's growth with distance d from the eye, shared by the impostor and its shadow caster:
 // x width and y height multipliers on the tree's own size, z alive (0: dropped by thinning), w variety.
 // k2 thins further on top of the distance rule (the shadow casters: CAST_KEEP), with the same growth.
-const GROWTH_GLSL = /* glsl */`
+export const GROWTH_GLSL = /* glsl */`
   uniform vec4 hrange[NT]; uniform float nearRadius; uniform vec4 thin; uniform float crownKeep;
   float hsh(float n) { return fract(sin(n) * 43758.5453123); }
   vec4 farGrowth(float d, float s, float rank, vec4 hr, float k2) {

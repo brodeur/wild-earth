@@ -17,6 +17,7 @@ import * as TW from './wind.js';
 import { CASES as GROUND_CASES, setupGround } from './groundTest.js';
 import { SHADOW_CASES } from './shadowTest.js';
 import { TREE_CASES, TREE_GLSL, TREE_UNIFORMS } from './treeTest.js';
+import { FAR_CASES, FAR_GLSL, FAR_UNIFORMS } from './farTest.js';
 
 const P = new URLSearchParams(location.search);
 const N = +(P.get('n') || 64), ONLY = P.get('only')?.split(',');
@@ -57,6 +58,7 @@ const CASES = [
   ...GROUND_CASES,
   ...SHADOW_CASES,
   ...TREE_CASES,
+  ...FAR_CASES,
 ];
 
 const PROBE = { name: 'probe', glsl: 'o = vec4(g, 0.0, 1.0);', tsl: g => vec4(g, 0.0, 1.0) };
@@ -110,17 +112,18 @@ function orient(arrs) {
   return o;
 }
 function compare(a, b) {
-  let absMax = [0, 0, 0, 0], relMax = [0, 0, 0, 0], at = [0, 0, 0, 0], nan = 0;
+  let absMax = [0, 0, 0, 0], relMax = [0, 0, 0, 0], at = [0, 0, 0, 0], nan = 0, over = [0, 0, 0, 0];
   for (let i = 0; i < a.length; i++) {
     const x = a[i], y = b[i], ch = i & 3;
     if (Number.isNaN(x) !== Number.isNaN(y)) { nan++; continue; }
     if (Number.isNaN(x)) continue;
     const d = Math.abs(x - y), r = d / Math.max(Math.abs(x), 1e-3);
     if (d > absMax[ch]) { absMax[ch] = d; at[ch] = i >> 2; }
+    if (r > 1e-3) over[ch]++;
     if (r > relMax[ch]) relMax[ch] = r;
   }
   const f = v => +v.toPrecision(3);
-  return { abs: absMax.map(f), rel: relMax.map(f), worstCell: at.map(c => [c % N, Math.floor(c / N)]), nanMismatch: nan };
+  return { abs: absMax.map(f), rel: relMax.map(f), worstCell: at.map(c => [c % N, Math.floor(c / N)]), cellsOver1e3: over, nanMismatch: nan };
 }
 
 async function main() {
@@ -139,11 +142,11 @@ async function main() {
   const cmt = new THREE.DataTexture(cm, 64, 64); cmt.magFilter = cmt.minFilter = THREE.LinearFilter; cmt.needsUpdate = true; atm.cloudBake.targets[0].texture;
   atmo.cloudMap.value = cmt;
   const g = await setupGround();   // the ground's uniforms and textures (groundTest.js)
-  const uniformsAll = { ...atmo, ...windUniforms, ...g.uniforms, ...TREE_UNIFORMS };
+  const uniformsAll = { ...atmo, ...windUniforms, ...g.uniforms, ...TREE_UNIFORMS, ...FAR_UNIFORMS };
   const cases = [PROBE, ...CASES.filter(c => !ONLY || ONLY.includes(c.name))];
 
   const glr = new THREE.WebGLRenderer(); glr.setSize(N, N);
-  const ref = orient(glslRun(glr, cases, uniformsAll, g.glsl + TREE_GLSL));
+  const ref = orient(glslRun(glr, cases, uniformsAll, g.glsl + TREE_GLSL + FAR_GLSL));
   log('GLSL on WebGLRenderer: done');
   for (const [label, opts] of [['webgpu', {}], ['webgl2-fallback', { forceWebGL: true }]]) {
     const r = new W.WebGPURenderer(opts); await r.init(); r.setSize(N, N);

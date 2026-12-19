@@ -10982,3 +10982,51 @@ Open, his call: the far tier's atlas is baked on the page by the client's own `I
 WebGL context (bit-equal to the client's, 1.8 s against 0.5 s). Keeping it means a WebGPU client still needs WebGL2 at
 load; porting the bake to node materials removes that at the cost of a lane. Not decided here. The far draw, its
 casters in use, the close tier and the other species are not done. Not deployed.
+
+## 2026-12-19: the WebGPU port's far draw, Douglas-fir's impostors on the page
+
+The far tier now draws on the WebGPU page and its fallback: the client's own `Impostors` (records, rebuilds, season,
+its atlas from the client's bake) with its sector meshes drawn by node materials written from `VERT`/`FRAG` in the
+GLSL's order (`gpu/impostors.js`), restricted to one species by `gpu/farOnly.js`. Checked against the WebGL client:
+the records, counts, instance buffers and uniforms equal to the bit; the new shader maths (view choice, blend, mirror,
+trim, atlas cells, growth) equal on the function grid on both backends; held frames at four poses (docs/webgpu-port.md,
+"Module 4, step 4").
+
+Two choices. The per-vertex cast-shadow tap moved to the fragment at the same point, because r186.1 has no depth
+compare outside the fragment stage; kept because the frames agree at the client's date. And the side quads' `vF` is
+set from `vR` after the branches rather than in them, because WebGPU on Metal dropped the assignment there though the
+WGSL three emits is correct (the grid caught it).
+
+Not matched and left open: on the fallback, under a high July sun, the far trees are 0.3-1.0 levels darker on average
+than the client's (0.02 at the client's own December date); the records, uniforms, shadow tap and face sign are ruled
+out. On WebGPU the far tier shows the known edge class. The far tier costs about 0.4-0.8 ms on WebGL and 1.1-1.3 on
+WebGPU at Lamar; WebGPU stays at or under WebGL at every pose. The WebGL client's only change is `GROWTH_GLSL`
+exported. The WebGPU page's canvas is opaque by default now (alpha to coverage's partial alpha spoiled captures).
+
+## 2026-12-19: the far tier's shadow casters on the WebGPU page, and a sun-lit patch below the tree code
+
+The far impostors' shadow casters (a sun-facing crown ellipse per far tree, cascade 2) now draw on the page: the
+client's `Shadows` already asks the far tier it is given for their material, so the page hands it a far tier whose
+`casterMaterial` returns the node material; no client module changed. Matched on the fallback at the client's date
+(0.075 levels over the pixels they shade), WebGPU the edge class, no measurable cost.
+
+The fallback's far-tier difference under a July sun (step 4) turned out to sit on the terrain: with no tree drawn the
+page's terrain is darker in the same far patch of Lamar's frame (0.67 levels at most, both backends, exact with the
+sun down), so the far trees and their casters' shadows there differ with it. Left for the shadows' and terrain's owner
+with the patch named (docs/webgpu-port.md, "Module 4, step 4" and "step 5"); not chased inside the tree code.
+
+
+## 2026-12-19: the port's far draw and its casters merged; the orchestrator's check
+
+Merged as the lane left it (0d6be77, 541a46b): the only change to a WebGL-client module is `GROWTH_GLSL` exported from
+`client/src/impostors.js`, so `unchanged.sh` was not run. 506 tests pass on the merged tree and the modules parse.
+Checked in the app's browser pane at Lamar from 150 m, the client's date: the far tier's records, drawn and caster
+counts equal the client's; the fallback's far tier matches to a level; WebGPU differs on outlines only (99.4 % of the
+pixels over 8 on an edge, the mean level equal, no pixel offset), more of them than the lane counted because the trees
+are smaller in this frame; the times are the lane's (docs/webgpu-port.md, under "Module 4, step 5").
+
+Two things found and left, both below the tree code: the page draws a dark, sharp-edged patch of valley floor that the
+client does not (there with no tree drawn, both backends), and the lane's sun-lit patch under a July sun. They go to
+whoever next works on the page's terrain and shadows, before more species are judged against frames that hold them.
+The fallback read three to four times slower for minutes in the pane while another browser drew on the same GPU; that
+is recorded as unproved, and the pane is not to be used for times while Aaron's own browser is drawing.
