@@ -21,6 +21,9 @@ import { shadowCoordinates, aoDiscMaterial, aoDiscGeometry } from './shadows.js'
 import { glMipped } from './diag.js';
 import { Vegetation, crownPlan } from '../vegetation.js';
 import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
+import { Impostors } from '../impostors.js';
+import { portFar } from './impostors.js';
+import { farOnly, farSums } from './farOnly.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -28,6 +31,9 @@ const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
 const TREES = P.get('trees') ?? 'pseudotsuga_menziesii';
 // the mid tier: ?mid=casters its shadow casters only (the ellipsoids, the mid meshes kept out of the main camera)
 const MID = P.get('mid') || null;
+// the far tier (impostors): ?far=1 that species' far trees (the client's Impostors, its records kept to the species by
+// farOnly), ?far=all every species'; the atlas is baked by the client's own code in a WebGL context of its own
+const FAR = P.get('far') || null;
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
@@ -36,7 +42,9 @@ const STUB_VEG = () => ({ meshes: {}, canopyMat: {}, slots: {}, trunkMat: { near
   lodU: { lodEye: { value: new THREE.Vector3() } }, group: new THREE.Group(), nearVersion: 0, version: 0 });
 
 async function main() {
-  const renderer = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: P.get('ts') !== '0' });
+  // alpha: an opaque canvas on WebGPU (the far impostors' alpha to coverage writes partial alpha, which toDataURL would
+  // un-premultiply in a capture; the screen shows the stored RGB over the page's black either way). ?alpha=1 three's default
+  const renderer = new WebGPURenderer({ antialias: true, alpha: P.get('alpha') === '1', powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: P.get('ts') !== '0' });
   renderer.setPixelRatio(+(P.get('pr') || Math.min(devicePixelRatio, 1.5))); renderer.setSize(innerWidth, innerHeight);
   if (OUT === 'material') {
     // tone mapping and the sRGB encode in each material, straight onto the 4x multisampled canvas, as the WebGL client
@@ -64,12 +72,20 @@ async function main() {
   // The trees: the client's own Vegetation (vegetation.js: its trees, placement, near set and season) planting one
   // species, its near trunks and cards drawn by gpu/vegetation.js's node materials, every other mesh of it hidden. On a
   // tile with a lidar crown list the trees stand on the crowns, as in the client (its crownPlan, then useCrownPlan).
-  let veg = null, port = null;
+  let veg = null, port = null, far = null, farPort = null;
   if (TREES !== '0') {
     status(`${backend}: growing ${TREES}…`);
     veg = new Vegetation(tile, scene, atmosphere); veg.ids = [TREES];
     await runSliced(veg.build(), 'trees');
-    const cp = crownPlan(tile); if (cp) veg.useCrownPlan(await cp);
+    const cp = crownPlan(tile), plan = cp ? await cp : null; if (cp) veg.useCrownPlan(plan);
+    // the far tier: the client's own Impostors on this tile (its records, its bake in a context of its own, its crown
+    // plan, as the client's main.js builds it), drawn by gpu/impostors.js's node materials
+    if (FAR) {
+      status(`${backend}: baking the far atlas…`);
+      far = new Impostors(tile, scene); await runSliced(far.build(null), 'far');
+      if (cp) await runSliced(far.useCrownPlan(plan), 'far crowns');
+      if (FAR !== 'all') farOnly(far, TREES);
+    }
   }
   shadowCoordinates(renderer);
   // with the trees, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's nodeMaterials)
@@ -100,6 +116,7 @@ async function main() {
   await runSliced(terrain.setDateSteps(date), 'season colour');
   const season = seasonOfDate(date), look = SEASON_LOOK[season];
   if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, TREES, { mid: MID }); }
+  if (far) { far.setSeason(season); farPort = portFar(far); }
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
 
   const camera = new THREE.PerspectiveCamera(+(P.get('fov') || 50), innerWidth / innerHeight, 0.5, 60000);
@@ -108,6 +125,7 @@ async function main() {
   camera.position.set(x, tile.heights.at(x, -z) + agl, z);
   camera.rotation.order = 'YXZ'; camera.rotation.set(+(P.get('pitch') || -0.15), +(P.get('yaw') || 0), 0);
   if (veg) veg.update(x, z, true);
+  if (far) far.update(camera, veg.radius);
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
   let last = performance.now(), frames = 0;
@@ -121,13 +139,14 @@ async function main() {
     }
     terrain.update(camera.position.x, camera.position.z);
     if (veg && !state.held) veg.update(camera.position.x, camera.position.z);   // (the client's eye is the bird's; here the camera's)
+    if (far && !state.held) far.update(camera, veg.radius);
     sky.update(camera);
     if (veg) syncInstances();
     if (shadows && !state.held) shadows.update(camera);
     sync();
   };
   // before a render: the trees' instance buffers and lights, then every shared uniform
-  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } syncShared(); };
+  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); syncShared(); };
   const draw = () => renderer.render(scene, camera);
   function frame(now) {
     requestAnimationFrame(frame);
@@ -147,8 +166,10 @@ async function main() {
     else if (cur.fromArray) cur.fromArray(v);
   };
   const tick = () => new Promise(r => setTimeout(r, 0));
+  // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
+  const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -221,6 +242,20 @@ async function main() {
             });
           }
           veg.nearVersion++; port.hide(); syncInstances();
+          // the far tier as the client's (state.js prep({ far: true })): its rebuild about the same centre at the same
+          // radius, its eye, season colours and thinning; the records it put in each mesh checked against the client's
+          if (far && s.far) {
+            const F = s.far, u = far.uniforms;
+            far.center = null; far.R = null; far.update({ position: new THREE.Vector3(F.center[0], 0, F.center[1]) }, F.R);
+            u.eye.value.fromArray(F.eye);
+            u.tint.value.forEach((t, i) => t.fromArray(F.tint[i])); u.leafT.value.forEach((t, i) => t.fromArray(F.leafT[i]));
+            const mine = farSums(far);
+            check.far = { records: [far.nRecords, F.records], count: [far.count, F.count], castCount: [far.castCount, F.castCount],
+              meshes: mine.map((m, i) => m[0] === F.sums[i][0] && m[1] === F.sums[i][1] ? m[0] : `${m[0]}/${F.sums[i][0]} sum ${(m[1] - F.sums[i][1]).toPrecision(3)}`),
+              uniforms: ['thin', 'nearRadius', 'crownKeep', 'grid', 'frame', 'vext', 'hrange', 'needle'].filter(k => JSON.stringify(ser(u[k].value)) !== JSON.stringify(F.u[k])) };
+            farPort.sync();
+          }
+          if (far) far.group.visible = !!s.far;
           if (shadows && T.aoCentre) { const A = shadows.ao; A.centre = new THREE.Vector3().fromArray(T.aoCentre); A.version = 'held'; shadows.updateAO(camera); }
         }
         sync();
@@ -243,9 +278,20 @@ async function main() {
       return 'applied';
     },
     // the same held frame without the trees (their casters and AO discs out too: the shadows and AO map re-rendered)
-    noTrees() { if (veg) veg.group.visible = false; if (shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; } return this.capture(); },
+    noTrees() { if (veg) veg.group.visible = false; if (far) far.group.visible = false; if (shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; } return this.capture(); },
     // one frame at the held state, as a PNG data URL (read in the same task as the draw)
-    capture() { sync(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+    // On the WebGL2 fallback the canvas always has alpha (three makes its context so): its alpha is set to 1 after the
+    // render, the GL state put back, so the capture is the stored RGB, as the WebGL client's (state.js capture)
+    capture() {
+      sync(); renderer.render(scene, camera);
+      if (!renderer.backend.isWebGPUBackend) {
+        const gl = renderer.backend.gl, rf = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), df = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+        const cm = gl.getParameter(gl.COLOR_WRITEMASK), cc = gl.getParameter(gl.COLOR_CLEAR_VALUE), sc = gl.isEnabled(gl.SCISSOR_TEST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.colorMask(...cm); gl.clearColor(...cc); if (sc) gl.enable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, rf); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, df);
+      }
+      return renderer.domElement.toDataURL('image/png');
+    },
     // the GPU time of the frame by timestamp queries: per round one untimed frame, the queue idle, then K frames; each
     // render pass carries its begin and end timestamps (three's trackTimestamp), summed over the K frames
     async bench({ k = 6, rounds = 12 } = {}) {

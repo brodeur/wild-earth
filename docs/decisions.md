@@ -10982,3 +10982,23 @@ Open, his call: the far tier's atlas is baked on the page by the client's own `I
 WebGL context (bit-equal to the client's, 1.8 s against 0.5 s). Keeping it means a WebGPU client still needs WebGL2 at
 load; porting the bake to node materials removes that at the cost of a lane. Not decided here. The far draw, its
 casters in use, the close tier and the other species are not done. Not deployed.
+
+## 2026-12-19: the WebGPU port's far draw, Douglas-fir's impostors on the page
+
+The far tier now draws on the WebGPU page and its fallback: the client's own `Impostors` (records, rebuilds, season,
+its atlas from the client's bake) with its sector meshes drawn by node materials written from `VERT`/`FRAG` in the
+GLSL's order (`gpu/impostors.js`), restricted to one species by `gpu/farOnly.js`. Checked against the WebGL client:
+the records, counts, instance buffers and uniforms equal to the bit; the new shader maths (view choice, blend, mirror,
+trim, atlas cells, growth) equal on the function grid on both backends; held frames at four poses (docs/webgpu-port.md,
+"Module 4, step 4").
+
+Two choices. The per-vertex cast-shadow tap moved to the fragment at the same point, because r186.1 has no depth
+compare outside the fragment stage; kept because the frames agree at the client's date. And the side quads' `vF` is
+set from `vR` after the branches rather than in them, because WebGPU on Metal dropped the assignment there though the
+WGSL three emits is correct (the grid caught it).
+
+Not matched and left open: on the fallback, under a high July sun, the far trees are 0.3-1.0 levels darker on average
+than the client's (0.02 at the client's own December date); the records, uniforms, shadow tap and face sign are ruled
+out. On WebGPU the far tier shows the known edge class. The far tier costs about 0.4-0.8 ms on WebGL and 1.1-1.3 on
+WebGPU at Lamar; WebGPU stays at or under WebGL at every pose. The WebGL client's only change is `GROWTH_GLSL`
+exported. The WebGPU page's canvas is opaque by default now (alpha to coverage's partial alpha spoiled captures).

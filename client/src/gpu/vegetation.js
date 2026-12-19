@@ -118,7 +118,7 @@ const lum = c => dot(c, vec3(0.2126, 0.7152, 0.0722));
 const hemi = N => mix(su(atmo.ambientGround), su(atmo.ambientSky), dot(N, su(treeLights.upView)).mul(0.5).add(0.5));
 const worldNormal = N => normalize(vec4(N, 0.0).mul(cameraViewMatrix).xyz);   // transformNormalByInverseViewMatrix
 // lodPatch's dither: gl_FragCoord in GL's rows from the bottom (screenCoordinate counts from the top on both backends)
-const ditherN = () => fract(float(52.9829189).mul(fract(dot(vec2(screenCoordinate.x, screenSize.y.sub(screenCoordinate.y)), vec2(0.06711056, 0.00583715)))));
+export const ditherN = () => fract(float(52.9829189).mul(fract(dot(vec2(screenCoordinate.x, screenSize.y.sub(screenCoordinate.y)), vec2(0.06711056, 0.00583715)))));
 
 // ---- the near cards of a needle species (canopyMaterial 'near' + lodPatch near/inner + patchLambert)
 const CANOPY_KEYS = new Set(['leafOn', 'leafVar', 'texScale', 'gain', 'needleAux', 'needleLight', 'needleScatterK', 'needleTint']);

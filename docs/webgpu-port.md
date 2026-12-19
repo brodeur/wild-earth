@@ -12,7 +12,7 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier started: its bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit), its casters written, its draw not ("Module 4, the far tier: where it stands"). The close tier and other species not started |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Its casters written, not yet used. The close tier and other species not started |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -106,6 +106,14 @@ target and tone maps in an output pass (`?out=pass` on the page shows that mode)
 - `readRenderTargetPixelsAsync` of an RG half-float target returns an empty array on the WebGL2 backend.
 - Mipmaps: three's WebGPU mipmap pass and ANGLE/Metal's `glGenerateMipmap` differ by one level on some texels of the
   cloud noise (no simple CPU box filter reproduces the GL's: `scratch/webgpu-port/glmips.js`).
+- **A depth compare is fragment-only.** `texture(depthTexture).compare(ref)` errors outside the fragment stage on both
+  backends ("THREE.DepthTexture.compareFunction() does not support vertex shader"): a per-vertex shadow tap has to move
+  to the fragment or become a manual compare without the hardware filter.
+- **The fallback's canvas is always `alpha: true`** (three's WebGL backend says so "for performance reasons"); WebGPU
+  honours `alpha`. Alpha to coverage leaves partial alpha in the canvas, which `toDataURL` un-premultiplies: captures
+  of either page need an opaque canvas or an alpha clear first.
+- **WebGPU on Metal dropped an assignment** that three's WGSL makes correctly (above, `vF`); the function grid is what
+  caught it. A held frame would have shown it only as a little more edge-class difference.
 
 ## Checks
 
@@ -556,9 +564,9 @@ the client load; `GLQ`, `HOUR` and `OVRJS` hold it where it matters.
 
 ## Next
 
-The micro patch's derivatives (Aaron's call above). Douglas-fir's near and mid tree tiers are done ("Module 4", steps
-1-3 below); next the far tier (impostors: its bake, its draw and its casters), then the close tier and the other
-species.
+The micro patch's derivatives (Aaron's call above). Douglas-fir's near, mid and far tree tiers are drawn ("Module 4", steps
+1-4 below); next the far tier's casters, the fallback's far difference under a high sun (step 4, open), then the close
+tier and the other species.
 
 ## Module 4, step 1
 
@@ -916,7 +924,8 @@ terrain difference at Lamar from 150 m; at 40 m the tree-less frames differ by 0
 
 ## Module 4, the far tier: where it stands (2026-12-19)
 
-Started, not drawn. Two things are settled; the draw is not written.
+Written before the draw; step 4 (below) carried out the list under "What the far draw still needs". Two things are settled
+here; the draw is not written.
 
 **The atlas bake needs no port.** `Impostors.build(null)` (the client's own class, on the page's tile) bakes with the
 client's `impostorBake.js` in a WebGL context of its own: the bake's `WebGLRenderer`, made when no renderer is given
@@ -959,6 +968,143 @@ the page passes a `far` whose `casterMaterial` returns the node one: no seam.
 
 **For Aaron:** whether the WebGPU client may keep baking its far atlas in a short-lived WebGL2 context (it works today,
 equal to the bit) or the bake should be ported to node materials before WebGPU can ship alone.
+
+## Module 4, step 4: the far draw (2026-12-19)
+
+The far tier draws on the page for one species, Douglas-fir, on WebGPU and on the fallback: the client's own
+`Impostors` (records, chunks, rebuilds every 80 m, season, its atlas baked by its own code as above) with its sector
+meshes' materials swapped for node materials. The casters are not yet used (step 5).
+
+**What was built:**
+- `gpu/impostors.js`: `farMaterial(far, { billboard, needle })`, `VERT`/`FRAG` as one node material in the GLSL's own
+  order of operations: the hand-over with the mid tier (`midShare`, the dither against it), `farGrowth` (distance
+  thinning, crown keep, shrub widening, per-tree variety), the size and lean, the quad's three paths in `farView` (the
+  ring's crossed side quads, the billboard's two nearest of eight views with their blend and mirror, the cap with its
+  edge-on fade), the trim to the views' extents (`farTrim`) and the atlas cells (`cellUv`, `farUv`), the far-tree
+  wind (the lean by `crownFlexW`, faded in by `swayPx`, which each sector mesh's `onBeforeRender` still sets), the
+  per-tree sun, cloud shadow, sky and haze split (`atmoSplit`) as varyings, the tint, leaf light and needle light;
+  the fragment's two atlas taps and their blend, the sharpened alpha, the discards, the normal taps by `.grad()` with
+  the gradients taken first, the smooth-max sun, the hemisphere at N and -N, `clientOutput`. Alpha to coverage
+  (`alphaToCoverage = true` on the node material). The seven small arrays (`frame`, `vext`, `hrange`, `tint`,
+  `needle`, `needleTint`, `leafT`) packed into one uniform buffer (`shared.js` `Table`). `portFar(far)` swaps the ring
+  and the six far sectors' materials for these (a variant per `BILLBOARD` / `NEEDLE` as `Impostors.update` leaves its
+  own materials' defines) and sets their instance buffers static.
+- One change of place from the GLSL: the cast shadow. The client's per-vertex `cloudShadow(eye + r)` is `cloudOnly`
+  times one hardware-PCF tap of `csmShadow`; a depth compare is fragment-only in r186.1 (below), so `cloudOnly` stays
+  per vertex and the one tap moves to the fragment, at the same point (the tree's mid-crown, constant over the quad,
+  passed as a varying). The needle term, which the GLSL scales by the shadowed `vSun`, takes the tap in the fragment
+  too.
+- `gpu/farOnly.js`: `farOnly(far, species)` keeps one species' records (chunks rebuilt, rank order kept) and
+  `farSums` checksums the meshes' instance buffers; used by the page and by `state.js`.
+- `gpu/main.js`: `?far=1` builds `Impostors` after the vegetation (with the tile's crown plan), keeps the `TREES`
+  species' records, sets the season and calls `far.update(camera, veg.radius)` each frame; `?far=all` every species
+  (not checked). The state carries the far tier's centre, radius, eye and season uniforms; `applyState` rebuilds about
+  the same centre and checks the records and uniforms against the client's. The WebGPU canvas is now opaque by default
+  (`?alpha=1` the old way), and the fallback's capture clears the canvas's alpha to 1 before `toDataURL` (below).
+- `gpu/farTest.js`: the function grid's far cases (below).
+- Client modules: `impostors.js` `GROWTH_GLSL` exported (a bare `export`, for the function grid). Nothing else.
+
+**The harness:** `state.js` `prep({ far: true })` puts the client's far sectors in the held scene (kept to the species
+by `farOnly`; `far: 'all'` every species; `farCasters: true` keeps their shadow proxies), the dump carries the far
+state, `noTrees` hides the far tier too, and the capture clears alpha (as the page's). `far.sh [pose...]` runs
+`compare.sh` for both page renderers with `PREP='{shadows:true,trees:"pseudotsuga_menziesii",mid:true,far:true}'` and
+`WQ=mid=draw&far=1`, captures each frame without the trees, without the far tier (`faroff_gl.js`, `faroff_wg.js`) and
+without the mid tier (`midoff_*`), and prints the frame, the trees' change (all three tiers), the far tier's own change
+(`treedelta.py` on the far-off frames), the hand-over band (`banddelta.py`: pixels both the far tier and the mid
+canopies change, in either renderer) and `farcrop.py` (the 240 px window with most far pixels, side by side, the share
+of WebGPU's pixels over 8 on edges). A new pose, `lamar_far` (6000, -3000, 150 m up, looking east, `trees.sh`): the
+best far coverage of a scan of the tile (5 % of the frame Douglas-fir impostors), the ring's crossed quads and the
+hand-over band in view; run at 17:00 on 15 July with the haze thinned (`HOUR=17 GLQ='&date=2026-07-15'
+OVR='{"hazeDensity":0.00001}'`). The other poses as `trees.sh` has them (the client's date, 10:00).
+
+**The records check** (every pose, both renderers): the page's far records equal the client's (91 118 at Lamar), so do
+the drawn count (47 997 at Lamar far), the caster count (19 696) and the checksum of every sector's and the caster
+mesh's instance buffer; the uniforms compared (`thin`, `nearRadius`, `crownKeep`, `grid`, `frame`, `vext`, `hrange`,
+`needle`, and by hand `tint`, `leafT`, `needleTint`) are equal. The near set is the same and the mid sets equal.
+
+**Function grid** (`fntest.sh "only=far.view.billboard,far.view.crossed,far.view.axes,far.view.vF,far.trim,far.uv.billboard,far.growth,far.growth.cast"`,
+64 x 64; `GROWTH_GLSL` is the client's own chunk, VERT's view and trim lines written out in `farTest.js` as they stand
+in its `main()`): every case 0 on both backends (the axes case 2.4e-7, a rounding), the view index, blend, mirror and
+`dead` of the billboard and the crossed band, all four quads' axes, the trimmed corner uv and both atlas cells, and
+`farGrowth` at `k2` 1 and 0.5, over 1-6000 m with shrubs.
+
+The grid found a WebGPU fault first: the side quads' `vF` (the out-of-view axis, which sets the normal's sign for
+light) came out zero on WebGPU, right on the fallback, though the WGSL three emitted read right (taken from
+`renderer.debug.getShaderAsync`: `nodeVar10 = nodeVar8` in the branch). Three `select`s on one condition and then one
+`If` of its own both failed; `vF` set after the branches from `vR` (a quarter turn about up, which is what the
+billboard's and the side quads' `vF` are) passes. Below three (Dawn's WGSL to Metal on this Chrome); not chased
+further. The held frames at Lamar far moved with it: WebGPU's far tier from 1.94 to 1.62 levels.
+
+**Held frames** (frame against the client's: mean; over 2, over 8; largest. The changes are over the pixels they touch
+in either renderer, as in steps 1-3. "Far tier": the frames with only the far sectors hidden subtracted.)
+
+| Pose | Trees' pixels / far tier's | WebGPU frame | WebGPU trees' change | WebGPU far tier | Fallback frame | Fallback trees' change | Fallback far tier |
+|---|---|---|---|---|---|---|---|
+| home air | 0.5 % / 0.01 % | 0.031; 0.25 %, 0.03 %; 68 | 0.58; 7.6 %, 2.8 % | 2.05; 52 %, 15 %; 11 | 0.001; 0.01 %, 0 %; 15 | 0.006; 0.25 %, 0.05 % | 0.35; 16 %, 1.9 %; 11 |
+| Lamar air | 12.2 % / 0.07 % | 0.172; 2.2 %, 0.58 %; 102 | 1.08; 16.1 %, 3.4 % | 1.26; 19 %, 5.4 %; 25 | 0.032; 0.21 %, 0.17 %; 59 | 0.015; 0.16 %, 0.04 % | 0.047; 1.6 %, 0.13 %; 13 |
+| Lamar high | 5.5 % / 0.2 % | 0.114; 1.7 %, 0.32 %; 64 | 1.35; 23.8 %, 2.1 % | 2.36; 37 %, 9.3 %; 36 | 0.026; 0.31 %, 0.20 %; 48 | 0.028; 0.33 %, 0.07 % | 0.017; 0.41 %, 0.04 %; 12 |
+| Lamar far | 10.3 % / 2.9 % | 0.185; 3.0 %, 0.55 %; 94 | 1.51; 26.8 %, 4.8 % | 1.62; 32 %, 2.7 %; 101 | 0.020; 0.32 %, 0.02 %; 64 | 0.126; 2.3 %, 0.14 % | 0.305; 5.4 %, 0.28 %; 19 |
+
+(Lamar high here is at the client's date and 10:00, not step 3's July 17:00, so its trees' share differs from step 3's.)
+
+The hand-over band (pixels both the far tier and the mid canopies change; mean; over 2, over 8; largest; signed page
+minus client, R G B):
+
+| Pose | Band pixels | WebGPU | Fallback |
+|---|---|---|---|
+| Lamar high | 1356 / 968 | 3.60; 57 %, 13 %; 45 (+0.01, +0.08, +0.08) | 0.05; 1.2 %, 0.3 %; 15 (-0.01, -0.01, 0) |
+| Lamar air | 107 / 94 | 5.5; 69 %, 29 %; 33 | 0.31; 14 %, 0 %; 6 |
+| Lamar far | 2290 / 1615 | 4.14; 68 %, 20 %; 48 (-0.48, -0.24, -0.15) | 0.60; 9.7 %, 0.12 %; 41 (-0.69, -0.52, -0.32) |
+| home air | 22 | 0.46; 23 %, 0 %; 5 | the same |
+
+**WebGPU**: the edge class of steps 1-3, larger because a far tree is a few pixels and most of it is outline: in the
+window of most far pixels at Lamar far, 98.8 % of WebGPU's far pixels over 8 lie on edges (97.8 % at Lamar high, all at
+Lamar air and home air), and the side by side (`captures/lamar_far_fartier_crop.jpg`: client, page, difference x 8)
+shows speckle along the crowns and the skyline, no shift in colour. The trees' mean change is the same within 1 % on
+both renderers at every pose. Recorded as for steps 1-3: not matched on edges, matched elsewhere.
+
+**The fallback**: matched at the client's own date (0.017 levels over the far tier's pixels at Lamar high, 0.047 at
+Lamar air; home air's 0.35 is 228 pixels). At Lamar far in July it is not: 0.305 levels over the far tier's pixels,
+5.4 % over 2, 0.28 % over 8, largest 19, the page darker (signed -0.49, -0.37, -0.16 in the farcrop window), the >2
+pixels in the far stands of the upper slope; the hand-over band likewise (-0.69, -0.52, -0.32). It grows with the sun:
+the same pose and July date at 10:00 reads 1.00 (20.8 % over 2, 1.6 % over 8, largest 24); at 17:00 in December 0.018
+(sun heights, `sunDir.y`: 0.43 at July 17:00, 0.83 at July 10:00, -0.085 in December: the sun below the horizon, so that
+run checks every term but the sun's). What it is not: the records and every far uniform are equal (season tint and leaf light
+included); with the page's cast-shadow tap held at 1 it gets worse (0.76 against 0.30), so the moved tap carries the
+right shade to within that; flipping the face sign of every quad makes it worse (1.81 against 1.00), and of the caps
+alone changes nothing (1.00); a `csmStrength` override cannot be used (the client resets it each frame, the page
+holds it). Left open: something in the sun's term that a high sun shows and a low one does not. Candidates not yet
+tried: the per-vertex PCF tap in the client against the fragment tap on the page differing in the depth map's filter
+at cascade 2's far edge (the far stands of the upper slope lie 2-4 km out), and the sun's smooth max at `N.y` near 1.
+
+**Time** (`times.sh` with `PREP='{shadows:true,trees:"pseudotsuga_menziesii",mid:true,far:true}' WQ='mid=draw&far=1'`:
+wall ms a frame, 16 frames to the queue idle, medians; WebGPU's GPU span beside it; "all" with every cascade re-rendered;
+the CPU `slope`. Load average 6-7 throughout, from other processes: half a millisecond either way is noise, and "all"
+reading under the plain wall at some poses is that noise.)
+
+| Pose (near, mid and far tiers) | Draws, triangles | WebGL wall / all; slope | WebGPU wall (span) / all (span); slope | Fallback wall / all; slope |
+|---|---|---|---|---|
+| home air | 43, 0.74 M | 5.62 / 5.09; 0.26 | 4.69 (4.53) / 4.81 (4.85); 0.31 | 5.11 / 5.39; 2.18 |
+| home eye | 45, 0.79 M | 7.05 / 6.47; 0.25 | 5.84 (5.71) / 5.96 (5.95); 0.36 | 6.79 / 6.82; 2.29 |
+| Lamar air | 69, 11.6 M | 11.51 / 14.28; 0.23 | 11.69 (10.98) / 12.57 (12.33); 0.46 | 11.12 / 13.14; 3.43 |
+| Lamar eye | 62, 11.2 M | 13.74 / 16.35; 0.23 | 12.36 (12.22) / 13.37 (13.37); 0.42 | 13.21 / 15.14; 2.98 |
+| Lamar high | 69, 11.6 M | 11.23 / 12.76; 0.14 | 11.31 (11.11) / 11.94 (11.86); 0.43 | 10.98 / 12.51; 3.47 |
+| Lamar far | 61, 7.06 M | 8.02 / 7.95; 0.24 | 7.55 (7.25) / 7.74 (7.54); 0.43 | 7.44 / 8.13; 3.37 |
+
+The far tier's own cost, the same run without it (`far` out of `PREP`, `WQ=mid=draw`): Lamar far WebGL 7.19 -> 8.02,
+WebGPU 6.42 -> 7.55, fallback 7.28 -> 7.44; Lamar high 10.86 -> 11.23, 9.99 -> 11.31, 10.73 -> 10.98 (4-5 draws and
+0.1 M triangles more). About 0.4-0.8 ms on WebGL, 1.1-1.3 on WebGPU. Not taken apart; the candidates are the cast-shadow
+tap moved to the fragment (a compare per pixel where the client takes one per vertex), alpha to coverage, and the
+packed uniform buffer's reads. WebGPU stays at or under WebGL at every pose (Lamar air and high level within the noise);
+the start view (home) 4.69-5.84 against 5.62-7.05. The fallback's CPU slope (2-3.5 ms a frame) reads lower than step
+3's on the same scenes: it moves by a millisecond or two between runs at this load, and is measured, not fixed, here.
+
+**What the far tier still needs.** Its casters (step 5). The fallback's difference under a high sun (above). Other
+species: the far material has no per-species code (the needle light, the broadleaf leaf light and the season tint are
+uniforms per species, the `NEEDLE` variant where `Impostors.update` compiles it), so `?far=all` draws every species
+the tile has, but only Douglas-fir's records and pixels are checked; at the real detail radii (900, 1500, 2400) the
+ring compiles `NEEDLE` only at 900, which no pose here uses (not checked). The near and mid tiers of every other
+species are what the port refuses today (`canopyBlobs` and the near canopy name the material keys they do not know).
 
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 

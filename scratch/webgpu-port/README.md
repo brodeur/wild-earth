@@ -17,6 +17,11 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   frame without the trees, `GLX=`/`WGX=` evaluate an expression after each capture; `treedelta.py gl gl_nt wg wg_nt`
   the trees' change in each renderer compared; `trees.sh [pose...]` all of it at the four tree poses (`AO=1` the AO
   maps through `treeao_gl.js`, `treeao_wg.js`, `treeao.py`). `unchanged.sh` takes `PREP=` and `AGL=`.
+- The far tier: `prep({ far: true })` (one species' far sectors, `farCasters: true` their shadow proxies, `far: 'all'`
+  every species); `far.sh [pose...]` both page renderers at the trees' poses plus `lamar_far` (`faroff_*.js` the frames
+  without the far tier, `midoff_*.js` without the mid tier; `treedelta.py` the far tier's change, `banddelta.py` the
+  hand-over band, `farcrop.py` the window of most far pixels side by side and its edge share). `compare.sh` takes
+  `GLX2=`/`WGX2=` (a second expression). `times.sh` with the same `PREP`/`WQ` times all three tiers.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state.
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
   transform, the 8-bit conversion, sRGB mip filtering and the GL's mip levels, renderer against renderer.
