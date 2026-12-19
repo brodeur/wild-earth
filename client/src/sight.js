@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { animalSilhouetteMaterial } from './animalModels.js';
 import { rarityColor } from './animals.js';
 import { soulColumnGeometry, soulColumnHeights, soulColumnMaterial } from './spirit.js';
+import { view } from './renderScale.js';
 
 // Sight (owner, 2026-10-29: "For prey animals, if they are within a certain distance of predators and visible to the
 // camera, there is a chance that their body becomes highlighted in their rarity colors - the opposite of how a herd
@@ -110,9 +111,9 @@ export class Sight {
     geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1).setUsage(THREE.DynamicDrawUsage));   // the dot's size over MARK_PX (its coming and going)
     geo.setDrawRange(0, 0);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uPx: { value: MARK_PX * Math.min(2, window.devicePixelRatio || 1) }, uHaloA: { value: HALO_A }, uHaloIn: { value: HALO_IN }, uCoreR: { value: CORE_R }, uCoreA: { value: CORE_A } },
-      vertexShader: `attribute vec4 aCol; attribute float aSize; uniform float uPx; varying vec4 vCol;
-void main() { vCol = aCol; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = uPx * aSize; }`,
+      uniforms: { uPx: { value: MARK_PX * Math.min(2, window.devicePixelRatio || 1) }, uView: { value: 1 }, uHaloA: { value: HALO_A }, uHaloIn: { value: HALO_IN }, uCoreR: { value: CORE_R }, uCoreA: { value: CORE_A } },
+      vertexShader: `attribute vec4 aCol; attribute float aSize; uniform float uPx, uView; varying vec4 vCol;
+void main() { vCol = aCol; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = uPx * uView * aSize; }`,
       fragmentShader: `uniform float uHaloA, uHaloIn, uCoreR, uCoreA; varying vec4 vCol;
 void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r = length(p);
   float halo = smoothstep(1.0, uHaloIn, r) * uHaloA, core = smoothstep(uCoreR, 0.0, r) * uCoreA;   // the dim halo, the bright heart
@@ -121,6 +122,8 @@ void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r = length(p);
       transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     });
     const points = new THREE.Points(geo, mat); points.frustumCulled = false; points.renderOrder = 12; points.name = 'prey in sight, far';
+    // the dots keep their size on the screen under a render scale (renderScale.js): gl_PointSize counts the canvas's pixels
+    points.onBeforeRender = () => { mat.uniforms.uView.value = view.scale; };
     return { points, geo, pos, col, size };
   }
   // the player's species: whom it hunts and who hunts it (both ways), and its vision of each species

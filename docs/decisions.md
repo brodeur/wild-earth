@@ -10521,3 +10521,44 @@ scale, which the next commit replaces; it is kept in history because its upscale
   (main + present) at the Lamar sage pose: scale 1 32.9, 0.85 33.6-35.2, 0.75 31.1, 0.67 28.6-28.9; home air 15.2,
   17.6, 17.2, 17.0. WebGPU can declare the samples discarded with a resolve target, so this form, with these shaders
   (EASU and RCAS as ES 3.0 GLSL in renderScale.js at this commit), is the one for the port.
+
+## 2026-12-18: the render scale is the canvas's pixel ratio, off by default (client/src/renderScale.js, main.js, sight.js, gpuTimer.js)
+The scaled target of the commit before cost more than its pixels saved on ANGLE/Metal (that entry). Lowering the
+canvas's own pixel ratio keeps the one cheap multisample resolve, and every pass stays as it was: the spirit's copy and
+cool pass, the underground x-ray pass, tone mapping and the sRGB encode once, all onto the canvas. The browser's
+compositor stretches the smaller canvas to the window (bilinear, no sharpening: there is no pass of ours to put RCAS
+in without the target).
+
+- **Settings, "Render scale"**: 100 % (default), 85, 75, 67, or auto; kept in localStorage (`we.renderScale`).
+  `?scale=0.75` or `?scale=auto` for one load, `?budget=<ms>` for the adaptive budget (default 14 GPU ms a frame).
+- **Auto**: the median GPU time of 20-40 frames (the timer runs unshown); down when over the budget (several steps at
+  once when far over, by a model of half the time fixed and half with the pixels, which the measure below fits to 3 %),
+  up only when the step above is predicted under 80 % of the budget, a 2 s pause after each change, floor 0.67. It
+  applies a change at once, so what reads the canvas's size in the frame's updates (weather.js's streaks, scent.js,
+  spirit.js) reads the new size before the draw.
+- **Measured** (main pass ms, frozen pose, medians of 12 rounds of K=4 with breakPass, 1920x1200 at scale 1):
+  | pose | 1 | 0.85 | 0.75 | 0.67 |
+  |---|---|---|---|---|
+  | home eye (oak woodland) | 27.7 / 28.2 | 24.4 / 24.0 | 22.1 / 22.3 | 20.4 / 20.4 |
+  | Lamar eye (sage, snow) | 24.4 | 21.9 | 20.6 | 19.4 |
+  | Lamar air, 150 m | 14.3 | 11.9 | 10.5 | 9.4 |
+  | home air, 150 m (fog) | 17.5 | 15.8 | 14.4 | 14.3 |
+  Calls and triangles do not change (427 / 12.0 M, 195 / 13.0 M, 163 / 3.9 M, 334 / 9.5 M): at eye level a quarter of
+  the frame goes with the pixels at 0.67 and the rest is geometry (the tiers' entry below). Shadows do not change.
+- **Where the stretch shows** (`scratch/quick-wins/scale_*.jpg`, 1:1 crops of the same frozen frame at each scale):
+  thin twigs and grass blades lose their crispness first (already at 0.85: a non-integer stretch blurs every pixel),
+  leaf texture in a canopy against the sky softens, alpha-to-coverage edges (forbs, sage) go mushy, distant tree
+  edges at the horizon blur. A river from the air, ridgelines in fog and the snow streaks hold up. **The default stays
+  100 %**: every lower step looks worse at 1:1, and the setting is there for a machine that needs the time.
+  Auto at a 14 ms budget sits at 0.67 at eye level on this M1 Pro (the frame cannot reach 14 ms by pixels alone), so
+  it is not a default either; it is for a weaker GPU with a frame near the budget.
+- **What else had to follow the scale**: sight.js's far marks sized their points by the device's pixel ratio; they
+  now multiply by the scale (`view.scale` from renderScale.js), so they keep their size on screen. Weather, scent and
+  the spirit already sized by the drawing buffer.
+- **A lost context given back** (forceContextLoss, then restore): the scale holds (the world is built again on the
+  same renderer). The GPU timer now starts over on the restored context: three makes a new `renderer.info` on restore,
+  and the old queries, fence and extension object are gone (it read stale numbers and 0 calls before).
+- **Weak calls**: the bilinear stretch is the browser's, with no sharpening; a temporal upscale (jitter the projection
+  a sub-pixel each frame and accumulate with reprojection, as TAAU/FSR2 do) would buy the detail back but needs motion
+  vectors for every vertex-animated material (wind, legs, water): noted for the WebGPU port, not built. The budget
+  (14 ms) is a guess at a 60 Hz frame with room for the JS; it is a query parameter, not a setting.

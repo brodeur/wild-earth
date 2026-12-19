@@ -326,23 +326,20 @@ async function exitToTitle() {
   mp?.left();
   gen++; const old = world; world = null;
   if (old && scope === old) scope = null;   // the title's listeners are the page's, not the world's going
+  rscale?.apply(false);   // the title screen sizes itself by the canvas's own ratio
   renderer.setClearColor(0x000000, 1); renderer.clear();
   openTitle();
   if (old) { const t = performance.now(), ready = old.ready; await disposeWorld(old, renderer); window.__weDisposed = { tileId: old.tileId, ready, ms: Math.round(performance.now() - t), exit: true }; }
 }
 // The render scale and the GPU timer (renderScale.js, gpuTimer.js; docs/decisions.md 2026-12-18). The scale: the
-// Settings' "Render scale" (kept in localStorage), or ?scale=0.75 / ?scale=auto for this load; ?upscale=bilinear|easu,
-// ?sharp=<RCAS stops>|off, ?budget=<GPU ms a frame the adaptive mode keeps under>. ?gpu=1 shows the timer's overlay;
-// the adaptive mode reads the same timer unshown.
+// Settings' "Render scale" (kept in localStorage), or ?scale=0.75 / ?scale=auto for this load; ?budget=<GPU ms a frame
+// the adaptive mode keeps under>. ?gpu=1 shows the timer's overlay; the adaptive mode reads the same timer unshown.
 const SCALE_KEY = 'we.renderScale', SCALE_DEFAULT = '1';
 function setupRenderScale(params) {
   const stored = (() => { try { return localStorage.getItem(SCALE_KEY); } catch { return null; } })();
   const pick = v => v === 'auto' ? { adaptive: true, scale: 1 } : Number.isFinite(parseFloat(v)) ? { adaptive: false, scale: parseFloat(v) } : null;
   const chosen = pick(params.get('scale')) || pick(stored) || pick(SCALE_DEFAULT);
-  const sharp = params.get('sharp');
-  rscale = new RenderScale(renderer, { ...chosen, upscale: params.get('upscale') === 'bilinear' ? 'bilinear' : 'easu',
-    sharpen: sharp === 'off' ? null : Number.isFinite(parseFloat(sharp)) ? parseFloat(sharp) : 0.25,
-    budget: parseFloat(params.get('budget')) || 14 });
+  rscale = new RenderScale(renderer, { ...chosen, budget: parseFloat(params.get('budget')) || 14 });
   const wantGpu = params.get('gpu') === '1';
   const timer = () => { if (!gpu) gpu = new GpuTimer(renderer, { overlay: wantGpu }); if (wantGpu) gpu.extra = () => `scale    ${Math.round(rscale.scale * 100)} %${rscale.adaptive ? ' (adaptive)' : ''}`; };
   if (wantGpu || rscale.adaptive) timer();
@@ -1174,14 +1171,13 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
   let frameN = 0;
   const readyAt = performance.now();
   // the world's draw: renderer.render, plus the spirit's view's passes while it is on (spirit.js), and the underground
-  // view's pass over it while the body is underground (dig.js), into the render scale's target or the canvas
-  const drawWorld = () => { rscale.begin(); spirit.render(renderer, scene, camera); dig.xray(renderer); rscale.endScene(); };
+  // view's pass over it while the body is underground (dig.js)
+  const drawWorld = () => { spirit.render(renderer, scene, camera); dig.xray(renderer); };
   // the clean GPU numbers for a frozen pose (gpuTimer.js bench): __we.gpu.benchFrame({ k, rounds })
   w.handle.benchFrame = opts => !gpu ? Promise.resolve({ error: 'no GPU timer: load with ?gpu=1' }) : gpu.bench({
     shadows: () => shadows.update(camera),
     shadowsAll: () => { shadows.force = true; shadows.update(camera); shadows.force = false; },   // every cascade re-rendered (a sun or caster change)
     main: drawWorld,
-    ...(rscale.scale < 0.999 ? { post: () => { rscale.begin(); rscale.endScene(); rscale.present(); } } : {}),
   }, opts);
   function frame(now) {
     if (w.dead) return;   // torn down (an abandoned build behind the screen): its loop ends here
@@ -1242,15 +1238,12 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
     const gated = screenOpen || !!w.entering || now - readyAt < 2000;
     const draw = !gated || (!(compiling ||= compileNew()) && firstUse());
     stepEntry(now, draw);
-    // The frame's passes (renderScale.js has their order): the shadows, then the world into the render scale's target
-    // (the canvas itself at a scale of 1), then that target up to the canvas. Each is timed while the GPU timer is on.
+    // The frame's passes: the shadows (their own targets), then the world onto the canvas at the render scale's pixel
+    // ratio (renderScale.js). Each is timed while the GPU timer is on.
+    const own = !(screenOpen && screen.ownsCanvas);   // not while the title screen draws the earth on the shared canvas (title.js)
+    rscale.apply(own);
     if (draw) { gpu?.begin('shadows'); shadows.update(camera); }
-    if (draw && !(screenOpen && screen.ownsCanvas)) {   // not while the title screen draws the earth on the shared canvas (title.js)
-      gpu?.begin('main');
-      drawWorld();
-      if (rscale.on) gpu?.begin('post');
-      rscale.present();
-    }
+    if (draw && own) { gpu?.begin('main'); drawWorld(); }
     gpu?.frameEnd();
     rscale.adapt(now, gpu?.lastFrameMs ?? null);
     spirit.unblendCamera();   // the control's own camera back for its next frame

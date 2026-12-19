@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { rarityColor } from './animals.js';
 import { windUniforms, scentCarry } from './wind.js';
-import { sceneSize } from './renderScale.js';
 import { bodyScale, onBodyScale } from './bodyScale.js';
 import { GROUND } from './groundControl.js';
 import { FLIERS } from './flierControl.js';
@@ -296,7 +295,7 @@ export class Scent {
     if (this.qT <= 0) { this.qT = QUERY_T; this.query(); }
     // the lens: the drawing buffer's height over the view's height at 1 m (as the spirit's mist)
     const cam = this.camera, rr = typeof window !== 'undefined' ? window.__we?.renderer : null;
-    const bh = rr ? sceneSize(rr, this._b).y : (typeof window !== 'undefined' ? window.innerHeight * (window.devicePixelRatio || 1) : 800);
+    const bh = rr ? rr.getDrawingBufferSize(this._b).y : (typeof window !== 'undefined' ? window.innerHeight * (window.devicePixelRatio || 1) : 800);
     const uScale = this.mat.uniforms.uScale.value = bh / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov || 60) / 2));
     this.mat.uniforms.uOn.value = 1;
     const camD = Math.max(cam.position.distanceTo(H), 0.05);   // the head's distance from the camera, for the legibility floor

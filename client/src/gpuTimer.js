@@ -37,6 +37,15 @@ export class GpuTimer {
     this.info = renderer.info; this.info.autoReset = false;
     this.mark = { calls: 0, tris: 0 };
     this.el = null; this.shownAt = 0;
+    // a lost context given back (main.js builds the world again): its queries, fence and extension object are gone, and
+    // three made a new renderer.info, so the timer starts over on the context it gets back
+    this.restored = () => {
+      this.ext = this.gl.getExtension('EXT_disjoint_timer_query_webgl2');
+      this.pending = []; this.frames.clear(); this.active = null; this.fence = null; this.lastFrameMs = null;
+      for (const p of this.passes.values()) { p.ms.length = 0; p.clean.length = 0; }
+      this.info = renderer.info; this.info.autoReset = false;
+    };
+    renderer.domElement.addEventListener('webglcontextrestored', this.restored);
     if (overlay && typeof document !== 'undefined') {
       const el = this.el = document.createElement('pre');
       el.id = 'gpuTimer';
@@ -169,5 +178,5 @@ export class GpuTimer {
     const prev = r.getRenderTarget(), ac = r.autoClear; r.autoClear = false;
     r.setRenderTarget(this.brk.rt); r.render(this.brk.mesh, this.brk.cam); r.setRenderTarget(prev); r.autoClear = ac;
   }
-  dispose() { this.on = false; if (this.brk) { this.brk.rt.dispose(); this.brk.mesh.geometry.dispose(); this.brk.mesh.material.dispose(); } this.el?.remove(); for (const e of this.pending) this.gl.deleteQuery(e.q); this.pending = []; if (this.fence) this.gl.deleteSync(this.fence); this.info.autoReset = true; }
+  dispose() { this.on = false; this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); if (this.brk) { this.brk.rt.dispose(); this.brk.mesh.geometry.dispose(); this.brk.mesh.material.dispose(); } this.el?.remove(); for (const e of this.pending) this.gl.deleteQuery(e.q); this.pending = []; if (this.fence) this.gl.deleteSync(this.fence); this.info.autoReset = true; }
 }

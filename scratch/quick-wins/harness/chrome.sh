@@ -1,0 +1,2 @@
+#!/bin/bash
+exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9384 --user-data-dir="${PROFILE:-$(dirname "$0")/prof}" --window-size=1280,887 --force-device-scale-factor=1.5 --no-first-run --no-default-browser-check --disable-features=MediaRouter,DialMediaRouteProvider --disable-background-networking --disk-cache-size=1 --media-cache-size=1 --use-angle=metal --enable-gpu-rasterization --ignore-gpu-blocklist about:blank > "$(dirname "$0")/chrome.log" 2>&1
