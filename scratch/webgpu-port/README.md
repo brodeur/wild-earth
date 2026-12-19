@@ -12,6 +12,11 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   comes from); `PREP='{noFine:true}'` leaves the fine mesh out.
 - `unchanged.sh <tile> <air|eye> x z yaw name`: the WebGL client before and after the branch's changes to shared modules
   (`BASE=`, default HEAD; `BASE=HEAD` after a commit is the load-to-load control), compared pixel by pixel.
+- Trees (module 4): `state.js` `prep({ trees: id | 'all', shadows: true })` puts a species' near tier, its casters and AO
+  discs in the held scene; `compare.sh` with `TREES=1` prints the page's near-set check, `NT=1` also captures each
+  frame without the trees, `GLX=`/`WGX=` evaluate an expression after each capture; `treedelta.py gl gl_nt wg wg_nt`
+  the trees' change in each renderer compared; `trees.sh [pose...]` all of it at the four tree poses (`AO=1` the AO
+  maps through `treeao_gl.js`, `treeao_wg.js`, `treeao.py`). `unchanged.sh` takes `PREP=` and `AGL=`.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state.
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
   transform, the 8-bit conversion, sRGB mip filtering and the GL's mip levels, renderer against renderer.

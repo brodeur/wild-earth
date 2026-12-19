@@ -24,9 +24,22 @@
     W.terrain.uniforms.contactAO.value = null;
     // the sun's shadows: out (the default), or on with the terrain as the only caster (o.shadows: the WebGPU page has
     // nothing else), every cascade rendered twice at the held state (cascade 0 is double buffered)
+    // the trees (o.trees: a species id, or 'all'): that species' near tier (its trunks and cards) into the scene with the
+    // sky's two lights (the Lambert materials' own), the close tier's hand-over moved out of reach (closeEye far off: the
+    // near cards draw at every distance, as on the WebGPU page, which has no close tier), and below, their casters and
+    // contact-AO discs kept
+    P.trees = null; const near = new Set();
+    if (o.trees) {
+      const V = W.veg, ids = o.trees === 'all' ? Object.keys(V.meshes) : [o.trees];
+      if (!ids.every(id => V.meshes[id])) throw new Error(`prep trees: ${o.trees} not planted here`);
+      for (const id of ids) for (const e of V.meshes[id]) for (const m of [e.near.trunk, e.near.canopy]) { near.add(m); P.scene.add(m); }
+      P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi);
+      V.lodU.closeEye.value.set(0, 1e9, 0);
+      P.trees = ids;
+    }
     P.shadows = !!o.shadows;
     if (P.shadows) {
-      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group;
+      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src);
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
@@ -45,7 +58,13 @@
     // contact AO (o.ao): the plants' discs out of the client's AO map and twelve test discs in, 6-60 m ahead of the
     // camera, 2-9 m across, the map re-rendered about the camera; the list and the map's centre go into the state, so
     // the WebGPU page draws the same discs about the same centre (__wg.applyState)
-    P.ao = null;
+    P.ao = null; P.aoCentre = null;
+    if (P.trees) {   // the trees' own discs (shadows.js AO proxies of the kept near trunks) and nothing else, about the camera
+      const S = window.__shadows, A = S.ao;
+      for (const p of [...A.scene.children]) if (!near.has(p.userData.src)) A.scene.remove(p);
+      W.terrain.uniforms.contactAO.value = A.rt.texture;
+      A.centre = null; A.version = 'prep'; S.updateAO(W.camera); P.aoCentre = A.centre.toArray();
+    }
     if (o.ao) {
       const S = window.__shadows, A = S.ao, THREE = P.THREE, mat = A.proxies[0]?.material;
       if (!mat) throw new Error('prep ao: the client has no AO proxies to borrow the disc material from');
@@ -59,7 +78,7 @@
       P.ao = { discs, centre: A.centre.toArray() };
     }
     if (P.shadows) { const S = window.__shadows; S.force = true; S.update(W.camera); S.update(W.camera); S.force = false; }
-    return 'prepped' + (P.shadows ? ` with shadows, ${P.casters} terrain casters` : '') + (P.ao ? `, ${P.ao.discs.length} AO discs` : '');
+    return 'prepped' + (P.trees ? ` with ${P.trees.join(', ')} near (${[...near].filter(m => m.count > 0).length / 2} sets)` : '') + (P.shadows ? ` with shadows, ${P.casters} casters` : '') + (P.ao ? `, ${P.ao.discs.length} AO discs` : '');
   };
   // boxes [x, ground y, z, height, width] into a Shadows' caster scene, every cascade (the page's main.js does the same)
   const towers = (S, list) => {
@@ -68,14 +87,38 @@
   };
   P.dump = async () => {
     const T = await import(new URL('src/terrain.js', location.href).href);
+    if (P.trees) P.treeMats = { windUniforms: (await import(new URL('src/wind.js', location.href).href)).windUniforms, barkUniforms: (await import(new URL('src/treegen.js', location.href).href)).barkUniforms };
     const W = we(), c = W.camera, u = {};
     for (const [k, o] of Object.entries(W.terrain.uniforms)) { const v = ser(o.value); if (v !== undefined) u[k] = v; }
     const sky = {};
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
+      trees: P.trees ? treeState(W) : null,
+      lights: P.trees ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
+  // the trees' state: the vegetation's LOD and drape uniforms, the wind, the bark's weather, each species' material
+  // values (canopy and trunk near) and near sets (matrices, drape and slope per instance, so the page can check its own
+  // against them and draw the same), and the contact-AO map's centre
+  const treeState = W => {
+    const V = W.veg, L = V.lodU, out = { ids: P.trees, lod: {}, aoCentre: P.aoCentre, species: {} };
+    for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR', 'seatF', 'seatB', 'seatOn']) out.lod[k] = ser(L[k].value);
+    const mats = P.treeMats;
+    out.wind = { time: mats.windUniforms.time.value, windDir: ser(mats.windUniforms.windDir.value), windStrength: mats.windUniforms.windStrength.value };
+    out.barkWx = ser(mats.barkUniforms.barkWx.value);
+    for (const id of P.trees) {
+      const cm = V.canopyMat[id].near, bm = V.barkMat[id].near, u = {};
+      for (const [k, o] of Object.entries(cm.userData)) if (o && typeof o === 'object' && 'value' in o) { const v = ser(o.value); if (v !== undefined) u[k] = v; }
+      out.species[id] = { canopy: { color: cm.color.toArray(), alphaTest: cm.alphaTest, u }, trunk: { color: bm.color.toArray(), normalScale: bm.normalScale.toArray(), barkSp: ser(bm.userData.barkSp.value) },
+        near: V.meshes[id].map(e => { const n = e.near.n; return { seed: e.seed, n, m: [...e.near.trunk.instanceMatrix.array.slice(0, n * 16)], seat: [...e.near.seat.array.slice(0, n)], lean: [...e.near.lean.array.slice(0, n * 2)] }; }) };
+    }
+    return out;
+  };
+  // the same held frame without the trees: their near meshes, casters and AO discs off (the shadows and the AO map
+  // re-rendered), captured in the same evaluation (treedelta: what the trees change, against the page's change)
+  P.noTrees = () => { const W = we(), S = window.__shadows; W.veg.group.visible = false; for (const m of P.scene.children) if (m.isInstancedMesh) m.visible = false;
+    if (S) { S.force = true; S.update(W.camera); S.update(W.camera); S.force = false; } return P.capture(); };
   P.capture = () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); return W.renderer.domElement.toDataURL('image/png'); };
   P.bench = (o = { k: 8, rounds: 15 }) => we().gpu.bench({ frame: () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); } }, o);
   P.info = () => { const W = we(), i = W.renderer.info; i.reset(); W.renderer.render(P.scene, W.camera); return { calls: i.render.calls, tris: i.render.triangles }; };
@@ -90,8 +133,31 @@
     for (const [k, v] of Object.entries(s.sky)) { const o = W.sky.sky.material.uniforms[k]; if (o) set(o, v); }
     W.renderer.toneMappingExposure = s.exposure;
     for (let i = 0; i < 8; i++) W.atmosphere.bakeClouds(W.renderer, c);
+    if (s.lights && P.trees) {   // the sky's two lights (the trees' Lambert reads them; the dump's uniforms do not carry them)
+      const { sun, hemi } = W.sky, L = s.lights; sun.color.fromArray(L.sun[0]); sun.intensity = L.sun[1]; sun.position.fromArray(L.sun[2]); sun.target.position.fromArray(L.sun[3]);
+      sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); hemi.color.fromArray(L.hemi[0]); hemi.groundColor.fromArray(L.hemi[1]); hemi.intensity = L.hemi[2];
+    }
+    if (s.trees && P.trees) applyTrees(W, s.trees, set);
+    if (s.shadows && P.shadows) { const S = window.__shadows; S.force = true; S.update(c); S.update(c); S.force = false; }
     return 'applied';
   };
+  // the trees' dumped state into this client (unchanged.sh with PREP trees): wind, bark weather, LOD uniforms (the near
+  // sets re-chosen about the dumped eye), the materials' values, and the AO map about the camera. P.treeMats must be
+  // loaded (P.loadTreeMats) first; call capture in the same evaluation, as the client's loop moves the wind between calls
+  const applyTrees = (W, t, set) => {
+    const V = W.veg, L = V.lodU, m = P.treeMats;
+    set(m.windUniforms.time, t.wind.time); set(m.windUniforms.windDir, t.wind.windDir); set(m.windUniforms.windStrength, t.wind.windStrength); set(m.barkUniforms.barkWx, t.barkWx);
+    for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR']) set(L[k], t.lod[k]);
+    V.update(L.lodEye.value.x, L.lodEye.value.z, true);
+    for (const k of ['seatF', 'seatB', 'seatOn']) set(L[k], t.lod[k]);
+    for (const [id, sp] of Object.entries(t.species)) {
+      const cm = V.canopyMat[id].near, bm = V.barkMat[id].near;
+      cm.color.fromArray(sp.canopy.color); cm.alphaTest = sp.canopy.alphaTest; for (const [k, v] of Object.entries(sp.canopy.u)) if (cm.userData[k]) set(cm.userData[k], v);
+      bm.color.fromArray(sp.trunk.color); bm.normalScale.fromArray(sp.trunk.normalScale); set(bm.userData.barkSp, sp.trunk.barkSp);
+    }
+    const S = window.__shadows, A = S.ao; A.centre = null; A.version = 'apply'; S.updateAO(W.camera);
+  };
+  P.loadTreeMats = async () => { P.treeMats = { windUniforms: (await import(new URL('src/wind.js', location.href).href)).windUniforms, barkUniforms: (await import(new URL('src/treegen.js', location.href).href)).barkUniforms }; return 'ok'; };
   // the same wall-time cross-check as the WebGPU page's __wg.wall
   // sh: 'c0' the shadows' own update each frame first (cascade 0 re-rendered), 'all' every cascade (as __wg.wall)
   P.wall = async ({ k = 16, rounds = 9, sh = null } = {}) => {

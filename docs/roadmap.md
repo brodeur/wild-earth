@@ -419,7 +419,10 @@ browser stays the renderer.
      for browsers without WebGPU). The CPU side then cut to a third and the sun shadows ported the same night: with shadows on, WebGPU is level with or
      ahead of the WebGL client at four poses. Contact AO then ported and matched; the micro patch ported but its frame not yet matched (about 2 levels off at
      eye level); the vegetation's plan written. The patch's fault narrowed to a float32 step in the world position's screen derivative; the remedy changes the
-     WebGL client's picture and waits for Aaron. Next: that decision, then the near tree tier.
+     WebGL client's picture and waits for Aaron. The near tree tier of one species (Douglas-fir: trunk, canopy, wind, shadows cast and received,
+     contact-AO discs) then ported and merged 2026-12-19 through a `nodeMaterials` seam in `Shadows`; matched on the fallback, single-pixel edge
+     differences on WebGPU; WebGPU level with or ahead of WebGL with the stand drawn. Next: the mid and far tiers' casters as node materials, then
+     those tiers and the other species; the fallback's CPU cost per draw bears on the ship gate.
 
 ## The acorn game, version two
 

@@ -12,7 +12,8 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4-11 | treegen/vegetation, impostors, shrubfield, grass, rocks, water, animals | Not started |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Other tiers and species not started |
+| 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -86,6 +87,23 @@ target and tone maps in an output pass (`?out=pass` on the page shows that mode)
   generate what their GLSL counterparts do (the numeric checks below are exact).
 - A texture's `onUpdate` runs on the WebGPU backend too, so `gpuRelease.js` drops a texture's bytes after its first
   upload there as well.
+- **8 vertex buffers a pipeline** (`maxVertexBuffers` here; 16 attributes). Every non-interleaved attribute is a buffer
+  of its own, so a mesh with 8 attributes and an instance matrix fails pipeline creation ("Vertex buffer count (9)
+  exceeds the maximum"). Interleave (`gpu/vegetation.js` `interleaved()`).
+- **`NodeMaterial.setupPosition` applies three's instancing to an `InstancedMesh` even when `vertexNode` is set**: the
+  matrix is bound as four more attributes (`instancedMesh(object)`), emitted though the vertex node never reads them.
+  Override `setupPosition` (return `positionLocal`) on a material that does its own instancing.
+- **A node first used inside an `If` gets its temporary declared and assigned in that branch.** A sibling `If` that uses
+  the same node reads the (zero) variable unassigned. Make shared nodes `.toVar()` before the branches.
+- **A `renderGroup` uniform read in the fragment stage of a material drawn in several `render` calls a frame costs GPU
+  time each render** (about 1.3 ms a cascade for the tree casters here; an object-group uniform costs nothing): keep
+  shared `su` uniforms out of shadow-pass materials. Cause not found ("Module 4, step 1", Time).
+- A `uniform` with `.onRenderUpdate(fn)` is refreshed at every `renderer.render` call. `gpu/shared.js` `su` copies a
+  number once a frame (`syncShared`), so a value `Shadows` changes between its cascade renders (`U.lodR`) is read
+  through `onRenderUpdate` instead.
+- `screenCoordinate` is top-down on both backends (the fallback flips `gl_FragCoord`); the GLSL's `gl_FragCoord.y` is
+  `screenSize.y - screenCoordinate.y` (the trees' dither).
+- `readRenderTargetPixelsAsync` of an RG half-float target returns an empty array on the WebGL2 backend.
 - Mipmaps: three's WebGPU mipmap pass and ANGLE/Metal's `glGenerateMipmap` differ by one level on some texels of the
   cloud noise (no simple CPU box filter reproduces the GL's: `scratch/webgpu-port/glmips.js`).
 
@@ -161,6 +179,24 @@ compared. Before against after: 20 and 60 pixels of 2.3 million differ, by one l
 twice (`BASE=HEAD`): 59 pixels (up to 4 levels) and 23 (one level). So the change is inside what two loads of the same
 client differ by; the frames are not bit-identical from load to load (the cloud bake and the season colour are redone
 on each load), so a bit-exact before/after was not available. The change itself is five `export`s.
+
+**After module 4's `Shadows` seam** (2026-12-19; `BASE=f0855b5`, the three changed modules `shadows.js`,
+`treegen.js`, `vegetation.js` swapped back for the "before" load). Two sets at the four standard poses (x 5000, z
+-5000, yaw 0): the terrain and sky alone, and every species' near tier with the sun shadows and the AO discs
+(`PREP='{shadows:true,trees:"all"}'`, which exercises `Shadows`' caster and AO materials, the code the seam touches).
+For the tree set `unchanged.sh` now applies the dumped state and captures in one evaluation, and the dump carries the
+sky's two lights (the first eye runs differed by up to 14 levels on average because the eye loads set the lights from
+their own live state; with the lights held, see below). Largest pixel difference, mean 0.000 everywhere:
+
+| Pose | Terrain and sky | With every species' near trees, shadows, AO | Control: the same code twice (`BASE=HEAD`), trees |
+|---|---|---|---|
+| Lamar air | 1 | 2 | |
+| Lamar eye | 1 | 0 | 1 |
+| home air | 12 (none over 2) | 11 (the same spot, none over 2) | |
+| home eye | 0 | 0 | 8 |
+
+The edit changes nothing in the WebGL client's frames: the eye frames with trees are bit-identical before and after,
+inside the control's own noise.
 
 ### Time
 
@@ -520,9 +556,205 @@ the client load; `GLQ`, `HOUR` and `OVRJS` hold it where it matters.
 
 ## Next
 
-The micro patch's derivatives (Aaron's call above), then the near tree tier (module 4, plan below; not started).
+The micro patch's derivatives (Aaron's call above). The near tree tier of one species is done ("Module 4, step 1" below); after it, the mid and far
+tiers' casters as node materials, then those tiers, the close tier and the other species.
 
-## Module 4: treegen and the vegetation, the plan (2026-12-19; read, not yet ported)
+## Module 4, step 1
+
+The near tier of one species, Douglas-fir (2026-12-19).
+
+**The species.** `pseudotsuga_menziesii` is the only tree species planted on both comparison tiles: a stand-forming
+tree at Lamar (share 0.278 of its trees) and rare at home (share 0.0012, two seeded variants, one tree near the
+standard pose). It brings the canopy features the near tier has to carry for most conifers: the needle aux texture and
+its own lighting (`needleNormal`), a per-plant tint (`color_var` 0.07 / 0.03), the crown's sway and flex, the shimmer,
+and the bark with its hex tiling, parallax, moss, lichen and wet (`barkSurface`). Its trunk has every vertex attribute
+the near trunk can have (roots, slope, a second bark layer), so the hardest case for the vertex buffers is the one
+built.
+
+**What was built.** `client/src/gpu/treegen.js`: treegen.js's GLSL in TSL, each function in the GLSL's own order of
+operations (the wind tiers, `leafWave`, `crownMicro`, `crownSwayW`, `crownFlexW`, `crownLocal`, `leafShimmer`, the
+plant hash; the near cards' shimmer and sway; the trunk's roots, flare, slope bend and flex; the needle normal; the bark
+noise and surface; the tangent frame). `client/src/gpu/vegetation.js`: the near canopy and near trunk as node materials
+(`canopyNear`, `trunkNear`) over the client's own uniform objects, with three's Lambert written out (one directional and
+one hemisphere light, as `WebGLLights` sets them for these materials: `treeLights`), the drape (`SEAT_GLSL`), the LOD
+band's collapse and dither, the cloud shadow, the cascades, the aerial perspective and the client's output transform;
+the shadow casters and the contact-AO disc for `Shadows` (`shadowNodeMaterials`); `portVegetation`, which swaps them
+onto the client's own meshes. The page (`gpu/main.js`) builds the client's own `Vegetation` for the one species
+(`veg.ids = [id]`, the crown plan on a lidar tile, the season's look), so placement, variants, the near set and the
+season are the client's CPU code, unchanged. `?trees=<id>` picks another species (refused unless its shaders use only
+what the port has), `?trees=0` none. Every other tier of that species (close, leaf level, mid) is hidden on the page.
+
+**What the GLSL really does** (read in the compiled programs, `scratch` dumps of the client's own shaders, then
+ported as compiled, not as the source reads):
+- `USE_INSTANCING` is defined in the vertex stage only, so every `#ifdef USE_INSTANCING` in the fragment is off: the
+  near canopy's needle fade with distance never applies (`needleFade` is 1), and the near trunk's bark is at full
+  strength at every distance (`barkNear` 1, the branch meant for single meshes).
+- The trunk's normal map is read once by three's own `normal_fragment_maps` (`texture(normalMap, vNormalMapUv)`); the
+  hex-blended bark normal (`barkNrmS`) is computed and not used for the normal.
+- The near trunk's LOD band is 0 (no dither: its collapse at `lodR` is a cut); the near canopy's is `LOD_BAND` 15 with
+  the close tier's inner hand-over over `CLOSE_BAND` 20.
+- The canopy depth caster bends with the sway and the flex; the trunk's with the flex only (no slope bend, no roots).
+- The canopy's normal is not flipped for back faces (the client removed the `faceDirection` flip).
+These are recorded here, not changed: the port matches the client.
+
+**Three things r186.1 needed** (also under "What r186.1 does"):
+- *Eight vertex buffers.* WebGPU's limit here is 8 vertex buffers a pipeline (16 attributes). The plan counted
+  attributes (12 for the near trunk, under 16) but not buffers: the trunk has 8 geometry attributes, each its own
+  buffer, plus the instance matrix. And `NodeMaterial.setupPosition` emits three's own instancing for an
+  `InstancedMesh` even when `vertexNode` is set, binding the matrix a second time (four more attributes, unused): 10
+  buffers. The tree materials override `setupPosition` (three's instancing off; the GLSL works in the instance's own
+  frame, so the matrix columns are read by hand from one `InstancedInterleavedBuffer` over the attribute's array), and
+  the page gives each near mesh an interleaved copy of its per-vertex attributes (`interleaved()`: one buffer; the
+  instanced `seatDc`/`slopeN` stay the client's own). Trunk: 4 buffers; canopy: 3.
+- *A node first used inside an `If` is declared inside it.* The instance matrix `mat4` built from the columns was
+  first referenced inside the flare's `If`, so its temporary was declared there, and the slope bend's `If` (a sibling)
+  read it undeclared-as-assigned (WGSL keeps a private `var`, zero): the trunk was drawn as a pale pole from the
+  origin's frame. `.toVar()` at the stage's top fixes it. Any node shared between sibling `If`s must be a `toVar()`
+  made before them.
+- *Per-cascade uniforms.* `Shadows` changes `U.lodR` between cascades inside one update, and `su` copies numbers once
+  a frame, so the casters' `lodR` is an `onRenderUpdate` uniform reading `U.lodR` at each cascade's render.
+
+**Time** (held frames, `compare.sh` with `SHT=1`, wall times of 16 frames to the queue idle, medians of 9; the GPU
+span from WebGPU's timestamps, first begin to last end; three's timestamp sum and the WebGL `GpuTimer` were recorded
+but not used, the timer reading 1.1-1.9x the wall time under this load). The load average was 5-7 throughout (two
+unrelated processes held a core each; it reached 14 once, during the first home-eye run). Milliseconds, with the tree
+tier on (`tm2`, after the caster fix below), and the same frame without the trees from the first run beside it:
+
+| Pose (draws with / without trees) | WebGL wall | WebGPU wall (span) | Fallback wall | WebGL / WebGPU / fallback without trees |
+|---|---|---|---|---|
+| home air (37 / 35) | 6.20 | 6.36 (6.18) | 7.18 | 6.04 / 6.22 / 6.73 |
+| home eye (39 / 37) | 6.74 | 7.22 (7.32) | 8.31 | 7.78 / 6.79 / 8.32 |
+| Lamar air (57 / 51; 2.96 M triangles / 1.00 M) | 11.07 | 10.44 (9.16) | 10.16 | 6.61 / 7.22 / 8.05 |
+| Lamar eye (50 / 44; 2.71 M / 0.87 M) | 12.82 | 10.07 (10.49) | 13.26 | 10.03 / 9.81 / 12.03 |
+
+Run to run the same frame moved by up to 1.4 ms (the first run's trees-on walls: 6.27, 6.90, 9.66, 13.89 on WebGL;
+6.46, 6.84, 9.93, 11.26 on WebGPU), so the home poses' differences are noise. The stand at Lamar, 2 M triangles of
+fir, costs WebGL 2.8-4.5 ms, WebGPU 0.3-3.2 and the fallback 0.4-2.1 (trees-on minus trees-off across the two runs:
+noisy). With the trees WebGPU is faster than WebGL at Lamar (by 0.6 and 2.8 ms) and 0.2 and 0.5 ms behind at home,
+inside the run-to-run noise.
+
+With every cascade re-rendered (`wall_all`, what happens when the sun or the eye moves far enough):
+
+| Pose | WebGL | WebGPU (span) | Fallback |
+|---|---|---|---|
+| home air | 7.23 | 8.13 (7.26) | 7.74 |
+| home eye | 8.28 | 7.82 (8.21) | 9.19 |
+| Lamar air | 12.69 | 13.13 (13.93) | 14.19 |
+| Lamar eye | 15.83 | 14.42 (14.39) | 17.22 |
+
+**The casters' render-group uniform.** The first run had WebGPU's all-cascade time 4-5 ms above WebGL's at every pose
+with trees, for one tree at home as for 900 at Lamar (11.2 against 7.5 at home from the air). Taking the casters off
+the cascade layers one at a time put it on the canopy caster, and replacing pieces of its fragment put it on one
+uniform: `leafOn`, read through `su` (a `renderGroup` uniform). The same comparison with a constant, or with a default
+object-group `uniform`, cost nothing (7.0-7.7 against 10.4-11.7); a fresh `uniform().setGroup(renderGroup)` cost the
+same as `su`. No pipeline was built per render (13 pipelines before and after, CPU 0.4 ms an update). Not found: why a
+render-group uniform in the fragment stage of a material drawn in three `render` calls costs about 1.3 ms of GPU time
+a render (likely the render group's buffer rewritten between passes that read it, which serialises them; the
+vertex-stage `lodR` and eye uniforms of the same material, also render-group, cost nothing). The casters' `leafOn` is
+now an object-group uniform; all-cascade time with trees went from 11.22 / 12.09 / 16.86 / 18.47 to the table's.
+
+**CPU submit** (16 frames submitted back to back, the queue idle first; ms a frame, trees on): WebGL 0.14 / 0.13 /
+0.15 / 0.14; WebGPU 0.28 / 0.31 / 0.40 / 0.51; fallback 3.1 / 3.3 / 4.8 / 4.0. A draw of the tier, from the trees-on
+minus trees-off difference at Lamar (6 draws): WebGL 3-4 microseconds, WebGPU 8-12, the fallback 90-120. The fallback
+spends 3-5 ms of CPU a frame on this page before the trees (it did not show in step 2's wall times, which overlap CPU
+and GPU); at 100 microseconds a draw it will be the fallback's limit as the tiers come, which bears on clause 2 of the
+ship gate.
+
+**The seam in `Shadows`** (the first edit to the WebGL client beyond `export`s): a `nodeMaterials` constructor
+argument, `null` by default. When given, its `depth(defines, src, side, U)` may return a node material for a caster
+(the page's for the near trunk and canopy; `null` for anything else falls back to the GLSL one) and its `ao()` the
+contact-AO disc material. The WebGL client passes nothing, so its code path is the same expression with a `null`
+check in front.
+
+**Held frames** (`compare.sh` with `PREP='{shadows:true,trees:"pseudotsuga_menziesii"}' TREES=1 NT=1`; the four poses
+in `scratch/webgpu-port/trees.sh`; `AO=1` adds the AO map readback). On the WebGL client `state.js` `prep({ trees })` moves that species' near trunks and canopies
+into the terrain-and-sky scene with the sky's two lights, keeps only the terrain's and those meshes' shadow proxies
+and only their AO discs, and moves the close tier's hand-over out of reach (the page has no close tier, so the near
+cards draw at every distance on both). Everything else the client draws (other species, other tiers, shrubs, grass,
+rocks, water, animals) is out of the scene. The dump carries the wind (time, direction, strength), the bark's weather,
+the LOD and drape uniforms, the material values and each near set's matrices, drape and slope; the page re-chooses its
+own near set about the same eye with the client's code and checks it against the dump (`treeCheck`: equal to the bit
+at every pose, 912-952 trees at Lamar's eye), then draws the client's. The live weather is held by the dump, as in step 2.
+
+Two numbers per renderer. **Frame**: the whole frame against the WebGL client's (mean levels; share of pixels over 2,
+over 8; largest), so the terrain's own differences are in it (the eye poses on WebGPU, step 2). **Trees' change**:
+each renderer's frame minus its frame with the trees, their casters and their AO discs off (`noTrees`), the two changes
+compared over the pixels the trees change in either (`treedelta.py`: mean; over 2, over 8; largest). This isolates
+what the port draws.
+
+| Pose | Pixels the trees change | WebGPU frame | WebGPU trees' change | Fallback frame | Fallback trees' change |
+|---|---|---|---|---|---|
+| home air (5060, -5010, 30 m up, one fir 70 m off) | 0.5 % | 0.03; 0.24 %, 0.03 %; 59 | 0.43; 5.1 %, 2.2 %; 59 | 0.001; 0.01 %, 0 %; 14 | 0.01; 0.4 %, 0.1 %; 11 |
+| home eye (5125, -5040, the fir 17 m ahead) | 5.3 % | 0.20; 1.8 %, 0.1 %; 229 | 0.45; 2.5 %, 0.9 %; 229 | 0.006; 0.02 %, 0.01 %; 103 | 0.006; 0.1 %, 0.01 %; 25 |
+| Lamar air (4050, -3950, 40 m up, a stand 100 m ahead) | 4.0 % | 0.06; 0.7 %, 0.3 %; 53 | 0.59; 9.8 %, 2.1 %; 53 | 0.03; 0.2 %, 0.2 %; 29 | 0.001; 0.02 %, 0.01 %; 18 |
+| Lamar eye (4054, -4028, inside the stand) | 35 % | 1.20; 9.8 %, 5.5 %; 234 | 0.54; 3.6 %, 1.5 %; 234 | 0.000; 0 %, 0 %; 13 | 0.001; 0.01 %, 0 %; 19 |
+
+The fallback draws the trees as the WebGL client does to within its own load-to-load noise: the near tier, its wind
+at the held time, its drape, its shadows (cast and received) and its AO discs. (The fallback's largest frame
+differences, 103 at home's eye and 29 at Lamar's air, sit at the same terrain spots in the WebGPU frame and are not in
+the trees' change.)
+
+On WebGPU the trees match except along edges: the differences over 8 levels are single pixels on the cards' alpha-
+tested outlines and on the thin limbs' silhouettes, scattered over every tree, not a shift or a colour (the side-by-
+sides show the same trees, the same light and the same shadows; the mean change the trees make is the same to 0.1 %).
+Ruled out: the card map's mip levels (the client builds them on the CPU, `generateMipmaps` off, and both renderers
+upload the same 9 levels); anisotropic filtering (at 1x on both renderers the edge differences stay, 2.1 % over 8 at
+Lamar's eye); the near set (bit-equal); the wind time (held, and the fallback, which runs the same node materials,
+matches). Not tested: Metal's own compile of the WGSL (fast-math contraction of the vertex position's multiply-adds,
+which would move an edge by a fraction of a pixel and flip an alpha-tested pixel; the micro patch's remaining
+difference was traced to the same class of float32 rounding). Recorded as not matched on edges, matched elsewhere.
+
+**The orchestrator's check (2026-12-19, in the app's browser pane, another Chromium).** Lamar's eye pose, the WebGL
+client held by `state.js` `prep({ shadows: true, trees })`, its state applied to the page: 50 draws and 2.71 M triangles
+on the client, the page's near set equal to the client's (441 + 454 + 17 trees). The trees' change over the 35.1 % of
+pixels they touch: mean 0.53 levels, 3.3 % over 2, 1.5 % over 8 (the table's 0.54; 3.6 %, 1.5 %); the whole frame 1.12
+(the table's 1.20); the same WebGL frame rendered twice differs by at most 8 levels on a handful of pixels. Side by
+side and at 2x the trees, their light and their shadows are the same; the differences are single pixels on the cards'
+outlines. Wall time with the trees (16 frames to the queue idle, load average 6): WebGL 12.1-12.6 ms, WebGPU 10.0-11.7;
+with every cascade re-rendered 15.3 and 15.5. The page's CPU figure did not reproduce there: `__wg.cpu` read about 2 ms
+a frame with the trees and the same with them hidden (4.7 ms at K=4), so in that browser it measures a fixed cost per
+round, not the draws; the WebGL client's read 0.14 as in the table. The trees add no CPU that the pane could measure.
+The WebGL client loads and plays with the seam in place, no console errors; the 506 tests pass on the merged tree.
+Not re-run: the other three poses, the fallback, the function grid, the AO map readback, `unchanged.sh`.
+
+**What the next tiers will need** (from this one):
+- *Vertex buffers, not attributes, are the limit.* Every tier with more than about six per-vertex attributes needs the
+  page's `interleaved()` copy (or the client's geometry built interleaved, which would change the WebGL side). The
+  close canopy (+`leafHand`), the mid canopy (+`cardOff`) and the leaf level (six vec4 + two) all pass through it; the
+  leaf level's six instanced vec4s are six instanced buffers unless they are interleaved too (one
+  `InstancedInterleavedBuffer`, as the matrix columns are).
+- *Every tier's material needs `noInstancing`* (three's own instance matrix would be bound again).
+- *The quirks above apply per tier*: read each tier's compiled GLSL (`USE_INSTANCING` off in fragments, which
+  `#ifdef`s are live) before porting it, not the source.
+- *Mid and far casters* are different materials in `Shadows` (octahedra, crown ellipses): the seam's `depth()` sees
+  their `defines` and returns `null` today, so they would fall back to GLSL `ShaderMaterial`s, which WebGPURenderer
+  cannot draw. Each needs its node material before its tier is turned on.
+- *Several species at once*: `canopyNear` refuses a species whose shaders use features it does not have (broadleaf
+  cards without the needle aux, no `color_var`, `leaf_on_var`, the squirrel cut with `sqCutA.w` > 0, a canopy without
+  `seatDc`). Each refusal names the feature, so the next species shows what to port.
+- *The CPU side*: the tier adds two draws per seeded variant with trees in reach (trunk and canopy) to the frame and
+  the same again to each of cascades 0 and 1: at Lamar's stand 6 draws in the frame (three variants), up to 12 in the
+  shadow maps, for one species. At 8-12 microseconds a draw on WebGPU (below; 3-4 on WebGL) every species and tier
+  together stays well inside a frame, but the fallback's 90-120 microseconds a draw does not: see "Time".
+- *No `renderGroup` uniform in a material drawn several times a frame* (the casters, drawn once per cascade): see
+  "Time". The lit materials' `su` uniforms are drawn once a frame and cost nothing measurable; the casters now read
+  `leafOn` as an object-group uniform.
+
+**Function check** (`fn.html`, `gpu/treeTest.js`, 15 cases on the 64 x 64 grid): the wind tiers, `leafWave` with its
+gate, slow and `leafShimmer`, `crownMicro` and `crownSwayW` (cards), `crownFlexW` and the twigs' sway, each at a breeze
+(windStrength 0.25), a fresh wind (0.45) and a gale (0.9); `crownLocal` on a sheared, scaled instance at x = 5000; the
+plant hash and phase over the whole tile; the bark's value noise and hashes. The GLSL is treegen.js's own
+`LEAF_WAVE_GLSL` and bark functions. WebGPU: 0 everywhere but the twigs' flex (at most 1.0e-5 on a value scaled by 10,
+relative 4e-4) and `crownLocal` (1.2e-7). Fallback: at most 1.2e-7. The cases' means are not trivial (the gale's
+trunks 0.55, the breeze's 0, as the tiers say).
+
+**Contact AO, the map itself**: both renderers' AO maps read back at Lamar's stand (the near trunks' 912 discs about
+the same centre, 39 % of the 512 x 512 texels covered): WebGPU equals the WebGL client's to the half float's precision
+(largest difference 0.0005; the rows are stored the other way up, as three's render targets are on WebGPU). The
+fallback's readback of an RG half-float target returns nothing in r186.1 (`readRenderTargetPixelsAsync`, length 0),
+so its AO is checked by the frames only (the trees' change above, which includes the discs).
+
+## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 
 Read: `vegetation.js` (906 lines), `treegen.js` (3921), the depth proxies in `shadows.js`; `impostors.js` (696) and
 `impostorBake.js` (302) only for where they join. Nothing of this module is on the page yet.

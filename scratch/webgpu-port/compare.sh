@@ -2,6 +2,9 @@
 # compare.sh <tile> <air|eye> <x> <z> <yaw> <name> [query for webgpu.html, e.g. gl=1]: the same held frame (terrain and
 # sky only) from the WebGL client and from client/webgpu.html: captures, numbers (compare.py) and GPU times.
 # HOUR= the hour (default 10); GLQ='&date=2026-07-15' more of the WebGL client's query; PREP='{shadows:true}' the sun shadows on, cast by the terrain alone.
+# NT=1 also captures each frame without the trees (<name>_gl_nt, <name>_wg[_q]_nt: treedelta.py).
+# GLX= / WGX= an expression evaluated after each renderer's capture, its value into <name>_glx.txt / <name>_wgx[_q].txt.
+# AGL= the height above ground for air (default 150). NOTIME=1 skips the timings (captures only).
 # SHT=1 also times the frame with the shadows' update before it (wall_c0: cascade 0 as in play; wall_all: all three).
 # OVR='{"k":v}' sets terrain uniforms first (both renderers, through the state), to find where a difference comes from.
 # Output: $OUT/<name>_{gl,wg}.txt (data URLs, in the scratchpad), the state JSON, and a line of JSON per renderer.
@@ -16,7 +19,7 @@ if [ "${SKIPGL:-0}" != 1 ]; then
     $N cdp.mjs nav "http://127.0.0.1:$PORT/client/?skip=1&tile=$T&gpu=1$GLQ" >/dev/null
     for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.gpu && __we.gpu.stats().passes.main)"); [ "$r" = "true" ] && break; wait_s 3; done
     for f in h.js; do $N cdp.mjs evalf $f >/dev/null; done
-    ev "__we.setHour(10); __h.air($X,$Z,150,$Y)" >/dev/null
+    ev "__we.setHour(10); __h.air($X,$Z,${AGL:-150},$Y)" >/dev/null
   fi
   [ -n "$HOUR" ] && ev "__we.setHour($HOUR)" >/dev/null   # HOUR=17.5: a low sun (long shadows)
   wait_s ${SETTLE:-25}
@@ -26,14 +29,18 @@ if [ "${SKIPGL:-0}" != 1 ]; then
   [ -n "$OVRJS" ] && ev "$OVRJS" >/dev/null   # OVRJS='__we.terrain.uniforms.wxGround.value.set(0, 0.26, 0)': any expression before the dump
   $N cdp.mjs evalo $OUT/${NAME}_state.json "__p.dump().then(JSON.stringify)" >/dev/null
   $N cdp.mjs evalo $OUT/${NAME}_gl.txt "__p.capture()" >/dev/null
-  echo "{\"r\":\"webgl\",\"info\":$(ev 'JSON.stringify(__p.info())'),\"bench\":$(ev '__p.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__p.wall().then(JSON.stringify)'),\"cpu\":$(ev '__p.cpu().then(JSON.stringify)')$([ -n "$SHT" ] && echo ",\"wall_c0\":$(ev "__p.wall({sh:'c0'}).then(JSON.stringify)"),\"wall_all\":$(ev "__p.wall({sh:'all'}).then(JSON.stringify)")")}"
+  [ -n "$GLX" ] && $N cdp.mjs evalo $OUT/${NAME}_glx.txt "$GLX" >/dev/null
+  [ -n "$NT" ] && $N cdp.mjs evalo $OUT/${NAME}_gl_nt.txt "__p.noTrees()" >/dev/null
+  [ -z "$NOTIME" ] && echo "{\"r\":\"webgl\",\"info\":$(ev 'JSON.stringify(__p.info())'),\"bench\":$(ev '__p.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__p.wall().then(JSON.stringify)'),\"cpu\":$(ev '__p.cpu().then(JSON.stringify)')$([ -n "$SHT" ] && echo ",\"wall_c0\":$(ev "__p.wall({sh:'c0'}).then(JSON.stringify)"),\"wall_all\":$(ev "__p.wall({sh:'all'}).then(JSON.stringify)")")}"
 fi
 $N cdp.mjs nav "http://127.0.0.1:$PORT/client/${PAGE:-webgpu.html}?tile=$T&$Q" >/dev/null
 for i in $(seq 1 90); do r=$(ev "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 2; done
 [ "$r" = ERR ] && { ev "__wgError"; exit 1; }
 wait_s 3
 { printf '__wg.applyState('; cat $OUT/${NAME}_state.json; printf ')'; } > $OUT/apply.js
-$N cdp.mjs evalf $OUT/apply.js >/dev/null; wait_s 1
+$N cdp.mjs evalf $OUT/apply.js; wait_s 1; [ -n "$TREES" ] && ev "JSON.stringify(__wg.treeCheck)"
 $N cdp.mjs evalo $OUT/${NAME}_wg$( [ -n "$Q" ] && echo "_${Q//[=&]/}").txt "__wg.capture()" >/dev/null
-echo "{\"r\":\"$(ev '__wg.backend')$( [ -n "$Q" ] && echo " $Q")\",\"bench\":$(ev '__wg.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__wg.wall().then(JSON.stringify)'),\"cpu\":$(ev '__wg.cpu().then(JSON.stringify)'),\"span\":$(ev '__wg.span().then(JSON.stringify)')$([ -n "$SHT" ] && echo ",\"wall_c0\":$(ev "__wg.wall({sh:'c0'}).then(JSON.stringify)"),\"wall_all\":$(ev "__wg.wall({sh:'all'}).then(JSON.stringify)"),\"span_all\":$(ev "__wg.span({sh:'all'}).then(JSON.stringify)")")}"
+[ -n "$WGX" ] && $N cdp.mjs evalo $OUT/${NAME}_wgx$( [ -n "$Q" ] && echo "_${Q//[=&]/}").txt "$WGX" >/dev/null
+[ -n "$NT" ] && $N cdp.mjs evalo $OUT/${NAME}_wg$( [ -n "$Q" ] && echo "_${Q//[=&]/}")_nt.txt "__wg.noTrees()" >/dev/null
+[ -z "$NOTIME" ] && echo "{\"r\":\"$(ev '__wg.backend')$( [ -n "$Q" ] && echo " $Q")\",\"bench\":$(ev '__wg.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__wg.wall().then(JSON.stringify)'),\"cpu\":$(ev '__wg.cpu().then(JSON.stringify)'),\"span\":$(ev '__wg.span().then(JSON.stringify)')$([ -n "$SHT" ] && echo ",\"wall_c0\":$(ev "__wg.wall({sh:'c0'}).then(JSON.stringify)"),\"wall_all\":$(ev "__wg.wall({sh:'all'}).then(JSON.stringify)"),\"span_all\":$(ev "__wg.span({sh:'all'}).then(JSON.stringify)")")}"
 echo "{\"load\":\"$(uptime | sed 's/.*averages: //')\"}"

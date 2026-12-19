@@ -10883,3 +10883,57 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
 - **On the page at the end of the night**: terrain, sky, sun shadows, contact AO, the micro patch (unmatched). Not
   started: the vegetation (planned, "Module 4"), impostors, shrubs, grass, rocks, water, animals.
 
+
+## 2026-12-19: the WebGPU port's first tree tier is Douglas-fir's near tier, the client's own Vegetation drawn by node materials
+
+The near tier (trunk and canopy cards within 180 m) of one species is on the WebGPU page (`client/src/gpu/treegen.js`,
+`gpu/vegetation.js`), with its wind, its drape, its place in the shadow cascades (receiving and casting) and its
+contact-AO discs. Douglas-fir, because it is the one tree species planted on both comparison tiles (Lamar and home),
+and its shaders carry the most the near tier has: needle lighting with the aux texture, a per-plant tint, and every
+trunk attribute (roots, slope, a second bark layer).
+
+Chosen: the page builds the client's own `Vegetation` for that species and swaps node materials onto its near
+meshes, so placement, variants, the near set, the drape and the season stay the client's CPU code, unchanged, and
+the page's near set is checked against the client's to the bit. The node materials port what the client's GLSL
+compiles to (read from its compiled programs), including what looks unintended in it (the fragment stage lacks
+`USE_INSTANCING`, so the needle fade and the bark's distance fade never apply; the trunk ignores its hex-blended
+normal). Rejected: three's lit node materials (`MeshLambertNodeMaterial`), whose lighting differs from three's GLSL
+chunks; and fixing the client's quirks in the port, which would make the two renderers disagree.
+
+`Shadows` gets its first edit beyond `export`s: a `nodeMaterials` constructor argument (default `null`) through which
+the page hands it node materials for the near casters and the AO disc. The WebGL client passes none; its frames before
+and after the edit were compared (docs/webgpu-port.md, "The WebGL client unchanged").
+
+Two r186.1 limits shaped the materials: WebGPU allows 8 vertex buffers a pipeline here, and three's `NodeMaterial`
+binds its own instance matrix for an `InstancedMesh` even when the material sets `vertexNode`. The tree materials
+turn three's instancing off (`setupPosition` overridden) and the page interleaves each near mesh's per-vertex
+attributes into one buffer (its own copy; the client's geometry is untouched).
+
+## 2026-12-19: shadow-pass node materials read no shared render-group uniforms
+
+The near tree casters on the WebGPU page read `leafOn` through `gpu/shared.js` `su`, a `renderGroup` uniform. Drawn
+in three cascade renders a frame, that one uniform cost about 4 ms of wall time on WebGPU whenever every cascade was
+re-rendered (found by taking the casters off the cascades one at a time, then the fragment apart); an object-group
+uniform with the same value costs nothing measurable, and so does the vertex stage's own render-group `lodR`. The
+casters now use an object-group uniform. Rule for the next tiers: a material drawn in several `render` calls a frame
+keeps shared values out of render-group uniforms in its fragment stage until the cause is understood
+(docs/webgpu-port.md, "Module 4, step 1", Time).
+
+## 2026-12-19: the port's first tree tier merged; the orchestrator's check, and the seam in Shadows accepted
+
+Aaron said "Start the trees" on the morning of 2026-12-19; the lane (a session on Opus in its own worktree) ported
+Douglas-fir's near tier in two commits (a9e1d39, 354ca88). Merged after my own check (docs/webgpu-port.md, "Module 4,
+step 1", the orchestrator's check): at Lamar's eye pose in another Chromium the trees' change matched the lane's
+numbers (0.53 levels over the pixels the trees touch, 1.5 % over 8, all on the cards' outlines), the side-by-sides show
+the same trees, light and shadows, and WebGPU drew the frame in 10.0-11.7 ms against WebGL's 12.1-12.6.
+
+The seam is the first edit to the WebGL client's own code for the port: `Shadows` takes an optional `nodeMaterials`
+(`null` in the client), asked first for a caster or the AO disc material. Accepted because the client's path is the
+same expression behind a `null` check (read in the diff), the client loads and plays with it, and the lane's
+before-and-after frames at four poses were inside the same-code-twice noise; I did not re-run that comparison. The
+other changes to the client are three `export` keywords (`LOD_BAND`, `CLOSE_BAND`, `BARK_HEX`).
+
+Recorded as it stands: matched on the WebGL2 fallback, not matched on WebGPU along alpha-tested edges (single pixels;
+the cause untested, likely the same float rounding class as the micro patch). The page's CPU figure did not reproduce
+in the pane (a fixed 2 ms a round there, trees or none), so the per-draw CPU numbers rest on the lane's headless Chrome
+alone. Not deployed: the game's client is unchanged in what it draws.

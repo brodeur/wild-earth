@@ -16,6 +16,7 @@ import * as TA from './atmosphere.js';
 import * as TW from './wind.js';
 import { CASES as GROUND_CASES, setupGround } from './groundTest.js';
 import { SHADOW_CASES } from './shadowTest.js';
+import { TREE_CASES, TREE_GLSL, TREE_UNIFORMS } from './treeTest.js';
 
 const P = new URLSearchParams(location.search);
 const N = +(P.get('n') || 64), ONLY = P.get('only')?.split(',');
@@ -55,6 +56,7 @@ const CASES = [
   { name: 'diag.noiseAuto', glsl: 'o = texture2D(cloudNoise, g * 23.7 + 0.013);', tsl: g => TA.cloudNoiseLod(g.mul(23.7).add(0.013), null) },
   ...GROUND_CASES,
   ...SHADOW_CASES,
+  ...TREE_CASES,
 ];
 
 const PROBE = { name: 'probe', glsl: 'o = vec4(g, 0.0, 1.0);', tsl: g => vec4(g, 0.0, 1.0) };
@@ -71,7 +73,7 @@ function glslRun(renderer, cases, uniformsAll, extraGLSL) {
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `varying vec2 vUv;\n${ATMOSPHERE_GLSL}\n${WIND_GLSL}\n${extraGLSL}\n${DIR_GLSL}\nvoid main() { vec2 g = vUv; vec4 o = vec4(0.0);\n${c.glsl}\n gl_FragColor = o; }` });
     c.before?.();
-    renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
+    renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); c.after?.();
     const a = new Float32Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, a);
     res[c.name] = a; quad.material.dispose();
   }
@@ -92,7 +94,7 @@ async function tslRun(renderer, cases) {
     quad.material = m;
     c.before?.();
     syncShared();
-    renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
+    renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); c.after?.();
     const a = await renderer.readRenderTargetPixelsAsync(rt, 0, 0, N, N);
     res[c.name] = new Float32Array(a.buffer ? a : a);
     m.dispose();
@@ -137,11 +139,11 @@ async function main() {
   const cmt = new THREE.DataTexture(cm, 64, 64); cmt.magFilter = cmt.minFilter = THREE.LinearFilter; cmt.needsUpdate = true; atm.cloudBake.targets[0].texture;
   atmo.cloudMap.value = cmt;
   const g = await setupGround();   // the ground's uniforms and textures (groundTest.js)
-  const uniformsAll = { ...atmo, ...windUniforms, ...g.uniforms };
+  const uniformsAll = { ...atmo, ...windUniforms, ...g.uniforms, ...TREE_UNIFORMS };
   const cases = [PROBE, ...CASES.filter(c => !ONLY || ONLY.includes(c.name))];
 
   const glr = new THREE.WebGLRenderer(); glr.setSize(N, N);
-  const ref = orient(glslRun(glr, cases, uniformsAll, g.glsl));
+  const ref = orient(glslRun(glr, cases, uniformsAll, g.glsl + TREE_GLSL));
   log('GLSL on WebGLRenderer: done');
   for (const [label, opts] of [['webgpu', {}], ['webgl2-fallback', { forceWebGL: true }]]) {
     const r = new W.WebGPURenderer(opts); await r.init(); r.setSize(N, N);
