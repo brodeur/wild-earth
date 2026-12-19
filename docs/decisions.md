@@ -10956,3 +10956,14 @@ the near tier's class (93 % of the pixels over 8 are edges). The harness gave th
 now on: before, a pose with `GLQ='&date=…'` grew the page's trees in the page's own season, which the near tier hid
 because the dump carries its colour. A terrain difference far off in Lamar's valley (a band of yellow-green on the
 page, blue-grey on the client, both of the page's renderers, trees off) was found and left for the terrain's owner.
+
+## 2026-12-19: the far tier's atlas is baked on the WebGPU page by the client's own bake, in a WebGL context of its own
+
+The far impostors' atlas (`impostorBake.js`) renders the baked trees with GLSL `ShaderMaterial`s and reads them back
+synchronously, neither of which WebGPURenderer does. Rather than port it, the page builds the client's own `Impostors`
+with no renderer, which makes the bake open a short-lived `WebGLRenderer` (a path the client already had): its atlas
+equals the WebGL client's to the bit (every mip of both atlases, the frames and extents, at Lamar). Chosen for now
+because it is exact and costs nothing to keep; the price is one extra WebGL context for about two seconds at load, and
+WebGL2 still needed by a WebGPU-only client. Porting the bake (node materials, the async readback yielded through
+`runSliced`, the CPU passes exported) is left for Aaron to call. The far draw itself is not ported yet (docs/webgpu-port.md,
+"Module 4, the far tier: where it stands").

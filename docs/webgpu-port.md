@@ -12,7 +12,7 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier, the close tier and other species not started |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier started: its bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit), its casters written, its draw not ("Module 4, the far tier: where it stands"). The close tier and other species not started |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -900,6 +900,52 @@ whether the slope there reads the headless figures is open; the slope is the fig
 WebGL 3 microseconds, WebGPU 3, the fallback 85 (0.131 / 0.156, 0.363 / 0.387, 4.44 / 5.11 ms); step 1's figures from
 the near tier on and off were 3-4, 8-12 and 90-120. The WebGPU figure is within the noise of the measure
 (0.02-0.05 ms a frame between runs), so 3-12 microseconds is the honest range; the fallback's 85-120 stands.
+
+## Module 4, the far tier: where it stands (2026-12-19)
+
+Started, not drawn. Two things are settled; the draw is not written.
+
+**The atlas bake needs no port.** `Impostors.build(null)` (the client's own class, on the page's tile) bakes with the
+client's `impostorBake.js` in a WebGL context of its own: the bake's `WebGLRenderer`, made when no renderer is given
+and lost again at the end (`forceContextLoss`), a path the client already has. On the WebGPU page and on its fallback
+the result equals the WebGL client's own bake (its far `bakeList` baked again on its renderer) to the bit at Lamar:
+the same 156-entry bake list, the 1280 x 2432 atlas, every mip level of the albedo and normal atlases, the frames and
+the cell extents (`scratch/webgpu-port/bake_sum.js`, checksums). It takes 1.8 s on the page against 0.5 s on the client
+(a new context and its compiles). What it costs: one more WebGL context while it runs (Chromium allows sixteen a
+process; the page has none other on WebGPU, and one on the fallback), and a WebGPU-only page still needs WebGL2 for
+the bake. A node-material bake would remove both; it needs the bake's `VERT`/`FRAG` as node materials, three's
+`readRenderTargetPixelsAsync` in place of the synchronous read (WebGPU has no other: the bake's generator can yield the
+promise, `runSliced` waits for it), and the CPU passes (`downsample`, `pad`, `mips`, `cellExtents`, `needleThinness`,
+module-private) exported. Not needed to draw the tier; recorded as the choice for Aaron (below).
+
+**The far casters** are written as a node material (`gpu/impostors.js` `farCasterMaterial`, from `CASTER_VERT` and
+`CASTER_FRAG`, with `farGrowth` from `GROWTH_GLSL`; `smoothstep` with reversed edges written out, as both clients'
+compilers emit it), not yet used or checked. `Shadows` calls `far.casterMaterial(crowns)` on the `far` it is given, so
+the page passes a `far` whose `casterMaterial` returns the node one: no seam.
+
+**What the far draw still needs** (in order):
+1. `VERT`/`FRAG` (`impostors.js`, about 150 lines) as one node material with two variants (`BILLBOARD`, and `NEEDLE`
+   when `Impostors.update` asks for it): `uniformArray`s for `frame`, `hrange` (NT), `vext` (NT x 5 vec4: up to 320),
+   `tint`, `needle`, `needleTint`, `leafT` (NS), packed with `Table` if they pass the 12 buffers a stage; `iPos` and
+   `iA` as one instanced interleaved buffer (the client's `sectorGeometry` already interleaves them, `DynamicDrawUsage`:
+   set static, the rebuild sets `needsUpdate`); the quad's three paths (ring crossed quads, billboard with its two
+   views' blend and mirror, the cap with its edge-on fade); the wind's lean faded by `swayPx` (each sector mesh's
+   `onBeforeRender` sets it, which WebGPURenderer calls too); per-vertex sun, cloud shadow and haze (`cloudShadow` is
+   `cloudOnly` times `csmShadow(p, 0, 0, 2, 0)`, which the page's `csmShadow` takes as it is); the fragment's two atlas taps, the
+   `textureGrad` normal taps after the discards (gradients first, as the GLSL), the smooth-max sun, the hemisphere at
+   N and -N, the needle term, and alpha to coverage (`alphaToCoverage: true` on the node material, the canvas
+   multisampled as now).
+2. The atlases on the page: `releaseTexture` drops their bytes after the first upload on WebGPU too; the client's
+   banded upload (`uploadSteps`, `gpuUpload.js`) is WebGL-only (`canBand`), so the page uploads them whole.
+3. The harness: `state.js` `prep({ far: true })` (the client's far sectors in the held scene, their casters kept, the
+   mid tier with them so the hand-over at `farR` is complete), the page's `?far=1` building `Impostors` after the
+   vegetation, its records checked against the client's (`count`, `castCount` and a checksum of the sector buffers),
+   `far.update(camera, veg.radius)` each frame and the dump carrying the eye it was rebuilt about. Poses: Lamar high
+   shows the hand-over band (about 1.2 km) and far sectors to the horizon.
+4. Checks as for the mid tier, plus the hand-over band alone (mid and far crossing at `farR`).
+
+**For Aaron:** whether the WebGPU client may keep baking its far atlas in a short-lived WebGL2 context (it works today,
+equal to the bit) or the bake should be ported to node materials before WebGPU can ship alone.
 
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 
