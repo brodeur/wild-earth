@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { windUniforms } from './wind.js';
+import { sceneSize } from './renderScale.js';
 import { groundUniforms } from './terrain.js';
 import { barkUniforms } from './treegen.js';
 import { uniforms as atmo } from './atmosphere.js';
@@ -399,7 +400,7 @@ export class Precip {
     u.uSnow.value = snow; u.uBox.value.set(...(snow ? SNOW_BOX : BOX));
     u.uCam.value.copy(cam.position);
     u.uCloudY.value = atmo.cloudHeight.value;
-    const b = this.renderer.getDrawingBufferSize(this._v);
+    const b = sceneSize(this.renderer, this._v);
     u.uRes.value.copy(b); u.uPx.value = b.y / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
     // lit like the air: the sky light, a little sun; snow takes the sun on its faces
     const sy = Math.max(atmo.sunDir.value.y, 0);

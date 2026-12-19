@@ -10482,3 +10482,42 @@ Aaron, through the orchestrator: "Yes, up to 600" Meshy credits for the Brunei l
 - **The tile**: 11 of 44 drawn species now have a body of their own (bodies 22/0/66/12, from 2/0/86/12). All load in
   the client with no shader error; two great egrets were seen standing at a stream. Not seen: each new bird flying or
   perched, the forest dragon on a trunk, any of them beside its photograph by a person.
+
+## 2026-12-18: a GPU timer for the frame's passes, and a render scale through a scaled target, measured and not kept (client/src/gpuTimer.js, renderScale.js, main.js)
+Aaron asked to push what the browser can draw (the render quick wins lane: timer, fewer pixels, shade each pixel once, a
+forest that moves to the horizon; WebGPU after). This commit is the measuring tool and the first form of the render
+scale, which the next commit replaces; it is kept in history because its upscaler is what the WebGPU port will want.
+
+- **The timer** (`?gpu=1`): an `EXT_disjoint_timer_query_webgl2` query round each pass of the frame (`shadows`, `main`,
+  `post`), medians over 90 frames with each pass's draw calls and triangles (renderer.info kept across the frame's
+  renders while it is on), the frame's JS time and interval, in an overlay bottom right and on `__we.gpu.stats()`.
+  Without the extension it shows the frame interval only. Live numbers can carry queued work from the pass before
+  (ANGLE/Metal counts it); the clean numbers come from `__we.benchFrame({ k, rounds })`, which holds the loop and, per
+  pass, in alternating rounds: one untimed run, a fence waited on until the GPU is idle, then K runs in one query.
+- **A trap found and fixed in that protocol**: on Apple GPUs, opaque draws covered later in the same render pass are
+  never shaded (hidden-surface removal), so K full-screen runs back to back read as one (EASU at 0.1 ms; it costs 0.6+).
+  A flush between runs instead adds the idle gaps between command buffers to the query (a bilinear copy read 1.2 ms).
+  The bench now ends each run's render pass with a one-pixel draw into a 1x1 target (`breakPass`), in one command
+  buffer. Earlier lanes' K-run numbers on full-screen or heavily overlapping opaque work may read low for this reason.
+- **Baseline at 0d88aeb** (M1 Pro, Chrome 159 headless on ANGLE/Metal, 1280x800 CSS at pixel ratio 1.5, 1920x1200
+  buffer, hour 10, today's weather; main pass, K=3-6 with breakPass, medians of 8-12 rounds; machine load 7-16 from
+  other lanes, so spreads of 1-3 ms):
+  | pose | main ms | calls | triangles | shadows (this frame / all cascades) |
+  |---|---|---|---|---|
+  | Lamar air, spirit at (5000, -5297), 150 m, level | 11.8 | 163 | 3.9 M | 0.1 / 2.1 |
+  | Lamar eye, coyote in sage at (5221, -4839), yaw 0.337 | 25-35 (the same pose, two loads) | 194-229 | 13.2 M | 0.7 / 3.1 |
+  | home air, spirit at (4700, -5200), 150 m | 15.2 | 334 | 9.5 M | 0.1 / 4.2 |
+  | home eye, coyote in oak woodland at (4703.8, -5196.3), yaw 1.88 | 32-35 | 485 | 12.1 M | 3.2 (live) / - |
+  The orchestrator's eye-level 20.5-22.4 ms with 5.5 M triangles was another spot: these poses carry twice the
+  triangles (Lamar's sage shrub field and grass, 7.5 M of grass blades alone).
+- **The render scale through a target (not kept)**: the world drawn into a multisampled RGBA8 target a fraction of the
+  canvas (three's isXRRenderTarget flag makes materials tone map and sRGB-encode into it as for the canvas, so each
+  material's tone mapping stays where it was and the spirit's copy pass reads the target instead of copying the
+  canvas), then FSR1 EASU into a canvas-sized target and RCAS onto the canvas. EASU costs 0.6-0.9 ms, RCAS 0.3-0.5,
+  a bilinear stretch 0.2 (1920x1200). It does not pay on ANGLE/Metal: the same scene costs 3.5-7 ms more drawn into a
+  multisampled target than into the canvas at the same pixel count (at full size 39.6 ms against 32.7; without MSAA
+  28.5), and drawing into a canvas viewport and copying it out costs the same, because only the canvas's own samples
+  are resolved implicitly at present (memoryless); any resolve mid-frame stores all four samples. Interleaved frames
+  (main + present) at the Lamar sage pose: scale 1 32.9, 0.85 33.6-35.2, 0.75 31.1, 0.67 28.6-28.9; home air 15.2,
+  17.6, 17.2, 17.0. WebGPU can declare the samples discarded with a resolve target, so this form, with these shaders
+  (EASU and RCAS as ES 3.0 GLSL in renderScale.js at this commit), is the one for the port.

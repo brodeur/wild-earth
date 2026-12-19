@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { uniforms as atmo } from './atmosphere.js';
+import { sceneTexture, sceneSize } from './renderScale.js';
 import { SELF_LIT, rarityColor, expectedPerKm2 } from './animals.js';
 import { bodyKind } from './playable.js';
 
@@ -454,9 +455,16 @@ class SpiritLook {
     if (k <= 0.001 && !wisp && !souls) return;
     const ac = renderer.autoClear; renderer.autoClear = false;
     if (k > 0.001) {
-      const P = this.post, b = renderer.getDrawingBufferSize(this._b);
-      if (!P.tex || P.tex.image.width !== b.x || P.tex.image.height !== b.y) { P.tex?.dispose(); P.tex = new THREE.FramebufferTexture(b.x, b.y); this.postMat.uniforms.tMap.value = P.tex; }
-      renderer.copyFramebufferToTexture(P.tex);
+      // the frame so far: the render scale's target itself when the world draws into one (renderScale.js; drawn into
+      // while read, which is legal: the multisampled target is drawn, its resolved texture read), else a copy of the canvas
+      const P = this.post, scene = sceneTexture(renderer);
+      if (scene) this.postMat.uniforms.tMap.value = scene;
+      else {
+        const b = renderer.getDrawingBufferSize(this._b);
+        if (!P.tex || P.tex.image.width !== b.x || P.tex.image.height !== b.y) { P.tex?.dispose(); P.tex = new THREE.FramebufferTexture(b.x, b.y); }
+        this.postMat.uniforms.tMap.value = P.tex;
+        renderer.copyFramebufferToTexture(P.tex);
+      }
       this.postMat.uniforms.uWarm.value = POST_WARM * k; this.postMat.uniforms.uContrast.value = POST_CONTRAST * k;
       renderer.render(P.scene, P.cam);
     }
@@ -787,7 +795,7 @@ export class Wisp {
     }
     const ra = this.ribbons.geometry.attributes; ra.position.needsUpdate = true; ra.aCol.needsUpdate = true;
     // the mist: soft puffs drifting round the core, trailing a little at speed, turning and breathing
-    this.renderer.getDrawingBufferSize(this._b);
+    sceneSize(this.renderer, this._b);
     this.mistMat.uniforms.uScale.value = this._b.y / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2));
     const sweep = Math.min(spd, 60) * 0.012 * ks;
     for (let i = 0; i < MIST; i++) {
