@@ -416,7 +416,8 @@ browser stays the renderer.
      Begun 2026-12-19 ([webgpu-port.md](webgpu-port.md)): the TSL function library and the terrain and sky on
      `client/webgpu.html`, matched to the WebGL client's frames; level with WebGL on the GPU and about 15 % behind by
      wall time on Lamar, the WebGL2 fallback 11-46 % behind (outside the ship gate: the old client may have to stay
-     for browsers without WebGPU). Next: the CPU time outside the render passes, then shadows, then the micro patch.
+     for browsers without WebGPU). The CPU side then cut to a third and the sun shadows ported the same night: with shadows on, WebGPU is level with or
+     ahead of the WebGL client at four poses. Next: contact AO, the micro patch, then treegen and the vegetation.
 
 ## The acorn game, version two
 

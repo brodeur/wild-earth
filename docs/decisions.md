@@ -10738,3 +10738,70 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
   unmerged branch would have to follow every change to the shared modules.
 - **Not measured**: a machine with nothing else running; any GPU but this M1 Pro; the frame in motion; more than
   two of the port's modules.
+
+## 2026-12-19: the WebGPU page's CPU side cut to a third; the rest of the gap at Lamar's eye level is the GPU's anisotropic sampling (docs/webgpu-port.md, "The CPU side")
+
+- **What**: two of three r186.1's defaults turned off on the WebGPU page. `gpu/shared.js` puts every shared uniform in
+  three's `renderGroup` (compared and written once a render) instead of its default `objectGroup` (once per draw: the
+  ground's two uniform arrays were rewritten 19 times a frame). `gpu/main.js` sets the fine mesh's attributes static,
+  because r186.1's WebGPU path re-uploads a dynamic attribute on every render (414 KB a frame of unchanged data). Both
+  can be put back with `?ugroup=object&dyn=1`, for the measure. No shared module changed, so the WebGL client cannot have.
+- **Why**: the orchestrator's measure put WebGPU level with WebGL on the GPU and a millisecond behind by wall time.
+  The uploads were the CPU cost (the frame's CPU submit 0.51-0.71 ms against WebGL's 0.09-0.12) and they serialised
+  consecutive frames on the GPU.
+- **Measured** (held frames, four poses; load average 6-10 from other work): CPU submit 0.26-0.29 ms after (0.48 at
+  one pose, one slow round of nine); wall time 0.3-0.5 ms lower at every pose (Lamar eye 9.00 -> 8.64, Lamar air 5.82
+  -> 5.32, home air 5.38 -> 5.14, home eye 7.05 -> 6.76; WebGL 7.66, 5.63, 5.98, 6.86); the picture unchanged (mean
+  0.000 levels before against after). Clause 1 now: WebGPU 14 % faster to 13 % slower than WebGL, behind only at
+  Lamar's eye level (+13 %), level or ahead at the other three. Clause 2 unchanged by this: the fallback 2-43 %
+  behind, outside 15 % at three poses.
+- **Where the rest is**: GPU work, not CPU. By pixel count WebGPU costs about 23 % more per pixel; by part, the two
+  renderers are level with the near-detail layer off, and level with only its eight `textureGrad` fetches replaced by
+  constants; the fetches' 8x anisotropic filtering costs WebGPU about 1.0 ms and WebGL about 0.5 ms. Same textures,
+  mips and sampler settings on both, so it is Dawn's anisotropic sampling on Metal against ANGLE's, not the port's code.
+- **Not adopted, and why**: a render bundle over the chunks (less CPU, but every chunk drawn: wall 8.8 -> 10.1 ms);
+  store-op discard for the multisampled buffers (no difference); 4x anisotropy on the page (0.4-0.5 ms faster, but the
+  picture moves from the WebGL client's, mean 0.51 -> 0.54 levels; a look change for Aaron, recorded as the first lever).
+- **A measuring correction**: once frames overlap on the GPU, three's timestamp *sum* overstates the frame 3-4x; the
+  span of the same timestamps (`__wg.span`, first begin to last end) agrees with the wall time and replaces it.
+- **Not measured**: a quiet machine; another GPU; the frame in motion (where the CPU side matters most); the CPU side at
+  the full frame's 183 draws (estimated at 1.2 ms against WebGL's 0.5 from the per-draw cost).
+
+## 2026-12-19: the WebGPU page's sun shadows, checked against the WebGL client's (docs/webgpu-port.md, "Shadows")
+
+- **What**: `csmShadow` ported to TSL (`client/src/gpu/shadows.js`): the GLSL's cascade choice, four soft taps and edge
+  blend, over depth textures with a comparison sampler. The page drives it with the WebGL client's own `Shadows` class,
+  unedited, given the WebGPU renderer, so the scheduling (cascade 0 each frame, 1 and 2 on change) is the client's.
+  What casts: the terrain's 101 chunk proxies only, since no other module is on the page yet.
+- **Why this way**: one scheduler for both clients means a fix to it lands in both; `Shadows` calls only
+  `setRenderTarget`, `clear` and `render`, which WebGPURenderer has. The only set-up the page adds is the cascade
+  cameras' coordinate system (three sets it at a camera's first render, after `Shadows` has used the matrix).
+- **Measured**: the function check (900 boxes, three cascades, four sampling cases): WebGPU within 0.0047 (shadow edges,
+  the Metal comparison sampler's weights), fallback within 2e-7. Held frames at four poses, summer 17:00, haze thinned,
+  the same five test towers casting on both: the shadows add nothing to the WebGPU frame's distance from the WebGL
+  client's (with and without equal to the third place); the shadows' change itself agrees within 0.005 levels on
+  average. Time, with cascade 0 redrawn each frame as in play: WebGPU 6.15 / 8.27 / 5.74 / 6.86 ms against the WebGL
+  client's 6.15 / 9.78 / 6.26 / 8.22 (load 6-11): level or ahead at all four.
+- **Found**: the WebGL2 fallback spends 2.5 ms or more of CPU a frame in `TextureNode.update` (a v-flip uniform per
+  sampled render target, updated per object on the GLSL backend). Recorded, not changed.
+- **Not done or measured**: contact AO; r186's `CSMShadowNode` as an alternative; casters other than the terrain; the
+  home-eye shadows' change on its own (two page loads settled at different eye heights; the frame numbers carry it);
+  a quiet machine. The WebGL client is untouched: no file outside `client/src/gpu/` changed in the client.
+
+## 2026-12-19: the port's CPU fix and sun shadows merged; the orchestrator's check (docs/webgpu-port.md)
+
+- **Merged to main**: the shared uniforms in three's render group (a frame writes 2 buffers, not 41), `csmShadow` in
+  TSL driven by the WebGL client's own `Shadows` class, the shadow check page and scripts. No client file outside
+  `client/src/gpu/` changed, so the WebGL client is as it was; the 506 unit tests pass on the merged tree.
+- **Checked in the desktop app's Chromium** (Lamar from the air, 15 July 17:00, 30 draws): the page loads with the
+  three cascades on (`csmStrength` 1) and no console message; the CPU submit is 0.23 ms a frame (the lane: 0.26-0.48);
+  the wall time is 5.0 ms and 5.4 with cascade 0 redrawn each frame; the timestamps' span reads 5.7 against a wall of
+  5.3 while their sum reads 17-21, as the lane's "measuring trap" says. The lane's side-by-sides with shadows (home,
+  air and eye) show the same hill shadow and tower shadows in both renderers.
+- **So the earlier "level on the GPU's own clock" stands only for the page as it was then** (uploads serialising the
+  frames made the sum honest); from here the span and the wall time are the measures.
+- **Left for Aaron**: 4x anisotropy on the ground detail's arrays instead of 8x would save 0.4-0.5 ms at eye level on
+  WebGPU and moves the picture slightly; not adopted.
+- **Not checked by me**: the shadow function grid, the four-pose shadow tables and the fallback's CPU cost (the
+  lane's numbers, not re-run).
+
