@@ -19,3 +19,4 @@
     const res = await g.bench(passes, o); const full = res.full.ms;
     return Object.fromEntries(Object.entries(res).map(([k, v]) => [k, k === 'full' ? [v.ms, v.calls, Math.round(v.tris / 1e3)] : [+(full - v.ms).toFixed(2), res.full.calls - v.calls, Math.round((res.full.tris - v.tris) / 1e3)]])); };
   return 'tiers ok'; })()
+;(() => { const H = window.__h; if (!H._ts0) { H._ts0 = H.tierSets; H.tierSets = () => ({ ...H._ts0(), sky: [window.__we.sky.sky] }); } return 'sky set'; })()

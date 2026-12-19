@@ -10562,3 +10562,43 @@ in without the target).
   a sub-pixel each frame and accumulate with reprojection, as TAAU/FSR2 do) would buy the detail back but needs motion
   vectors for every vertex-animated material (wind, legs, water): noted for the WebGPU port, not built. The budget
   (14 ms) is a guess at a 60 Hz frame with room for the JS; it is a query parameter, not a setting.
+
+## 2026-12-18: shade each pixel once: what the eye-level frame costs by tier, the ground after what stands on it and the sky last, and a depth pre-pass measured and dropped (client/src/terrain.js, sky.js)
+- **Where an eye-level frame goes** (each tier's cost by leaving it out, main pass, frozen pose; tiers.js in
+  `scratch/quick-wins/harness`): home eye (oak woodland, 32-35 ms): the terrain 13.5 ms, the mid canopy 3.1, the close
+  canopy 3.0, grass 2.5, the far forest 1.3, mid trunks 1.3, forbs 1.2, animals 1.2. Lamar eye (sage, 25-35 ms
+  between loads): grass 7.5-9.3 (7.5 M of the 13 M triangles), the terrain with its micro patch 7-18, the sage shrub
+  field up to 6, the far ring 3.0, water 2.9, animals 2.6. The frame is geometry-bound: the render scale's entry shows
+  only a quarter of it going with the pixels. **The biggest saving left is not in this lane**: the mid tier collapses
+  far instances in the vertex shader and submits every instance within 1.5 km each frame (no per-instance or per-chunk
+  culling), and the grass submits its 7.5 M blades whole; culling them on the CPU by chunk (or on the GPU in the
+  WebGPU port, with indirect draws) is where the milliseconds are.
+- **Overdraw, counted** (`overdraw.js`: every material increments the stencil on each fragment that passes depth,
+  then a colour per count; `scratch/quick-wins/overdraw_*.jpg`): the ground was drawn first among the order-0 meshes
+  (three sorts opaque draws by order, then material, then depth) and the sky dome before it, so every ground pixel
+  was shaded twice before anything stood on it.
+- **The change**: the terrain's chunks and fine mesh at `GROUND_ORDER` 0.5 (after the trees, grass, shrubs, rocks and
+  animals at 0; before roots, dirt and ground shadows at 1, which need its depth), the micro patch at `MICRO_ORDER`
+  0.4 (it was -1, drawn before everything; it still precedes the fine mesh it covers), the sky at `SKY_ORDER` 10, after
+  every opaque mesh (it sits on the far plane and writes no depth, so its order changes nothing on screen, and no
+  other opaque mesh draws without writing depth in the main layer).
+  | pose | fragments passing depth per pixel, before / after | main ms before / after (same load, interleaved) |
+  |---|---|---|
+  | home eye | 2.00 / 1.64 | 28.7 / 28.5, 27.6 |
+  | Lamar eye (sage, snow) | 2.09 / 1.68 | 24.9 / 25.1, 25.2 |
+  | Lamar air | 1.11 / 1.09 | 10.1, 9.9 / 11.3, 9.8 |
+  | home air | 1.36 / 1.17 | 15.5, 15.1 / 15.3, 14.8 |
+  The image is the same (mean difference 0.004 of 255; about a hundred pixels of 2.3 M differ where coplanar draws tie).
+  **No time on this M1 Pro**: Apple's GPUs remove hidden opaque fragments before shading (HSR), so the ground under
+  the grass was mostly never shaded. Kept as a weak call: it costs nothing here and cuts a fifth of the shaded fragments
+  at eye level on GPUs that shade in draw order (most PC desktop GPUs), where the terrain's is the heaviest shader. One
+  load earlier in the day read 33.5 ms against 24.1 for the same order change at the Lamar pose, the same A/B
+  interleaved; a later load showed no difference, and that one is not explained (the live weather was the same).
+- **A depth pre-pass for the alpha-tested foliage, measured and dropped**: twins of the near and mid canopies sharing
+  their geometry and instance matrices, with a material clone writing depth only (the same program: 672 before and
+  after), drawn first, and the originals at an equal depth test without depth writes. Home eye: 33.6 ms now, 32.7 with
+  the near canopy pre-passed, 32.8 with every canopy; Lamar 33.7 / 29.8 against 25.8 for drawing the foliage first
+  alone. The pre-pass doubles the vertex work of a geometry-bound frame for fragments HSR mostly removes already; the
+  WebGPU port, with a depth-only pipeline and culled instances, could look again. Draw order of the foliage itself
+  (foliage before trunks and bark) read 33.9 -> 30.8 at home on one load; it is not kept because the ground's order
+  above takes the same fragments and the foliage order had no effect on the next load.
