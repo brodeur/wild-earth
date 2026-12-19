@@ -468,9 +468,59 @@ Three things r186.1 needed, found on the way:
   WebGPU 3 ms here, most of it plausibly the third octave's extra fetches; not split). The home row's load rose to 12
   during the "with" runs.
 
+### The micro patch's difference, hunted (2026-12-19, the last round)
+
+Every test below is on the WebGL2 fallback (exact against the WebGL client without the patch), from ONE load of the
+WebGL client per test (`hunt.sh`: the client captured and its state dumped per variant, each state applied to the
+fallback page; `mcdbg.sh`: an intermediate written as the colour in both renderers).
+
+**What the patch switches on beside itself** (`MicroPatch.commit` / `park`): its mesh; `detailOct3.z` (the ground
+detail's third octave); `detailOrigin`; `Heightfield.micro` (the CPU's footing). Knock-outs at Lamar's eye:
+the third octave off 2.03 levels (no change: not it); the patch's mesh hidden 0.001 (it holds the fault); the fine
+mesh hidden changes no pixel under the patch in either renderer (no fine mesh shows through, no depth-offset issue).
+
+**Found and fixed**: the page built its own patch at the default body scale (24 m on 0.25 m cells) about the held
+camera, where the WebGL client's was a coyote's (18.75 m on 0.195 m cells) built where the camera was when it last
+recentred. The state now carries the patch's side and centre (`state.js`), and `applyState` builds the same patch
+(`gpu/main.js`). The bake now reads each vertex's own float32 coordinates (a 97 x 1 float texture filled from the
+position attribute) instead of recomputing them from the span: the baked relief's coordinates are now bit-identical to
+the WebGL client's (9409 of 9409), the relief within 3.2e-8 m (38 % of texels bit-equal: the TSL's operation order).
+Patch side, centre, base heights, normals, material nodes: all checked equal between the two pages.
+
+**What remains, and what it is**: with all that equal the fallback is still 1.88 levels from the WebGL client at
+Lamar (2.04 before) and 0.51 at home (0.64 before). Copying the WebGL client's own baked relief into the page's target
+changes the page's frame by at most 3 levels in a pixel: the relief's last bits are not it. The intermediates written
+as colour: the world position, the surface normal, the relief normal, the uv and the detail coordinates match
+(differences only along the patch's outline); the screen derivative of the world position (`dFdx(vPosW)`) does not:
+38 % of pixels differ, and its x component moves in steps of 4.7e-4 m, which is one float32 step at x = 5000. The
+world position the fragment shader receives differs by one float32 step between the two programs in many 2 x 2
+quads, and the ground detail chooses its mip and its fades from those derivatives, so the near ground's grain
+speckles. Both programs compute the same expression (`modelMatrix * vec4(position.x, position.y + m, position.z, 1)`);
+the shader compiler's contraction of it (fused multiply-adds) evidently differs between the two programs' texts, and
+the chunks' and the fine mesh's do not. Not fixed: matching the WebGL client's float rounding in a different program
+is not a reliable target. The robust fix is to take the patch's derivatives from a position near the origin (the
+detail's own `vRel`, or the position less the patch origin), in both clients; that changes the WebGL client's
+picture (slightly, for the better: less grain noise at 2000 m), so it is Aaron's call. Seen side by side at 1:1 the
+two frames are the same ground, the same relief and grain; the difference is single-pixel speckle confined to the
+fine-grained material.
+
+Held frames after the fix (load 7-14): Lamar eye, the patch on: WebGPU 1.89, fallback 1.88 (off: WebGPU 1.50);
+home eye: WebGPU 0.78, fallback 0.51 (off: 0.63). Time with the patch on: Lamar WebGL 14.34, WebGPU 11.94 (span 11.94),
+fallback 21.02 ms; home 11.29 / 9.30 (8.75) / 15.34.
+
+### The 1.50 at Lamar's eye explained (2026-12-19)
+
+Not a commit of the port: the step 2 page code (`074f70f`, served beside the current page and given the same client
+state) gives 1.50 too. The WebGL client's state is what moved: the live weather. The state of the 0.51 run had
+`wxGround.y` 0.26 (the ground damp: its detail's contrast lower) and a thinner haze; today's has dry ground. With
+`wxGround.y` set back to 0.26 on the client (`OVRJS`, compare.sh) the plain WebGPU frame is 0.57 levels from the
+WebGL client's. So the 1.50 is step 1's known difference (the near-detail arrays' anisotropic sampling, WebGPU only;
+the fallback stays at 0.001) at full contrast on dry ground. Every number in these tables depends on the weather of
+the client load; `GLQ`, `HOUR` and `OVRJS` hold it where it matters.
+
 ## Next
 
-The third octave on its own (above), then vegetation (module 4): its plan below.
+The micro patch's derivatives (Aaron's call above), then the near tree tier (module 4, plan below; not started).
 
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; read, not yet ported)
 

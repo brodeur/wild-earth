@@ -137,6 +137,11 @@ async function main() {
       terrain.setMicro(!!s.micro);   // the micro patch as the WebGL client's was (state.js prep({ micro: true }))
       const F = terrain.fine; if (F && s.noFine) terrain.setFine(false); else if (F) { F.cur = null; F.job = null; }
       terrain.update(camera.position.x, camera.position.z);
+      // the micro patch as the WebGL client's: its side (the body scale: a coyote's 18.75 m on 0.195 m cells, where the
+      // page's default body is 24 m on 0.25 m) and its centre (built where the camera was then; it recentres only after
+      // a tenth of its side). Built here about the held camera at the default scale, it sampled the same relief on
+      // another grid, and the frames differed by ~2 levels of speckle in the near ground's grain
+      if (s.micro?.cx !== undefined && terrain.micro) { const M = terrain.micro; M.setScale((s.micro.L / 24) ** 2); const J = M.start(s.micro.cx, s.micro.cn); M.run(J, Infinity); M.commit(J); M.job = null; }
       for (const [k, v] of Object.entries(s.uniforms)) if (terrain.uniforms[k] && !terrain.uniforms[k].value?.isTexture) setValue(terrain.uniforms[k], v);
       for (const [k, v] of Object.entries(s.sky)) if (sky.uniformsDict[k]) setValue(sky.uniformsDict[k], v);
       atmosphere.exposure = s.exposure; renderer.toneMappingExposure = s.exposure;

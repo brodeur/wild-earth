@@ -23,11 +23,12 @@ if [ "${SKIPGL:-0}" != 1 ]; then
   $N cdp.mjs evalf "$HERE/state.js" >/dev/null
   PR=${PREP:-"{}"}; ev "__p.prep($PR)" >/dev/null; wait_s 0.5
   [ -n "$OVR" ] && ev "Object.entries($OVR).forEach(([k, v]) => __we.terrain.uniforms[k].value = v)" >/dev/null   # OVR='{"detailOn":0}': a diagnostic override, carried by the state
+  [ -n "$OVRJS" ] && ev "$OVRJS" >/dev/null   # OVRJS='__we.terrain.uniforms.wxGround.value.set(0, 0.26, 0)': any expression before the dump
   $N cdp.mjs evalo $OUT/${NAME}_state.json "__p.dump().then(JSON.stringify)" >/dev/null
   $N cdp.mjs evalo $OUT/${NAME}_gl.txt "__p.capture()" >/dev/null
   echo "{\"r\":\"webgl\",\"info\":$(ev 'JSON.stringify(__p.info())'),\"bench\":$(ev '__p.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__p.wall().then(JSON.stringify)'),\"cpu\":$(ev '__p.cpu().then(JSON.stringify)')$([ -n "$SHT" ] && echo ",\"wall_c0\":$(ev "__p.wall({sh:'c0'}).then(JSON.stringify)"),\"wall_all\":$(ev "__p.wall({sh:'all'}).then(JSON.stringify)")")}"
 fi
-$N cdp.mjs nav "http://127.0.0.1:$PORT/client/webgpu.html?tile=$T&$Q" >/dev/null
+$N cdp.mjs nav "http://127.0.0.1:$PORT/client/${PAGE:-webgpu.html}?tile=$T&$Q" >/dev/null
 for i in $(seq 1 90); do r=$(ev "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 2; done
 [ "$r" = ERR ] && { ev "__wgError"; exit 1; }
 wait_s 3
