@@ -10602,3 +10602,30 @@ in without the target).
   WebGPU port, with a depth-only pipeline and culled instances, could look again. Draw order of the foliage itself
   (foliage before trunks and bark) read 33.9 -> 30.8 at home on one load; it is not kept because the ground's order
   above takes the same fragments and the foliage order had no effect on the next load.
+
+## 2026-12-18: the far forest bows in the wind with the mid trees it replaces (client/src/impostors.js)
+- **The mid tier already leans**: since 2026-11-04 the mid crowns and trunks take the near tier's whole-tree lean
+  (treegen.js crownFlexW, in shimmerVertex's mid branch and trunkLean) whenever the trunks move at all (from 1.2 m/s),
+  so the brief's second half was in place; the mid tier has no crown wave (crownSwayW), as before.
+- **The impostors** (the crossed quads of the ring, the six billboard sectors and the cap; one vertex shader) now add
+  the same crownFlexW at each corner: the same gust field sampled at the same world point, the same rock with the
+  same per-tree phase (from the tree's world position, as the mid instance's), the same shear by height (quadratic over
+  the first 6 m, linear above), so in the dithered hand-over band (1209-1279 m from the bird) the impostor and the mid
+  tree share each tree's pixels and move together.
+- **Faded out under ~2 px**: the lean is multiplied by smoothstep(1, 2, the most the tree's top can move this wind, in
+  px at its distance: the drawing buffer's half height x projection[1][1] / distance; `swayPx` set before each draw).
+  Sub-pixel motion is invisible and only makes an alpha-tested crown crawl. So a breeze (4 m/s: a 20 m tree's top
+  moves 0.5 m, under a pixel at 1.3 km) leaves the far forest still, as it was; a gale (20 m/s: 2.2 m) moves it out to
+  about 2.5 km on the home tile from 150 m up, fading as the trees get smaller on screen.
+- **Filmed** (`scratch/quick-wins/wind_gale_home_air_motion.jpg`: the largest change of each pixel over 1.2 s, wind
+  and time pinned, a raven at 150 m over the home tile on a clear July day): before, the motion stopped at a hard line
+  at the hand-over ring; after, it carries past it and fades. The band of rows at the horizon: 0.19 -> 0.72 mean change
+  per pixel per 0.3 s, the next band 2.2 -> 2.6; in a breeze every band is the same as before (0.07, 0.74, ...).
+- **Cost** (the far set alone, main pass, gale; medians of 14 rounds of K=4): home air 2.25 -> 2.52 ms, home eye
+  2.48 -> 2.66, Lamar eye 1.73 -> 1.82, Lamar air 2.51 -> 2.67; the whole main pass within its noise (14.5 -> 14.8,
+  28.7 -> 29.0, 24.5 -> 24.5, 13.7 -> 13.2). In a breeze nothing (2.36 -> 2.32): the fade skips the noise. No new
+  attributes, samplers or texture units; draw calls and triangles unchanged.
+- **Weak calls**: the far shadow casters stay still (a far tree's shadow is a sun-facing ellipse in the largest
+  cascade, and its motion would be under a texel); the 1..2 px fade is a judgment of where sub-pixel motion turns from
+  invisible to crawl, not measured on a slow-moving screen; the hand-over band was checked in the motion map and not
+  frame by frame at 1:1.

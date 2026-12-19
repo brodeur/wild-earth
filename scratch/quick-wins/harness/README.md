@@ -13,3 +13,8 @@ profile out of the repo, `PROFILE=/some/tmp/dir`), driven by `cdp.mjs` (`nav`, `
 - `order.js`, `diff.js`: renderOrder variants and an image diff between two orders; `prepass.js`: the depth pre-pass
   twins (`__h.makePrepass`, `__h.ppTest`), measured and dropped.
 - `measure.sh <tile> <air|eye> x z yaw|agl`: one pose's baseline, order and scale numbers.
+- `film.js`: `__h.film(p, q, { ws, t0, dt, n, sway })` the wind pinned (windStrength `ws`: 0.52 a 4 m/s breeze, 1.58 a
+  20 m/s gale), n frames dt s apart, the impostors' lean on or off; returns the motion by bands of rows and keeps
+  `__h.motionMap` (each pixel's largest change, x6) and `__h.filmFrames` (data URLs: `dl.sh "<expr>" out.jpg`).
+- `swaycost.js`: `__h.swayCost(p, q, ws)` the main pass and the far set alone with the impostors' lean on and off.
+- `overdraw.js`: `__h.overdraw(p, q, orders)` fragments passing depth per pixel, as colours and a histogram.

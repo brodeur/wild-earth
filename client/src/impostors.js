@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { uniforms as atmo, ATMOSPHERE_GLSL } from './atmosphere.js';
 import { SPECIES, SPECIES_IDS, mulberry32, resolveSpecies } from './trees.js';
 import { VARIANTS, pick, hash, variantSeed, handover, cellPlan, placementSkip, placePlant, monthFor, crownPlan, rareSpecies, drawnSeed, tileSpecies, zoneSpecies, riparianExtra } from './vegetation.js';
-import { variantSlots, leafOnAt, treeWood, leafTransmit } from './treegen.js';
+import { variantSlots, leafOnAt, treeWood, leafTransmit, LEAF_WAVE_GLSL, CROWN_SWAY, CROWN_FLEX } from './treegen.js';
+import { windUniforms, WIND_GLSL } from './wind.js';
 import { hasCrowns, crownCell, SCALE } from './crowns.js';
 import { stature, cellStature, emergentOf, drawTree, shrubSlot } from './stature.js';
 import { bakeSteps, VIEWS, SIDE_VIEWS, ALPHA_REF } from './impostorBake.js';
@@ -44,6 +45,12 @@ import { seasonOfDate } from './season.js';
 //     cover of a stand, about 1 - exp(-density x area), holds out to the horizon instead of opening into
 //     single trees); trees there also pick up height variance (about their own slot's height), width and
 //     a slight lean, so repeated variants do not read as copies. Far shrubs stand for patches of chaparral.
+//   - Wind (2026-12-18, the render quick wins): every impostor, crossed quads, billboards and cap, bows downwind with the
+//     mid trees' own lean (treegen.js crownFlexW: the same gust field at the same world point, the same rock and phase
+//     per tree from its world position, the same shear by height), so at the hand-over the impostor moves with the
+//     tree it replaces. The motion fades in over the first 1..2 px of the tree's top's reach on screen (swayPx): below
+//     that it is invisible and only makes an alpha-tested crown crawl, so a breeze leaves the far forest still and a
+//     gale moves it to the horizon. Shadow casters stay still (a far tree's shadow is an ellipse).
 //   - Shadows: casterMaterial() draws each impostor beyond hand.x as a sun-facing ellipse of its crown,
 //     grown and thinned as the impostor is, into the largest cascade (shadows.js), where the mid set's
 //     crown ellipsoids stop: the ground and the crowns beyond the real forest are shaded by the trees
@@ -149,8 +156,10 @@ const VERT = /* glsl */`
   uniform vec4 frame[NT]; uniform vec4 vext[NT * ${VIEWS}]; uniform vec3 tint[NS];
   uniform vec4 needle[NS]; uniform vec3 needleTint[NS];   // pines: wrap, translucency, scatter, mean thinness | glow tint
   uniform vec3 leafT[NS];   // broadleaf: the light through the leaves (treegen leafTransmit), times the season's leaf-on
-  uniform vec3 eye; uniform vec2 grid;
+  uniform vec3 eye; uniform vec2 grid; uniform float swayPx;
   ${GROWTH_GLSL}
+  ${WIND_GLSL}
+  ${LEAF_WAVE_GLSL}
   ${HAND_GLSL}
   varying float vMidShare;
   varying vec4 vUv; varying vec2 vMirror; varying float vBlend; varying vec3 vR; varying vec3 vU; varying vec3 vF;
@@ -215,6 +224,18 @@ const VERT = /* glsl */`
       p.xz += leanV * cy;
       fade *= smoothstep(0.1, 0.3, abs(normalize(eye - p).y));   // edge-on from the side: hidden
       if (fade <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    }
+    // The wind's lean, as the mid tree's (see the header): faded in by the reach of the tree's top on screen in px
+    if (windTrunks() > 0.0) {
+      vec3 wb = (modelMatrix * vec4(base, 1.0)).xyz;
+      float tk = windTrunks(), top = y0 + H;
+      float reach = crownFlex.x * (0.25 * windLimbs() + 3.0 * tk) * (1.0 + crownFlex.z + 0.4 * tk) * top * min(top, 6.0) / 6.0;
+      float k = smoothstep(1.0, 2.0, reach * swayPx * projectionMatrix[1][1] / max(distance(wb, cameraPosition), 1.0));
+      if (k > 0.0) {
+        vec3 wv = (modelMatrix * vec4(p, 1.0)).xyz;
+        float sl = smoothstep(0.15, 0.75, wNoise((wv.xz - windDir * time * 4.0) * 0.045));
+        p += k * crownFlexW(p - base, sl, fract(dot(wb.xz, vec2(0.1031, 0.1173))));
+      }
     }
     vUv = vec4(cellUv(iA.y, view0, vec2(m0 > 0.0 ? uv.x : 1.0 - uv.x, uv.y)), cellUv(iA.y, view1, vec2(m1 > 0.0 ? uv.x : 1.0 - uv.x, uv.y)));
     vMirror = vec2(m0, m1); vBlend = blend; vFade = fade;
@@ -377,6 +398,9 @@ export class Impostors {
       eye: { value: new THREE.Vector3() }, nearRadius: { value: 1500 }, thin: { value: new THREE.Vector4() }, crownKeep: { value: 1 },
       handEye: handover.eye, hand: handover.r,
       grid: { value: new THREE.Vector2(...bake.grid) },
+      // the wind (wind.js, treegen.js crownFlexW) and half the drawing buffer's height in px (set before each draw)
+      time: windUniforms.time, windDir: windUniforms.windDir, windStrength: windUniforms.windStrength, crownSway: CROWN_SWAY, crownFlex: CROWN_FLEX,
+      swayPx: { value: 600 },
       ...atmo,
     };
     // Alpha to coverage also writes the fragment's alpha into the canvas (premultiplied, with an alpha
@@ -396,9 +420,11 @@ export class Impostors {
     this.shapes = { ring: quads(3), far: quads(1) };
     this.materials = { ring: material(false), far: material(true) };
     this.sectors = [];   // [ring, far sector 0..SECTORS-1]
+    this._sv = new THREE.Vector2();
     for (let k = 0; k <= SECTORS; k++) {
       const kind = k ? 'far' : 'ring', mesh = new THREE.Mesh(this.sectorGeometry(1024, kind), this.materials[kind]);
       mesh.raycast = () => {};   // not pickable (identify.js picks real trees)
+      mesh.onBeforeRender = r => { const t = r.getRenderTarget(); this.uniforms.swayPx.value = 0.5 * (t ? t.height : r.getDrawingBufferSize(this._sv).y); };   // the wind's fade (VERT)
       mesh.cap = 1024; mesh.kind = kind; this.group.add(mesh); this.sectors.push(mesh);
     }
     // Far shadow casters (shadows.js draws them with casterMaterial()): not in the scene.
