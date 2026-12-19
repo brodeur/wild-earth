@@ -10738,3 +10738,31 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
   unmerged branch would have to follow every change to the shared modules.
 - **Not measured**: a machine with nothing else running; any GPU but this M1 Pro; the frame in motion; more than
   two of the port's modules.
+
+## 2026-12-19: the WebGPU page's CPU side cut to a third; the rest of the gap at Lamar's eye level is the GPU's anisotropic sampling (docs/webgpu-port.md, "The CPU side")
+
+- **What**: two of three r186.1's defaults turned off on the WebGPU page. `gpu/shared.js` puts every shared uniform in
+  three's `renderGroup` (compared and written once a render) instead of its default `objectGroup` (once per draw: the
+  ground's two uniform arrays were rewritten 19 times a frame). `gpu/main.js` sets the fine mesh's attributes static,
+  because r186.1's WebGPU path re-uploads a dynamic attribute on every render (414 KB a frame of unchanged data). Both
+  can be put back with `?ugroup=object&dyn=1`, for the measure. No shared module changed, so the WebGL client cannot have.
+- **Why**: the orchestrator's measure put WebGPU level with WebGL on the GPU and a millisecond behind by wall time.
+  The uploads were the CPU cost (the frame's CPU submit 0.51-0.71 ms against WebGL's 0.09-0.12) and they serialised
+  consecutive frames on the GPU.
+- **Measured** (held frames, four poses; load average 6-10 from other work): CPU submit 0.26-0.29 ms after (0.48 at
+  one pose, one slow round of nine); wall time 0.3-0.5 ms lower at every pose (Lamar eye 9.00 -> 8.64, Lamar air 5.82
+  -> 5.32, home air 5.38 -> 5.14, home eye 7.05 -> 6.76; WebGL 7.66, 5.63, 5.98, 6.86); the picture unchanged (mean
+  0.000 levels before against after). Clause 1 now: WebGPU 14 % faster to 13 % slower than WebGL, behind only at
+  Lamar's eye level (+13 %), level or ahead at the other three. Clause 2 unchanged by this: the fallback 2-43 %
+  behind, outside 15 % at three poses.
+- **Where the rest is**: GPU work, not CPU. By pixel count WebGPU costs about 23 % more per pixel; by part, the two
+  renderers are level with the near-detail layer off, and level with only its eight `textureGrad` fetches replaced by
+  constants; the fetches' 8x anisotropic filtering costs WebGPU about 1.0 ms and WebGL about 0.5 ms. Same textures,
+  mips and sampler settings on both, so it is Dawn's anisotropic sampling on Metal against ANGLE's, not the port's code.
+- **Not adopted, and why**: a render bundle over the chunks (less CPU, but every chunk drawn: wall 8.8 -> 10.1 ms);
+  store-op discard for the multisampled buffers (no difference); 4x anisotropy on the page (0.4-0.5 ms faster, but the
+  picture moves from the WebGL client's, mean 0.51 -> 0.54 levels; a look change for Aaron, recorded as the first lever).
+- **A measuring correction**: once frames overlap on the GPU, three's timestamp *sum* overstates the frame 3-4x; the
+  span of the same timestamps (`__wg.span`, first begin to last end) agrees with the wall time and replaces it.
+- **Not measured**: a quiet machine; another GPU; the frame in motion (where the CPU side matters most); the CPU side at
+  the full frame's 183 draws (estimated at 1.2 ms against WebGL's 0.5 from the per-draw cost).

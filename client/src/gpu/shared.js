@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { uniform, uniformArray, texture, int } from 'three/tsl';
+import { uniform, uniformArray, texture, int, renderGroup } from 'three/tsl';
 
 // The two-renderer convention (docs/webgpu-port.md): every module keeps its CPU side and its `{ value }` uniform objects
 // where they are (atmosphere.js `uniforms`, wind.js `windUniforms`, terrain.js `groundUniforms`, ...), shared by both
@@ -16,19 +16,24 @@ import { uniform, uniformArray, texture, int } from 'three/tsl';
 //   when a material is built, so `blank` must be the same kind as what the object will hold; a null value shows `blank`.
 //   sync() swaps the texture in when the object's changes.
 const U = new Map(), A = new Map(), T = new Map();
+// one uniform buffer for them all, compared and written once a render (three's renderGroup), rather than three's default
+// of a buffer per object (objectGroup) holding a copy of every one, compared and rewritten for each draw
+// (docs/webgpu-port.md, "The CPU side"). ?ugroup=object restores the default, for the measure
+const SHARED_GROUP = new URLSearchParams(location.search).get('ugroup') === 'object' ? null : renderGroup;
 
 export function su(obj, type = null) {
   let n = U.get(obj);
   if (!n) {
     const v = obj.value;
-    n = type ? uniform(v, type) : uniform(v);
+    n = (type ? uniform(v, type) : uniform(v));
+    if (SHARED_GROUP) n.setGroup(SHARED_GROUP);
     U.set(obj, n);
   }
   return n;
 }
 export function sa(obj, type) {
   let n = A.get(obj);
-  if (!n) { n = uniformArray(obj.value, type); A.set(obj, n); }
+  if (!n) { n = uniformArray(obj.value, type); if (SHARED_GROUP) n.setGroup(SHARED_GROUP); A.set(obj, n); }
   return n;
 }
 const blanks = {};
@@ -67,7 +72,7 @@ export class Table {
       this.ents.push(e); this.copy(e);
     }
     return { element: i => {
-      this.node ||= uniformArray(this.arr, 'vec4');
+      if (!this.node) { this.node = uniformArray(this.arr, 'vec4'); if (SHARED_GROUP) this.node.setGroup(SHARED_GROUP); }
       const el = this.node.element(typeof i === 'number' ? int(i + e.off) : int(i).add(e.off));
       return e.type === 'vec4' ? el : e.type === 'vec2' ? el.xy : el.x;
     } };

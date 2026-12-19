@@ -60,5 +60,13 @@
     for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) draw(); await idle(); out.push((performance.now() - t0) / k); }
     out.sort((a, b) => a - b); return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) };
   };
+  // the CPU side of the frame: K frames submitted back to back, the queue idle before (the WebGPU page's __wg.cpu)
+  P.cpu = async ({ k = 16, rounds = 9 } = {}) => {
+    const W = we(), gl = W.renderer.getContext(), draw = () => { W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); };
+    const idle = async () => { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
+    draw(); await idle(); const out = [];
+    for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) draw(); out.push((performance.now() - t0) / k); }
+    out.sort((a, b) => a - b); return { ms: +out[out.length >> 1].toFixed(3), min: +out[0].toFixed(3) };
+  };
   return 'state ok';
 })()

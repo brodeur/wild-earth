@@ -22,7 +22,7 @@ const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
 async function main() {
-  const renderer = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: true });
+  const renderer = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: P.get('ts') !== '0' });
   renderer.setPixelRatio(+(P.get('pr') || Math.min(devicePixelRatio, 1.5))); renderer.setSize(innerWidth, innerHeight);
   if (OUT === 'material') {
     // tone mapping and the sRGB encode in each material, straight onto the 4x multisampled canvas, as the WebGL client
@@ -42,12 +42,17 @@ async function main() {
   status(`${backend}: building terrain…`);
   const terrain = new Terrain(tile); await runSliced(terrain.build(), 'terrain'); scene.add(terrain.group);
   await terrain.detail?.ready;   // the near-detail arrays in place before the materials compile (shared.js st)
+  if (P.get('daniso')) for (const k of ['detailAlbedo', 'detailNormal']) terrain.uniforms[k].value.anisotropy = +P.get('daniso');   // a diagnostic (docs/webgpu-port.md, "The CPU side")
   // the node materials, over terrain.uniforms (the GLSL ShaderMaterials' own uniform objects)
   const mats = new Map([[terrain.material, groundMaterial(terrain.uniforms, { output: OUT })]]);
   if (terrain.materialNoCliff) mats.set(terrain.materialNoCliff, groundMaterial(terrain.uniforms, { noCliff: true, output: OUT }));
   terrain.group.traverse(o => { if (o.isMesh && mats.has(o.material)) o.material = mats.get(o.material); });
   // the micro patch and its bake: not ported (docs/webgpu-port.md); parked, so the fine mesh shows beneath
   terrain.setMicro(false);
+  // the fine mesh's attributes as static: r186.1's WebGPU path re-uploads a DynamicDrawUsage attribute on every render
+  // (Attributes.update), 414 KB a frame here, where WebGL uploads on a version change only; the fine mesh sets
+  // needsUpdate when it rebuilds, so static draws the same (docs/webgpu-port.md, "The CPU side"). ?dyn=1 keeps three's way
+  if (P.get('dyn') !== '1') for (const a of Object.values(terrain.fine?.geo.attributes ?? {})) a.setUsage(THREE.StaticDrawUsage);
   const sky = new SkyDomeGPU(scene, renderer, atmosphere, { output: OUT });
 
   const photo = tile.groundTextureImage || tile.imageryTextureImage;
@@ -152,6 +157,50 @@ async function main() {
       for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) draw(); await idle(); out.push((performance.now() - t0) / k); }
       out.sort((a, b) => a - b);
       return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) };
+    },
+    // the CPU side of the frame: K frames submitted back to back (no wait between them), the queue idle before; per
+    // frame, medians over rounds. sync: syncShared() alone, the same way
+    async cpu({ k = 16, rounds = 9 } = {}) {
+      state.hold = true; await tick();
+      const dev = renderer.backend.device, gl = renderer.backend.gl;
+      const idle = async () => { if (dev) return dev.queue.onSubmittedWorkDone(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
+      syncShared(); draw(); await idle();
+      const out = [], sync = [];
+      for (let r = 0; r < rounds; r++) {
+        await idle(); let t0 = performance.now(); for (let i = 0; i < k; i++) draw(); out.push((performance.now() - t0) / k);
+        await idle(); t0 = performance.now(); for (let i = 0; i < k; i++) syncShared(); sync.push((performance.now() - t0) / k);
+      }
+      const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(3);
+      return { ms: med(out), min: +Math.min(...out).toFixed(3), sync: med(sync) };
+    },
+    // the GPU's busy span by the same timestamps, read raw: per round K frames back to back, (last pass's end - first
+    // pass's begin) / K, and beside it the sum of the passes' own durations / K (bench's number). When frames overlap on
+    // the GPU (a tiler runs one frame's vertices under the last one's fragments) the sum counts the overlap twice and
+    // overstates; the span does not. WebGPU only
+    async span({ k = 8, rounds = 15 } = {}) {
+      const dev = renderer.backend.device, pool = renderer.backend.timestampQueryPool?.render;
+      if (!dev || !pool) return { error: 'WebGPU with timestamps only' };
+      state.hold = true; await tick();
+      const res = dev.createBuffer({ size: 2048 * 8, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
+      const rd = dev.createBuffer({ size: 2048 * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+      const read = async () => {
+        const n = pool.currentQueryIndex; if (!n) return null;
+        const enc = dev.createCommandEncoder(); enc.resolveQuerySet(pool.querySet, 0, n, res, 0); enc.copyBufferToBuffer(res, 0, rd, 0, n * 8); dev.queue.submit([enc.finish()]);
+        pool.currentQueryIndex = 0; pool.queryOffsets.clear();
+        await rd.mapAsync(GPUMapMode.READ, 0, n * 8); const t = new BigUint64Array(rd.getMappedRange(0, n * 8)).slice(); rd.unmap();
+        let lo = null, hi = null, sum = 0;
+        for (let i = 0; i < n; i += 2) { const a = t[i], b = t[i + 1]; if (!a || !b || b < a) continue; sum += Number(b - a); if (lo === null || a < lo) lo = a; if (hi === null || b > hi) hi = b; }
+        return { span: Number(hi - lo) / 1e6, sum: sum / 1e6 };
+      };
+      syncShared(); const sp = [], su = [];
+      for (let r = 0; r < rounds; r++) {
+        draw(); await dev.queue.onSubmittedWorkDone(); await read();
+        for (let i = 0; i < k; i++) draw();
+        await dev.queue.onSubmittedWorkDone(); const x = await read(); if (x) { sp.push(x.span / k); su.push(x.sum / k); }
+      }
+      res.destroy(); rd.destroy();
+      const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(2);
+      return { span: med(sp), sum: med(su), n: sp.length };
     },
     release() { state.hold = false; return 'released'; },
   };

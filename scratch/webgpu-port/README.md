@@ -16,3 +16,9 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
   transform, the 8-bit conversion, sRGB mip filtering and the GL's mip levels, renderer against renderer.
 - `cdplog.mjs URL secs`: a page's console (shader compile errors land there), the cache off; `clearcache.mjs`.
+- `run4.sh`: `compare.sh` at the four poses for the page as it was (`?ugroup=object&dyn=1`), as it is, and the fallback,
+  then `compare.py` for each pair. `compare.sh` also reports the CPU submit (`cpu`) and the timestamps' span (`span`).
+- `ab.sh <tile> x z yaw [overrides...]`: the WebGL client and the page in two tabs at the same eye pose, wall times in
+  turn for each override of terrain uniforms (`'{"detailOn":0}'`). `ko.sh <parts> [query]`: after `ab.sh`, parts of the
+  near-detail layer knocked out of both shaders (`nosample,nowarp,noextra`; the page's `?diag=`); `aniso.sh`.
+- `profile.mjs EXPR`: V8's CPU profile while EXPR runs, self time by function.

@@ -11,7 +11,7 @@ next module's plan. Update it with every commit of the port.
 |---|---|---|
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`. The micro patch and its bake are not ported (below) |
-| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Not started. `gpu/shadows.js` is a stub: `csmShadow` returns 1 (lit), which is what the GLSL returns while `csmStrength` is 0 |
+| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Not started (the CPU-side fixes came first: "The CPU side" under Checks). `gpu/shadows.js` is a stub: `csmShadow` returns 1 (lit), which is what the GLSL returns while `csmStrength` is 0 |
 | 4-11 | treegen/vegetation, impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -71,7 +71,16 @@ target and tone maps in an output pass (`?out=pass` on the page shows that mode)
   has); each render pass carries begin and end writes (`initTimestampQuery`), and
   `renderer.resolveTimestampsAsync('render')` resolves the pool and returns the summed milliseconds
   (`WebGPUTimestampQueryPool.resolveQueriesAsync`). On the WebGL2 backend the same call reads
-  `EXT_disjoint_timer_query_webgl2` and its numbers here are 3-5x the wall time: not used.
+  `EXT_disjoint_timer_query_webgl2` and its numbers here are 3-5x the wall time: not used. The returned number is the
+  *sum* of the passes' own durations: when frames overlap on the GPU it counts the overlap more than once (3-4x the
+  wall time here once nothing serialised the frames). `__wg.span` reads the same queries raw (first begin to last end).
+- **`DynamicDrawUsage` attributes are uploaded on every render** (`Attributes.update`), not on a version change as in
+  WebGL. Set an attribute static where the WebGPU path draws it unless it really changes every frame.
+- **Uniforms default to `objectGroup`, which is "always updated"**: a `uniform()` or `uniformArray()` node shared by
+  many draws is compared, and an array rewritten whole, once per draw. `.setGroup(renderGroup)` makes it once per render
+  (`gpu/shared.js` does it for every shared uniform).
+- Anisotropic filtering costs more on the WebGPU backend than on ANGLE here (about twice, on the ground detail's
+  arrays at 8x): see "The CPU side" under Checks.
 - `textureLoad`, `.depth(layer)`, `.grad(dx, dy)`, `.level(l)`, `textureSize`, `Loop({ start, end, condition, type })`,
   `Break`, `Continue`, `Discard`, `If/ElseIf/Else`, `select`, `uint` bit operations (`bitXor`, `shiftRight`) all
   generate what their GLSL counterparts do (the numeric checks below are exact).
@@ -213,6 +222,81 @@ WebGL client to the page through localStorage and the WebGL frame through the Ca
 - The sky dome is about 0.5 ms of the WebGPU frame here (8.5 with it, 8.0 without).
 - One wall frame at a time (K=1) reads 11.7 ms on the WebGL client against 7.4 at K=16: the fence is polled from a
   timer, so short runs carry the poll's wait. Compare like with like.
+
+### The CPU side, and where the rest of the gap is (2026-12-19, after the merge)
+
+The orchestrator's second measure put WebGPU level with WebGL on each renderer's own GPU clock and behind by wall time,
+so the first look was at the CPU. What was found, in the order found (Lamar eye pose unless named; tools in
+`scratch/webgpu-port/`: `__wg.cpu` / `__p.cpu` for the CPU submit, `profile.mjs` for V8's profile of it, the
+`writeBuffer` and `updateBinding` counts in the record below):
+
+- **The CPU submit of one frame** (K=16 frames back to back, the queue idle before, no wait between): WebGL 0.09-0.12 ms,
+  WebGPU 0.51-0.71 ms. `syncShared()` is 0.006-0.02 ms of it. The profile's largest single item was `writeBuffer`.
+- **Two uploads every frame that WebGL does not do**, both found by counting `GPUQueue.writeBuffer` in one held frame
+  (41 calls, 487 KB, every byte the same as the frame before):
+  - r186.1's WebGPU path re-uploads every `DynamicDrawUsage` attribute on every render (`Attributes.update`: `usage ===
+    DynamicDrawUsage` forces it), where WebGL uploads on a version change only. The fine mesh's three attributes are
+    dynamic: 414 KB a frame. The page now sets them static (`gpu/main.js`); the fine mesh sets `needsUpdate` when it
+    rebuilds, which is what static updates on.
+  - every uniform made by `uniform()` or `uniformArray()` belongs to three's `objectGroup` unless told otherwise, and an
+    object group is "always updated": the two uniform arrays the ground reads (the packed `Table`, 3040 bytes, and one
+    more, 704) were rewritten once per draw, 19 times each a frame. `gpu/shared.js` now puts every shared uniform in
+    three's `renderGroup` (compared, and written if changed, once per render). `?ugroup=object&dyn=1` restores both of
+    three's defaults, for the measure.
+  - after both: 2 writes of 3.7 KB a frame (the two arrays, rewritten once a render by the render group), and the CPU
+    submit 0.26-0.29 ms (0.47 from the air at Lamar, where one round of nine was slow). A dirty check on those two
+    arrays was not added: it would save 3.7 KB and a few microseconds.
+- **Tried and not kept**: a `BundleGroup` (render bundle) over the terrain's chunks cut the CPU submit from 0.26 to
+  0.20 ms but drew every chunk (a bundle is not culled per object) and the wall time rose from 8.8 to 10.1 ms;
+  discarding the multisampled colour and depth after the resolve (store op `discard`, patched in for the test) made no
+  difference beyond noise.
+- **A measuring trap this uncovered**: with the uploads gone, consecutive frames overlap on the GPU (a tiler runs the
+  next frame's vertices under this one's fragments), so three's timestamp sum (`__wg.bench`, each pass's own begin to
+  end, summed) overstated the frame 3-4x (27 ms for an 8.7 ms frame). The uploads had been serialising the frames,
+  which is why the sum and the wall time agreed before. `__wg.span` reads the same timestamps raw and takes the span
+  from the first pass's begin to the last pass's end over K frames: it agrees with the wall time (8.74 against 8.64).
+  The span, not the sum, is the GPU number from here on.
+
+Before and after at the four poses (held frames, terrain and sky; `run4.sh`; load average 6-10 throughout from other
+work; one run each):
+
+| Pose | WebGL wall | WebGPU wall before / after | WebGPU GPU span before / after | CPU submit WebGL / WebGPU before / after | Fallback wall (after) |
+|---|---|---|---|---|---|
+| Lamar air | 5.63 | 5.82 / 5.32 | 5.69 / 5.33 | 0.11 / 0.53 / 0.48 (min 0.26) | 6.51 |
+| Lamar eye | 7.66 | 9.00 / 8.64 | 8.68 / 8.74 | 0.09 / 0.71 / 0.28 | 10.96 |
+| home air | 5.98 | 5.38 / 5.14 | 5.29 / 4.92 | 0.12 / 0.54 / 0.29 | 6.11 |
+| home eye | 6.86 | 7.05 / 6.76 | 6.80 / 6.83 | 0.12 / 0.61 / 0.26 | 8.53 |
+
+The picture is unchanged by both: the WebGPU frame before against after differs by a mean of 0.000 levels (largest
+1-6, a few pixels, as two loads of the page do). Against the WebGL client the numbers are those of the step 2 table
+(Lamar eye 0.51, home eye 0.63, from the air under 0.01).
+
+**What the rest of the gap at Lamar's eye level is**: the GPU, in the near-detail layer's texture fetches, not the CPU.
+
+- With the CPU submit at 0.28 ms against a GPU span of 8.7 ms, the frame is GPU-bound; the span did not move.
+- By pixel count (pixel ratio 0.375 to 1.5, the same held frame): WebGPU 1.98, 3.65, 5.13, 6.80, 8.89 ms; WebGL 2.28,
+  3.49, 4.89, 6.09, 7.89. WebGPU is faster at a quarter of the pixels and slower at full size: its cost per pixel is
+  about 23 % higher, its fixed cost lower.
+- By part (`ab.sh`: both renderers in two tabs, wall times taken in turn, so the load is the same for both): with the
+  near-detail layer off (`detailOn` 0) the two are level (6.0 against 6.1 ms); the sward, the cliffs and the strata
+  off change nothing between them. Inside the detail layer (`ko.sh`: the same parts knocked out of both shaders, the
+  WebGL client's by a runtime edit of its GLSL, the page's by `?diag=`): with its eight `textureGrad` fetches from the
+  two 1024x1024x6 arrays replaced by constants the two are level again (6.9 against 7.0 ms); without the uv warp's
+  noise or the second copy of the top material, the gap stays.
+- The fetches' anisotropic filtering (both renderers set 8x on those arrays; `?daniso=` on the page): from 8x to 1x
+  saves WebGL about 0.5 ms and WebGPU about 1.0 ms (7.4 against 7.8 ms at 1x). So most of the remaining millisecond is
+  Dawn's anisotropic sampling of these arrays on Metal costing about twice ANGLE's. Same format (rgba8unorm), the same
+  11 mips, the same sampler settings on both; not something the port's code does.
+- Not adopted: 4x anisotropy on the page measures 0.4-0.5 ms faster (8.1-8.3 against 8.6-8.7), but the picture moves
+  away from the WebGL client's (mean 0.51 -> 0.54 levels) and the gate's picture rule is "unchanged". It is the first
+  lever if the port needs one; it is a look change, Aaron's call.
+- Not tried: Chrome's `disable_robustness` Dawn toggle made at most 0.2 ms of difference (one run; whether the toggle
+  took was not verified), and is not available to users anyway.
+
+**What it scales with as modules land**: the CPU side now scales with draws at about 6-7 microseconds a draw on WebGPU
+(0.26 ms for 39) against about 2.5 on WebGL; at the full frame's 183 draws that is about 1.2 ms against 0.5, still
+below the GPU time of any frame measured, but it will matter for the frame in motion and on slower CPUs (not measured).
+The GPU side scales with how many anisotropic fetches each pixel makes: the trees, shrubs and grass will add theirs.
 
 ## Next: shadows (`shadows.js`)
 

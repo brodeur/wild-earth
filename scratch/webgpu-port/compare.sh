@@ -22,7 +22,7 @@ if [ "${SKIPGL:-0}" != 1 ]; then
   [ -n "$OVR" ] && ev "Object.entries($OVR).forEach(([k, v]) => __we.terrain.uniforms[k].value = v)" >/dev/null   # OVR='{"detailOn":0}': a diagnostic override, carried by the state
   $N cdp.mjs evalo $OUT/${NAME}_state.json "__p.dump().then(JSON.stringify)" >/dev/null
   $N cdp.mjs evalo $OUT/${NAME}_gl.txt "__p.capture()" >/dev/null
-  echo "{\"r\":\"webgl\",\"info\":$(ev 'JSON.stringify(__p.info())'),\"bench\":$(ev '__p.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__p.wall().then(JSON.stringify)')}"
+  echo "{\"r\":\"webgl\",\"info\":$(ev 'JSON.stringify(__p.info())'),\"bench\":$(ev '__p.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__p.wall().then(JSON.stringify)'),\"cpu\":$(ev '__p.cpu().then(JSON.stringify)')}"
 fi
 $N cdp.mjs nav "http://127.0.0.1:$PORT/client/webgpu.html?tile=$T&$Q" >/dev/null
 for i in $(seq 1 90); do r=$(ev "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 2; done
@@ -31,5 +31,5 @@ wait_s 3
 { printf '__wg.applyState('; cat $OUT/${NAME}_state.json; printf ')'; } > $OUT/apply.js
 $N cdp.mjs evalf $OUT/apply.js >/dev/null; wait_s 1
 $N cdp.mjs evalo $OUT/${NAME}_wg$( [ -n "$Q" ] && echo "_${Q//[=&]/}").txt "__wg.capture()" >/dev/null
-echo "{\"r\":\"$(ev '__wg.backend')$( [ -n "$Q" ] && echo " $Q")\",\"bench\":$(ev '__wg.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__wg.wall().then(JSON.stringify)')}"
+echo "{\"r\":\"$(ev '__wg.backend')$( [ -n "$Q" ] && echo " $Q")\",\"bench\":$(ev '__wg.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__wg.wall().then(JSON.stringify)'),\"cpu\":$(ev '__wg.cpu().then(JSON.stringify)'),\"span\":$(ev '__wg.span().then(JSON.stringify)')}"
 echo "{\"load\":\"$(uptime | sed 's/.*averages: //')\"}"

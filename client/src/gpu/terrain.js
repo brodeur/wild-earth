@@ -222,6 +222,9 @@ function bedOctave(p, sc, fill, rmin, rspan, shOff, vk) {
 const dProj = (ax, p) => select(ax.equal(0), p.zy, select(ax.equal(1), p.xz, p.xy));
 const dToWorld = (ax, t, N) => select(ax.equal(0), vec3(t.xy.add(N.zy), abs(t.z).mul(N.x)).zyx,
   select(ax.equal(1), vec3(t.xy.add(N.xz), abs(t.z).mul(N.y)).xzy, vec3(t.xy.add(N.xy), abs(t.z).mul(N.z))));
+// ?diag=nosample,nowarp,noextra: parts of the near-detail layer knocked out, for timing it part by part against the
+// WebGL client's (scratch/webgpu-port/ko.sh); a diagnostic, never set by the page itself
+const DIAG = new Set((new URLSearchParams(location.search).get('diag') || '').split(','));
 function detailLib(U, tab) {
   const sa = (obj, type) => tab.add(obj, type);
   const alb = st(U.detailAlbedo, 'array'), nrm = st(U.detailNormal, 'array');
@@ -230,8 +233,8 @@ function detailLib(U, tab) {
     const P = params.element(m).toVar();
     const Rm = [vec2(P.y, P.z).mul(P.x), vec2(P.z.negate(), P.y).mul(P.x)];   // mat2(P.y, P.z, -P.z, P.y) * P.x
     const co = m2(Rm, dProj(ax, p).add(warp)).toVar(), gx = m2(Rm, dProj(ax, dpx)).toVar(), gy = m2(Rm, dProj(ax, dpy)).toVar();
-    const a = texture(alb, co).depth(m).grad(gx, gy).rgb.mul(2.0);
-    const t = texture(nrm, co).depth(m).grad(gx, gy).rgb.mul(2.0).sub(1.0).toVar(); t.xy.mulAssign(P.w);
+    const a = DIAG.has('nosample') ? vec3(1.0, 1.0, 2.0).add(co.x.mul(0.0)) : texture(alb, co).depth(m).grad(gx, gy).rgb.mul(2.0);
+    const t = (DIAG.has('nosample') ? vec3(0.0, 0.0, 1.0).add(gx.x.mul(0.0)) : texture(nrm, co).depth(m).grad(gx, gy).rgb.mul(2.0).sub(1.0)).toVar(); t.xy.mulAssign(P.w);
     return { alb: a, tn: t };
   };
   const M3 = sa(U.detailM3, 'vec4'), OFF3 = sa(U.detailOff3, 'vec2');
@@ -530,11 +533,11 @@ export function groundFragment(U, { noCliff = false } = {}) {
         const awAt = k => select(k.equal(0), aw.x, select(k.equal(1), aw.y, aw.z));
         mB.assign(awAt(axB).div(max(awAt(axA).add(awAt(axB)), 1e-4))); mSec.assign(i1);
       });
-      const warp = vec2(rnoise(P, float(0.7), float(19.0)), rnoise(P.add(17.3), float(2.1), float(23.0))).sub(0.5).mul(2.4)
+      const warp = DIAG.has('nowarp') ? vec2(0.0).toVar() : vec2(rnoise(P, float(0.7), float(19.0)), rnoise(P.add(17.3), float(2.1), float(23.0))).sub(0.5).mul(2.4)
         .add(vec2(rnoise(P.add(7.1), float(1.6), float(6.5)), rnoise(P.add(29.7), float(0.3), float(7.3))).sub(0.5).mul(1.0)).toVar();
       const s1 = D.dSample(i1, axA, vPosW, warp, dpx, dpy), s2 = D.dSample(mSec, axB, vPosW, warp, dpx, dpy);
       const a1c = s1.alb.toVar(), t1 = s1.tn.toVar(), a2c = s2.alb.toVar(), t2 = s2.tn.toVar();
-      If(axA.equal(1), () => {
+      If(axA.equal(DIAG.has('noextra') ? 99 : 1), () => {
         const Qc = [vec2(0.454, 0.891), vec2(-0.891, 0.454)];   // mat2(0.454, 0.891, -0.891, 0.454)
         const q = m2(Qc, vPosW.xz).add(vec2(4.37, 2.91)).toVar();
         const qx = m2(Qc, dpx.xz), qy = m2(Qc, dpy.xz);
