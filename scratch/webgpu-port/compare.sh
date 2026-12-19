@@ -1,0 +1,35 @@
+#!/bin/bash
+# compare.sh <tile> <air|eye> <x> <z> <yaw> <name> [query for webgpu.html, e.g. gl=1]: the same held frame (terrain and
+# sky only) from the WebGL client and from client/webgpu.html: captures, numbers (compare.py) and GPU times.
+# OVR='{"k":v}' sets terrain uniforms first (both renderers, through the state), to find where a difference comes from.
+# Output: $OUT/<name>_{gl,wg}.txt (data URLs, in the scratchpad), the state JSON, and a line of JSON per renderer.
+H="$(cd "$(dirname "$0")/../quick-wins/harness" && pwd)"; HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$H"
+N=~/.nvm/versions/node/v24.13.0/bin/node; PORT=${PORT:-8784}
+T=$1; V=$2; X=$3; Z=$4; Y=$5; NAME=$6; Q=$7; OUT=${OUT:-/private/tmp/claude-501/s/879391654986/scratchpad/cmp}; mkdir -p $OUT
+wait_s() { perl -e "select(undef,undef,undef,$1)"; }
+ev() { $N cdp.mjs eval "$1"; }
+if [ "${SKIPGL:-0}" != 1 ]; then
+  if [ "$V" = eye ]; then ./load.sh $T >/dev/null; ev "__h.eye($X,$Z,$Y)" >/dev/null
+  else
+    $N cdp.mjs nav "http://127.0.0.1:$PORT/client/?skip=1&tile=$T&gpu=1" >/dev/null
+    for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.gpu && __we.gpu.stats().passes.main)"); [ "$r" = "true" ] && break; wait_s 3; done
+    for f in h.js; do $N cdp.mjs evalf $f >/dev/null; done
+    ev "__we.setHour(10); __h.air($X,$Z,150,$Y)" >/dev/null
+  fi
+  wait_s ${SETTLE:-25}
+  $N cdp.mjs evalf "$HERE/state.js" >/dev/null
+  PR=${PREP:-"{}"}; ev "__p.prep($PR)" >/dev/null; wait_s 0.5
+  [ -n "$OVR" ] && ev "Object.entries($OVR).forEach(([k, v]) => __we.terrain.uniforms[k].value = v)" >/dev/null   # OVR='{"detailOn":0}': a diagnostic override, carried by the state
+  $N cdp.mjs evalo $OUT/${NAME}_state.json "__p.dump().then(JSON.stringify)" >/dev/null
+  $N cdp.mjs evalo $OUT/${NAME}_gl.txt "__p.capture()" >/dev/null
+  echo "{\"r\":\"webgl\",\"info\":$(ev 'JSON.stringify(__p.info())'),\"bench\":$(ev '__p.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__p.wall().then(JSON.stringify)')}"
+fi
+$N cdp.mjs nav "http://127.0.0.1:$PORT/client/webgpu.html?tile=$T&$Q" >/dev/null
+for i in $(seq 1 90); do r=$(ev "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 2; done
+[ "$r" = ERR ] && { ev "__wgError"; exit 1; }
+wait_s 3
+{ printf '__wg.applyState('; cat $OUT/${NAME}_state.json; printf ')'; } > $OUT/apply.js
+$N cdp.mjs evalf $OUT/apply.js >/dev/null; wait_s 1
+$N cdp.mjs evalo $OUT/${NAME}_wg$( [ -n "$Q" ] && echo "_${Q//[=&]/}").txt "__wg.capture()" >/dev/null
+echo "{\"r\":\"$(ev '__wg.backend')$( [ -n "$Q" ] && echo " $Q")\",\"bench\":$(ev '__wg.bench({k:8,rounds:15}).then(JSON.stringify)'),\"wall\":$(ev '__wg.wall().then(JSON.stringify)')}"
+echo "{\"load\":\"$(uptime | sed 's/.*averages: //')\"}"

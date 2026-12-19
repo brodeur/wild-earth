@@ -10686,3 +10686,35 @@ r186.1 as the client already is, and every TSL and WebGPURenderer name used was 
   helpers one by one (they are checked in the picture, step 2, not on a grid).
 - The unit tests: 506 run, one error, `test_model_acceptance`'s pronghorn, which needs main's ignored job files and
   fails in any worktree (no Python changed).
+
+## 2026-12-19: the WebGPU port's first frame: the terrain and the sky on WebGPURenderer, matched to the WebGL client's (client/webgpu.html)
+
+Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `scratch/webgpu-port/captures/`).
+
+- **What**: `client/webgpu.html?tile=<id>` loads a tile with the client's own loaders and CPU code and draws the 10 m
+  chunks, the 2 m fine mesh and the sky dome (our r170 Preetham dome with the clouds, ported; r186's TSL `SkyMesh` is
+  the newer dome the client did not keep) with the cloud shadow bake, on `WebGPURenderer` (4x MSAA, pixel ratio
+  min(dpr, 1.5), ACES and sRGB in each material, the ground's strict depth test, the ground before the sky). `?gl=1` is
+  the same page on three's WebGL2 fallback. The micro patch and its bake are deferred (what they need is in the port
+  doc); the sun shadows are step 3.
+- **Pictures** (the same held frame, terrain and sky only, 1920x1200, Lamar and the home tile from the air and at a
+  coyote's eye): from the air the WebGPU frame differs by a mean of under 0.01 levels (a few hundred edge pixels up to
+  14); at eye level by 0.5-0.6 (up to 47), all of it speckle in sub-pixel ground detail, equal on average: moving the
+  camera 1 mm changes the frame more than the renderer swap. The WebGL2 fallback matches the WebGL client at every pose
+  (mean 0.003 or less). With clouds about, three's WebGPU mip rounding moves cloud edges slightly (up to 8 levels on
+  the ground under a moved shadow edge).
+- **Time** (terrain and sky only; the machine's load average 7-13 from other work throughout): by the wall time of 16
+  frames to the queue idle, the one measure taken the same way in all three, WebGPU is 4 % faster to 22 % slower than
+  the WebGL client (slower on Lamar: +13 % from the air, +22 % at eye level) and the WebGL2 fallback 11-46 % slower.
+  WebGPU's timestamp queries agree with its wall time; the WebGL client's GPU timer read 1.5-2.2x its wall time under
+  this load, and the fallback's timestamps 3-5x, so neither is used for the comparison.
+- **Against the ship gate**: clause 1 (WebGPU at least as fast) not met on Lamar for this content; clause 2 (fallback
+  within about 15 %) not met at three poses of four. If it stays so as modules land, the fallback is not the answer
+  for browsers without WebGPU and the old WebGL client should stay for them. Both are one loaded machine, one GPU,
+  held frames, two of nine modules; the next step is to find where WebGPU's extra time on Lamar goes.
+- **The WebGL client unchanged**: before and after the five exports, 20 and 60 pixels of 2.3 million differ by one
+  level; two loads of the same code differ by 59 (up to 4) and 23. Not bit-exact, because two loads are not.
+- **Fixed on the way**: TSL r186.1's ACES (a level brighter on a third of the pixels: `gpu/output.js`); the page's
+  cloud bake drew before the held state reached its nodes.
+- **Not measured**: a quiet machine; any GPU but this M1 Pro; the frame in motion; the low pass; three's output-pass
+  mode's cost (`?out=pass`); the sky alone.
