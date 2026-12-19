@@ -11002,3 +11002,15 @@ than the client's (0.02 at the client's own December date); the records, uniform
 out. On WebGPU the far tier shows the known edge class. The far tier costs about 0.4-0.8 ms on WebGL and 1.1-1.3 on
 WebGPU at Lamar; WebGPU stays at or under WebGL at every pose. The WebGL client's only change is `GROWTH_GLSL`
 exported. The WebGPU page's canvas is opaque by default now (alpha to coverage's partial alpha spoiled captures).
+
+## 2026-12-19: the far tier's shadow casters on the WebGPU page, and a sun-lit patch below the tree code
+
+The far impostors' shadow casters (a sun-facing crown ellipse per far tree, cascade 2) now draw on the page: the
+client's `Shadows` already asks the far tier it is given for their material, so the page hands it a far tier whose
+`casterMaterial` returns the node material; no client module changed. Matched on the fallback at the client's date
+(0.075 levels over the pixels they shade), WebGPU the edge class, no measurable cost.
+
+The fallback's far-tier difference under a July sun (step 4) turned out to sit on the terrain: with no tree drawn the
+page's terrain is darker in the same far patch of Lamar's frame (0.67 levels at most, both backends, exact with the
+sun down), so the far trees and their casters' shadows there differ with it. Left for the shadows' and terrain's owner
+with the patch named (docs/webgpu-port.md, "Module 4, step 4" and "step 5"); not chased inside the tree code.

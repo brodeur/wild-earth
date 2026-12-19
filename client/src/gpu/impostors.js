@@ -239,6 +239,13 @@ export function portFar(far) {
 // read in the vertex stage only (the fragment reads none: a render-group uniform in the fragment stage of a material drawn
 // in several renders a frame costs GPU time, docs/webgpu-port.md), and the instance records are the casterMesh's own
 // interleaved buffer (iPos, iA).
+// CASTER_VERT's sun-facing ellipse for a crown of half-width R and half-height Hh: its axes (right, up: across the
+// sun's ray) and its half-extent along up (the ellipsoid's outline seen from the sun)
+export function farCasterAxes(sunDir, R, Hh) {
+  const right = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir).add(vec3(1e-4, 0.0, 0.0))).toVar(), up = cross(sunDir, right).toVar();
+  const ce = up.y, ev = sqrt(Hh.mul(Hh).mul(ce).mul(ce).add(R.mul(R).mul(max(float(1.0).sub(ce.mul(ce)), 0.0))));
+  return { right, up, ev };
+}
 export function farCasterMaterial(far, crowns) {
   const U = far.uniforms, crown = sa({ value: crowns }, 'vec4'), hrange = sa(U.hrange, 'vec4');
   const eye = su(U.eye), handEye = su(U.handEye), hand = su(U.hand), sunDir = su(atmo.sunDir);
@@ -252,8 +259,7 @@ export function farCasterMaterial(far, crowns) {
     const cb = crown.element(ti).toVar();
     const R = cb.z.mul(s).mul(g.x).mul(iA.w), Hh = cb.y.mul(s).mul(g.y);
     const C = base.add(vec3(0.0, cb.x.mul(s).mul(g.y), 0.0));
-    const right = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir).add(vec3(1e-4, 0.0, 0.0))).toVar(), up = cross(sunDir, right).toVar();
-    const ce = up.y, ev = sqrt(Hh.mul(Hh).mul(ce).mul(ce).add(R.mul(R).mul(max(float(1.0).sub(ce.mul(ce)), 0.0))));
+    const { right, up, ev } = farCasterAxes(sunDir, R, Hh);
     const p = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(C.add(right.mul(vQ.x.mul(R))).add(up.mul(vQ.y.mul(ev))), 1.0));
     return select(g.z.lessThanEqual(0.0), vec4(2.0, 2.0, 2.0, 1.0), p);
   })();

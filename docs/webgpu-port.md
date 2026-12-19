@@ -12,7 +12,7 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Its casters written, not yet used. The close tier and other species not started |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). The close tier and other species not started |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -565,8 +565,8 @@ the client load; `GLQ`, `HOUR` and `OVRJS` hold it where it matters.
 ## Next
 
 The micro patch's derivatives (Aaron's call above). Douglas-fir's near, mid and far tree tiers are drawn ("Module 4", steps
-1-4 below); next the far tier's casters, the fallback's far difference under a high sun (step 4, open), then the close
-tier and the other species.
+1-5 below); the far tier's casters are in (step 5); open: the sun-lit patch at the far end of Lamar's frame (steps 4
+and 5, below the tree code); next the close tier and the other species.
 
 ## Module 4, step 1
 
@@ -1073,9 +1073,17 @@ run checks every term but the sun's). What it is not: the records and every far 
 included); with the page's cast-shadow tap held at 1 it gets worse (0.76 against 0.30), so the moved tap carries the
 right shade to within that; flipping the face sign of every quad makes it worse (1.81 against 1.00), and of the caps
 alone changes nothing (1.00); a `csmStrength` override cannot be used (the client resets it each frame, the page
-holds it). Left open: something in the sun's term that a high sun shows and a low one does not. Candidates not yet
-tried: the per-vertex PCF tap in the client against the fragment tap on the page differing in the depth map's filter
-at cascade 2's far edge (the far stands of the upper slope lie 2-4 km out), and the sun's smooth max at `N.y` near 1.
+holds it). **Found in step 5:** the terrain under those trees differs too, with no tree of any tier drawn: in the
+tree-less frames the page is darker over the far tier's pixels by 0.27, 0.18, 0.10 levels at July 17:00 (0.009 levels
+elsewhere in the frame), by 0.35, 0.29, 0.17 at July 10:00 (where the tree-less frames differ by about 1 level all
+over), and by 0.001 with the sun down; in the far-left patch of the upper slope 0.67, 0.44, 0.22, on WebGPU as on the
+fallback. So a sun-lit difference below the tree code, in the far end of the frame (the shadow cascades' far end or
+the terrain's own sun term), which the far trees share (they read the same cascade) and which the far tier's change
+picks up wherever a tree covers that terrain. Over the pixels the far tier changes strongly (by more than 12 levels in
+the client) the fallback's frame is 0.9, 0.7, 0.4 darker at July 17:00, more than the terrain's 0.26 under them, so not
+all of it is the terrain showing through; whether the rest is the same cause acting on the trees' own light is not
+settled. Not the far tier's records, uniforms, shadow tap or face sign (above). Left for the shadows' and terrain's
+owner, with the patch named.
 
 **Time** (`times.sh` with `PREP='{shadows:true,trees:"pseudotsuga_menziesii",mid:true,far:true}' WQ='mid=draw&far=1'`:
 wall ms a frame, 16 frames to the queue idle, medians; WebGPU's GPU span beside it; "all" with every cascade re-rendered;
@@ -1099,12 +1107,62 @@ packed uniform buffer's reads. WebGPU stays at or under WebGL at every pose (Lam
 the start view (home) 4.69-5.84 against 5.62-7.05. The fallback's CPU slope (2-3.5 ms a frame) reads lower than step
 3's on the same scenes: it moves by a millisecond or two between runs at this load, and is measured, not fixed, here.
 
-**What the far tier still needs.** Its casters (step 5). The fallback's difference under a high sun (above). Other
+**What the far tier still needs.** Its casters: step 5. The sun-lit patch (above). Other
 species: the far material has no per-species code (the needle light, the broadleaf leaf light and the season tint are
 uniforms per species, the `NEEDLE` variant where `Impostors.update` compiles it), so `?far=all` draws every species
 the tile has, but only Douglas-fir's records and pixels are checked; at the real detail radii (900, 1500, 2400) the
 ring compiles `NEEDLE` only at 900, which no pose here uses (not checked). The near and mid tiers of every other
 species are what the port refuses today (`canopyBlobs` and the near canopy name the material keys they do not know).
+
+## Module 4, step 5: the far tier's shadow casters (2026-12-19)
+
+**What was built.** Nothing in the client: its `Shadows` already asks the far tier it is given for the casters'
+material (`far.casterMaterial(crowns)`, with the crown sizes it reads from the mid canopies' bounds), so the page sets
+`far.casterMaterial = crowns => farCasterMaterial(far, crowns)` and passes `far` to `Shadows` (`gpu/main.js`;
+`?farc=0` leaves them out). `farCasterMaterial` (`gpu/impostors.js`, written in step 4's commit, unchanged but for
+`farCasterAxes` split out for the grid) is `CASTER_VERT`/`CASTER_FRAG`: per far tree beyond the hand-over, thinned to
+`CAST_KEEP` with the impostors' own growth, a sun-facing ellipse of the crown's outline, in cascade 2, drawn from the
+caster mesh's own instance buffer (its `iPos` set static by `portFar`). Its fragment reads no uniform (the rule of
+2026-12-19 for shadow-pass materials); its vertex reads `eye`, `hand`, `handEye`, `sunDir` as render-group uniforms,
+which the rule allows.
+
+**Checks.** The inputs: the caster count (19 696 at Lamar far, 14 582 at Lamar high) and the caster buffer's checksum
+equal to the client's (step 4's records check), one far proxy on each, visible, in cascade 2's layer; the crown table
+the page's `Shadows` builds equals the client's for Douglas-fir's four baked trees (centre height, half-height and
+half-width: `crowns.js` in the scratchpad, read from both pages). The function grid: `far.caster.axes` (the ellipse's
+axes and its extent along `up` for a sun all round and from 3 to 87 degrees up) and `far.growth.cast` (`farGrowth` at
+`CAST_KEEP`) are 0 on both backends.
+
+Held frames (`farc.sh`: the three tiers with every caster in both; the far casters' own change from the frames with
+only the far casters taken out of the cascades, `farcoff_gl.js` / `farcoff_wg.js`; mean; over 2, over 8; largest):
+
+| Pose | Pixels the far casters shade (client / page) | WebGPU frame | WebGPU far casters' change | Fallback frame | Fallback far casters' change |
+|---|---|---|---|---|---|
+| Lamar far, the client's date, 10:00 | 0.11 % / 0.11 % | 0.226; 3.6 %, 0.87 %; 91 | 0.41; 4.8 %, 0.27 %; 12 | 0.008; 0.10 %, 0.03 %; 63 | 0.075; 2.3 %, 0.24 %; 13 |
+| Lamar far, 15 July, 17:00 | 0.64 % / 0.52 % | 0.177; 2.8 %, 0.52 %; 94 | 1.29; 27 %, 1.4 %; 31 | 0.013; 0.16 %, 0.01 %; 64 | 0.94; 21 %, 1.0 %; 14 |
+| Lamar high, the client's date | 0 / 0 | 0.114; 1.7 %, 0.32 %; 54 | (none in view) | 0.026; 0.30 %, 0.20 %; 47 | (none in view) |
+
+At the client's date the casters match on the fallback (0.075 levels over the pixels they shade, the same 0.11 % of the
+frame) and on WebGPU but for the edge class (0.41); there the far tier itself is exact on the fallback as well (0.033
+levels over its pixels; WebGPU 1.64, the edge class), and the trees' change over all three tiers and every caster is
+0.044 on the fallback, 2.31 on WebGPU.
+
+At Lamar high the far casters' shadows are not in view (no pixel changes in either renderer). At Lamar far, July 17:00,
+they darken 0.64 % of the frame in the client and 0.52 % on the page, by the same amount a pixel (5.5 and 5.6 levels),
+alike on both backends; the pixels only the client shades lie in one patch at the far left of the upper slope (rows
+509-568, columns 14-308 of the 1920 x 1200 frame), which is step 4's patch: there the page's terrain is already darker
+with no trees drawn (0.67, 0.44, 0.22 levels), so the far casters' shadow adds less to it. With the sun down the patch
+is exact. Recorded with step 4's open item; outside it the casters' shadows match.
+
+**Time** (`times.sh`, the three tiers with every caster against the same with `?farc=0` and the client's far proxies
+removed; wall / all, ms; load average 5-6):
+
+| Pose | WebGL with / without | WebGPU with / without (span) | Fallback with / without |
+|---|---|---|---|
+| Lamar high | 11.13 / 12.67 against 11.29 / 12.66 | 11.32 / 11.92 (11.97) against 11.27 / 11.84 (11.99) | 10.98 / 12.43 against 11.08 / 12.46 |
+| Lamar far | 7.68 / 7.99 against 7.74 / 8.20 | 7.52 / 7.62 (7.57) against 7.37 / 7.64 (7.51) | 7.32 / 8.15 against 7.43 / 8.02 |
+
+The casters cost nothing the measure can see on any renderer (one draw into cascade 2, 15-20 thousand quads).
 
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 

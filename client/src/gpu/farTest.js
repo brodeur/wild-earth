@@ -9,7 +9,7 @@ import { vec2, vec3, vec4, float, int, floor, fract, sin, cos, normalize, mix, s
 import { GROWTH_GLSL } from '../impostors.js';
 import { VIEWS, SIDE_VIEWS } from '../impostorBake.js';
 import { su, Table } from './shared.js';
-import { farGrowth, farView, farTrim, cellUv, farUv } from './impostors.js';
+import { farGrowth, farView, farTrim, cellUv, farUv, farCasterAxes } from './impostors.js';
 
 const NT = 4;
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -94,6 +94,17 @@ export const FAR_CASES = [
   { name: 'far.uv.billboard', glsl: `${IN_GLSL} FarView s = farViewG(quad, toCam, rot, true); vec2 uv = farTrimG(s, ti, corner);
       o = vec4(cellUv(float(ti), s.view0, vec2(s.m0 > 0.0 ? uv.x : 1.0 - uv.x, uv.y)), cellUv(float(ti), s.view1, vec2(s.m1 > 0.0 ? uv.x : 1.0 - uv.x, uv.y)));`,
     tsl: g => { const V = view(g, true), uv = trim(V); return farUv(V.S, float(V.I.ti), uv, su(U.grid)); } },
+  // CASTER_VERT's sun-facing ellipse: its axes and its extent along `up`, for a sun all round and from 3 to 87 degrees
+  // up, crowns 1-10 m wide and 2-22 m tall
+  { name: 'far.caster.axes', glsl: `float az = g.x * 6.2831853, el = 0.05 + g.y * 1.47; vec3 sunDir = vec3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
+      float R = 1.0 + g.x * 9.0, Hh = 2.0 + g.y * 20.0;
+      vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir) + vec3(1e-4, 0.0, 0.0)), up = cross(sunDir, right);
+      float ce = up.y, ev = sqrt(Hh * Hh * ce * ce + R * R * max(1.0 - ce * ce, 0.0));
+      o = vec4(right.x + right.z * 3.0, up.x + up.y * 3.0 + up.z * 7.0, ev, right.y);`,
+    tsl: g => { const az = g.x.mul(6.2831853), el = g.y.mul(1.47).add(0.05);
+      const sunDir = vec3(cos(az).mul(cos(el)), sin(el), sin(az).mul(cos(el))).toVar();
+      const { right, up, ev } = farCasterAxes(sunDir, g.x.mul(9.0).add(1.0), g.y.mul(20.0).add(2.0));
+      return vec4(right.x.add(right.z.mul(3.0)), up.x.add(up.y.mul(3.0)).add(up.z.mul(7.0)), ev, right.y); } },
   { name: 'far.growth', glsl: `${GROW_GLSL} o = farGrowth(d, 1.0, rank, hr, 1.0);`, tsl: g => grow(g, 1.0) },
   { name: 'far.growth.cast', glsl: `${GROW_GLSL} o = farGrowth(d, 1.0, rank, hr, 0.5);`, tsl: g => grow(g, 0.5) },
 ];

@@ -22,7 +22,7 @@ import { glMipped } from './diag.js';
 import { Vegetation, crownPlan } from '../vegetation.js';
 import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
 import { Impostors } from '../impostors.js';
-import { portFar } from './impostors.js';
+import { portFar, farCasterMaterial } from './impostors.js';
 import { farOnly, farSums } from './farOnly.js';
 
 const P = new URLSearchParams(location.search);
@@ -33,7 +33,7 @@ const TREES = P.get('trees') ?? 'pseudotsuga_menziesii';
 const MID = P.get('mid') || null;
 // the far tier (impostors): ?far=1 that species' far trees (the client's Impostors, its records kept to the species by
 // farOnly), ?far=all every species'; the atlas is baked by the client's own code in a WebGL context of its own
-const FAR = P.get('far') || null;
+const FAR = P.get('far') || null; const FAR_CASTERS = FAR && P.get('farc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
@@ -85,11 +85,14 @@ async function main() {
       far = new Impostors(tile, scene); await runSliced(far.build(null), 'far');
       if (cp) await runSliced(far.useCrownPlan(plan), 'far crowns');
       if (FAR !== 'all') farOnly(far, TREES);
+      // its shadow casters (a sun-facing crown ellipse per tree beyond the far hand-over, cascade 2): Shadows asks the far
+      // tier for their material, so the page's far gives the node one; ?farc=0 leaves them out
+      if (FAR_CASTERS) far.casterMaterial = crowns => farCasterMaterial(far, crowns);
     }
   }
   shadowCoordinates(renderer);
   // with the trees, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's nodeMaterials)
-  const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: veg || STUB_VEG(), raven: { group: new THREE.Group(), mixer: null }, nodeMaterials: veg ? shadowNodeMaterials() : null });
+  const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: veg || STUB_VEG(), raven: { group: new THREE.Group(), mixer: null }, far: FAR_CASTERS ? far : null, nodeMaterials: veg ? shadowNodeMaterials() : null });
   // the cascade cameras in this renderer's coordinates from the start, so the first maps' matrices are made as later ones
   // (three sets a camera's coordinate system when it first renders with it, after Shadows.update has made the matrix)
   if (shadows) for (const c of [...shadows.cascades.map(c => c.cam), shadows.ao.cam]) { c.coordinateSystem = renderer.coordinateSystem; c.updateProjectionMatrix(); }

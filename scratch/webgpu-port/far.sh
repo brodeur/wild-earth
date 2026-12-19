@@ -8,7 +8,7 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 TREE=${TREE:-pseudotsuga_menziesii}
 export OUT=${OUT:-/private/tmp/cmp} TREES=1 NT=1 NOTIME=${NOTIME-1}
-export PREP=${PREP:-"{shadows:true,trees:\"$TREE\",mid:true,far:true$([ -n "$FARC" ] && echo ',farCasters:true')}"} WQ=${WQ:-"mid=draw&far=1"}
+export PREP=${PREP:-"{shadows:true,trees:\"$TREE\",mid:true,far:true$([ -n "$FARC" ] && echo ',farCasters:true')}"} WQ=${WQ:-"mid=draw&far=1$([ -z "$FARC" ] && echo '&farc=0')"}
 export GLX="$(cat faroff_gl.js)" WGX="$(cat faroff_wg.js)" GLX2="$(cat midoff_gl.js)" WGX2="$(cat midoff_wg.js)"
 PY="arch -arm64 ../../.venv/bin/python"
 eval "$(grep -o 'P_[a-z_]*="[^"]*"' trees.sh | tr '\n' ';')"

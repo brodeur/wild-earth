@@ -22,6 +22,8 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   without the far tier, `midoff_*.js` without the mid tier; `treedelta.py` the far tier's change, `banddelta.py` the
   hand-over band, `farcrop.py` the window of most far pixels side by side and its edge share). `compare.sh` takes
   `GLX2=`/`WGX2=` (a second expression). `times.sh` with the same `PREP`/`WQ` times all three tiers.
+  `far.sh` leaves the far casters out of both (`?farc=0`; `FARC=1` keeps them); `farc.sh [pose...]` checks them: every
+  caster in both, `farcoff_*.js` the frames with only the far casters out of the cascades.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state.
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
   transform, the 8-bit conversion, sRGB mip filtering and the GL's mip levels, renderer against renderer.
