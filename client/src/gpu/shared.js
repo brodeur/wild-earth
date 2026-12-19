@@ -1,0 +1,87 @@
+import * as THREE from 'three';
+import { uniform, uniformArray, texture, int } from 'three/tsl';
+
+// The two-renderer convention (docs/webgpu-port.md): every module keeps its CPU side and its `{ value }` uniform objects
+// where they are (atmosphere.js `uniforms`, wind.js `windUniforms`, terrain.js `groundUniforms`, ...), shared by both
+// renderers, and its GLSL stays beside them until the cutover. Its WebGPU form is a file under client/src/gpu/ whose
+// node materials read those very objects through the helpers below: one node per shared object (so every material that
+// binds `atmo.sunDir` binds one uniform), its value copied from the object once a frame by syncShared() (called before
+// each render), so the CPU code that sets `uniforms.x.value` needs no change and knows nothing of nodes.
+//
+// - su(obj, type): a uniform node for a `{ value }` holding a number, Vector2/3/4, Color or Matrix4. Objects are held by
+//   reference (three's uniform buffer compares and uploads their components each render); a number is copied in sync.
+// - sa(obj, type): a uniform array node for a `{ value: [...] }` of numbers, vectors or matrices (updated each render by
+//   three, from the same array).
+// - st(obj, blank): a texture node for a `{ value: Texture }`. The node's kind (2D, array, depth, its sample type) is fixed
+//   when a material is built, so `blank` must be the same kind as what the object will hold; a null value shows `blank`.
+//   sync() swaps the texture in when the object's changes.
+const U = new Map(), A = new Map(), T = new Map();
+
+export function su(obj, type = null) {
+  let n = U.get(obj);
+  if (!n) {
+    const v = obj.value;
+    n = type ? uniform(v, type) : uniform(v);
+    U.set(obj, n);
+  }
+  return n;
+}
+export function sa(obj, type) {
+  let n = A.get(obj);
+  if (!n) { n = uniformArray(obj.value, type); A.set(obj, n); }
+  return n;
+}
+const blanks = {};
+export function blank(kind = '2d') {
+  if (blanks[kind]) return blanks[kind];
+  let t;
+  if (kind === 'array') t = new THREE.DataArrayTexture(new Uint8Array([128, 128, 255, 255]), 1, 1, 1);
+  else if (kind === 'float') t = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
+  else t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  t.magFilter = t.minFilter = THREE.LinearFilter;   // filterable: a sampler is bound (see st)
+  t.needsUpdate = true;
+  return (blanks[kind] = t);
+}
+// The shader a node material compiles to binds a sampler for a texture only if the texture it holds then is filterable
+// (WGSLNodeBuilder.isUnfilterable: Nearest min and mag, an integer format, a multisampled one); a texture swapped in
+// later does not change that. So a node starts on a filterable blank whenever the object holds a Nearest one then
+// (groundDetail.js's 1x1 stand-ins), and sync swaps the object's texture in.
+const nearest = t => t && t.minFilter === THREE.NearestFilter && t.magFilter === THREE.NearestFilter;
+export function st(obj, kind = '2d') {
+  let e = T.get(obj);
+  if (!e) { const v = obj.value; e = { node: texture(v && !nearest(v) ? v : blank(kind)), kind }; T.set(obj, e); }
+  return e.node;
+}
+// Many small `{ value: [...] }` arrays packed into one uniform array of vec4 (WebGPU allows 12 uniform buffers a shader
+// stage, and each uniformArray node is a buffer of its own): add(obj, type) gives an accessor with element(i) as the
+// GLSL's obj[i] reads ('vec4', 'vec2' or 'float' elements); sync copies every source array in each frame.
+const TABLES = new Set();
+export class Table {
+  constructor() { this.arr = []; this.ents = []; this.node = null; TABLES.add(this); }
+  add(obj, type) {
+    let e = this.ents.find(x => x.obj === obj);
+    if (!e) {
+      if (this.node) throw new Error('Table: add after the table is in use');
+      e = { obj, type, off: this.arr.length, n: obj.value.length };
+      for (let i = 0; i < e.n; i++) this.arr.push(new THREE.Vector4());
+      this.ents.push(e); this.copy(e);
+    }
+    return { element: i => {
+      this.node ||= uniformArray(this.arr, 'vec4');
+      const el = this.node.element(typeof i === 'number' ? int(i + e.off) : int(i).add(e.off));
+      return e.type === 'vec4' ? el : e.type === 'vec2' ? el.xy : el.x;
+    } };
+  }
+  copy(e) {
+    const src = e.obj.value;
+    for (let i = 0; i < e.n; i++) { const v = src[i], d = this.arr[e.off + i]; if (typeof v === 'number') d.set(v, 0, 0, 0); else if (v.isVector4) d.copy(v); else d.set(v.x, v.y, v.z ?? 0, 0); }
+  }
+  sync() { for (const e of this.ents) this.copy(e); }
+}
+// Before each render: numbers into their nodes, and textures swapped where the object's changed.
+export function syncShared() {
+  for (const [obj, n] of U) { const v = obj.value; if (typeof v === 'number' || typeof v === 'boolean') n.value = +v; else if (v !== n.value && v) n.value = v; }
+  for (const [obj, n] of A) if (n.array !== obj.value) n.array = obj.value;
+  for (const [obj, e] of T) { const v = obj.value || blank(e.kind); if (e.node.value !== v) e.node.value = v; }
+  for (const t of TABLES) t.sync();
+}

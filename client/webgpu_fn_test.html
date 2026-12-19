@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wild Earth: the TSL library against its GLSL</title>
+<!-- The WebGPU port's numerical check (docs/webgpu-port.md): each shared shader function evaluated over a grid of inputs
+     as GLSL on WebGLRenderer and as TSL on WebGPURenderer (and on its WebGL2 backend), each into a float target, and the
+     largest difference per function. Results on window.RESULT. -->
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.186.1/build/three.module.js",
+               "three/webgpu": "https://unpkg.com/three@0.186.1/build/three.webgpu.js",
+               "three/tsl": "https://unpkg.com/three@0.186.1/build/three.tsl.js",
+               "three/addons/": "https://unpkg.com/three@0.186.1/examples/jsm/" } }
+</script>
+<style>body { background: #111; color: #ccc; font: 13px monospace; } pre { white-space: pre-wrap; }</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<script type="module" src="./src/gpu/fnTest.js"></script>
+</body>
+</html>

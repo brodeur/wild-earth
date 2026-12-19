@@ -10654,3 +10654,35 @@ pixel, then timing each order with `__we.gpu.bench`.
   foliage's depth down first the ground's fragments fail the test early. This also accounts for the same Lamar pose
   reading 25 ms on one load and 35 ms on another in the lane's notes, if the two loads sorted the ground differently.
 - Not measured: any GPU but this one; the frame in motion (a held frame only).
+
+## 2026-12-19: the WebGPU port begins: the TSL function library, checked number by number (client/src/gpu/)
+
+Step 1 of the port (`docs/webgpu-evaluation.md` §4; the working record is `docs/webgpu-port.md`). three is pinned at
+r186.1 as the client already is, and every TSL and WebGPURenderer name used was read in that release's
+`build/three.webgpu.js` and `build/three.tsl.js` first.
+
+- **What**: `atmosphere.js`'s GLSL (aerial perspective, sun and sky light, the cloud field and its shadow lookup),
+  `wind.js`'s gust field, `terrain.js`'s `NOISE_GLSL` and `GROUND_GLSL`, and the ground shader's sward, gap ground,
+  stream bed, near detail (`groundDetail.js` `DETAIL_GLSL`) and cliffs, as TSL in `client/src/gpu/`, over the same
+  uniform objects. The ground shader's main body is the chunks' node material (`groundMaterial`), used by step 2.
+- **The convention for both renderers** (nine modules follow it): a module's CPU code and its `{ value }` uniform
+  objects stay where they are and serve both; its WebGPU form is `client/src/gpu/<module>.js`, reading those objects
+  through `gpu/shared.js` (`su`, `st`, `Table`), synced once a frame by `syncShared()`. A shared module changes only to
+  export what the port reads; here four constants of `atmosphere.js` and `ripUniforms` of `terrain.js`.
+- **Why a convention and not copies**: the WebGL client must not change while the port lives beside it, and the CPU
+  code (the uniforms' values, the season colour, the cloud drift, the fine mesh) is most of what makes the two frames
+  agree; copied, it would drift.
+- **Measured** (`client/webgpu_fn_test.html`, a 64x64 grid of inputs per function, the GLSL on WebGLRenderer against
+  the TSL on WebGPURenderer and on its WebGL2 fallback, float targets): the fallback matches every function to 6e-8 or
+  better; WebGPU matches every function to 2.4e-7 except where a texture is read at a coarser mip level (the ground's
+  masks at level 1.5 by 0.015; the cloud field by 0.04, and its opacity at the threshold by up to 0.5), because three's
+  WebGPU mipmap pass rounds some texels one level away from ANGLE's `glGenerateMipmap`. With the GL's own mips uploaded
+  the noise matches exactly and the warped cloud lookups still differ: left open (`docs/webgpu-port.md`).
+- **Found in three r186.1**: TSL's `acesFilmicToneMapping` computes `RRTAndODTFit`'s denominator differently from the
+  GLSL (brighter by a level on a quarter to a half of values); the port uses its own copy of the GLSL's
+  (`gpu/output.js`). A node material's samplers are fixed when it compiles (a Nearest stand-in texture leaves none); a
+  stage takes 12 uniform buffers and each `uniformArray` is one.
+- **Not measured**: the functions on any GPU but this M1 Pro (Metal); the near detail's, cliffs' and stream bed's
+  helpers one by one (they are checked in the picture, step 2, not on a grid).
+- The unit tests: 506 run, one error, `test_model_acceptance`'s pronghorn, which needs main's ignored job files and
+  fails in any worktree (no Python changed).
