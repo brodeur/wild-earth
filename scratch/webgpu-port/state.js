@@ -36,10 +36,14 @@
       P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi);
       V.lodU.closeEye.value.set(0, 1e9, 0);
       P.trees = ids;
+      // the mid tier (o.mid): 'casters' keeps its shadow casters (the crown ellipsoids, below) and nothing of it on screen;
+      // true also draws its trunks and canopies (into the scene with the near tier)
+      P.mid = o.mid || null; P.midMeshes = new Set();
+      for (const id of ids) for (const e of V.meshes[id]) for (const m of [e.mid.trunk, e.mid.canopy]) { P.midMeshes.add(m); if (P.mid === true) P.scene.add(m); }
     }
     P.shadows = !!o.shadows;
     if (P.shadows) {
-      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src);
+      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src));
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
@@ -101,9 +105,12 @@
   // the trees' state: the vegetation's LOD and drape uniforms, the wind, the bark's weather, each species' material
   // values (canopy and trunk near) and near sets (matrices, drape and slope per instance, so the page can check its own
   // against them and draw the same), and the contact-AO map's centre
+  // a checksum of a float32 array's first n values (the mid sets: too many matrices to carry; the page sums its own)
+  const sum = (a, n) => { let s = 0; for (let i = 0; i < n; i++) s += a[i] * (1 + (i % 97)); return s; };
   const treeState = W => {
     const V = W.veg, L = V.lodU, out = { ids: P.trees, lod: {}, aoCentre: P.aoCentre, species: {} };
     for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR', 'seatF', 'seatB', 'seatOn']) out.lod[k] = ser(L[k].value);
+    out.radius = V.radius; out.handR = V.handR; out.mid = P.mid;
     const mats = P.treeMats;
     out.wind = { time: mats.windUniforms.time.value, windDir: ser(mats.windUniforms.windDir.value), windStrength: mats.windUniforms.windStrength.value };
     out.barkWx = ser(mats.barkUniforms.barkWx.value);
@@ -111,6 +118,8 @@
       const cm = V.canopyMat[id].near, bm = V.barkMat[id].near, u = {};
       for (const [k, o] of Object.entries(cm.userData)) if (o && typeof o === 'object' && 'value' in o) { const v = ser(o.value); if (v !== undefined) u[k] = v; }
       out.species[id] = { canopy: { color: cm.color.toArray(), alphaTest: cm.alphaTest, u }, trunk: { color: bm.color.toArray(), normalScale: bm.normalScale.toArray(), barkSp: ser(bm.userData.barkSp.value) },
+        mid: V.meshes[id].map(e => ({ seed: e.seed, n: e.mid.n, sum: sum(e.mid.trunk.instanceMatrix.array, e.mid.n * 16), seat: sum(e.mid.seat.array, e.mid.n),
+          pos: e.mid.n <= 256 ? Array.from({ length: e.mid.n }, (_, i) => [12, 13, 14].map(k => e.mid.trunk.instanceMatrix.array[i * 16 + k])).flat() : null })),
         near: V.meshes[id].map(e => { const n = e.near.n; return { seed: e.seed, n, m: [...e.near.trunk.instanceMatrix.array.slice(0, n * 16)], seat: [...e.near.seat.array.slice(0, n)], lean: [...e.near.lean.array.slice(0, n * 2)] }; }) };
     }
     return out;
@@ -172,9 +181,11 @@
   P.cpu = async ({ k = 16, rounds = 9 } = {}) => {
     const W = we(), gl = W.renderer.getContext(), draw = () => { W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); };
     const idle = async () => { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
-    draw(); await idle(); const out = [];
-    for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) draw(); out.push((performance.now() - t0) / k); }
-    out.sort((a, b) => a - b); return { ms: +out[out.length >> 1].toFixed(3), min: +out[0].toFixed(3) };
+    draw(); await idle(); const out = [], slope = [];
+    for (let r = 0; r < rounds; r++) { await idle(); let t0 = performance.now(); for (let i = 0; i < k; i++) draw(); const tk = performance.now() - t0; out.push(tk / k);
+      await idle(); t0 = performance.now(); for (let i = 0; i < 2 * k; i++) draw(); slope.push((performance.now() - t0 - tk) / k); }
+    const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(3);
+    return { ms: med(out), min: +Math.min(...out).toFixed(3), slope: med(slope) };
   };
   return 'state ok';
 })()

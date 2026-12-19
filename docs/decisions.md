@@ -10937,3 +10937,22 @@ Recorded as it stands: matched on the WebGL2 fallback, not matched on WebGPU alo
 the cause untested, likely the same float rounding class as the micro patch). The page's CPU figure did not reproduce
 in the pane (a fixed 2 ms a round there, trees or none), so the per-draw CPU numbers rest on the lane's headless Chrome
 alone. Not deployed: the game's client is unchanged in what it draws.
+
+## 2026-12-19: the port's mid tree tier, and its casters, on the WebGPU page
+
+The lane after the near tier (a session on Opus in its own worktree, branch `claude/webgpu-mid-far-trees-027656`)
+ported Douglas-fir's mid tier and the crown ellipsoids it casts with, as node materials in `client/src/gpu/` (docs/webgpu-port.md,
+"Module 4, step 2" and "step 3"). No change to the WebGL client's own modules: the ellipsoids come through the
+`nodeMaterials` seam's `depth()` (its `LOD_MID` defines), the far casters will come through `far.casterMaterial`,
+which `Shadows` already asks of whatever `far` it is given.
+
+Douglas-fir's mid canopy turned out to be the `'blobs'` kind (vertex-coloured crown shells, no cards, no `cardOff`),
+so the mid canopy material is a Lambert blob with the near canopy's shimmer, dither and leaf-rank patches, not a card
+material; a species with a card mid canopy (`cardOff`) is still to come and the material refuses one by name.
+
+Matched on the WebGL2 fallback at five poses (the four standard ones and a new one, Lamar from 150 m at 17:00 in July,
+where the mid casters shade 12 % of the frame); on WebGPU matched but for single pixels along the crowns' outlines,
+the near tier's class (93 % of the pixels over 8 are edges). The harness gave the page the client's date only from
+now on: before, a pose with `GLQ='&date=…'` grew the page's trees in the page's own season, which the near tier hid
+because the dump carries its colour. A terrain difference far off in Lamar's valley (a band of yellow-green on the
+page, blue-grey on the client, both of the page's renderers, trees off) was found and left for the terrain's owner.

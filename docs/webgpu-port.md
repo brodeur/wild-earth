@@ -12,7 +12,7 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Other tiers and species not started |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier, the close tier and other species not started |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -556,8 +556,9 @@ the client load; `GLQ`, `HOUR` and `OVRJS` hold it where it matters.
 
 ## Next
 
-The micro patch's derivatives (Aaron's call above). The near tree tier of one species is done ("Module 4, step 1" below); after it, the mid and far
-tiers' casters as node materials, then those tiers, the close tier and the other species.
+The micro patch's derivatives (Aaron's call above). Douglas-fir's near and mid tree tiers are done ("Module 4", steps
+1-3 below); next the far tier (impostors: its bake, its draw and its casters), then the close tier and the other
+species.
 
 ## Module 4, step 1
 
@@ -753,6 +754,152 @@ the same centre, 39 % of the 512 x 512 texels covered): WebGPU equals the WebGL 
 (largest difference 0.0005; the rows are stored the other way up, as three's render targets are on WebGPU). The
 fallback's readback of an RG half-float target returns nothing in r186.1 (`readRenderTargetPixelsAsync`, length 0),
 so its AO is checked by the frames only (the trees' change above, which includes the discs).
+
+## Module 4, step 2: the mid tier's shadow casters (2026-12-19)
+
+**What was built.** The crown ellipsoids `Shadows` draws for the mid trees (`shadows.js` `crownCaster` with `LOD_MID`:
+an octahedron per mid instance, scaled to the crown, back faces, dropped inside the near tier's `lodR` and beyond the
+hand-over `farR.x`) as a node material: `gpu/vegetation.js` `ellipsoidDepth`, returned by the seam's `depth()` when
+the defines carry `LOD_MID` and no canopy, trunk or `ALPHA`. As the near casters: `lodR` through `onRenderUpdate`
+(`Shadows` moves it between cascade renders), the eye and `farR` as render-group uniforms in the vertex stage only, the
+fragment a constant. Nothing in the WebGL client changed.
+
+`?mid=casters` on the page keeps the mid meshes (so `Shadows` makes their proxies) but puts them on layer 31
+(`CASTER_LAYER`), out of the main camera; `state.js` `prep({ mid: 'casters' })` does the same on the WebGL client
+(keeps the mid meshes' proxies, adds none of them to the scene). The page re-chooses the mid sets about the same eye
+with the client's code and checks them by checksum (the matrices and seats, `treeCheck` `mid`): equal at Lamar at
+every pose (6731 + 6621 + 363 + 13 trees from the air), at home's eye (92); at home from the air the 90 trees'
+checksum differed, but the same trees stand in both, to the bit, in another order (home is a lidar-crown tile; the
+check now compares small sets' positions sorted as well): the order changes nothing drawn.
+
+The far tier's casters (`Impostors.casterMaterial`, `CASTER_VERT`/`CASTER_FRAG`) are written as a node material
+(`gpu/impostors.js` `farCasterMaterial`, not committed) but not checked: they need the far tier's records on the page
+("What the far tier needs" below). `Shadows` asks `far.casterMaterial(crowns)` directly, so the page needs no seam for them: it passes a
+`far` whose `casterMaterial` is the node one.
+
+**Checks.** What the mid casters change: each renderer's frame minus its frame with the mid casters' sources hidden
+(`scratch/webgpu-port/midoff_gl.js`, `midoff_wg.js`: the mid canopies invisible, every cascade re-rendered), compared
+between renderers over the pixels they change.
+
+| Pose | Pixels the mid casters shade | WebGPU | Fallback |
+|---|---|---|---|
+| home air | none (no mid fir casts into view) | | |
+| Lamar air | 0.04 % | largest 2 | 1.1 % over 2, 0.1 % over 8 (of 0.04 %) |
+| Lamar eye | 0.35 % | 0.11; 2.1 % over 2 | 0.002; 0.06 % over 2 |
+| Lamar high (below) | 11.9 % | 0.085; 0.25 % over 2, 0.01 % over 8; 25 | 0.069; 0.11 % over 2, 0 % over 8; 3 |
+
+The four standard poses hardly see the mid casters (the near tier's own shadows cover the near ground), so a fifth pose
+was added to `trees.sh`: **Lamar high**, 150 m over the stand (4050, -3950), pitched 0.35 rad further down
+(`OVRJS`), at 17:00 on 15 July (`HOUR=17 GLQ='&date=2026-07-15'`) with the haze thinned to 0.0001 (`OVR`) so the
+distant ground is not washed out: long shadows from the mid firs over the valley. There the whole frame matched: WebGPU
+0.09 levels (0.9 % over 2, 0.3 % over 8, largest 59), the fallback 0.07; the side-by-sides show the same shadows.
+
+**Found, not chased:** at Lamar from the air and from high a band of terrain (about x 1600-1950, y 440-640 in the 2880 x
+1620 frame, a strip of valley floor some 2-3 km off) is yellow-green on the page and blue-grey on the client, on both of
+the page's renderers and with the trees off: a terrain port difference at a distance and angle the step-2 poses did not
+see. It is the frames' worst block at those poses and is outside every tree number here (the trees' change subtracts it).
+
+## Module 4, step 3: Douglas-fir's mid tier (2026-12-19)
+
+**What the tier is.** Douglas-fir's `lod.mid_canopy` is `'blobs'`: the mid canopy is a few lumpy crown shells with
+vertex colour, no map, no `cardOff`, no needle data (read from the client's compiled program, taken from the renderer's program
+list in the browser: a `MeshLambertMaterial` with the near canopy's
+shimmer, dither and leaf-rank patches and none of its card or needle ones). The mid trunk is the near trunk without the
+bark texture (plain vertex colour). Both draw every mid instance, the near/mid hand-over by dither.
+
+**What was built** (`gpu/vegetation.js`):
+- `lodMid(L, I, band, fade)`: the client's `lodPatch` for the mid side: the instance collapses inside `lodR - band` and
+  beyond the far hand-over; the canopy's fade `vLodT` is the near/mid band's (30 m about `lodR`) times the far
+  hand-over's (`handover.r`, 35 m about `farR.x`), the fragment discarding where the screen dither is over it. The
+  trunk has no band (it switches at `lodR`, as in the client).
+- `canopyBlobs(mat, spec, L)`: the blob canopy. Vertex colour times the plant tint, the leaf rank against `leafOn`,
+  the shimmer (`shimmerSway` with the mid flag: the client's mid canopy has the shimmer and the whole-crown bow
+  `crownFlexW` but not the near cards' sway), the drape (`applySeat`), Lambert with `normal *= faceDirection`, the sun
+  through the cloud and cascade shadows (normal offset 1.5, 1.5, soft), the hemisphere, the shimmer's highlight mix,
+  aerial perspective, the client's tone map. It refuses a material it does not know (a map, `leafTrans`, any other
+  `userData` patch), naming the key.
+- `trunkMid(mat, L)`: plain Lambert trunk with the crown bow when `windTrunks()` is on, shadows, atmosphere.
+- `portVegetation(veg, id, { mid: 'draw' })` puts both on each variant's mid meshes, interleaves their geometry
+  (position, normal, colour, uv, leafRank, seatDc: the mid canopy's attributes are checked against that list) and
+  sets the seat attribute static.
+- `gpu/treegen.js` `shimmerSway(..., mid)`: the mid flag adds only the crown bow.
+
+On the client `prep({ mid: true })` adds the species' mid trunks and canopies to the held scene with their shadow
+proxies (ellipsoids and the mid trunk casters). The page's query is `?mid=draw`.
+
+**A harness fix found here:** `compare.sh` gave the client's date (`GLQ='&date=…'`) to the client only, so at Lamar
+high the page drew July's terrain from the dumped state but grew its trees in December's colours (the season of its
+own date, `veg.setLookSteps`): the mid canopies 1-1.5 levels darker on both renderers over every row. The near tier had
+not shown it because the dump carries the near canopy's colour. `compare.sh` now passes the date on.
+
+**Held frames** (`WQ=mid=draw PREP='{shadows:true,trees:"pseudotsuga_menziesii",mid:true}'`, `trees.sh` at the five
+poses; frame against the client's: mean; over 2, over 8; largest. Trees' change as in step 1, now the near and mid
+tiers together with their casters):
+
+| Pose | Pixels the trees change | WebGPU frame | WebGPU trees' change | Fallback frame | Fallback trees' change |
+|---|---|---|---|---|---|
+| home air | 0.5 % | 0.031; 0.25 %, 0.03 %; 33 | 0.55; 7.0 %, 2.5 %; 33 | 0.001; 0.01 %, 0 %; 15 | 0.01; 0.5 %, 0.14 %; 13 |
+| home eye | 5.4 % | 0.20; 1.8 %, 0.12 %; 224 | 0.51; 2.7 %, 1.1 %; 224 | 0.006; 0.02 %, 0.01 %; 103 | 0.00; 0.1 %, 0.01 %; 34 |
+| Lamar air | 12.2 % | 0.17; 2.3 %, 0.6 %; 101 | 1.12; 16.5 %, 3.5 %; 101 | 0.031; 0.2 %, 0.17 %; 60 | 0.01; 0.1 %, 0.04 %; 60 |
+| Lamar eye | 36.3 % | 1.15; 9.2 %, 5.2 %; 233 | 0.63; 3.9 %, 1.8 %; 233 | 0.001; 0.01 %, 0 %; 54 | 0.00; 0.03 %, 0.01 %; 54 |
+| Lamar high | 20.0 % | 0.31; 4.7 %, 1.0 %; 84 | 1.09; 16.9 %, 3.8 %; 84 | 0.088; 1.3 %, 0.2 %; 64 | 0.08; 0.6 %, 0.04 %; 64 |
+
+The fallback draws the mid tier as the client does (0.04 % of the trees' pixels over 8 at worst; its frame's largest
+differences are the terrain band above and step 2's terrain spots). The mean change the trees make is the same to
+0.5 % on both renderers at every pose, and the signed difference over the trees' pixels at Lamar high is -0.03 levels.
+
+On WebGPU the mid tier shows the near tier's edge class, more of it because a blob crown at a few hundred metres is
+mostly outline: with the near tier hidden (`nearoff_wg.js`), the mid tier alone at Lamar from the air differs by 1.36
+levels, 19.7 % over 2, 4.1 % over 8 of its pixels; 93 % of WebGPU's pixels over 8 and 79 % of those over 2 lie on
+edges (a pixel whose 8 neighbours in the client's frame differ from it by more than 8), against 64 % of the trees'
+pixels being edges; the crops show single-pixel speckle along the crowns' outlines, no shift in colour or light. With
+the shadows off the share stays (16.6 % over 2, 3.5 % over 8), so it is not the shadow lookup. Recorded as for step 1:
+not matched on edges, matched elsewhere.
+
+**Not checked by a function grid:** the tier's new shader maths is selection (`lodMid`'s distances and clamps, the
+dither compare) and Lambert; its wind is `crownFlexW` and `crownLocal`, gridded in step 1. The frames on the fallback
+are the check.
+
+**Time** (`scratch/webgpu-port/times.sh`: wall ms a frame, 16 frames to the queue idle, medians; WebGPU's GPU span
+beside it; "all" with every cascade re-rendered each frame. The machine's load average was 6-10 throughout, from
+other processes: a millisecond either way is noise.)
+
+| Pose (mid tier drawn) | Draws, triangles | WebGL wall / all | WebGPU wall (span) / all (span) | Fallback wall / all |
+|---|---|---|---|---|
+| home air | 39, 0.74 M | 6.42 / 7.86 | 6.16 (5.62) / 6.69 (6.41) | 6.50 / 6.92 |
+| home eye | 42, 0.80 M | 7.63 / 8.79 | 6.75 (6.18) / 7.75 (7.77) | 8.67 / 8.92 |
+| Lamar air | 65, 11.5 M | 15.42 / 19.72 | 11.28 (12.62) / 19.82 (19.41) | 14.24 / 19.31 |
+| Lamar eye | 58, 11.1 M | 14.59 / 22.07 | 12.24 (13.21) / 22.32 (21.17) | 15.16 / 21.29 |
+| Lamar high | 65, 11.5 M | 13.27 / 17.26 | 13.86 (13.31) / 19.33 (18.42) | 14.06 / 18.59 |
+
+At Lamar high with the near tier only, then with the mid casters added (step 2), then with the mid tier drawn: WebGL
+11.36 / 12.29 all, 9.81 / 13.08, 13.27 / 17.26; WebGPU 9.55 / 11.04, 10.22 / 11.81, 13.86 / 19.33; fallback 10.89 /
+12.51, 11.31 / 12.85, 14.06 / 18.59. The ellipsoids add about 0.8 ms with every cascade re-rendered on WebGL and on
+WebGPU (an earlier run at a lower load read 2.2 and 1.0); the mid tier's 8.5 M triangles of blob crowns (about 13 000
+crowns at Lamar, each a few hundred triangles) add 2-4 ms to the frame and 4-7 with every cascade, about the same on
+the three renderers: the tier is triangle-bound, and the three draw it alike.
+
+**The CPU measure** (`__wg.cpu`, `__p.cpu`). It times K frames submitted back to back after the queue has gone idle,
+per frame. Its reading in the app's browser pane (a fixed 2 ms a frame at K = 16, trees or none, 4.7 at K = 4) fits a
+fixed cost per round, not per frame: 16 c + F = 32 ms and 4 c + F = 19 ms give F of about 14 ms, a display frame,
+and c of about 1.1 ms. A displayed canvas (the pane) presents through a swap chain and can wait for a free image on
+the round's first frame; a headless one has none to wait for. So both pages now also report the **slope**: (time of
+2K frames - time of K frames) / K, with the round's fixed cost taken out. Headless it equals the old figure within
+0.01-0.09 ms (table), as it should where no fixed cost exists. Not checked in the pane (the pane is Aaron's), so
+whether the slope there reads the headless figures is open; the slope is the figure to trust there.
+
+| Pose | WebGL cpu / slope | WebGPU cpu / slope | Fallback cpu / slope |
+|---|---|---|---|
+| home air | 0.137 / 0.106 | 0.300 / 0.294 | 3.21 / 3.08 |
+| home eye | 0.144 / 0.113 | 0.394 / 0.350 | 3.63 / 3.36 |
+| Lamar air | 0.156 / 0.138 | 0.438 / 0.400 | 5.17 / 4.83 |
+| Lamar eye | 0.169 / 0.144 | 0.394 / 0.375 | 4.47 / 4.39 |
+| Lamar high | 0.156 / 0.156 | 0.481 / 0.387 | 5.24 / 5.11 |
+
+**CPU per draw**, from the slope with and without the mid tier at Lamar high (57 against 65 draws in the frame):
+WebGL 3 microseconds, WebGPU 3, the fallback 85 (0.131 / 0.156, 0.363 / 0.387, 4.44 / 5.11 ms); step 1's figures from
+the near tier on and off were 3-4, 8-12 and 90-120. The WebGPU figure is within the noise of the measure
+(0.02-0.05 ms a frame between runs), so 3-12 microseconds is the honest range; the fallback's 85-120 stands.
 
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 

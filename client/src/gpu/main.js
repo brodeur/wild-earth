@@ -26,6 +26,8 @@ const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
 // the one species whose near tier is ported (docs/webgpu-port.md, module 4); ?trees=0 plants none
 const TREES = P.get('trees') ?? 'pseudotsuga_menziesii';
+// the mid tier: ?mid=casters its shadow casters only (the ellipsoids, the mid meshes kept out of the main camera)
+const MID = P.get('mid') || null;
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
@@ -97,7 +99,7 @@ async function main() {
   const date = parseDate(P.get('date')) || new Date();
   await runSliced(terrain.setDateSteps(date), 'season colour');
   const season = seasonOfDate(date), look = SEASON_LOOK[season];
-  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, TREES); }
+  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, TREES, { mid: MID }); }
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
 
   const camera = new THREE.PerspectiveCamera(+(P.get('fov') || 50), innerWidth / innerHeight, 0.5, 60000);
@@ -181,6 +183,7 @@ async function main() {
           for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR']) setValue(L[k], T.lod[k]);
           for (const k of ['time', 'windDir', 'windStrength']) setValue(windUniforms[k], T.wind[k]);
           setValue(barkUniforms.barkWx, T.barkWx);
+          if (T.radius) veg.radius = T.radius;
           veg.update(T.lod.lodEye[0], T.lod.lodEye[2], true);
           for (const k of ['seatF', 'seatB', 'seatOn']) setValue(L[k], T.lod[k]);
           const check = this.treeCheck = {};
@@ -191,6 +194,21 @@ async function main() {
             for (const [k, v] of Object.entries(D.canopy.u)) if (cm.userData[k]) setValue(cm.userData[k], v);
             bm.color.fromArray(D.trunk.color); bm.normalScale.fromArray(D.trunk.normalScale); setValue(bm.userData.barkSp, D.trunk.barkSp);
             const c = check[id] = { entries: veg.meshes[id].length, client: D.near.length, n: [], same: true };
+            // the mid sets (the page's own, built about the same eye by the client's code) against the client's checksums
+            if (D.mid) { const sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+              c.handR = [veg.handR, T.handR]; c.mid = veg.meshes[id].map((e, i) => { const d = D.mid[i]; if (!d || d.seed !== e.seed || d.n !== e.mid.n) return `${e.mid.n}/${d?.n} differs`;
+                const dm = sum(e.mid.trunk.instanceMatrix.array, e.mid.n * 16) - d.sum, ds = sum(e.mid.seat.array, e.mid.n) - d.seat;
+                if (dm === 0 && ds === 0) return e.mid.n;
+                // a small set (the dump carries its positions): the largest offset per axis, and the nearest tree to the eye with y off
+                let pos = ''; if (d.pos) { const M = e.mid.trunk.instanceMatrix.array, o = [0, 0, 0]; let near = Infinity;
+                  for (let i = 0; i < e.mid.n; i++) for (let k = 0; k < 3; k++) { const q = Math.abs(M[i * 16 + 12 + k] - d.pos[i * 3 + k]); o[k] = Math.max(o[k], q);
+                    if (k === 1 && q > 1e-3) near = Math.min(near, Math.hypot(M[i * 16 + 12] - T.lod.lodEye[0], M[i * 16 + 14] - T.lod.lodEye[2])); }
+                  // the same trees in another order? both sets sorted by x, z
+                  const key = a => Array.from({ length: e.mid.n }, (_, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]).sort((p, q) => p[0] - q[0] || p[2] - q[2]);
+                  const A = key(Array.from({ length: e.mid.n * 3 }, (_, j) => M[Math.floor(j / 3) * 16 + 12 + j % 3])), B = key(d.pos), so = [0, 0, 0];
+                  A.forEach((p, i) => p.forEach((v, k) => { so[k] = Math.max(so[k], Math.abs(v - B[i][k])); }));
+                  pos = `; xyz off by ${o.map(v => v.toPrecision(2)).join(' ')}, y off from ${near.toFixed(0)} m; sorted, off by ${so.map(v => v.toPrecision(2)).join(' ')}`; }
+                return `${e.mid.n}: matrices ${dm.toPrecision(3)}, seat ${ds.toPrecision(3)} off${pos}`; }); }
             veg.meshes[id].forEach((e, i) => {
               const d = D.near[i], N = e.near;
               if (!d || d.seed !== e.seed) { c.same = false; c.n.push('seed?'); return; }
@@ -271,13 +289,16 @@ async function main() {
       const dev = renderer.backend.device, gl = renderer.backend.gl;
       const idle = async () => { if (dev) return dev.queue.onSubmittedWorkDone(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
       sync(); draw(); await idle();
-      const out = [], syn = [];
+      // slope: (2K frames' time - K frames') / K, the per-frame cost with any fixed cost of a round taken out (a wait
+      // on the first frame of a round, as a displayed canvas's swap chain may make; docs/webgpu-port.md, "The CPU measure")
+      const out = [], syn = [], slope = [];
       for (let r = 0; r < rounds; r++) {
-        await idle(); let t0 = performance.now(); for (let i = 0; i < k; i++) draw(); out.push((performance.now() - t0) / k);
+        await idle(); let t0 = performance.now(); for (let i = 0; i < k; i++) draw(); const tk = performance.now() - t0; out.push(tk / k);
+        await idle(); t0 = performance.now(); for (let i = 0; i < 2 * k; i++) draw(); slope.push((performance.now() - t0 - tk) / k);
         await idle(); t0 = performance.now(); for (let i = 0; i < k; i++) sync(); syn.push((performance.now() - t0) / k);
       }
       const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(3);
-      return { ms: med(out), min: +Math.min(...out).toFixed(3), sync: med(syn) };
+      return { ms: med(out), min: +Math.min(...out).toFixed(3), slope: med(slope), sync: med(syn) };
     },
     // the GPU's busy span by the same timestamps, read raw: per round K frames back to back, (last pass's end - first
     // pass's begin) / K, and beside it the sum of the passes' own durations / K (bench's number). When frames overlap on
