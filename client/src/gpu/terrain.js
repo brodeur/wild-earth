@@ -420,6 +420,8 @@ function cliffLib(U, G, D, tab) {
 
 // the micro patch's vertex (column, row) from its index, and its position raised by the baked relief there
 const MCDIAG = new URLSearchParams(location.search).get('mcdiag');   // a diagnostic (docs/webgpu-port.md, "The micro patch")
+const MCDBG = { pos: v => fract(v.vPosW.mul(2.0)), ngeo: v => v.nGeo.mul(0.5).add(0.5), nmac: v => v.nMac.mul(0.5).add(0.5),
+  uv: v => vec3(fract(v.vUv.mul(500.0)), 0.0), rel: v => fract(v.vRel.mul(2.0)), dpx: v => v.dpx.mul(50.0).add(0.5) };
 const microCell = M => { const n = M.cells + 1, vi = int(vertexIndex); return ivec2(vi.mod(n), vi.div(n)); };
 const microPosition = M => {
   const m = textureLoad(texture(M.disp), microCell(M), int(0)).r;
@@ -471,6 +473,8 @@ export function groundFragment(U, { noCliff = false, micro = null } = {}) {
     const nMac = normalize(vNormalW).toVar();
     const nGeo = (micro ? normalize(nMac.div(max(nMac.y, 0.05)).add(Fn(() => { const mg = texture(micro.nrm, MCDIAG === 'flip' ? vec2(vMicroUv.x, vMicroUv.y.oneMinus()) : vMicroUv).rg; return vec3(mg.x.negate(), 0.0, mg.y); })())) : nMac).toVar();
     const nL = nGeo.toVar();
+    // ?mcdiag=pos|ngeo|nmac|uv|rel|dpx on the micro patch: that intermediate as the colour (a diagnostic, docs/webgpu-port.md)
+    if (micro && MCDBG[MCDIAG]) return vec4(MCDBG[MCDIAG]({ vPosW, nGeo, nMac, vUv, vRel, dpx }), 1.0);
     const foot = sqrt(length(dpx).mul(length(dpy))).toVar();
     const fade = su(U.detailReady).mul(su(U.detailOn)).mul(smoothstep(40.0, 250.0, dist).oneMinus()).mul(smoothstep(2.5 / 40.0, 2.5 / 12.0, foot).oneMinus()).toVar();
     const mk = texture(st(U.detailMask), vUv).level(0.0).toVar();
@@ -735,7 +739,7 @@ export function groundMaterial(U, { noCliff = false, output = 'material', micro 
   m.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix.mul(modelWorldMatrix.mul(vec4(micro ? microPosition(micro) : positionGeometry, 1.0))));
   // the patch's constant pull towards the camera (MicroPatch's material: polygonOffset 0, -2)
   if (micro) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -2; }
-  m.outputNode = output === 'material' ? clientOutput(col) : col;
+  m.outputNode = output === 'material' && !(micro && MCDBG[MCDIAG]) ? clientOutput(col) : col;
   m.depthFunc = GROUND_DEPTH;
   return m;
 }

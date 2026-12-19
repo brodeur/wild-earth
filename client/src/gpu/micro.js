@@ -124,9 +124,16 @@ function bakeQuad(frag) {
 export function microTargets(patch) { return { disp: patch.dispRT.texture, nrm: patch.nrmRT.texture, cells: MICRO_CELLS }; }
 export async function portMicro(patch, renderer, camera, material) {
   const { microAt } = microLib(), Span = su(microUniforms.mcSpan);
-  const sc = floor(screenCoordinate.xy);
-  // relief at each vertex: texel (i, j) is vertex j * 97 + i (rows south to north), its position from the span
-  const plV = Span.xy.add(sc.mul(Span.z.div(MICRO_CELLS)));
+  const sc = ivec2(floor(screenCoordinate.xy));
+  // relief at each vertex: texel (i, j) is vertex j * 97 + i (rows south to north), at the vertex's own coordinates as
+  // float32 holds them (the patch's lx[i], ln[j], which its position attribute holds): recomputed from the span they
+  // differed by ~1e-6 m, the relief by ~1e-8, enough to flip the rounding of a raised height at 2000 m (one float32
+  // step there is 1.2e-4 m) and with it the screen derivatives of the position the ground's detail is sampled by
+  const n = MICRO_CELLS + 1, lxln = new Float32Array(n * 4);
+  const coordTex = new THREE.DataTexture(lxln, n, 1, THREE.RGBAFormat, THREE.FloatType);
+  coordTex.minFilter = coordTex.magFilter = THREE.NearestFilter; coordTex.generateMipmaps = false;
+  const coords = texture(coordTex);
+  const plV = vec2(textureLoad(coords, ivec2(sc.x, 0), int(0)).x, textureLoad(coords, ivec2(sc.y, 0), int(0)).y);
   patch.bakeScene = bakeQuad(Fn(() => vec4(microAt(plV), plV, 1.0))());
   // the relief's gradient at MICRO_NRM texels a side: central differences over a texel, at the texel's centre
   const nrm = Fn(() => {
@@ -139,7 +146,15 @@ export async function portMicro(patch, renderer, camera, material) {
   patch.renderer = renderer; patch.cam = camera;
   // MicroPatch.commit writes the patch's lattice offsets and bakes in the same call, before the frame's syncShared:
   // the offsets' table synced first, so the bake reads this patch's (the vectors are held by reference already)
-  const bake = patch.bake.bind(patch); patch.bake = () => { tab.sync(); bake(); };
+  const bake = patch.bake.bind(patch);
+  patch.bake = () => {
+    tab.sync();
+    // (from the position attribute commit has just written: commit bakes before it makes the new patch current)
+    const P = patch.geo.attributes.position.array;
+    for (let i = 0; i < n; i++) { lxln[i * 4] = P[i * 3]; lxln[i * 4 + 1] = -P[i * n * 3 + 2]; }
+    coordTex.needsUpdate = true;
+    bake();
+  };
   patch.bakeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);   // (WebGPURenderer updates a camera's projection; the quads ignore it)
   // the bakes' pipelines made ahead of the first bake (cheap insurance; whether a first bake would otherwise draw
   // nothing was not isolated: the zeros first seen were the unsynced offsets below)

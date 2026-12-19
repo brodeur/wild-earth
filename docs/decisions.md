@@ -10855,3 +10855,31 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
   comparison when it is made).
 - **Not checked by me**: the AO numbers and the patch's timings (the lane's).
 
+## 2026-12-19: the micro patch's difference narrowed to float rounding of the world position; the 1.50 is the weather
+
+- **Fixed**: the page now builds the WebGL client's own micro patch (its body scale's side and its centre, carried in
+  the state) and bakes the relief at the vertices' own float32 coordinates. Fallback against the WebGL client with the
+  patch on: Lamar 2.04 -> 1.88, home 0.64 -> 0.51.
+- **Found, not fixed**: what remains is the screen derivative of the world position, which at x = 5000 moves in
+  float32 steps of 4.7e-4 m and comes out one step apart in many pixel quads between the two programs; the ground
+  detail chooses its mips by it. Proposed: take the patch's derivatives from an origin-relative position in both
+  clients (a small change to the WebGL client's picture): Aaron's call.
+- **Explained**: the plain WebGPU frame's 1.50 at Lamar's eye against step 2's 0.51 is the live weather (dry ground
+  today, `wxGround.y` 0.26 then): 0.57 with the old value set; no port commit moved it (the step 2 page gives 1.50 too).
+- **Not done**: the near tree tier (the context of this round ran out first).
+
+## 2026-12-19: the micro patch's hunt merged; where the port stands at the end of its first night (docs/webgpu-port.md)
+
+- **Merged to main**: the page builds the WebGL client's own patch (body scale and centre from the state) and bakes
+  at the vertices' own coordinates. No client file outside `client/src/gpu/` changed; the 506 unit tests pass; the page
+  loads at eye level with the patch on and no console message (the orchestrator's check).
+- **The patch is still not matched** (1.9 levels at Lamar's eye, 0.5-0.8 at home): the lane traced the rest to the
+  screen derivative of the world position, which the two programs round one float32 step apart (4.7e-4 m at x = 5000)
+  in many pixel quads, so the ground detail picks different mips and its grain speckles. Not confirmed as the whole
+  cause. The proposed remedy, the patch's derivatives taken from an origin-relative position in both clients, changes
+  the WebGL client's picture (less grain noise far from the tile's origin), so it waits for Aaron.
+- **Every picture number depends on the live weather at the client's load** (damp ground lowers the detail's contrast:
+  0.57 levels damp, 1.50 dry, the same code): hold it with `OVRJS` when comparing.
+- **On the page at the end of the night**: terrain, sky, sun shadows, contact AO, the micro patch (unmatched). Not
+  started: the vegetation (planned, "Module 4"), impostors, shrubs, grass, rocks, water, animals.
+
