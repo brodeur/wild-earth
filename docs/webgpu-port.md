@@ -471,3 +471,51 @@ Three things r186.1 needed, found on the way:
 ## Next
 
 The third octave on its own (above), then vegetation (module 4): its plan below.
+
+## Module 4: treegen and the vegetation, the plan (2026-12-19; read, not yet ported)
+
+Read: `vegetation.js` (906 lines), `treegen.js` (3921), the depth proxies in `shadows.js`; `impostors.js` (696) and
+`impostorBake.js` (302) only for where they join. Nothing of this module is on the page yet.
+
+**The tiers** (`Vegetation`, each species with `VARIANTS` seeded variants, all `InstancedMesh`):
+- *close* (within `CLOSE_R` 90 m, 3D distance): the close canopy (alpha-to-coverage cards), its twigs (`twigSway`)
+  and its roots (the near bark material); handed to the near tier over `CLOSE_BAND` by a complementary pixel dither.
+- *leaf level* (`leafMaterial`, inside `leafR` of the eye): single leaves as instanced quads with six vec4 attributes
+  (`lC lA lN lS lK lM`); takes pixels from the close canopy (`leafHand`).
+- *near* (within `NEAR_R` 180 m, 2D): trunk (`trunkFlex`: the flare, roots and the wind's bend, `rootT`, `slopeN`)
+  and canopy cards; dither hand-over to mid over `LOD_BAND` 15 m.
+- *mid*: trunk (`trunkLean`) and canopy (cards thinned with distance, `cardOff`, or blobs), out to the far hand-over.
+- *far*: impostors (`impostors.js`), dithered against the mid canopies by `handover`.
+
+**The materials and their patches**: every tier is a `MeshLambertMaterial` (vertex colours; cards with a map and
+alpha test) taken through three's own light chunks, then `onBeforeCompile` patches chained by `chainShader`:
+`atmosphere.patchLambert` (cloud shadow and `csmShadow` on the direct light, aerial perspective on the output),
+the leaf patch (`leaf-near/mid/close`: leaf-out rank, per-plant tint from a position hash, the crown's sway and the
+leaves' wave from `WIND_GLSL`, the mid cards' thinning, pine needles' own lighting with an aux texture, two-sided
+light through the leaf via `RE_Direct_TwoSided` and a rewritten `lights_fragment_begin`), `twig-sway`, `trunk-flex`,
+`trunk-lean`, `bark2` (a second bark layer, `barkMix`), and `vegetation.js` `lodPatch` (the seat drape `seatDc`,
+the tier's discard and dither, the whole-plant hash for shrubs). On WebGPU none of these hooks exists: each tier
+becomes a `MeshLambertNodeMaterial`-free node material with the lighting written out (sun with cloud and cascade
+shadow, the hemisphere sky on both faces for leaves, the atmosphere on the output), the same way the ground's was;
+three's Lambert node lighting would differ from three's GLSL chunks in small ways and would need its own lights.
+
+**Attributes** (per draw, instance matrix counted as four): near canopy: position, normal, color, uv, leafRank,
+seatDc + 4 = 10; close canopy + leafHand = 11; mid canopy with `cardOff` = 11; near trunk: position, normal, color,
+uv, rootT, slopeN, barkMix (bark species), seatDc + 4 = 12; leaf level: position + six vec4 + seatDc/leafHand,
+about 9. All under WebGPU's default 16 per pipeline (the 30 is an adapter maximum three would have to request; not
+checked whether r186.1 does), so no packing is needed; the 16-slot ANGLE limit on the WebGL side is untouched.
+
+**Shadow casters** (`shadows.js`, made from the real meshes, counts and visibility following them each frame):
+near trunks and canopies with a GLSL depth `ShaderMaterial` (`DEPTH_VERT`/`DEPTH_FRAG`: the same wind and leaf-out,
+alpha test for cards, a slope-scaled polygon offset), into cascades 0-1; mid canopies as crown-sized octahedra in
+1-2; far impostors as crown ellipses in 2 (`far.casterMaterial`); shrub clumps with their own; the contact-AO discs
+from the near trunks (the port has the material: `aoDiscMaterial`). On the page `Shadows` must be handed node
+materials for these instead of building GLSL ones: a small seam in `shadows.js` (a materials argument), the first
+client edit this module needs beyond exports.
+
+**Order of work**: (1) the near tier of one species (canopy and trunk), its wind and drape, placed by the client's
+own `Vegetation` CPU code with its materials swapped, checked on the function grid page (the wind and leaf
+functions against their GLSL) and in held frames against the WebGL client with only that tier shown; (2) its
+depth casters and AO discs through the `Shadows` seam; (3) mid, close, leaf level; (4) the far impostors and their
+bake. Watch the CPU side as draws grow (6-7 microseconds a draw on WebGPU, "The CPU side").
+

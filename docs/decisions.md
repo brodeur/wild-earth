@@ -10831,3 +10831,11 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
   gradient (each tested); likely the third octave of the ground detail the patch turns on, untested. Time with it on:
   WebGPU 11.5 / 9.3 ms against the WebGL client's 14.0 / 10.7 (load 4.5-12).
 - **Not done**: the cause above; the patch in motion (rebuilds, recentring) and a lizard's scale not measured.
+
+## 2026-12-19: the vegetation module's plan for the WebGPU port (docs/webgpu-port.md, "Module 4")
+
+- **What**: the tiers, materials, `onBeforeCompile` patches, attribute counts and shadow casters of `vegetation.js`
+  and `treegen.js` written down, with the order of work. No tier ported yet: the hour went to the micro patch.
+- **Decisions in it**: write the trees' lighting out in node materials (as the ground's) rather than use three's
+  Lambert node lighting; give `Shadows` a seam for node caster materials rather than a second scheduler.
+- **Not checked**: whether r186.1 requests more than 16 vertex attributes from the adapter (no tier needs more).
