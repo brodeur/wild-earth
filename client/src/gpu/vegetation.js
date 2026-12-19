@@ -3,7 +3,7 @@ import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Discard, float, vec2, vec3, vec4, mat3, mat4, attribute, uniform, uv, varyingProperty, instancedBufferAttribute,
   positionGeometry, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, screenCoordinate, screenSize, texture,
-  normalize, dot, max, clamp, mix, smoothstep, distance, length, fract, sin, floor, pow, select, saturate, dFdx, dFdy, renderGroup, frontFacing,
+  normalize, dot, max, min, clamp, mix, smoothstep, distance, length, fract, sin, floor, pow, select, saturate, dFdx, dFdy, fwidth, renderGroup, frontFacing,
 } from 'three/tsl';
 import { uniforms as atmo } from '../atmosphere.js';
 import { LOD_BAND, CLOSE_BAND, handover } from '../vegetation.js';
@@ -111,6 +111,12 @@ function lodMid(L, I, band, fade) {
   else collapse = collapse.or(d.greaterThan(farR.x));
   return { T, collapse };
 }
+// lodPatch's close side (role 'close'): collapsed beyond closeR + CLOSE_BAND of the close eye (3D, to the plant's base);
+// vLodT is the share of pixels the close layer keeps (the near cards give up the rest, lodNear's close branch)
+function lodClose(L, I) {
+  const cD = distance(I[3].xyz, su(L.closeEye)).toVar(), cR = su(L.closeR);
+  return { T: clamp(cR.add(CLOSE_BAND).sub(cD).div(2.0 * CLOSE_BAND), 0.0, 1.0), collapse: cD.greaterThan(cR.add(CLOSE_BAND)) };
+}
 const OUTSIDE = vec4(2.0, 2.0, 2.0, 1.0);
 
 // ---- the fragment stage's shared pieces
@@ -120,9 +126,14 @@ const worldNormal = N => normalize(vec4(N, 0.0).mul(cameraViewMatrix).xyz);   //
 // lodPatch's dither: gl_FragCoord in GL's rows from the bottom (screenCoordinate counts from the top on both backends)
 export const ditherN = () => fract(float(52.9829189).mul(fract(dot(vec2(screenCoordinate.x, screenSize.y.sub(screenCoordinate.y)), vec2(0.06711056, 0.00583715)))));
 
-// ---- the near cards of a needle species (canopyMaterial 'near' + lodPatch near/inner + patchLambert)
+// ---- the near cards of a needle species (canopyMaterial 'near' + lodPatch near/inner + patchLambert), or with close the
+// close cards (canopyMaterial 'close' + lodPatch close with the leaf level's hand-over): as compiled the same program but
+// for the LOD (kept inside closeR + CLOSE_BAND of the close eye, the share vLodT; the near side gives up the rest), the
+// discard (pixels also given to the leaf level where the instance's leafHand flag is up, inside leafR), and alpha to
+// coverage (no OPAQUE: the output alpha is three's smoothstep(alphaTest, alphaTest + fwidth(a), a), discarded at 0).
+// The squirrel's cut (sqCutA.w > 0 while one climbs this tree) is not ported: 0 in every held frame
 const CANOPY_KEYS = new Set(['leafOn', 'leafVar', 'texScale', 'gain', 'needleAux', 'needleLight', 'needleScatterK', 'needleTint']);
-export function canopyNear(mat, spec, L) {
+export function canopyNear(mat, spec, L, close = false) {
   const U = mat.userData;
   for (const k of Object.keys(U)) if (!CANOPY_KEYS.has(k)) throw new Error(`gpu/vegetation: canopy uniform ${k} not ported`);
   if (!U.needleAux) throw new Error('gpu/vegetation: only the needle canopy is ported');
@@ -131,7 +142,10 @@ export function canopyNear(mat, spec, L) {
   const vUv = varyingProperty('vec2', 'vMapUv'), vColor = varyingProperty('vec3', 'vColor'), vNormal = varyingProperty('vec3', 'vNormal');
   const vView = varyingProperty('vec3', 'vViewPosition'), vAtmo = varyingProperty('vec3', 'vAtmoPos'), vLodT = varyingProperty('float', 'vLodT');
   const vRank = varyingProperty('float', 'vLeafRank'), vShim = varyingProperty('float', 'vShim'), vTint = varyingProperty('vec3', 'vPlantTint');
-  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = 'gpu canopy near';
+  const vLeafH = varyingProperty('float', 'vLeafH');
+  if (close !== !!mat.alphaToCoverage) throw new Error('gpu/vegetation: alpha to coverage expected on the close cards only');
+  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = close ? 'gpu canopy close' : 'gpu canopy near';
+  m.alphaToCoverage = !!mat.alphaToCoverage;
   m.vertexNode = Fn(builder => {
     const { I, IM } = inst(builder);
     vUv.assign(uv()); vColor.assign(attribute('color', 'vec3'));
@@ -144,7 +158,8 @@ export function canopyNear(mat, spec, L) {
     vShim.assign(shimmerSway(I, IM, t, rank, 1));
     applySeat(L, I, t);
     const wp = IM.mul(vec4(t, 1.0)).toVar(), mv = cameraViewMatrix.mul(wp).toVar();
-    const lod = lodNear(L, I, LOD_BAND, true);
+    const lod = close ? lodClose(L, I) : lodNear(L, I, LOD_BAND, true);
+    if (close) vLeafH.assign(attribute('leafHand', 'float'));
     vLodT.assign(lod.T); vAtmo.assign(wp.xyz); vView.assign(mv.xyz.negate());
     return select(lod.collapse, OUTSIDE, cameraProjectionMatrix.mul(mv));
   })();
@@ -152,10 +167,15 @@ export function canopyNear(mat, spec, L) {
   const NL = su(U.needleLight), tint = su(U.needleTint);
   m.outputNode = clientOutput(Fn(() => {
     Discard(vRank.greaterThanEqual(su(U.leafOn)));
-    Discard(ditherN().lessThan(vLodT));
+    if (close) {
+      const leafR = su(L.leafR);
+      Discard(ditherN().greaterThanEqual(min(vLodT, float(1.0).sub(vLeafH.mul(clamp(leafR.x.add(leafR.y).sub(length(vView)).div(leafR.y.mul(2.0)), 0.0, 1.0))))));
+    } else Discard(ditherN().lessThan(vLodT));
     const tex = texture(map, vUv).toVar();
-    const rgb = diffuse.mul(tex.rgb).mul(vColor).mul(vTint).toVar(), a = tex.a.mul(float(1.0).sub(vShim.mul(0.5)));
-    Discard(a.lessThan(su(ref(mat, 'alphaTest'))));
+    const rgb = diffuse.mul(tex.rgb).mul(vColor).mul(vTint).toVar(), a = tex.a.mul(float(1.0).sub(vShim.mul(0.5))).toVar();
+    const aT = su(ref(mat, 'alphaTest'));
+    const alpha = close ? smoothstep(aT, aT.add(fwidth(a)), a).toVar() : float(1.0);
+    if (close) Discard(alpha.equal(0.0)); else Discard(a.lessThan(aT));
     const nd = needleNormal(normalize(vNormal), vView, vUv, aux, NL), N = nd.normal.toVar(), thin = nd.thin.toVar();
     const L0 = su(treeLights.sunView), C = su(atmo.sunLight), brdf = rgb.mul(RECIPROCAL_PI).toVar();
     const dotNL = saturate(dot(N, L0).add(NL.y).div(float(1.0).add(NL.y)));
@@ -170,7 +190,40 @@ export function canopyNear(mat, spec, L) {
     const out = direct.add(indirect).toVar();
     const shL = lum(out).toVar(), shK = vShim.mul(clamp(lum(direct).div(max(shL, 1e-4)), 0.0, 1.0));
     out.assign(mix(out, vec3(1.0, 1.02, 0.94).mul(max(shL.mul(1.8), max(out.r, out.g))), shK));
-    return vec4(atmosphereApply(out, vAtmo, cameraPosition), 1.0);
+    return vec4(atmosphereApply(out, vAtmo, cameraPosition), alpha);
+  })());
+  return m;
+}
+
+// ---- the close twigs (twigSway(trunkMaterial(patch)) + lodPatch close + patchLambert, as compiled): the cards' wood on the
+// close canopy's instances, plain vertex colour, swaying with the crown at its twigT share (crownSwayW at rank 0.5 with no
+// spray jitter, plus the whole crown's bow), dithered in as the close canopy is; three's Lambert, front faces only (no
+// DOUBLE_SIDED, so the normal is not turned). The squirrel's cut is not ported (as the close cards)
+export function twigsClose(mat, L) {
+  const vColor = varyingProperty('vec3', 'vColor'), vNormal = varyingProperty('vec3', 'vNormal'), vAtmo = varyingProperty('vec3', 'vAtmoPos');
+  const vLodT = varyingProperty('float', 'vLodT');
+  if (mat.side !== THREE.FrontSide || mat.map) throw new Error('gpu/vegetation: the twigs are ported front-sided and without a map');
+  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = 'gpu twigs close';
+  m.vertexNode = Fn(builder => {
+    const { I, IM } = inst(builder);
+    vColor.assign(attribute('color', 'vec3'));
+    vNormal.assign(viewNormal(I, attribute('normal', 'vec3')));
+    const t = positionGeometry.toVar();
+    const swP = IM.mul(vec4(t, 1.0)).xyz.toVar(), swR = swP.sub(I[3].xyz).toVar(), swS = windSlow(swP).toVar();
+    t.addAssign(crownLocal(I, attribute('twigT', 'float').mul(crownSwayW(swR, crownMicro(swR, float(0.5)), swS, float(0.5), 0)).add(crownFlexW(swR, swS, plantPhase(I[3].xyz)))));
+    applySeat(L, I, t);
+    const wp = IM.mul(vec4(t, 1.0)).toVar(), lod = lodClose(L, I);
+    vLodT.assign(lod.T); vAtmo.assign(wp.xyz);
+    return select(lod.collapse, OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(wp));
+  })();
+  const diffuse = su(ref(mat, 'color'));
+  m.outputNode = clientOutput(Fn(() => {
+    Discard(ditherN().greaterThanEqual(vLodT));
+    const N = normalize(vNormal).toVar();
+    const brdf = diffuse.mul(vColor).mul(RECIPROCAL_PI).toVar();
+    const direct = saturate(dot(N, su(treeLights.sunView))).mul(su(atmo.sunLight)).mul(brdf).toVar(), indirect = hemi(N).mul(brdf);
+    direct.mulAssign(cloudOnly(vAtmo).mul(csmShadow(null, vAtmo, worldNormal(N), 1.5, 1.5, 1.0)));
+    return vec4(atmosphereApply(direct.add(indirect), vAtmo, cameraPosition), 1.0);
   })());
   return m;
 }
@@ -393,7 +446,7 @@ export function interleaved(geo) {
 // mid: 'draw' draws the mid tier too (canopyBlobs, trunkMid); 'casters' keeps the mid meshes visible (so shadows.js's ellipsoids for them cast) but out of the main camera's
 // layer (CASTER_LAYER), for checking the casters alone; null hides them with the rest.
 export const CASTER_LAYER = 31;
-export function portVegetation(veg, id, { mid = null } = {}) {
+export function portVegetation(veg, id, { mid = null, close = false } = {}) {
   if (!veg.meshes[id]) throw new Error(`gpu/vegetation: ${id} is not planted`);
   veg.group.updateMatrixWorld(true);
   const ident = new THREE.Matrix4();
@@ -415,6 +468,27 @@ export function portVegetation(veg, id, { mid = null } = {}) {
       e.mid.canopy.geometry = interleaved(e.mid.canopy.geometry); e.mid.trunk.geometry = interleaved(e.mid.trunk.geometry);
       keep.add(e.mid.canopy); keep.add(e.mid.trunk);
       e.mid.seat.setUsage(THREE.StaticDrawUsage);
+    }
+  }
+  // the close tier (close: true): the close cards, their twigs and the surface roots on the close instances (one matrix
+  // buffer for the three, the client's copyClose fills it); the roots draw with the near trunk's own material, as in the
+  // client. The close set is the client's CPU code (Vegetation.updateClose / copyClose); the leaf level is not ported, so
+  // no leafHand flag is ever raised on the page and the close cards keep their pixels inside leafR
+  if (close) {
+    const cc = canopyNear(veg.canopyMat[id].close, SPECIES[id], veg.lodU, true), tw = twigsClose(veg.twigMat, veg.lodU);
+    for (const e of veg.meshes[id]) {
+      const c = e.close;
+      for (const k of Object.keys(c.canopy.geometry.attributes)) if (!['position', 'normal', 'color', 'uv', 'leafRank', 'seatDc', 'leafHand'].includes(k)) throw new Error(`gpu/vegetation: close canopy attribute ${k} not ported`);
+      c.canopy.material = cc; c.canopy.geometry = interleaved(c.canopy.geometry); keep.add(c.canopy);
+      if (c.twigs) {
+        for (const k of Object.keys(c.twigs.geometry.attributes)) if (!['position', 'normal', 'color', 'twigT', 'seatDc'].includes(k)) throw new Error(`gpu/vegetation: twig attribute ${k} not ported`);
+        c.twigs.material = tw; c.twigs.geometry = interleaved(c.twigs.geometry); keep.add(c.twigs);
+      }
+      if (c.roots) {
+        if (c.roots.material !== veg.barkMat[id].near) throw new Error('gpu/vegetation: the roots are ported with the near trunk material');
+        c.roots.material = trunk; c.roots.geometry = interleaved(c.roots.geometry); keep.add(c.roots);
+      }
+      for (const a of [c.seat, c.hand, c.lean]) a?.setUsage(THREE.StaticDrawUsage);
     }
   }
   const casterOnly = new Set();

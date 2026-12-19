@@ -17,7 +17,7 @@
     // the micro patch off (the default), or on (o.micro: the WebGPU page's port, gpu/micro.js), as the page will be
     P.micro = !!o.micro; W.terrain.setMicro(P.micro);
     // the fine mesh rebuilt now, at once: built while the micro patch was on, its heights carry the patch's relief
-    const F = W.terrain.fine; P.noFine = !!o.noFine; if (F && o.noFine) W.terrain.setFine(false); else if (F) { F.cur = null; F.job = null; W.terrain.update(W.camera.position.x, W.camera.position.z); }
+    const F = W.terrain.fine; P.noFine = !!o.noFine; if (F && o.noFine) W.terrain.setFine(false); else if (F) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; W.terrain.update(W.camera.position.x, W.camera.position.z); }
     W.shadows = W.shadows || null;
     // a scene of the two alone (the client's scene keeps re-showing its own children)
     P.scene = new W.scene.constructor(); P.scene.add(W.terrain.group); P.scene.add(W.sky.sky);
@@ -34,7 +34,15 @@
       if (!ids.every(id => V.meshes[id])) throw new Error(`prep trees: ${o.trees} not planted here`);
       for (const id of ids) for (const e of V.meshes[id]) for (const m of [e.near.trunk, e.near.canopy]) { near.add(m); P.scene.add(m); }
       P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi);
-      V.lodU.closeEye.value.set(0, 1e9, 0);
+      // the close tier (o.close): kept where the client has it, the close set rebuilt exactly about the close eye (copyClose),
+      // its cards, twigs and roots into the scene, and the leaf level's hand-over off (every leafHand flag 0: the leaf
+      // level is not in the held scene, and the page has none), so the close cards keep their pixels inside leafR
+      P.close = !!o.close;
+      if (P.close) {
+        V.copyClose(V.lodU.closeEye.value.clone());
+        for (const id of ids) for (const e of V.meshes[id]) { const c = e.close; c.hand.array.fill(0); c.hand.clearUpdateRanges(); c.hand.needsUpdate = true;
+          for (const m of [c.canopy, c.twigs, c.roots]) if (m) P.scene.add(m); }
+      } else V.lodU.closeEye.value.set(0, 1e9, 0);
       P.trees = ids;
       // the mid tier (o.mid): 'casters' keeps its shadow casters (the crown ellipsoids, below) and nothing of it on screen;
       // true also draws its trunks and canopies (into the scene with the near tier)
@@ -119,7 +127,7 @@
   const treeState = W => {
     const V = W.veg, L = V.lodU, out = { ids: P.trees, lod: {}, aoCentre: P.aoCentre, species: {} };
     for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR', 'seatF', 'seatB', 'seatOn']) out.lod[k] = ser(L[k].value);
-    out.radius = V.radius; out.handR = V.handR; out.mid = P.mid;
+    out.radius = V.radius; out.handR = V.handR; out.mid = P.mid; out.close = P.close;
     const mats = P.treeMats;
     out.wind = { time: mats.windUniforms.time.value, windDir: ser(mats.windUniforms.windDir.value), windStrength: mats.windUniforms.windStrength.value };
     out.barkWx = ser(mats.barkUniforms.barkWx.value);
@@ -129,6 +137,7 @@
       out.species[id] = { canopy: { color: cm.color.toArray(), alphaTest: cm.alphaTest, u }, trunk: { color: bm.color.toArray(), normalScale: bm.normalScale.toArray(), barkSp: ser(bm.userData.barkSp.value) },
         mid: V.meshes[id].map(e => ({ seed: e.seed, n: e.mid.n, sum: sum(e.mid.trunk.instanceMatrix.array, e.mid.n * 16), seat: sum(e.mid.seat.array, e.mid.n),
           pos: e.mid.n <= 256 ? Array.from({ length: e.mid.n }, (_, i) => [12, 13, 14].map(k => e.mid.trunk.instanceMatrix.array[i * 16 + k])).flat() : null })),
+        close: P.close ? V.meshes[id].map(e => { const c = e.close; return { n: c.n, m: sum(c.canopy.instanceMatrix.array, c.n * 16), seat: sum(c.seat.array, c.n), lean: c.lean ? sum(c.lean.array, c.n * 2) : 0 }; }) : null,
         near: V.meshes[id].map(e => { const n = e.near.n; return { seed: e.seed, n, m: [...e.near.trunk.instanceMatrix.array.slice(0, n * 16)], seat: [...e.near.seat.array.slice(0, n)], lean: [...e.near.lean.array.slice(0, n * 2)] }; }) };
     }
     return out;
@@ -158,7 +167,7 @@
     const set = (o, v) => { const cur = o.value; if (cur == null || typeof cur === 'number' || typeof cur === 'boolean') o.value = v; else if (Array.isArray(cur)) cur.forEach((e, i) => { if (e?.fromArray) e.fromArray(v[i]); else cur[i] = v[i]; }); else if (cur.isColor) cur.setRGB(v[0], v[1], v[2]); else if (cur.fromArray) cur.fromArray(v); };
     c.position.fromArray(s.camera.p); c.quaternion.fromArray(s.camera.q); c.fov = s.camera.fov; c.near = s.camera.near; c.far = s.camera.far; c.aspect = s.camera.aspect; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     if (s.date) W.terrain.setDate(new Date(s.date));
-    const F = W.terrain.fine; if (F) { F.cur = null; F.job = null; W.terrain.update(c.position.x, c.position.z); }
+    const F = W.terrain.fine; if (F) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; W.terrain.update(c.position.x, c.position.z); }
     for (const [k, v] of Object.entries(s.uniforms)) { const o = W.terrain.uniforms[k]; if (o && !o.value?.isTexture) set(o, v); }
     for (const [k, v] of Object.entries(s.sky)) { const o = W.sky.sky.material.uniforms[k]; if (o) set(o, v); }
     W.renderer.toneMappingExposure = s.exposure;

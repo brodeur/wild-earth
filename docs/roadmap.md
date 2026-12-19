@@ -425,8 +425,11 @@ browser stays the renderer.
      WebGL client; the far tier's atlas bakes on the page by the client's own bake in a WebGL context of its own (Aaron to decide whether that stays).
      The far draw (Douglas-fir's impostors, the hand-over at `farR`) and its casters merged the same day with one bare export in the WebGL client:
      records equal to the bit, the fallback matched, WebGPU differing on outline pixels only, WebGPU at or under WebGL at six poses. Open, both the
-     terrain's: a sun-lit patch at Lamar under a July sun and a dark patch of valley floor from 150 m.
-     Next: the close tier and the other species; the fallback's CPU cost (2-4 ms a frame at 69 draws) bears on the ship gate.
+     terrain's: a sun-lit patch at Lamar under a July sun and a dark patch of valley floor from 150 m. Both closed the same day (main, the
+     merge after ca03602): they were the page's own state handling (a stale fine-mesh hole left by `applyState`, the cloud bake's origin read a
+     sync late), not the ported terrain. Douglas-fir's close tier (cards, twigs, roots; `?close=1`) merged with them: the fallback matched,
+     WebGPU with a finer alpha-to-coverage grain on the close foliage at the same mean (a look to judge at the ship gate); the leaf level not ported.
+     Next: a second species (the broadleaf canopy), then shrubs; the fallback's CPU cost (2-4 ms a frame at 69 draws) bears on the ship gate.
 
 ## The acorn game, version two
 

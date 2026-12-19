@@ -11030,3 +11030,54 @@ client does not (there with no tree drawn, both backends), and the lane's sun-li
 whoever next works on the page's terrain and shadows, before more species are judged against frames that hold them.
 The fallback read three to four times slower for minutes in the pane while another browser drew on the same GPU; that
 is recorded as unproved, and the pane is not to be used for times while Aaron's own browser is drawing.
+
+## 2026-12-19: the WebGPU page's two terrain patches at Lamar were the page's own state, not its terrain
+
+Both open terrain differences between `client/webgpu.html` and the WebGL client at Lamar are closed in the port, and
+neither was in the terrain's shader or the shadows:
+
+- The dark, sharp-edged patch of valley floor from 150 m was a hole: `applyState` forced the fine mesh's rebuild about
+  the held camera by dropping `FineTerrain.cur`, so the hole its first square (about the page's start camera) had cut in
+  three coarse chunks was never closed. Not water (the game's held scene has no water mesh, and the water term off in
+  both changes nothing). The old square's hole is now closed first, on the page and in the harness's `state.js`.
+- The sun-lit patch under a July sun at `lamar_far` was the cloud shadow baked at the wrong origin: the port's bake put a
+  fresh origin vector in its uniform object, which the shared-uniform node takes only at the next sync, so the eight
+  strips `applyState` bakes in a row drew about the start camera while the map was laid at the held one. It now copies
+  into one vector in place, as the client's bake does; this also ends a one-strip lag of the cloud shadow in play.
+
+After: at both Lamar poses the fallback equals the client (a level at most) and WebGPU differs only by the step-2 edge
+class; at home nothing moved. No WebGL-client module changed. Tree-tier numbers taken at Lamar's air, high and far poses
+before this carried the two patches (the far lane's July difference was the second); the records in
+docs/webgpu-port.md say which. The lesson for the port: a `{ value }` object handed to `su` must be mutated in place,
+never replaced, wherever a render can happen before the next `syncShared()`.
+
+## 2026-12-19: the WebGPU page's close tier keeps alpha to coverage, and its WebGPU pattern is a recorded class
+
+Douglas-fir's close tier is on the page (`?close=1`): the close cards with the client's alpha to coverage, the twigs and
+the surface roots, on the instances the client's own `copyClose` picks. On the WebGL2 fallback it matches the client
+(0.05 levels over the trees' pixels at Lamar's eye). On WebGPU the close foliage differs by a per-pixel pattern (18 % of
+the trees' pixels over 8 levels) that averages away over 8 x 8 blocks and shifts no colour; with alpha to coverage off
+on both renderers it falls to the near tier's edge class. So the backends draw different sample masks for the same alpha
+(Metal's own through Dawn, against ANGLE's), and three r186's TSL cannot write a sample mask to copy ANGLE's.
+
+Chosen: keep alpha to coverage on the page, as the game draws it, and record the WebGPU pattern as a class beside the
+edge class. Rejected: dropping to a plain alpha test on WebGPU (a different picture from the game on every backend, for a
+difference only visible as grain), and a dithered mask of our own in the shader (it would match neither renderer).
+Not ported: the leaf level (it adds GLSL meshes; the page's close cards keep the pixels inside `leafR` the client hands
+to its leaves) and the squirrel's cut.
+
+## 2026-12-19: the terrain patches' fix and the close tier merged; the orchestrator's check
+
+Merged after a check in the browser pane at Lamar on the client's own date (the numbers are in docs/webgpu-port.md,
+at the end of step 6). The dark patch is gone at the frame it was found in, on WebGPU and on the fallback (frames
+without trees 0.008 and 0.001, from 0.117 and 0.114). The tree numbers I recorded at the far tier's merge had carried
+that hole: at the same frame the three tiers' change on WebGPU is 1.36 with 2.2 % over 8, not 4.78 with 23 %. The
+close tier's sets equal the client's and the fallback matches at an eye-level frame of my own; WebGPU shows the lane's
+alpha-to-coverage class there (6.03; 16.9 % over 8; no colour shift).
+
+Left as recorded, not decided: on WebGPU the close foliage's stipple is finer and more even than the client's clumps
+and reads a little thinner at the same mean. The lane's choice (keep alpha to coverage, record the class) stands for
+now; the look is to be judged when the game itself is put on the new renderer. Not re-run by me: the July pose, the
+home pose, any timing but WebGPU's.
+
+Next in the plan's order: a second tree species (the broadleaf canopy), then the shrub field.
