@@ -93,7 +93,7 @@ export const gapLitterPalette = { stem: null, leaf: null };
 // exactly as masks.png is; coverTexture). ripRef is the current texture's own linear mean over interior riparian cells, so one
 // palette fits the summer photo and the habitat texture alike; ripOn is 0 for any other texture (the
 // present-day peek shows the photo as it is).
-const ripUniforms = {
+export const ripUniforms = {
   ripRef: { value: new THREE.Vector3(0.1, 0.12, 0.08) }, ripOn: { value: 0 },
   ripTint: { value: new THREE.Color(0.25, 0.18, 0.05) }, ripDark: { value: 1 }, ripMix: { value: 0 },
 };

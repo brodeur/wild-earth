@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wild Earth on WebGPU (the port, in progress)</title>
+<!-- The WebGPU port's entry page (docs/webgpu-port.md): a tile drawn by three's WebGPURenderer with the modules ported so
+     far (the terrain and the sky). ?tile=<id>, ?gl=1 (WebGPURenderer's WebGL2 backend), ?out=pass (three's output pass
+     instead of tone mapping in the materials), ?hour=, ?date=MM-DD, ?x= &z= &agl= &yaw= &pitch= (a held camera). -->
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.186.1/build/three.module.js",
+               "three/webgpu": "https://unpkg.com/three@0.186.1/build/three.webgpu.js",
+               "three/tsl": "https://unpkg.com/three@0.186.1/build/three.tsl.js",
+               "three/addons/": "https://unpkg.com/three@0.186.1/examples/jsm/" } }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; }
+  #status { position: fixed; left: 8px; top: 8px; color: #ddd; font: 12px/1.4 monospace; background: rgba(0,0,0,0.5); padding: 4px 6px; white-space: pre; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="status">loading…</div>
+<script type="module" src="./src/gpu/main.js"></script>
+</body>
+</html>

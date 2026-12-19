@@ -61,12 +61,12 @@ export function setGroundLook(tile) {
 }
 
 export const CLOUD_PERIOD = 30000;     // metres covered by the baked shadow map (cloudMap) around the camera
-const CLOUD_SLICES = 3;               // cuts through the cloud slab per ray (dome and shadow bake alike)
-const CLOUD_BAKE_RES = 768;            // texels across it: 39 m each
-const CLOUD_BAKE_STRIPS = 4;           // baked a quarter per frame
+export const CLOUD_SLICES = 3;               // cuts through the cloud slab per ray (dome and shadow bake alike)
+export const CLOUD_BAKE_RES = 768;            // texels across it: 39 m each
+export const CLOUD_BAKE_STRIPS = 4;           // baked a quarter per frame
 // Cloud layers: [period m, rotation rad, wind speed m/s]. Periods share no simple ratio and every
 // layer is turned and drifts differently, so the combined field never lines up with itself.
-const CLOUD_LAYERS = {
+export const CLOUD_LAYERS = {
   cover: [41000, 0.31, 3.0],    // large-scale coverage: clear and cloudy districts tens of km wide
   warp: [11300, 1.93, 4.5],     // bends the shapes so cells are not round blobs on a lattice
   base: [5300, -0.71, 6.0],     // cumulus bodies

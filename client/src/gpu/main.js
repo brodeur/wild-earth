@@ -1,0 +1,161 @@
+// The WebGPU port's entry page (client/webgpu.html; docs/webgpu-port.md): a tile's terrain and sky drawn by three's
+// WebGPURenderer from the client's own CPU code (tilepackage.js loadTile, atmosphere.js Atmosphere, terrain.js Terrain
+// and its chunk and fine-mesh builds, season.js) and the node materials of client/src/gpu/. Nothing here is the game:
+// a held or slowly orbiting camera, the hour and date from the query, and a harness API on window.__wg for the
+// comparisons against the WebGL client (scratch/webgpu-port/).
+import * as THREE from 'three';
+import { WebGPURenderer } from 'three/webgpu';
+import { loadTile } from '../tilepackage.js';
+import { runSliced } from '../slice.js';
+import { Atmosphere, uniforms as atmo } from '../atmosphere.js';
+import { windUniforms } from '../wind.js';
+import { Terrain } from '../terrain.js';
+import { SEASON_LOOK, seasonOfDate, sunDirection, parseDate, setSeasonMonths } from '../season.js';
+import { syncShared } from './shared.js';
+import { groundMaterial } from './terrain.js';
+import { SkyDomeGPU } from './sky.js';
+import { glMipped } from './diag.js';
+
+const P = new URLSearchParams(location.search);
+const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
+const $status = document.getElementById('status');
+const status = t => { $status.textContent = t; };
+
+async function main() {
+  const renderer = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: true });
+  renderer.setPixelRatio(+(P.get('pr') || Math.min(devicePixelRatio, 1.5))); renderer.setSize(innerWidth, innerHeight);
+  if (OUT === 'material') {
+    // tone mapping and the sRGB encode in each material, straight onto the 4x multisampled canvas, as the WebGL client
+    // does; with ACES set here three would draw into a half-float target and tone map in an output pass instead
+    renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  } else { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; }
+  document.body.appendChild(renderer.domElement);
+  await renderer.init();
+  const backend = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
+  status(`${backend}: loading tile…`);
+
+  const tile = await loadTile(P.get('tile'));
+  setSeasonMonths(tile.manifest?.layers?.['climate.normals']?.season_months ?? null);
+  const scene = new THREE.Scene();
+  const atmosphere = new Atmosphere(tile);
+  if (P.get('glmips') === '1') atmo.cloudNoise.value = glMipped(atmo.cloudNoise.value);
+  status(`${backend}: building terrain…`);
+  const terrain = new Terrain(tile); await runSliced(terrain.build(), 'terrain'); scene.add(terrain.group);
+  await terrain.detail?.ready;   // the near-detail arrays in place before the materials compile (shared.js st)
+  // the node materials, over terrain.uniforms (the GLSL ShaderMaterials' own uniform objects)
+  const mats = new Map([[terrain.material, groundMaterial(terrain.uniforms, { output: OUT })]]);
+  if (terrain.materialNoCliff) mats.set(terrain.materialNoCliff, groundMaterial(terrain.uniforms, { noCliff: true, output: OUT }));
+  terrain.group.traverse(o => { if (o.isMesh && mats.has(o.material)) o.material = mats.get(o.material); });
+  // the micro patch and its bake: not ported (docs/webgpu-port.md); parked, so the fine mesh shows beneath
+  terrain.setMicro(false);
+  const sky = new SkyDomeGPU(scene, renderer, atmosphere, { output: OUT });
+
+  const photo = tile.groundTextureImage || tile.imageryTextureImage;
+  const imagery = P.get('base') !== 'rewilded' && photo;
+  terrain.useLitter = photo === tile.groundTextureImage;
+  terrain.setTexture(imagery ? photo : tile.textureImage); terrain.setImagery(!!imagery, tile.imageryRef);
+  const date = parseDate(P.get('date')) || new Date();
+  await runSliced(terrain.setDateSteps(date), 'season colour');
+  const season = seasonOfDate(date), look = SEASON_LOOK[season];
+  const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
+
+  const camera = new THREE.PerspectiveCamera(+(P.get('fov') || 50), innerWidth / innerHeight, 0.5, 60000);
+  const x = +(P.get('x') || tile.size / 2), z = +(P.get('z') || -tile.size / 2), agl = +(P.get('agl') || 150);
+  camera.position.set(x, tile.heights.at(x, -z) + agl, z);
+  camera.rotation.order = 'YXZ'; camera.rotation.set(+(P.get('pitch') || -0.15), +(P.get('yaw') || 0), 0);
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+  let last = performance.now(), frames = 0;
+  const update = dt => {
+    if (!state.held) {
+      const sun = sunDirection(tile.latitude, season, state.hour);
+      windUniforms.time.value += dt;
+      atmosphere.update(dt, sun, look, season, state.hour, camera, null);
+      atmosphere.applyWeatherHaze();
+      terrain.setLook(look);
+    }
+    terrain.update(camera.position.x, camera.position.z);
+    sky.update(camera);
+    syncShared();
+  };
+  const draw = () => renderer.render(scene, camera);
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (state.hold) return;
+    const dt = Math.min((now - last) / 1000, 0.1); last = now;
+    update(dt); draw();
+    if (++frames % 30 === 1) { const i = renderer.info.render; status(`${backend} (${OUT}) ${tile.id}\n${i.drawCalls ?? i.calls} calls, ${((i.triangles || 0) / 1e6).toFixed(2)} M tris`); }
+  }
+  requestAnimationFrame(frame);
+
+  // ---- the harness (scratch/webgpu-port/): hold a pose and state from the WebGL client, capture, time
+  const setValue = (obj, v) => {
+    const cur = obj.value;
+    if (typeof cur === 'number' || typeof cur === 'boolean' || cur === null || cur === undefined) obj.value = v;
+    else if (Array.isArray(cur)) cur.forEach((c, i) => { if (c?.fromArray) c.fromArray(v[i]); else cur[i] = v[i]; });
+    else if (cur.isColor) cur.setRGB(v[0], v[1], v[2]);
+    else if (cur.fromArray) cur.fromArray(v);
+  };
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  window.__wg = {
+    renderer, scene, camera, terrain, atmosphere, sky, tile, backend, out: OUT, state, syncShared,
+    // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
+    // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
+    async applyState(s) {
+      state.hold = true; state.held = true;
+      camera.position.fromArray(s.camera.p); camera.quaternion.fromArray(s.camera.q);
+      camera.fov = s.camera.fov; camera.near = s.camera.near; camera.far = s.camera.far; camera.aspect = s.camera.aspect;
+      camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+      if (s.date) { await runSliced(terrain.setDateSteps(new Date(s.date)), 'season colour'); }
+      // the fine mesh built at once around the held camera (state.js rebuilds the client's the same way)
+      const F = terrain.fine; if (F && s.noFine) terrain.setFine(false); else if (F) { F.cur = null; F.job = null; }
+      terrain.update(camera.position.x, camera.position.z);
+      for (const [k, v] of Object.entries(s.uniforms)) if (terrain.uniforms[k] && !terrain.uniforms[k].value?.isTexture) setValue(terrain.uniforms[k], v);
+      for (const [k, v] of Object.entries(s.sky)) if (sky.uniformsDict[k]) setValue(sky.uniformsDict[k], v);
+      atmosphere.exposure = s.exposure; renderer.toneMappingExposure = s.exposure;
+      syncShared();   // the nodes take the state before the bake draws with them
+      for (let i = 0; i < 8; i++) sky.bake.bake(renderer, camera);   // two whole cloud maps, at the held state (state.js does the same)
+      syncShared();
+      return 'applied';
+    },
+    // one frame at the held state, as a PNG data URL (read in the same task as the draw)
+    capture() { syncShared(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+    // the GPU time of the frame by timestamp queries: per round one untimed frame, the queue idle, then K frames; each
+    // render pass carries its begin and end timestamps (three's trackTimestamp), summed over the K frames
+    async bench({ k = 6, rounds = 12 } = {}) {
+      state.hold = true; await tick();
+      const out = [], dev = renderer.backend.device;
+      const idle = async () => { if (dev) await dev.queue.onSubmittedWorkDone(); else { const gl = renderer.backend.gl, f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; i < 2000; i++) { await tick(); if (gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) break; } gl.deleteSync(f); } };
+      syncShared();
+      let info = null;
+      for (let r = 0; r < rounds; r++) {
+        renderer.info.reset(); draw(); info = { calls: renderer.info.render.drawCalls ?? renderer.info.render.calls, tris: renderer.info.render.triangles };
+        await idle(); await renderer.resolveTimestampsAsync('render'); await idle();
+        for (let i = 0; i < k; i++) draw();
+        await idle();
+        let ms = await renderer.resolveTimestampsAsync('render');
+        for (let i = 0; i < 20 && !(ms > 0); i++) { await tick(); ms = await renderer.resolveTimestampsAsync('render'); }
+        if (ms > 0) out.push(ms / k);
+      }
+      const s = [...out].sort((a, b) => a - b), q = p => s[Math.min(s.length - 1, Math.floor(p * s.length))];
+      const med = s.length ? (s.length % 2 ? s[s.length >> 1] : (s[(s.length >> 1) - 1] + s[s.length >> 1]) / 2) : null;
+      return { ms: med && +med.toFixed(2), iqr: s.length ? +(q(0.75) - q(0.25)).toFixed(2) : null, n: s.length, samples: s.map(v => +v.toFixed(2)), ...info, backend, out: OUT };
+    },
+    // a cross-check on the timestamps, the same on every renderer (scratch/webgpu-port/state.js wall): the wall time
+    // from the first of K frames submitted to the queue idle again, per frame; medians over rounds
+    async wall({ k = 16, rounds = 9 } = {}) {
+      state.hold = true; await tick();
+      const dev = renderer.backend.device, gl = renderer.backend.gl;
+      const idle = async () => { if (dev) return dev.queue.onSubmittedWorkDone(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
+      syncShared(); draw(); await idle();
+      const out = [];
+      for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) draw(); await idle(); out.push((performance.now() - t0) / k); }
+      out.sort((a, b) => a - b);
+      return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) };
+    },
+    release() { state.hold = false; return 'released'; },
+  };
+  status(`${backend} (${OUT}) ${tile.id}: ready`);
+  window.__wgReady = true;
+}
+main().catch(e => { console.error(e); status('error: ' + e.message); window.__wgError = String(e.stack || e); });

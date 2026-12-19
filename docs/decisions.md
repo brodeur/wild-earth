@@ -10654,3 +10654,87 @@ pixel, then timing each order with `__we.gpu.bench`.
   foliage's depth down first the ground's fragments fail the test early. This also accounts for the same Lamar pose
   reading 25 ms on one load and 35 ms on another in the lane's notes, if the two loads sorted the ground differently.
 - Not measured: any GPU but this one; the frame in motion (a held frame only).
+
+## 2026-12-19: the WebGPU port begins: the TSL function library, checked number by number (client/src/gpu/)
+
+Step 1 of the port (`docs/webgpu-evaluation.md` §4; the working record is `docs/webgpu-port.md`). three is pinned at
+r186.1 as the client already is, and every TSL and WebGPURenderer name used was read in that release's
+`build/three.webgpu.js` and `build/three.tsl.js` first.
+
+- **What**: `atmosphere.js`'s GLSL (aerial perspective, sun and sky light, the cloud field and its shadow lookup),
+  `wind.js`'s gust field, `terrain.js`'s `NOISE_GLSL` and `GROUND_GLSL`, and the ground shader's sward, gap ground,
+  stream bed, near detail (`groundDetail.js` `DETAIL_GLSL`) and cliffs, as TSL in `client/src/gpu/`, over the same
+  uniform objects. The ground shader's main body is the chunks' node material (`groundMaterial`), used by step 2.
+- **The convention for both renderers** (nine modules follow it): a module's CPU code and its `{ value }` uniform
+  objects stay where they are and serve both; its WebGPU form is `client/src/gpu/<module>.js`, reading those objects
+  through `gpu/shared.js` (`su`, `st`, `Table`), synced once a frame by `syncShared()`. A shared module changes only to
+  export what the port reads; here four constants of `atmosphere.js` and `ripUniforms` of `terrain.js`.
+- **Why a convention and not copies**: the WebGL client must not change while the port lives beside it, and the CPU
+  code (the uniforms' values, the season colour, the cloud drift, the fine mesh) is most of what makes the two frames
+  agree; copied, it would drift.
+- **Measured** (`client/webgpu_fn_test.html`, a 64x64 grid of inputs per function, the GLSL on WebGLRenderer against
+  the TSL on WebGPURenderer and on its WebGL2 fallback, float targets): the fallback matches every function to 6e-8 or
+  better; WebGPU matches every function to 2.4e-7 except where a texture is read at a coarser mip level (the ground's
+  masks at level 1.5 by 0.015; the cloud field by 0.04, and its opacity at the threshold by up to 0.5), because three's
+  WebGPU mipmap pass rounds some texels one level away from ANGLE's `glGenerateMipmap`. With the GL's own mips uploaded
+  the noise matches exactly and the warped cloud lookups still differ: left open (`docs/webgpu-port.md`).
+- **Found in three r186.1**: TSL's `acesFilmicToneMapping` computes `RRTAndODTFit`'s denominator differently from the
+  GLSL (brighter by a level on a quarter to a half of values); the port uses its own copy of the GLSL's
+  (`gpu/output.js`). A node material's samplers are fixed when it compiles (a Nearest stand-in texture leaves none); a
+  stage takes 12 uniform buffers and each `uniformArray` is one.
+- **Not measured**: the functions on any GPU but this M1 Pro (Metal); the near detail's, cliffs' and stream bed's
+  helpers one by one (they are checked in the picture, step 2, not on a grid).
+- The unit tests: 506 run, one error, `test_model_acceptance`'s pronghorn, which needs main's ignored job files and
+  fails in any worktree (no Python changed).
+
+## 2026-12-19: the WebGPU port's first frame: the terrain and the sky on WebGPURenderer, matched to the WebGL client's (client/webgpu.html)
+
+Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `scratch/webgpu-port/captures/`).
+
+- **What**: `client/webgpu.html?tile=<id>` loads a tile with the client's own loaders and CPU code and draws the 10 m
+  chunks, the 2 m fine mesh and the sky dome (our r170 Preetham dome with the clouds, ported; r186's TSL `SkyMesh` is
+  the newer dome the client did not keep) with the cloud shadow bake, on `WebGPURenderer` (4x MSAA, pixel ratio
+  min(dpr, 1.5), ACES and sRGB in each material, the ground's strict depth test, the ground before the sky). `?gl=1` is
+  the same page on three's WebGL2 fallback. The micro patch and its bake are deferred (what they need is in the port
+  doc); the sun shadows are step 3.
+- **Pictures** (the same held frame, terrain and sky only, 1920x1200, Lamar and the home tile from the air and at a
+  coyote's eye): from the air the WebGPU frame differs by a mean of under 0.01 levels (a few hundred edge pixels up to
+  14); at eye level by 0.5-0.6 (up to 47), all of it speckle in sub-pixel ground detail, equal on average: moving the
+  camera 1 mm changes the frame more than the renderer swap. The WebGL2 fallback matches the WebGL client at every pose
+  (mean 0.003 or less). With clouds about, three's WebGPU mip rounding moves cloud edges slightly (up to 8 levels on
+  the ground under a moved shadow edge).
+- **Time** (terrain and sky only; the machine's load average 7-13 from other work throughout): by the wall time of 16
+  frames to the queue idle, the one measure taken the same way in all three, WebGPU is 4 % faster to 22 % slower than
+  the WebGL client (slower on Lamar: +13 % from the air, +22 % at eye level) and the WebGL2 fallback 11-46 % slower.
+  WebGPU's timestamp queries agree with its wall time; the WebGL client's GPU timer read 1.5-2.2x its wall time under
+  this load, and the fallback's timestamps 3-5x, so neither is used for the comparison.
+- **Against the ship gate**: clause 1 (WebGPU at least as fast) not met on Lamar for this content; clause 2 (fallback
+  within about 15 %) not met at three poses of four. If it stays so as modules land, the fallback is not the answer
+  for browsers without WebGPU and the old WebGL client should stay for them. Both are one loaded machine, one GPU,
+  held frames, two of nine modules; the next step is to find where WebGPU's extra time on Lamar goes.
+- **The WebGL client unchanged**: before and after the five exports, 20 and 60 pixels of 2.3 million differ by one
+  level; two loads of the same code differ by 59 (up to 4) and 23. Not bit-exact, because two loads are not.
+- **Fixed on the way**: TSL r186.1's ACES (a level brighter on a third of the pixels: `gpu/output.js`); the page's
+  cloud bake drew before the held state reached its nodes.
+- **Not measured**: a quiet machine; any GPU but this M1 Pro; the frame in motion; the low pass; three's output-pass
+  mode's cost (`?out=pass`); the sky alone.
+
+## 2026-12-19: the port's first two modules merged beside the WebGL client, and what a second measure says of the ship gate (docs/webgpu-port.md)
+
+- **Merged to main**: `client/src/gpu/`, `client/webgpu.html`, `client/webgpu_fn_test.html`, the port's record and its
+  harness. The WebGL client's own change is five `export` keywords (four constants of `atmosphere.js`, `ripUniforms` of
+  `terrain.js`), which cannot change what it draws; nothing links to the new pages, and the cutover stays a later,
+  separate decision. The 506 unit tests pass on the merged tree.
+- **Checked again in another browser** (the desktop app's Chromium, one more Lamar eye-level pose; the table is in the
+  port doc): the picture agrees with the lane's (WebGPU mean 0.18 levels from the WebGL client, largest 19; the fallback
+  0.004), and so does the fallback's time (27 % behind by wall time, outside the gate's 15 %).
+- **Clause 1 (WebGPU at least as fast) is level on the GPU and behind on the CPU**: 7.7 ms by WebGPU's timestamps
+  against 7.9 ms by the WebGL timer on a quiet CPU, but 8.5 against 7.4 by wall time. The difference is time outside
+  the render passes, so the next look is at three's per-draw and per-frame CPU work on the WebGPU path (bindings, the
+  shared-uniform sync), not at the ground shader.
+- **The WebGL GPU timer inflates under CPU load** (13.6 ms with the tests running beside it, 7.9 without, for a frame
+  whose wall time stayed 7.2-7.4): bench with nothing else running, and take the wall time as the cross-check.
+- **Why merge now**: the files are additive, each later module is checked against the WebGL client on main, and a long
+  unmerged branch would have to follow every change to the shared modules.
+- **Not measured**: a machine with nothing else running; any GPU but this M1 Pro; the frame in motion; more than
+  two of the port's modules.

@@ -413,6 +413,10 @@ browser stays the renderer.
      depth; transparent after), the spirit's copy-and-cool pass when it is on, the underground x-ray pass on its own
      layer, then present; MSAA 4x with a discarded multisample and a resolve target makes the scaled target and
      EASU + RCAS pay there; a temporal upscale needs motion vectors from every vertex-animated material.
+     Begun 2026-12-19 ([webgpu-port.md](webgpu-port.md)): the TSL function library and the terrain and sky on
+     `client/webgpu.html`, matched to the WebGL client's frames; level with WebGL on the GPU and about 15 % behind by
+     wall time on Lamar, the WebGL2 fallback 11-46 % behind (outside the ship gate: the old client may have to stay
+     for browsers without WebGPU). Next: the CPU time outside the render passes, then shadows, then the micro patch.
 
 ## The acorn game, version two
 
