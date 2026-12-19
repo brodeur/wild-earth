@@ -70,6 +70,20 @@ export const groundUniforms = {
 // The measured season for the CPU side: grass.js takes its blades' tint from `grass` (the open grass's
 // flat-ground ratio for the date over July, linear) when it is set; `version` bumps on each change.
 export const seasonState = { grass: null, date: null, version: 0 };
+// The ground draws after what stands on it (docs/decisions.md, 2026-12-18): the opaque and alpha-tested world at the
+// default order 0 (trees, grass, shrub clumps, rocks, animals) lays its depth down first, then the terrain's chunks and
+// fine mesh at GROUND_ORDER pass the depth test only where nothing covers them (three sorts opaque draws by material
+// before depth, so the ground used to come first and be covered). It cuts the fragments that pass depth by about a
+// fifth at eye level, and the main pass's time by 2 to 8 ms there on an M1 Pro (hidden-surface removal cannot skip the
+// ground under alpha-tested foliage drawn after it); on GPUs that shade in draw order it is the terrain's heavy shader saved. Meshes that need the ground's depth first (roots,
+// dug dirt, the animals' ground shadows) are at 1 or more; the micro patch at MICRO_ORDER, just before the fine mesh.
+export const GROUND_ORDER = 0.5, MICRO_ORDER = 0.4;
+// Drawn last, the ground must lose a tie in depth, as it did when it was drawn first and what stood on it passed the
+// test at an equal depth: with a near plane of 0.2 m the depth buffer's steps are metres wide a few kilometres out, so
+// a far tree or rock and the slope behind it often share a depth, and under the default test (less or equal) the
+// ground drawn after them ate into them (about 900 pixels along Lamar's horizon at eye level, a fifth lighter each).
+// With "less" the frame is the old one to within two pixels (measured 2026-12-19 at a held frame, both orders).
+export const GROUND_DEPTH = THREE.LessDepth;
 // The litter between a steppe's tufts (updateGap): litter.js sets these (linear, display-referred as its palettes): the lying
 // grass stems' weathered grey and the old fallen leaves' greyest. Filled when litter.js loads (it imports this module, so not
 // the reverse).
@@ -1174,11 +1188,11 @@ export class Terrain {
       G.waterMap.value = wt; G.waterOn.value = 1; G.waterPx.value = tile.water.width; this.waterTexture = wt;
     } else { G.waterMap.value = null; G.waterOn.value = 0; }
     this.uniforms = { ...G, ...windUniforms, ...atmo, ...detailUniforms, ...ripUniforms, ...cliffUniforms, ...strataUniforms, geoSlope: { value: tile.heights.detail ? 1 : 0 } };   // shared objects, so one update reaches every material
-    this.material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms });
+    this.material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthFunc: GROUND_DEPTH });
     // the chunks with no exposed rock (nowhere over the chunk and two texels round it is the substrate's exposure past
     // the cliff rule's 0.15 on ground steeper than 28 degrees, the rule's 34 less a margin for the mesh's normal) take
     // the same program without the cliff code, which weighed on every pixel drawn with it
-    this.materialNoCliff = tile.substrate ? new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, defines: { NO_CLIFF: '' } }) : null;
+    this.materialNoCliff = tile.substrate ? new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, defines: { NO_CLIFF: '' }, depthFunc: GROUND_DEPTH }) : null;
     const size = tile.size, cs = size / chunks, nv = Math.round(cs / spacing) + 1, H = tile.heights;
     H.coarseSpacing = spacing;
     const rocky = (x0, north1, cs) => {
@@ -1211,6 +1225,7 @@ export class Terrain {
       // FineTerrain.hole rewrites it.
       releaseGeometry(g, { keepIndex: true });
       const mesh = new THREE.Mesh(g, this.materialNoCliff && !rocky(x0, north1, cs) ? this.materialNoCliff : this.material); mesh.frustumCulled = true;
+      mesh.renderOrder = GROUND_ORDER;
       this.group.add(mesh);
       this.chunks.push({ mesh, g, x0, north1, holed: false });
       yield;
@@ -1502,7 +1517,7 @@ class FineTerrain {
     g.setIndex(idx);
     this.tris = idx.length / 3;
     this.mesh = new THREE.Mesh(g, terrain.material); this.mesh.name = 'terrainFine'; this.mesh.frustumCulled = true;
-    this.mesh.visible = false;
+    this.mesh.visible = false; this.mesh.renderOrder = GROUND_ORDER;
     terrain.group.add(this.mesh);
     this.cur = null; this.job = null;
     this.stats = { tris: this.tris, builds: 0, lastMs: 0, lastFrames: 0, maxSliceMs: 0, commitMs: 0 };
@@ -1632,7 +1647,7 @@ class FineTerrain {
 // chosen by the ground's material; its lighting normals come from the relief's gradient baked at MICRO_NRM texels a
 // side (1 cm for a lizard, 6 cm for a deer), so the relief's finest octaves light even where the cells cannot hold
 // them. The mesh under it keeps drawing: the relief is never negative, so the patch is on or above it, it is drawn
-// first (renderOrder -1) so the fragments beneath fail the depth test, and a constant polygon offset wins the ties
+// first (MICRO_ORDER, just before the ground's GROUND_ORDER) so the fragments beneath fail the depth test, and a constant polygon offset wins the ties
 // where the relief is nothing (pavement, water, the patch's edge). Across its outer MICRO_BAND of the side the relief
 // eases to nothing with a smoothstep, whose slope is nothing at the edge too, so the edge meets the mesh beneath in
 // height and normal and does not show.
@@ -1827,9 +1842,9 @@ class MicroPatch {
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.nrmMat); quad.frustumCulled = false;
     this.nrmScene = new THREE.Scene(); this.nrmScene.add(quad);
     this.material = new THREE.ShaderMaterial({ vertexShader: MICRO_VERT, fragmentShader: FRAG, uniforms: { ...terrain.uniforms, mcDisp: microUniforms.mcDisp, mcNrm: microUniforms.mcNrm },
-      defines: { MICRO_PATCH: '' }, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });   // a constant pull only: a slope-scaled one grows at a lizard's grazing view until it hides the pebbles and rock feet standing on the ground
+      defines: { MICRO_PATCH: '' }, depthFunc: GROUND_DEPTH, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });   // a constant pull only: a slope-scaled one grows at a lizard's grazing view until it hides the pebbles and rock feet standing on the ground
     this.mesh = new THREE.Mesh(g, this.material); this.mesh.name = 'terrainMicro'; this.mesh.visible = false;
-    this.mesh.renderOrder = -1;   // drawn before the rest of the opaque scene, so the fine mesh's fragments under it fail the depth test early
+    this.mesh.renderOrder = MICRO_ORDER;   // after what stands on the ground, and just before the fine mesh, whose fragments under it fail the depth test early
     this.cur = null; this.job = null; this.version = 0; this.off = false; this.cam = null;
     this.w5 = [0, 0, 0, 0, 0]; this.v3 = new THREE.Vector3(); this.normals = new Map();
     this.stats = { builds: 0, lastMs: 0, lastFrames: 0, maxSliceMs: 0, commitMs: 0, reusedNodes: 0, L: 0, cell: 0 };

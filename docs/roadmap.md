@@ -395,6 +395,24 @@ browser stays the renderer.
    forest composition follows LANDFIRE instead of a fixed mix per habitat class.
    Judge each against the success metric in the brief (a resident finds their own hill
    from the air without the mini-map), not against Unreal.
+8. The render push, December 2026 (Aaron: push the limits of what is possible; quick wins on WebGL first, then the
+   WebGPU port). Quick wins done 2026-12-18 (docs/decisions.md, five entries that day; captures and harness in
+   scratch/quick-wins/): ~~a GPU timer for the frame's passes~~ (`?gpu=1`, `__we.benchFrame`); ~~a render scale~~
+   (the canvas's pixel ratio: Settings 100/85/75/67 % or auto, default 100 %; up to a quarter of an eye-level frame;
+   the scaled target with FSR1 EASU and RCAS lost to ANGLE/Metal's MSAA resolve and stays in history for the port);
+   ~~shade each pixel once~~ (the ground after what stands on it, the sky last: a fifth fewer fragments at eye level,
+   and 34 -> 26 ms at a heavy Lamar pose, 39 -> 36 ms at home, once the ground tests with "less" so the picture is
+   the old one; a depth pre-pass dropped); ~~the far forest in the wind~~ (the impostors bow with the mid
+   trees, faded in from 1..2 px). Still to do, in order of what the measures say:
+   - culling the mid tier and the grass by chunk (the mid tier submits every instance within 1.5 km each frame and
+     collapses the far ones in the vertex shader; the grass submits 7.5 M blades at Lamar): an eye-level frame is
+     three quarters geometry, so this is where the milliseconds are, in WebGL (CPU chunks) or in the port (GPU culling
+     and indirect draws);
+   - the WebGPU port (its own lane): the frame's passes in order are the shadow cascades (0 each frame, double
+     buffered; 1 and 2 on change; contact AO), the world (opaque by renderOrder: roots and dirt need the ground's
+     depth; transparent after), the spirit's copy-and-cool pass when it is on, the underground x-ray pass on its own
+     layer, then present; MSAA 4x with a discarded multisample and a resolve target makes the scaled target and
+     EASU + RCAS pay there; a temporal upscale needs motion vectors from every vertex-animated material.
 
 ## The acorn game, version two
 

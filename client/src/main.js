@@ -64,6 +64,8 @@ import { setBodyScale } from './bodyScale.js';
 import { Litter } from './litter.js';
 import { CloseLife } from './closeLife.js';
 import { Abilities } from './abilities.js';
+import { GpuTimer } from './gpuTimer.js';
+import { RenderScale } from './renderScale.js';
 
 const $ = id => document.getElementById(id);
 const html = document.documentElement;
@@ -272,6 +274,7 @@ function* disposeGpu(w, renderer) {
 
 // The page: one renderer, one camera, the opening screen, the Location box; one world at a time.
 let renderer = null, camera = null, goto = null;
+let gpu = null, rscale = null;   // the GPU timer (?gpu=1, gpuTimer.js; also kept unshown for the adaptive scale) and the render scale (renderScale.js)
 let mp = null;   // the multiplayer hookup (multiplayer.js) when the title screen is up: the hub's room follows the world entered
 let world = null, gen = 0;   // the world the page builds, holds or plays, and the choice it answers to
 const LENS_DEFAULT = 70, LENS_RANGE = [30, 110];
@@ -323,9 +326,33 @@ async function exitToTitle() {
   mp?.left();
   gen++; const old = world; world = null;
   if (old && scope === old) scope = null;   // the title's listeners are the page's, not the world's going
+  rscale?.apply(false);   // the title screen sizes itself by the canvas's own ratio
   renderer.setClearColor(0x000000, 1); renderer.clear();
   openTitle();
   if (old) { const t = performance.now(), ready = old.ready; await disposeWorld(old, renderer); window.__weDisposed = { tileId: old.tileId, ready, ms: Math.round(performance.now() - t), exit: true }; }
+}
+// The render scale and the GPU timer (renderScale.js, gpuTimer.js; docs/decisions.md 2026-12-18). The scale: the
+// Settings' "Render scale" (kept in localStorage), or ?scale=0.75 / ?scale=auto for this load; ?budget=<GPU ms a frame
+// the adaptive mode keeps under>. ?gpu=1 shows the timer's overlay; the adaptive mode reads the same timer unshown.
+const SCALE_KEY = 'we.renderScale', SCALE_DEFAULT = '1';
+function setupRenderScale(params) {
+  const stored = (() => { try { return localStorage.getItem(SCALE_KEY); } catch { return null; } })();
+  const pick = v => v === 'auto' ? { adaptive: true, scale: 1 } : Number.isFinite(parseFloat(v)) ? { adaptive: false, scale: parseFloat(v) } : null;
+  const chosen = pick(params.get('scale')) || pick(stored) || pick(SCALE_DEFAULT);
+  rscale = new RenderScale(renderer, { ...chosen, budget: parseFloat(params.get('budget')) || 14 });
+  const wantGpu = params.get('gpu') === '1';
+  const timer = () => { if (!gpu) gpu = new GpuTimer(renderer, { overlay: wantGpu }); if (wantGpu) gpu.extra = () => `scale    ${Math.round(rscale.scale * 100)} %${rscale.adaptive ? ' (adaptive)' : ''}`; };
+  if (wantGpu || rscale.adaptive) timer();
+  const sel = $('renderScale');
+  if (sel) {
+    sel.value = params.has('scale') ? (params.get('scale') === 'auto' ? 'auto' : String(chosen.scale)) : (stored || SCALE_DEFAULT);
+    if (![...sel.options].some(o => o.value === sel.value)) sel.value = SCALE_DEFAULT;
+    sel.onchange = e => {
+      const v = e.target.value, c = pick(v); try { localStorage.setItem(SCALE_KEY, v); } catch {}
+      rscale.setAdaptive(c.adaptive); rscale.setScale(c.scale);
+      if (c.adaptive) timer();
+    };
+  }
 }
 async function main() {
   const params = new URLSearchParams(location.search);
@@ -345,6 +372,7 @@ async function main() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   document.body.prepend(renderer.domElement);
+  setupRenderScale(params);
   window.__weRenderer = renderer;   // debugging: GPU memory (renderer.info) with or without a world
   // The WebGL context lost and given back (Chromium loses a process's oldest context once it holds more than sixteen,
   // a lineup page's, another viewer tab's, a bake's, and gives it back when one goes; a GPU reset does the same): three
@@ -806,7 +834,7 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
   const setFov = deg => { const v = Math.min(LENS_RANGE[1], Math.max(LENS_RANGE[0], +deg || LENS_DEFAULT)); camera.fov = v; camera.updateProjectionMatrix(); return v; };
   const setHour = h => { state.hour = +h; $('time').value = state.hour; return state.hour; };
   animals.weatherTemp = () => (weather.day ? weather.fx.temp : null);   // the lizards' air (animals.js airT)
-  w.handle = window.__we = { setDate, setFov, setHour, weather, tile, flight, raven, camera, veg, terrain, far, grass, forbs, emergents, roads, scene, renderer, minimap, atmosphere, sky, acorns, life, identify, places, peek, setPeek, sound, animals, anet, arrival, rocks, water, waterfalls: water.waterfalls, squirrel, woodpecker, ground, flier, spirit, players, credits, sight, quarry, dive, speedBlur, combat, pilot, nearBar, sniffWave, cues, forage, fruit, needs, dig, carrion };   // debugging handle
+  w.handle = window.__we = { get gpu() { return gpu; }, rscale, setDate, setFov, setHour, weather, tile, flight, raven, camera, veg, terrain, far, grass, forbs, emergents, roads, scene, renderer, minimap, atmosphere, sky, acorns, life, identify, places, peek, setPeek, sound, animals, anet, arrival, rocks, water, waterfalls: water.waterfalls, squirrel, woodpecker, ground, flier, spirit, players, credits, sight, quarry, dive, speedBlur, combat, pilot, nearBar, sniffWave, cues, forage, fruit, needs, dig, carrion };   // debugging handle
   // The first twenty minutes (firstSession.js, docs/first-twenty-minutes.md): the guide on ?first=1 or ?first=centre; the
   // light over the player's own oak for anyone who has hidden acorns in one
   const first = w.m.first = new FirstSession({ mode: firstWanted(params), tile, scene, camera, flight, animals, spirit, acorns, squirrel, ground, places, weather, roads, peek, setPeek, dateNow, seasonNow, entering: () => !!w.entering, form: () => w.handle?.playerSpecies || 'spirit' });
@@ -1142,14 +1170,25 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
   };
   let frameN = 0;
   const readyAt = performance.now();
+  // the world's draw: renderer.render, plus the spirit's view's passes while it is on (spirit.js), and the underground
+  // view's pass over it while the body is underground (dig.js)
+  const drawWorld = () => { spirit.render(renderer, scene, camera); dig.xray(renderer); };
+  // the clean GPU numbers for a frozen pose (gpuTimer.js bench): __we.gpu.benchFrame({ k, rounds })
+  w.handle.benchFrame = opts => !gpu ? Promise.resolve({ error: 'no GPU timer: load with ?gpu=1' }) : gpu.bench({
+    shadows: () => shadows.update(camera),
+    shadowsAll: () => { shadows.force = true; shadows.update(camera); shadows.force = false; },   // every cascade re-rendered (a sun or caster change)
+    main: drawWorld,
+  }, opts);
   function frame(now) {
     if (w.dead) return;   // torn down (an abandoned build behind the screen): its loop ends here
     if (w.lost) { requestAnimationFrame(frame); return; }   // the context is gone (main): nothing can be drawn; built again when it is back
+    if (gpu?.hold) { requestAnimationFrame(frame); return; }   // a GPU bench is timing the passes (gpuTimer.js bench)
     if (screenOpen) {   // behind the opening screen: a few frames a second, enough to stream the world in and compile shaders
       if (now - heldAt < 150) { requestAnimationFrame(frame); return; }
       heldAt = now;
     }
     if (frameN < 3) phase(`frame${frameN}`); frameN++;   // the first frames, marked (as the build's phases)
+    gpu?.frameStart(now);
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
     const s = seasonNow(), look = SEASON_LOOK[s], sun = sunDirection(tile.latitude, s, state.hour);
     flight.ridden = squirrel.on || woodpecker.on || ground.on;   // a drag orbits for these, steers a flight (flight.js steering)
@@ -1199,9 +1238,14 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
     const gated = screenOpen || !!w.entering || now - readyAt < 2000;
     const draw = !gated || (!(compiling ||= compileNew()) && firstUse());
     stepEntry(now, draw);
-    if (draw) shadows.update(camera);
-    if (draw && !(screenOpen && screen.ownsCanvas)) spirit.render(renderer, scene, camera);   // renderer.render, plus the spirit's view's passes while it is on; not while the title screen draws the earth on the shared canvas (title.js)
-    if (draw && !(screenOpen && screen.ownsCanvas)) dig.xray(renderer);   // the underground view's pass over it, while the body is underground (dig.js)
+    // The frame's passes: the shadows (their own targets), then the world onto the canvas at the render scale's pixel
+    // ratio (renderScale.js). Each is timed while the GPU timer is on.
+    const own = !(screenOpen && screen.ownsCanvas);   // not while the title screen draws the earth on the shared canvas (title.js)
+    rscale.apply(own);
+    if (draw) { gpu?.begin('shadows'); shadows.update(camera); }
+    if (draw && own) { gpu?.begin('main'); drawWorld(); }
+    gpu?.frameEnd();
+    rscale.adapt(now, gpu?.lastFrameMs ?? null);
     spirit.unblendCamera();   // the control's own camera back for its next frame
     sound?.update(dt, { season: s, hour: state.hour, sunElevation: sun.elevation, weather: wx });
     if (peek.pending !== null) { if (peek.pending !== peek.shown) { crossFade(peek.fadeMs || 300); applyPeek(peek.pending); } peek.pending = null; }
