@@ -183,7 +183,10 @@ async function main() {
       if (s.date) { await runSliced(terrain.setDateSteps(new Date(s.date)), 'season colour'); }
       // the fine mesh built at once around the held camera (state.js rebuilds the client's the same way)
       terrain.setMicro(!!s.micro);   // the micro patch as the WebGL client's was (state.js prep({ micro: true }))
-      const F = terrain.fine; if (F && s.noFine) terrain.setFine(false); else if (F) { F.cur = null; F.job = null; }
+      // the old square's hole in the coarse chunks closed first: FineTerrain.hole re-indexes a chunk the new square leaves
+      // only when given the old square, and cur = null loses it (the page's start square near (5000, -5000) stayed cut out
+      // of the chunks it touched, and what lies behind showed through: a sharp patch 1-2 km off at Lamar from 150 m)
+      const F = terrain.fine; if (F && s.noFine) terrain.setFine(false); else if (F) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; }
       terrain.update(camera.position.x, camera.position.z);
       // the micro patch as the WebGL client's: its side (the body scale: a coyote's 18.75 m on 0.195 m cells, where the
       // page's default body is 24 m on 0.25 m) and its centre (built where the camera was then; it recentres only after

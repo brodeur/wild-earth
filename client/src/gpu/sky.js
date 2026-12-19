@@ -141,7 +141,12 @@ export class CloudBake {
       t.texture.colorSpace = THREE.NoColorSpace; t.texture.wrapS = t.texture.wrapT = THREE.ClampToEdgeWrapping; t.scissorTest = true;
       return t;
     });
-    this.back = 1; this.step = 0; this.origin = new THREE.Vector2(); this.originU = { value: this.origin };
+    this.back = 1; this.step = 0; this.origin = new THREE.Vector2();
+    // the origin the strips are baked at, one vector for good, copied into in place (as the client's bakeOrigin uniform):
+    // su holds a vector by reference and takes a new object only at syncShared, so a fresh one put in its { value } was
+    // read only from the next sync, and every strip baked before it (a map's first strip in play, all eight of
+    // applyState's) drew at the previous origin while cloudOffset placed the map at the new one: a shifted cloud shadow
+    this.bakeOrigin = new THREE.Vector2(); this.originU = { value: this.bakeOrigin };
     const m = this.material = new MeshBasicNodeMaterial({ depthTest: false, depthWrite: false });
     m.vertexNode = vec4(positionGeometry.xy, 0.0, 1.0);
     const vUv = varying(uv());
@@ -166,9 +171,8 @@ export class CloudBake {
     if (k === 0) {
       const s = atmo.sunDir.value, d = (atmo.cloudHeight.value - atmo.hazeBase.value) / Math.max(s.y, 0.12) * 0.6;
       this.origin.set(Math.round((camera.position.x + s.x * d - CLOUD_PERIOD / 2) / texel) * texel, Math.round((camera.position.z + s.z * d - CLOUD_PERIOD / 2) / texel) * texel);
-      this.bakeOrigin = this.origin.clone();
+      this.bakeOrigin.copy(this.origin);
     }
-    this.originU.value = this.bakeOrigin;
     const t = this.targets[this.back], h = CLOUD_BAKE_RES / CLOUD_BAKE_STRIPS;
     t.scissor.set(0, k * h, CLOUD_BAKE_RES, h);
     const prev = renderer.getRenderTarget(), clr = renderer.autoClear, sct = renderer.getScissorTest();

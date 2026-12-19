@@ -11030,3 +11030,23 @@ client does not (there with no tree drawn, both backends), and the lane's sun-li
 whoever next works on the page's terrain and shadows, before more species are judged against frames that hold them.
 The fallback read three to four times slower for minutes in the pane while another browser drew on the same GPU; that
 is recorded as unproved, and the pane is not to be used for times while Aaron's own browser is drawing.
+
+## 2026-12-19: the WebGPU page's two terrain patches at Lamar were the page's own state, not its terrain
+
+Both open terrain differences between `client/webgpu.html` and the WebGL client at Lamar are closed in the port, and
+neither was in the terrain's shader or the shadows:
+
+- The dark, sharp-edged patch of valley floor from 150 m was a hole: `applyState` forced the fine mesh's rebuild about
+  the held camera by dropping `FineTerrain.cur`, so the hole its first square (about the page's start camera) had cut in
+  three coarse chunks was never closed. Not water (the game's held scene has no water mesh, and the water term off in
+  both changes nothing). The old square's hole is now closed first, on the page and in the harness's `state.js`.
+- The sun-lit patch under a July sun at `lamar_far` was the cloud shadow baked at the wrong origin: the port's bake put a
+  fresh origin vector in its uniform object, which the shared-uniform node takes only at the next sync, so the eight
+  strips `applyState` bakes in a row drew about the start camera while the map was laid at the held one. It now copies
+  into one vector in place, as the client's bake does; this also ends a one-strip lag of the cloud shadow in play.
+
+After: at both Lamar poses the fallback equals the client (a level at most) and WebGPU differs only by the step-2 edge
+class; at home nothing moved. No WebGL-client module changed. Tree-tier numbers taken at Lamar's air, high and far poses
+before this carried the two patches (the far lane's July difference was the second); the records in
+docs/webgpu-port.md say which. The lesson for the port: a `{ value }` object handed to `su` must be mutated in place,
+never replaced, wherever a render can happen before the next `syncShared()`.

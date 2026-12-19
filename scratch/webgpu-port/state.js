@@ -17,7 +17,7 @@
     // the micro patch off (the default), or on (o.micro: the WebGPU page's port, gpu/micro.js), as the page will be
     P.micro = !!o.micro; W.terrain.setMicro(P.micro);
     // the fine mesh rebuilt now, at once: built while the micro patch was on, its heights carry the patch's relief
-    const F = W.terrain.fine; P.noFine = !!o.noFine; if (F && o.noFine) W.terrain.setFine(false); else if (F) { F.cur = null; F.job = null; W.terrain.update(W.camera.position.x, W.camera.position.z); }
+    const F = W.terrain.fine; P.noFine = !!o.noFine; if (F && o.noFine) W.terrain.setFine(false); else if (F) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; W.terrain.update(W.camera.position.x, W.camera.position.z); }
     W.shadows = W.shadows || null;
     // a scene of the two alone (the client's scene keeps re-showing its own children)
     P.scene = new W.scene.constructor(); P.scene.add(W.terrain.group); P.scene.add(W.sky.sky);
@@ -158,7 +158,7 @@
     const set = (o, v) => { const cur = o.value; if (cur == null || typeof cur === 'number' || typeof cur === 'boolean') o.value = v; else if (Array.isArray(cur)) cur.forEach((e, i) => { if (e?.fromArray) e.fromArray(v[i]); else cur[i] = v[i]; }); else if (cur.isColor) cur.setRGB(v[0], v[1], v[2]); else if (cur.fromArray) cur.fromArray(v); };
     c.position.fromArray(s.camera.p); c.quaternion.fromArray(s.camera.q); c.fov = s.camera.fov; c.near = s.camera.near; c.far = s.camera.far; c.aspect = s.camera.aspect; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     if (s.date) W.terrain.setDate(new Date(s.date));
-    const F = W.terrain.fine; if (F) { F.cur = null; F.job = null; W.terrain.update(c.position.x, c.position.z); }
+    const F = W.terrain.fine; if (F) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; W.terrain.update(c.position.x, c.position.z); }
     for (const [k, v] of Object.entries(s.uniforms)) { const o = W.terrain.uniforms[k]; if (o && !o.value?.isTexture) set(o, v); }
     for (const [k, v] of Object.entries(s.sky)) { const o = W.sky.sky.material.uniforms[k]; if (o) set(o, v); }
     W.renderer.toneMappingExposure = s.exposure;

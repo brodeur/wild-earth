@@ -10,7 +10,7 @@ next module's plan. Update it with every commit of the port.
 | # | Module | State |
 |---|---|---|
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
-| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
+| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). The close tier and other species not started |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
@@ -35,6 +35,10 @@ very objects through `gpu/shared.js`:
 - `new Table()` / `table.add(obj, type)`: many small uniform arrays packed into one `uniformArray` of vec4, with
   `element(i)` as the GLSL's `obj[i]` (a shader stage may bind 12 uniform buffers and each `uniformArray` is one).
 - `syncShared()`, called before each render, copies the objects' numbers, arrays and textures into the nodes.
+- A vector or matrix in a shared object is held by reference: mutate it in place (`.copy`, `.set`), never put a new
+  object in `value` where a render can come before the next `syncShared()` (a bake, a cascade, several renders in one
+  call). The node keeps reading the old object until the sync; the cloud bake's origin did ("The terrain's two patches
+  at Lamar").
 
 So CPU code that sets `uniforms.x.value` needs no change and knows nothing of nodes, and the page's CPU work is the
 WebGL client's own code (`loadTile`, `Atmosphere`, `Terrain.build`, `setDateSteps`, `FineTerrain`). A shared module
@@ -562,12 +566,92 @@ WebGL client's. So the 1.50 is step 1's known difference (the near-detail arrays
 the fallback stays at 0.001) at full contrast on dry ground. Every number in these tables depends on the weather of
 the client load; `GLQ`, `HOUR` and `OVRJS` hold it where it matters.
 
+### The terrain's two patches at Lamar (2026-12-19)
+
+The two terrain differences the tree lanes left open (the dark patch of valley floor from 150 m, the orchestrator's
+check under step 5; the sun-lit patch at `lamar_far` under a July sun, steps 4 and 5) were neither the terrain's shader
+nor its shadows. Both were state the page carried from before `applyState` into the held frame, and both are fixed in
+the port (`gpu/main.js`, `gpu/sky.js`). Found with two tabs in one headless Chrome, the WebGL client and the page held
+at the same dumped state, one term changed at a time in both and the patch's region measured (a toggle script in the
+lane's scratchpad, not kept).
+
+**1. The dark patch: holes left in the coarse chunks.** The game's held scene is the terrain group and the dome alone
+(100 chunks, the fine mesh, the micro patch): no water mesh, so the "bare water bed" guess was wrong, and the water
+term changes nothing there (`waterOn` 0 in both: the region's numbers the same to the third place). Knocking out the
+cliffs, strata, detail, sward, season, riparian and imagery terms changed nothing either. The patch lies 1.5-2 km off
+and its outline is straight: geometry. Chunk by
+chunk, the page drew three chunks (44, 45, 55) with 726 fewer indices than the game: each missing an 11 x 11-quad square
+at x 4890-5110, north 4890-5110, the 2 m fine mesh's square about the page's start camera (5000, -5000). `FineTerrain`
+cuts its square out of the chunks under it (`hole(old, J)`, which re-indexes a chunk the new square leaves only when
+given the old square), and `applyState` forced the rebuild about the held camera with `F.cur = null`, so the old square
+was lost and its hole stayed, and what lies behind showed through it (by its colour the dome's hazy plain below the
+horizon; not checked further). The client's own play never sets `cur` to null; the
+harness's `state.js` did the same in `prep` and `apply` (harmless there so far, as the game's square was already about
+the held camera). Fix: close the old square's hole before dropping it (`F.hole(F.cur, empty)`), in `applyState` and
+in both places in `state.js`. With the stale holes closed by hand on the page the patch vanished at once (the region
+0.70 -> 0.007 levels) before the fix was written.
+
+**2. The sun-lit patch: the cloud shadow baked at the wrong origin.** Reproduced at `lamar_far` (6000, -3000, 150 m up,
+yaw pi/2, 15 July 17:00, haze 0.00001, the terrain casting): the far-left upper slope 0.69, 0.47, 0.25 levels darker on
+the page (signed, R G B), on both backends. Not reproduced in a second tab whose page had never run its frame loop, and
+gone on the page after a second `applyState`: the page's loop leaves something behind that one apply does not undo.
+Redoing the shadows' cascades on a stale apply changed nothing; redoing the cloud-shadow bake alone closed it. The cause
+is in `CloudBake.bake` (`gpu/sky.js`): at each map's first strip it put a fresh clone of the origin in `originU.value`,
+and `su` holds a vector by reference, taking a new object only at `syncShared()`. So every strip baked before the next
+sync drew at the previous origin, while `cloudOffset` placed the finished map at the new one. In play that is a map's
+first strip (a quarter of the map, one origin step behind, while the camera moves); in `applyState`, which syncs and
+then bakes eight strips in a row, the whole map was baked about the page's start camera and laid at the held camera's
+origin: the cloud shadows shifted, which scales the direct sun only (so exact with the sun down). The client's bake
+copies the origin into its uniform in place (`bakeOrigin.value.copy`); the port now does the same into one vector its
+node holds for good. This also fixes the strip-0 lag in play.
+
+**Numbers** (the same WebGL client frame for "before" and "after": `HEAD`'s two files swapped in for "before"; the
+page loaded fresh, its loop running before the apply, as `compare.sh` does; tree-less, the terrain casting
+(`PREP='{shadows:true}'`); whole frame, mean; share over 2, over 8; largest. The region is the patch's window):
+
+| Pose | WebGPU before | WebGPU after | Fallback before | Fallback after |
+|---|---|---|---|---|
+| Lamar from 150 m (4050, -3950), the client's date, 10:00: frame | 0.032; 0.34 %, 0.20 %; 20 | 0.008; 0.06 %, 0.01 %; 19 | 0.025; 0.29 %, 0.19 %; 20 | 0.001; 0.01 %, 0 %; 13 |
+| the same, the patch (1560-1920, 720-880) | 0.70; 7.3 %, 5.9 %; 20 | 0.007; 0 %, 0 %; 3 | 0.70; 7.3 %, 5.9 %; 20 | 0.000; 0 %, 0 %; 0 |
+| `lamar_far`, 15 July 17:00: frame | 0.029; 0.32 %, 0.03 %; 51 | 0.016; 0.08 %, 0.03 %; 51 | 0.014; 0.24 %, 0 %; 5 | 0.000; 0 %, 0 %; 1 |
+| the same, the patch (0-330, 470-610) | 0.54; 11 %, 0.12 %; 45 (signed 0.69, 0.47, 0.25) | 0.087; 0.6 %, 0.12 %; 45 (0.01, 0.01, 0) | 0.47; 10 %, 0 %; 5 (0.69, 0.47, 0.25) | 0.002; 0 %, 0 %; 1 |
+| home from the air (5060, -5010, 30 m up) | 0.028; 0.22 %, 0.02 %; 27 | the same | 0.001; 0.01 %, 0 %; 14 | the same |
+
+The fallback is now exact at both Lamar poses (a level at most). WebGPU's remainder is the step-2 edge class: the
+`lamar_far` patch's largest differences (45, 51) are single pixels on the ridge's skyline, there before and after. At
+home nothing moved (the page's start square and the held one are in the same chunks, and the bake's origin is the same
+texel). The live weather of this load had dry ground; the orchestrator's frame had snow, which made the same holes read
+49 levels at most instead of 20. Side by side (client | page before | after | the two differences x 8):
+`captures/terrain_stale_hole_lamar_150m.jpg`, `captures/terrain_cloud_bake_lamar_far_july.jpg`.
+
+**The client unchanged**: no WebGL-client module was edited (the two files are the port's; `state.js` is the harness),
+so `unchanged.sh` was not needed. The game's frames in the runs above were bit-identical across its own re-applies.
+
+**What it means for the tree records.** Every page frame taken through `applyState` before this fix carried both
+faults wherever they were in view: the far lane's July difference on the fallback (steps 4 and 5) sat on the second
+patch, and the mid and far lanes' "strip of valley floor" at Lamar from the air and from high was the first. Re-run
+after the fix, `farc.sh lamar_far` (15 July 17:00, the three tiers and every caster; changes over the pixels they touch,
+mean; over 2, over 8):
+
+| | Fallback before (steps 4, 5) | Fallback now | WebGPU before | WebGPU now |
+|---|---|---|---|---|
+| Frame | 0.013; 0.16 %, 0.01 %; 64 | 0.003; 0.04 %, 0.01 %; 64 | 0.177; 2.8 %, 0.52 %; 94 | 0.169; 2.8 %, 0.51 %; 94 |
+| Far tier's change (before: step 4's run, without the far casters) | 0.305; 5.4 %, 0.28 % | 0.026; 0.33 %, 0.01 % | 1.62; 32 %, 2.7 % | 1.36; 27 %, 2.1 % |
+| Far casters' change | 0.94; 21 %, 1.0 % | 0.028; 0.37 %, 0 % | 1.29; 27 %, 1.4 % | 0.68; 13 %, 0.06 % |
+| Pixels the far casters shade, client / page | 0.64 % / 0.52 % | 0.64 % / 0.64 % | | |
+
+So the fallback now matches the far tier and its casters under a high sun too, and step 4's open item is closed; WebGPU
+keeps only the edge class. The records, counts and checksums were equal as before (91 118 records, 47 997 drawn, 19 696
+casters). Not re-run: Lamar air and high with the mid tier, the home poses with trees.
+
 ## Next
 
 The micro patch's derivatives (Aaron's call above). Douglas-fir's near, mid and far tree tiers are drawn ("Module 4", steps
-1-5 below); the far tier's casters are in (step 5); open: the sun-lit patch at the far end of Lamar's frame (steps 4
-and 5, below the tree code) and the dark patch of valley floor from 150 m (the orchestrator's check under step 5), both
-the terrain's; next the close tier and the other species.
+1-5 below); the far tier's casters are in (step 5). The two terrain patches at Lamar are closed ("The terrain's two
+patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both in the page's own code). The far tier and its
+casters now match on the fallback under a July sun as well. Next the close tier and the other species. The mid and far
+tiers' numbers at Lamar from the air and from high were taken before that fix and carry the first patch; re-take them
+when those poses are next run.
 
 ## Module 4, step 1
 
