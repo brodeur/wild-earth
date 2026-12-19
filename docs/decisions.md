@@ -10805,3 +10805,53 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
 - **Not checked by me**: the shadow function grid, the four-pose shadow tables and the fallback's CPU cost (the
   lane's numbers, not re-run).
 
+## 2026-12-19: contact AO on the WebGPU page (docs/webgpu-port.md, "Contact AO")
+
+- **What**: the ground reads `Shadows`' contact-AO map at (x, 1 - y), the same render-target flip as the cascades; the
+  AO disc material ported (`aoDiscMaterial`, max-blended, written through `fragmentNode`).
+- **Why**: the map was already rendered on the page by the client's own `Shadows`; only the lookup's coordinates and
+  a material for the discs were missing.
+- **Measured**: twelve test discs in both maps, Lamar eye: the darkening agrees (13.5 % against 13.4 % of pixels,
+  mean change 1.064 against 1.063, the two changes within 0.11 levels on average); one AO pass 0.15 ms on WebGPU
+  against 0.055 on the WebGL client (load 5.5-6.8; it runs only when the camera moves 48 m).
+- **Not done**: the page cannot yet draw the trees' and shrubs' AO, since they are not on it; `Shadows` will need to
+  take the node material for its tree proxies then. An unexplained rise in the plain frame difference at Lamar eye on
+  today's date (1.50 against step 2's 0.51, without AO too) is recorded, not chased.
+
+## 2026-12-19: the micro patch on the WebGPU page: its bakes exact, its frame not yet matched (docs/webgpu-port.md, "The micro patch")
+
+- **What**: `client/src/gpu/micro.js` (MICRO_GLSL in TSL, the two bakes as quads into the patch's own targets, the
+  patch's mesh on the chunks' material raised by the relief) driving the client's own `MicroPatch`; `export` added to
+  three constant declarations in `client/src/terrain.js`, nothing else changed there.
+- **Why this way**: the CPU side stays one, as for the shadows; a quad bake avoids per-backend point mapping.
+- **Measured**: both bakes match the CPU's relief (2.7e-8 m; gradient 1.2e-5), as the WebGL client's do. Held frames
+  with the patch on: WebGPU 2.06 (Lamar) and 0.91 (home) levels from the WebGL client, the fallback 2.04 and 0.64,
+  against 1.50 / 0.001 without the patch. So the patch's frame differs in the port itself; seen side by side the relief
+  and its light are the same, the difference a speckle in the near ground's grain. Not the bakes, the offset or the
+  gradient (each tested); likely the third octave of the ground detail the patch turns on, untested. Time with it on:
+  WebGPU 11.5 / 9.3 ms against the WebGL client's 14.0 / 10.7 (load 4.5-12).
+- **Not done**: the cause above; the patch in motion (rebuilds, recentring) and a lizard's scale not measured.
+
+## 2026-12-19: the vegetation module's plan for the WebGPU port (docs/webgpu-port.md, "Module 4")
+
+- **What**: the tiers, materials, `onBeforeCompile` patches, attribute counts and shadow casters of `vegetation.js`
+  and `treegen.js` written down, with the order of work. No tier ported yet: the hour went to the micro patch.
+- **Decisions in it**: write the trees' lighting out in node materials (as the ground's) rather than use three's
+  Lambert node lighting; give `Shadows` a seam for node caster materials rather than a second scheduler.
+- **Not checked**: whether r186.1 requests more than 16 vertex attributes from the adapter (no tier needs more).
+
+## 2026-12-19: the port's contact AO, micro patch and vegetation plan merged, the micro patch marked as not matched (docs/webgpu-port.md)
+
+- **Merged to main** with the fault on record: the WebGPU page's micro patch bakes the relief right (to float
+  precision) but its frame is about 2 levels from the WebGL client's at eye level, on both backends, so the fault is
+  in the port and not the renderer. The page is the port's workbench and nothing links to it; an unmatched module
+  there, labelled, is better than a branch that drifts. It is not a result to show.
+- **The WebGL client's change is three more `export` keywords** (`MICRO_*` constants in `terrain.js`). Checked: the
+  client loads Lamar with and without `?gpu=1` (377 and 376 animals, no console error), the page loads at eye level
+  with the patch on and no console message, the 506 unit tests pass.
+- **The vegetation plan's two decisions stand until Aaron says otherwise**: the trees' lighting written out in node
+  materials as the ground's is (so the frame can be matched number by number), and a small seam in `Shadows` so the
+  page can hand it node caster materials (the first client edit beyond an export; to be proved by a held-frame
+  comparison when it is made).
+- **Not checked by me**: the AO numbers and the patch's timings (the lane's).
+

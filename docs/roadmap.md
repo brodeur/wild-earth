@@ -417,7 +417,8 @@ browser stays the renderer.
      `client/webgpu.html`, matched to the WebGL client's frames; level with WebGL on the GPU and about 15 % behind by
      wall time on Lamar, the WebGL2 fallback 11-46 % behind (outside the ship gate: the old client may have to stay
      for browsers without WebGPU). The CPU side then cut to a third and the sun shadows ported the same night: with shadows on, WebGPU is level with or
-     ahead of the WebGL client at four poses. Next: contact AO, the micro patch, then treegen and the vegetation.
+     ahead of the WebGL client at four poses. Contact AO then ported and matched; the micro patch ported but its frame not yet matched (about 2 levels off at
+     eye level); the vegetation's plan written. Next: the micro patch's fault, then the near tree tier.
 
 ## The acorn game, version two
 

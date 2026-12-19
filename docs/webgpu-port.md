@@ -10,8 +10,8 @@ next module's plan. Update it with every commit of the port.
 | # | Module | State |
 |---|---|---|
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
-| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`. The micro patch and its bake are not ported (below) |
-| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows done: `gpu/shadows.js` `csmShadow`, the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" under Checks). Cast by the terrain only (101 chunk proxies), since nothing else is on the page yet. Contact AO not ported; `r186`'s `CSMShadowNode` not compared |
+| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
+| 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4-11 | treegen/vegetation, impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -374,7 +374,148 @@ here (the fallback is outside the gate already); it is the first thing to look a
 and on WebGPU its uv will need the same v flip as the cascades); r186's `CSMShadowNode` not compared; the casters the
 plan lists (trees, shrubs, rocks, the raven, with the vertex wind) wait for their modules; a quiet machine.
 
+### Contact AO (2026-12-19)
+
+**What was done.** `Shadows` already renders its contact-AO map on the page (an RG half-float target, 512 x 512 over
+256 m about the camera, re-rendered when the camera moves 48 m or the near plants change); with no plants on the page
+it was empty. Two pieces make it usable:
+
+- `groundContactAO` (gpu/terrain.js) reads the map at (x, 1 - y), as the cascades are read: three marks a render
+  target's texture `isRenderTargetTexture` and flips v for it on the GLSL backend, and the WebGPU backend stores it top
+  down, so the flip is right on both (checked by the held frames below, where the discs land on the same ground; the
+  unflipped case was not run). The
+  flip is chosen when the material is built, from the texture in `contactAO`; the function check's plain texture is
+  read unflipped, as before (`ground.occlusion` still 0 against the GLSL).
+- `aoDiscMaterial()` / `aoDiscGeometry(r)` (gpu/shadows.js): the GLSL's AO_VERT / AO_FRAG as a node material, written
+  through `fragmentNode` (no lighting, tone mapping or colour space, as the GLSL's raw `gl_FragColor`), max-blended.
+  The plane is turned flat once in its geometry, so the instance matrix alone places it (the GLSL's
+  `m[3] + mat3(m) * (x, 0, -y)` is the same sum). `Shadows` builds its tree proxies with its own GLSL material, so when
+  the trees land the page will have to give `Shadows` this material for them (one small seam to add then).
+
+**Check** (`compare.sh` with `PREP='{ao:true}'`: `state.js` takes the client's plant discs out of its AO map and puts
+twelve test discs in, 6-60 m ahead of the camera, 2-9 m in radius; the page draws the same discs about the same
+centre). Lamar at a coyote's eye, 10:00, today's date, load 5.5-6.8:
+
+| | WebGL client | WebGPU |
+|---|---|---|
+| Pixels the AO darkens | 13.5 % | 13.4 % |
+| Mean change it makes (levels) | 1.064 | 1.063 |
+| The two changes compared | | mean 0.11; 0.06 % of pixels over 2, 0.002 % over 8; 29 at most (disc edges) |
+| Frame against the WebGL client's, with AO / without | | 1.48 / 1.50 |
+| One AO pass (40 forced re-renders, medians) | 0.055 ms (its 11 tree proxies and the shrub field) | 0.15 ms (12 discs; 0.09-0.28) |
+
+The AO pass runs only when the camera has moved 48 m, so it is not in a held frame's time; with the camera still,
+the frame times are those of the shadow table above.
+
+One thing found on the way and not explained: at this pose, hour and today's date the WebGPU frame's distance from the
+WebGL client's is 1.50 levels without AO, where step 2's table (same pose and hour, an earlier date) has 0.51. The
+difference is the same blotched pattern in the near ground as before, larger; nothing the AO touches (with and without
+AO the number is the same). Likely the light on the near detail on today's ground; not chased.
+
+### The micro patch (2026-12-19)
+
+**What was done** (`client/src/gpu/micro.js`, the micro form of `groundMaterial` in `gpu/terrain.js`): `MICRO_GLSL` in
+TSL (`microLib`: the hash, the 13 lattice frames' value noise, the material nodes' bilinear read, the stretch by the
+fall line, the four materials and the edge ease); the two bakes as quads into the patch's own targets (the relief at
+each vertex, 97 x 97 float; its gradient, 384 x 384 half float); the patch's mesh drawn with the chunks' material
+raised by the baked relief at its vertex (`vertexIndex` -> (column, row), `textureLoad`) and lit with the surface's
+slope plus the gradient, as the GLSL's `MICRO_PATCH` branch; its constant polygon offset. The client's `MicroPatch`
+(build, uniforms, scheduling) is unchanged: `portMicro` swaps its bake scenes and material and hands it the renderer
+and camera. The page draws it unless `?micro=0`; `state.js prep({ micro: true })` keeps it on in the WebGL client and
+the page follows the state's flag. One client edit: `export` added to three constant declarations in
+`client/src/terrain.js` (`MICRO_CELLS`..., `MICRO_STRETCH, MICRO_FRAMES`, `MICRO_M, MICRO_SALT`), nothing else.
+
+Three things r186.1 needed, found on the way:
+- The disp bake is a quad over the target, not one point per vertex (points are one pixel on WebGPU anyway): texel
+  (i, j) takes its vertex's position from the span, `x0 + side * i / 96`, the CPU's `lx[i]` to float32 rounding.
+- `MicroPatch.commit` writes the lattice offsets and bakes in the same call, before the frame's `syncShared`, so the
+  bake read the previous patch's offsets (the relief came out wrong everywhere); the offsets' table is synced inside
+  the bake now.
+- A uniform array read only inside a `Fn` with a parameter layout, or first made inside a shader build, was left
+  undeclared in r186.1's WGSL (`unresolved value NodeBuffer_...`): the noise is inline and the table's node made at
+  module load. And WebGPURenderer needs a camera with a projection for a bake (`THREE.Camera` throws).
+
+**Checks.**
+- The bakes against the CPU's own relief (`MicroPatch.local`, double precision), read back: the relief at all
+  9409 vertices within 2.7e-8 m on WebGPU (the WebGL client's own bake: 2.9e-8); the gradient at 1849 texels within
+  1.2e-5 (half float; the client's 1.5e-5). Rows the right way round (flipped, the error would be 0.008 m and 0.03).
+- Held frames at a coyote's eye, the patch on in both (`micro.sh`; 10:00, today's date). Mean levels against the WebGL
+  client's frame, with the patch / without:
+
+| Pose | WebGPU | WebGL2 fallback |
+|---|---|---|
+| Lamar | 2.06 / 1.50 | 2.04 / 0.001 |
+| home | 0.91 / 0.63 | 0.64 / (0.002 in step 2) |
+
+  **The frame with the patch does not match yet, and the cause is not found.** The fallback, exact without the
+  patch, is 2.04 levels from the WebGL client with it, so the difference is in the port, not in the two backends. Seen
+  side by side the ground is the same: the same relief, the same light and shade on it, nothing out of place; the
+  difference image is a blotched field of single-pixel speckle over the whole near ground, the size of the ground
+  detail's grain. Ruled out: the bakes (above); the polygon offset (-2 to -400 units changes nothing); the gradient's
+  orientation (reading it flipped moves the number by 0.004: at 1-2 cm of relief on these tiles it barely lights).
+  The likely place is what the patch switches on beside itself: the ground detail's third octave (`detailOct3.z`,
+  `dSample3`, the top material at a tenth of its repeat near the patch), which no comparison so far has run with on.
+  The test that would say (the third octave off in both frames of one held state) was spoiled by a reload of the
+  WebGL client not reproducing its own frame; it is the first thing to do next.
+- Time (wall ms; load 4.5-12):
+
+| Pose | WebGL without / with | WebGPU without / with (span with) | Fallback without / with |
+|---|---|---|---|
+| Lamar eye | 7.91 / 13.95 | 8.24 / 11.49 (11.52) | 10.9 / 20.75 |
+| home eye | 6.50 / 10.71 | 6.41 / 9.33 (8.75) | 8.42 / 15.39 |
+
+  With the patch on WebGPU is 13-18 % faster than the WebGL client (one draw more, the patch costs WebGL 4-6 ms and
+  WebGPU 3 ms here, most of it plausibly the third octave's extra fetches; not split). The home row's load rose to 12
+  during the "with" runs.
+
 ## Next
 
-Contact AO (above), then the micro patch and its bake (step 2's gap), then vegetation (module 4), whose depth
-proxies come with it.
+The third octave on its own (above), then vegetation (module 4): its plan below.
+
+## Module 4: treegen and the vegetation, the plan (2026-12-19; read, not yet ported)
+
+Read: `vegetation.js` (906 lines), `treegen.js` (3921), the depth proxies in `shadows.js`; `impostors.js` (696) and
+`impostorBake.js` (302) only for where they join. Nothing of this module is on the page yet.
+
+**The tiers** (`Vegetation`, each species with `VARIANTS` seeded variants, all `InstancedMesh`):
+- *close* (within `CLOSE_R` 90 m, 3D distance): the close canopy (alpha-to-coverage cards), its twigs (`twigSway`)
+  and its roots (the near bark material); handed to the near tier over `CLOSE_BAND` by a complementary pixel dither.
+- *leaf level* (`leafMaterial`, inside `leafR` of the eye): single leaves as instanced quads with six vec4 attributes
+  (`lC lA lN lS lK lM`); takes pixels from the close canopy (`leafHand`).
+- *near* (within `NEAR_R` 180 m, 2D): trunk (`trunkFlex`: the flare, roots and the wind's bend, `rootT`, `slopeN`)
+  and canopy cards; dither hand-over to mid over `LOD_BAND` 15 m.
+- *mid*: trunk (`trunkLean`) and canopy (cards thinned with distance, `cardOff`, or blobs), out to the far hand-over.
+- *far*: impostors (`impostors.js`), dithered against the mid canopies by `handover`.
+
+**The materials and their patches**: every tier is a `MeshLambertMaterial` (vertex colours; cards with a map and
+alpha test) taken through three's own light chunks, then `onBeforeCompile` patches chained by `chainShader`:
+`atmosphere.patchLambert` (cloud shadow and `csmShadow` on the direct light, aerial perspective on the output),
+the leaf patch (`leaf-near/mid/close`: leaf-out rank, per-plant tint from a position hash, the crown's sway and the
+leaves' wave from `WIND_GLSL`, the mid cards' thinning, pine needles' own lighting with an aux texture, two-sided
+light through the leaf via `RE_Direct_TwoSided` and a rewritten `lights_fragment_begin`), `twig-sway`, `trunk-flex`,
+`trunk-lean`, `bark2` (a second bark layer, `barkMix`), and `vegetation.js` `lodPatch` (the seat drape `seatDc`,
+the tier's discard and dither, the whole-plant hash for shrubs). On WebGPU none of these hooks exists: each tier
+becomes a `MeshLambertNodeMaterial`-free node material with the lighting written out (sun with cloud and cascade
+shadow, the hemisphere sky on both faces for leaves, the atmosphere on the output), the same way the ground's was;
+three's Lambert node lighting would differ from three's GLSL chunks in small ways and would need its own lights.
+
+**Attributes** (per draw, instance matrix counted as four): near canopy: position, normal, color, uv, leafRank,
+seatDc + 4 = 10; close canopy + leafHand = 11; mid canopy with `cardOff` = 11; near trunk: position, normal, color,
+uv, rootT, slopeN, barkMix (bark species), seatDc + 4 = 12; leaf level: position + six vec4 + seatDc/leafHand,
+about 9. All under WebGPU's default 16 per pipeline (the 30 is an adapter maximum three would have to request; not
+checked whether r186.1 does), so no packing is needed; the 16-slot ANGLE limit on the WebGL side is untouched.
+
+**Shadow casters** (`shadows.js`, made from the real meshes, counts and visibility following them each frame):
+near trunks and canopies with a GLSL depth `ShaderMaterial` (`DEPTH_VERT`/`DEPTH_FRAG`: the same wind and leaf-out,
+alpha test for cards, a slope-scaled polygon offset), into cascades 0-1; mid canopies as crown-sized octahedra in
+1-2; far impostors as crown ellipses in 2 (`far.casterMaterial`); shrub clumps with their own; the contact-AO discs
+from the near trunks (the port has the material: `aoDiscMaterial`). On the page `Shadows` must be handed node
+materials for these instead of building GLSL ones: a small seam in `shadows.js` (a materials argument), the first
+client edit this module needs beyond exports.
+
+**Order of work**: (1) the near tier of one species (canopy and trunk), its wind and drape, placed by the client's
+own `Vegetation` CPU code with its materials swapped, checked on the function grid page (the wind and leaf
+functions against their GLSL) and in held frames against the WebGL client with only that tier shown; (2) its
+depth casters and AO discs through the `Shadows` seam; (3) mid, close, leaf level; (4) the far impostors and their
+bake. Watch the CPU side as draws grow (6-7 microseconds a draw on WebGPU, "The CPU side").
+

@@ -13,9 +13,10 @@ import { Terrain } from '../terrain.js';
 import { SEASON_LOOK, seasonOfDate, sunDirection, parseDate, setSeasonMonths } from '../season.js';
 import { syncShared } from './shared.js';
 import { groundMaterial } from './terrain.js';
+import { portMicro, microTargets } from './micro.js';
 import { SkyDomeGPU } from './sky.js';
 import { Shadows } from '../shadows.js';
-import { shadowCoordinates } from './shadows.js';
+import { shadowCoordinates, aoDiscMaterial, aoDiscGeometry } from './shadows.js';
 import { glMipped } from './diag.js';
 
 const P = new URLSearchParams(location.search);
@@ -62,8 +63,11 @@ async function main() {
   const mats = new Map([[terrain.material, groundMaterial(terrain.uniforms, { output: OUT })]]);
   if (terrain.materialNoCliff) mats.set(terrain.materialNoCliff, groundMaterial(terrain.uniforms, { noCliff: true, output: OUT }));
   terrain.group.traverse(o => { if (o.isMesh && mats.has(o.material)) o.material = mats.get(o.material); });
-  // the micro patch and its bake: not ported (docs/webgpu-port.md); parked, so the fine mesh shows beneath
-  terrain.setMicro(false);
+  // the micro patch (terrain.js MicroPatch, its CPU side unchanged): its bakes and its mesh on node materials, and the
+  // renderer and camera handed in (gpu/micro.js). ?micro=0 parks it, so the fine mesh shows beneath
+  // (after the camera, below)
+  const microOn = !!terrain.micro && P.get('micro') !== '0';
+  if (!microOn) terrain.setMicro(false);
   // the fine mesh's attributes as static: r186.1's WebGPU path re-uploads a DynamicDrawUsage attribute on every render
   // (Attributes.update), 414 KB a frame here, where WebGL uploads on a version change only; the fine mesh sets
   // needsUpdate when it rebuilds, so static draws the same (docs/webgpu-port.md, "The CPU side"). ?dyn=1 keeps three's way
@@ -80,6 +84,7 @@ async function main() {
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
 
   const camera = new THREE.PerspectiveCamera(+(P.get('fov') || 50), innerWidth / innerHeight, 0.5, 60000);
+  if (microOn) await portMicro(terrain.micro, renderer, camera, groundMaterial(terrain.uniforms, { output: OUT, micro: microTargets(terrain.micro) }));
   const x = +(P.get('x') || tile.size / 2), z = +(P.get('z') || -tile.size / 2), agl = +(P.get('agl') || 150);
   camera.position.set(x, tile.heights.at(x, -z) + agl, z);
   camera.rotation.order = 'YXZ'; camera.rotation.set(+(P.get('pitch') || -0.15), +(P.get('yaw') || 0), 0);
@@ -129,6 +134,7 @@ async function main() {
       camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
       if (s.date) { await runSliced(terrain.setDateSteps(new Date(s.date)), 'season colour'); }
       // the fine mesh built at once around the held camera (state.js rebuilds the client's the same way)
+      terrain.setMicro(!!s.micro);   // the micro patch as the WebGL client's was (state.js prep({ micro: true }))
       const F = terrain.fine; if (F && s.noFine) terrain.setFine(false); else if (F) { F.cur = null; F.job = null; }
       terrain.update(camera.position.x, camera.position.z);
       for (const [k, v] of Object.entries(s.uniforms)) if (terrain.uniforms[k] && !terrain.uniforms[k].value?.isTexture) setValue(terrain.uniforms[k], v);
@@ -143,6 +149,13 @@ async function main() {
       if (s.towers && shadows) {
         const mat = new THREE.MeshBasicMaterial({ colorWrite: false });
         for (const [x, y, z, h, w] of s.towers) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); m.position.set(x, y + h / 2 - 1, z); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.layers.mask = 2 | 4 | 8; m.frustumCulled = false; shadows.scene.add(m); }
+      }
+      // the WebGL client's test contact-AO discs (state.js prep({ ao: true })), drawn into this page's AO map about the
+      // same centre, so both maps hold the same texels
+      if (s.ao && shadows) {
+        const mat = aoDiscMaterial(), A = shadows.ao;
+        for (const [x, y, z, r] of s.ao.discs) { const m = new THREE.InstancedMesh(aoDiscGeometry(r), mat, 1); m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x, y, z)); m.frustumCulled = false; m.matrixAutoUpdate = false; A.scene.add(m); }
+        A.centre = new THREE.Vector3().fromArray(s.ao.centre); A.version = 'held'; shadows.updateAO(camera); syncShared();
       }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); syncShared(); shadows.update(camera); shadows.force = false; syncShared(); }
       return 'applied';
