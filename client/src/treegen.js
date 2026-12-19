@@ -3543,7 +3543,7 @@ export const BARK_FAR = 120, BARK_FADE = 20;
 // The three taps and the moss cost no sampler (the colour map and the normal map are the ones the bark already had).
 // barkUniforms is set by weather.js; barkSp per species: moss, lichen, depth (m).
 // A/B: material.defines.BARK_SIMPLE draws the bark as before (one tap, no parallax, moss or wet).
-const BARK_HEX = 1.6, BARK_POM = [1.5, 2.5];
+export const BARK_HEX = 1.6, BARK_POM = [1.5, 2.5];
 export const barkUniforms = { barkWx: { value: new THREE.Vector3(0, 0.8, 0.5) } };
 const BARK_FRAG_COMMON = /* glsl */`
   varying float vBarkMix; varying vec4 vBarkI;

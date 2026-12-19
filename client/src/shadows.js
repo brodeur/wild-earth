@@ -266,7 +266,8 @@ const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 
 const OUTSIDE = new THREE.Matrix4().set(0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0, 1);
 
 export class Shadows {
-  constructor({ renderer, scene, tile, terrain, veg, raven, grass = null, far = null }) {
+  // nodeMaterials: the WebGPU page's casters and AO discs (gpu/vegetation.js shadowNodeMaterials); the WebGL client passes none
+  constructor({ renderer, scene, tile, terrain, veg, raven, grass = null, far = null, nodeMaterials = null }) {
     this.renderer = renderer; this.mainScene = scene; this.tile = tile; this.veg = veg; this.raven = raven;
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false;
     this.U = { lodEye: { value: new THREE.Vector3() }, lodR: { value: NEAR_R }, farR: handover.r };   // near / ellipsoid / far hand-overs (vegetation.js)
@@ -306,7 +307,7 @@ export class Shadows {
     }
     // Vegetation proxies (built once; counts and visibility follow the real meshes every frame).
     this.vegProxies = [];
-    const mat = (defines, src, side = src.side) => new THREE.ShaderMaterial({
+    const mat = (defines, src, side = src.side) => nodeMaterials?.depth(defines, src, side, this.U) || new THREE.ShaderMaterial({
       vertexShader: DEPTH_VERT, fragmentShader: DEPTH_FRAG, defines, side, colorWrite: false,
       uniforms: { ...this.U, map: { value: src.map || null }, leafOn: src.userData.leafOn || { value: 1 },
         time: windUniforms.time, windDir: windUniforms.windDir, windStrength: windUniforms.windStrength, crownSway: CROWN_SWAY, crownFlex: CROWN_FLEX },
@@ -360,7 +361,7 @@ export class Shadows {
     this.ao.rt.texture.minFilter = this.ao.rt.texture.magFilter = THREE.LinearFilter;
     this.ao.scene.matrixWorldAutoUpdate = false;
     this.ao.cam.up.set(0, 0, -1);
-    const aoMat = new THREE.ShaderMaterial({ vertexShader: AO_VERT, fragmentShader: AO_FRAG, uniforms: { aoStrength: { value: 0.45 } },
+    const aoMat = nodeMaterials?.ao() || new THREE.ShaderMaterial({ vertexShader: AO_VERT, fragmentShader: AO_FRAG, uniforms: { aoStrength: { value: 0.45 } },
       blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
       depthTest: false, depthWrite: false });
     for (const arr of Object.values(veg.meshes)) for (const e of arr) {

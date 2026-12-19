@@ -10883,3 +10883,28 @@ Step 2 of the port (`docs/webgpu-port.md` has the tables, the captures are in `s
 - **On the page at the end of the night**: terrain, sky, sun shadows, contact AO, the micro patch (unmatched). Not
   started: the vegetation (planned, "Module 4"), impostors, shrubs, grass, rocks, water, animals.
 
+
+## 2026-12-19: the WebGPU port's first tree tier is Douglas-fir's near tier, the client's own Vegetation drawn by node materials
+
+The near tier (trunk and canopy cards within 180 m) of one species is on the WebGPU page (`client/src/gpu/treegen.js`,
+`gpu/vegetation.js`), with its wind, its drape, its place in the shadow cascades (receiving and casting) and its
+contact-AO discs. Douglas-fir, because it is the one tree species planted on both comparison tiles (Lamar and home),
+and its shaders carry the most the near tier has: needle lighting with the aux texture, a per-plant tint, and every
+trunk attribute (roots, slope, a second bark layer).
+
+Chosen: the page builds the client's own `Vegetation` for that species and swaps node materials onto its near
+meshes, so placement, variants, the near set, the drape and the season stay the client's CPU code, unchanged, and
+the page's near set is checked against the client's to the bit. The node materials port what the client's GLSL
+compiles to (read from its compiled programs), including what looks unintended in it (the fragment stage lacks
+`USE_INSTANCING`, so the needle fade and the bark's distance fade never apply; the trunk ignores its hex-blended
+normal). Rejected: three's lit node materials (`MeshLambertNodeMaterial`), whose lighting differs from three's GLSL
+chunks; and fixing the client's quirks in the port, which would make the two renderers disagree.
+
+`Shadows` gets its first edit beyond `export`s: a `nodeMaterials` constructor argument (default `null`) through which
+the page hands it node materials for the near casters and the AO disc. The WebGL client passes none; its frames before
+and after the edit were compared (docs/webgpu-port.md, "The WebGL client unchanged").
+
+Two r186.1 limits shaped the materials: WebGPU allows 8 vertex buffers a pipeline here, and three's `NodeMaterial`
+binds its own instance matrix for an `InstancedMesh` even when the material sets `vertexNode`. The tree materials
+turn three's instancing off (`setupPosition` overridden) and the page interleaves each near mesh's per-vertex
+attributes into one buffer (its own copy; the client's geometry is untouched).

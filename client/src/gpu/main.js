@@ -9,6 +9,7 @@ import { loadTile } from '../tilepackage.js';
 import { runSliced } from '../slice.js';
 import { Atmosphere, uniforms as atmo } from '../atmosphere.js';
 import { windUniforms } from '../wind.js';
+import { barkUniforms } from '../treegen.js';
 import { Terrain } from '../terrain.js';
 import { SEASON_LOOK, seasonOfDate, sunDirection, parseDate, setSeasonMonths } from '../season.js';
 import { syncShared } from './shared.js';
@@ -18,9 +19,13 @@ import { SkyDomeGPU } from './sky.js';
 import { Shadows } from '../shadows.js';
 import { shadowCoordinates, aoDiscMaterial, aoDiscGeometry } from './shadows.js';
 import { glMipped } from './diag.js';
+import { Vegetation, crownPlan } from '../vegetation.js';
+import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
+// the one species whose near tier is ported (docs/webgpu-port.md, module 4); ?trees=0 plants none
+const TREES = P.get('trees') ?? 'pseudotsuga_menziesii';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
@@ -54,8 +59,19 @@ async function main() {
   // by this renderer. Only the terrain exists on the page, so the vegetation and the raven are empty stand-ins and the
   // casters are the terrain's back faces, as the WebGL client's terrain proxies are. Made before the ground's materials,
   // so their map nodes are built on the cascades' depth textures (shared.js st). ?shadows=0 leaves them out.
+  // The trees: the client's own Vegetation (vegetation.js: its trees, placement, near set and season) planting one
+  // species, its near trunks and cards drawn by gpu/vegetation.js's node materials, every other mesh of it hidden. On a
+  // tile with a lidar crown list the trees stand on the crowns, as in the client (its crownPlan, then useCrownPlan).
+  let veg = null, port = null;
+  if (TREES !== '0') {
+    status(`${backend}: growing ${TREES}…`);
+    veg = new Vegetation(tile, scene, atmosphere); veg.ids = [TREES];
+    await runSliced(veg.build(), 'trees');
+    const cp = crownPlan(tile); if (cp) veg.useCrownPlan(await cp);
+  }
   shadowCoordinates(renderer);
-  const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: STUB_VEG(), raven: { group: new THREE.Group(), mixer: null } });
+  // with the trees, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's nodeMaterials)
+  const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: veg || STUB_VEG(), raven: { group: new THREE.Group(), mixer: null }, nodeMaterials: veg ? shadowNodeMaterials() : null });
   // the cascade cameras in this renderer's coordinates from the start, so the first maps' matrices are made as later ones
   // (three sets a camera's coordinate system when it first renders with it, after Shadows.update has made the matrix)
   if (shadows) for (const c of [...shadows.cascades.map(c => c.cam), shadows.ao.cam]) { c.coordinateSystem = renderer.coordinateSystem; c.updateProjectionMatrix(); }
@@ -81,6 +97,7 @@ async function main() {
   const date = parseDate(P.get('date')) || new Date();
   await runSliced(terrain.setDateSteps(date), 'season colour');
   const season = seasonOfDate(date), look = SEASON_LOOK[season];
+  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, TREES); }
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
 
   const camera = new THREE.PerspectiveCamera(+(P.get('fov') || 50), innerWidth / innerHeight, 0.5, 60000);
@@ -88,6 +105,7 @@ async function main() {
   const x = +(P.get('x') || tile.size / 2), z = +(P.get('z') || -tile.size / 2), agl = +(P.get('agl') || 150);
   camera.position.set(x, tile.heights.at(x, -z) + agl, z);
   camera.rotation.order = 'YXZ'; camera.rotation.set(+(P.get('pitch') || -0.15), +(P.get('yaw') || 0), 0);
+  if (veg) veg.update(x, z, true);
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
   let last = performance.now(), frames = 0;
@@ -100,10 +118,14 @@ async function main() {
       terrain.setLook(look);
     }
     terrain.update(camera.position.x, camera.position.z);
+    if (veg && !state.held) veg.update(camera.position.x, camera.position.z);   // (the client's eye is the bird's; here the camera's)
     sky.update(camera);
+    if (veg) syncInstances();
     if (shadows && !state.held) shadows.update(camera);
-    syncShared();
+    sync();
   };
+  // before a render: the trees' instance buffers and lights, then every shared uniform
+  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } syncShared(); };
   const draw = () => renderer.render(scene, camera);
   function frame(now) {
     requestAnimationFrame(frame);
@@ -124,7 +146,7 @@ async function main() {
   };
   const tick = () => new Promise(r => setTimeout(r, 0));
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -145,9 +167,46 @@ async function main() {
       for (const [k, v] of Object.entries(s.uniforms)) if (terrain.uniforms[k] && !terrain.uniforms[k].value?.isTexture) setValue(terrain.uniforms[k], v);
       for (const [k, v] of Object.entries(s.sky)) if (sky.uniformsDict[k]) setValue(sky.uniformsDict[k], v);
       atmosphere.exposure = s.exposure; renderer.toneMappingExposure = s.exposure;
-      syncShared();   // the nodes take the state before the bake draws with them
+      sync();   // the nodes take the state before the bake draws with them
       for (let i = 0; i < 8; i++) sky.bake.bake(renderer, camera);   // two whole cloud maps, at the held state (state.js does the same)
-      syncShared();
+      sync();
+      // the trees as the WebGL client's (state.js prep({ trees })): its LOD, drape and wind uniforms and the species' material
+      // values; the page's own near set built about the same eye by the client's code, checked against the client's
+      // (treeCheck: equal to the bit, or the differences), then the client's drawn, so both draw the very instances
+      this.treeCheck = null;
+      if (veg) {
+        veg.group.visible = !!s.trees;
+        if (s.trees) {
+          const T = s.trees, L = veg.lodU;
+          for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR']) setValue(L[k], T.lod[k]);
+          for (const k of ['time', 'windDir', 'windStrength']) setValue(windUniforms[k], T.wind[k]);
+          setValue(barkUniforms.barkWx, T.barkWx);
+          veg.update(T.lod.lodEye[0], T.lod.lodEye[2], true);
+          for (const k of ['seatF', 'seatB', 'seatOn']) setValue(L[k], T.lod[k]);
+          const check = this.treeCheck = {};
+          for (const [id, D] of Object.entries(T.species)) {
+            if (!veg.meshes[id]) { check[id] = 'not planted on the page'; continue; }
+            const cm = veg.canopyMat[id].near, bm = veg.barkMat[id].near;
+            cm.color.fromArray(D.canopy.color); cm.alphaTest = D.canopy.alphaTest;
+            for (const [k, v] of Object.entries(D.canopy.u)) if (cm.userData[k]) setValue(cm.userData[k], v);
+            bm.color.fromArray(D.trunk.color); bm.normalScale.fromArray(D.trunk.normalScale); setValue(bm.userData.barkSp, D.trunk.barkSp);
+            const c = check[id] = { entries: veg.meshes[id].length, client: D.near.length, n: [], same: true };
+            veg.meshes[id].forEach((e, i) => {
+              const d = D.near[i], N = e.near;
+              if (!d || d.seed !== e.seed) { c.same = false; c.n.push('seed?'); return; }
+              const m = N.trunk.instanceMatrix.array, eq = d.n === N.n && d.m.every((v, j) => Math.fround(v) === m[j]) && d.seat.every((v, j) => Math.fround(v) === N.seat.array[j]) && d.lean.every((v, j) => Math.fround(v) === N.lean.array[j]);
+              c.n.push(N.n === d.n ? d.n : `${N.n}/${d.n}`); if (!eq) c.same = false;
+              m.set(d.m); N.seat.array.set(d.seat); N.lean.array.set(d.lean); N.n = d.n;
+              N.trunk.count = N.canopy.count = d.n;
+              N.trunk.instanceMatrix.needsUpdate = true;
+              for (const a of [N.seat, N.lean]) { a.clearUpdateRanges(); a.needsUpdate = true; }
+            });
+          }
+          veg.nearVersion++; port.hide(); syncInstances();
+          if (shadows && T.aoCentre) { const A = shadows.ao; A.centre = new THREE.Vector3().fromArray(T.aoCentre); A.version = 'held'; shadows.updateAO(camera); }
+        }
+        sync();
+      }
       // the sun's shadows at the held state when the WebGL client's were on (state.js prep({ shadows: true })): every
       // cascade rendered, twice, so the double-buffered cascade 0 shows a map of this state (state.js does the same)
       // the WebGL client's test casters (state.js prep({ towers: true })), into this page's shadow scene the same way
@@ -160,20 +219,22 @@ async function main() {
       if (s.ao && shadows) {
         const mat = aoDiscMaterial(), A = shadows.ao;
         for (const [x, y, z, r] of s.ao.discs) { const m = new THREE.InstancedMesh(aoDiscGeometry(r), mat, 1); m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x, y, z)); m.frustumCulled = false; m.matrixAutoUpdate = false; A.scene.add(m); }
-        A.centre = new THREE.Vector3().fromArray(s.ao.centre); A.version = 'held'; shadows.updateAO(camera); syncShared();
+        A.centre = new THREE.Vector3().fromArray(s.ao.centre); A.version = 'held'; shadows.updateAO(camera); sync();
       }
-      if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); syncShared(); shadows.update(camera); shadows.force = false; syncShared(); }
+      if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); }
       return 'applied';
     },
+    // the same held frame without the trees (their casters and AO discs out too: the shadows and AO map re-rendered)
+    noTrees() { if (veg) veg.group.visible = false; if (shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; } return this.capture(); },
     // one frame at the held state, as a PNG data URL (read in the same task as the draw)
-    capture() { syncShared(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+    capture() { sync(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
     // the GPU time of the frame by timestamp queries: per round one untimed frame, the queue idle, then K frames; each
     // render pass carries its begin and end timestamps (three's trackTimestamp), summed over the K frames
     async bench({ k = 6, rounds = 12 } = {}) {
       state.hold = true; await tick();
       const out = [], dev = renderer.backend.device;
       const idle = async () => { if (dev) await dev.queue.onSubmittedWorkDone(); else { const gl = renderer.backend.gl, f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; i < 2000; i++) { await tick(); if (gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) break; } gl.deleteSync(f); } };
-      syncShared();
+      sync();
       let info = null;
       for (let r = 0; r < rounds; r++) {
         renderer.info.reset(); draw(); info = { calls: renderer.info.render.drawCalls ?? renderer.info.render.calls, tris: renderer.info.render.triangles };
@@ -196,27 +257,27 @@ async function main() {
       state.hold = true; await tick();
       const dev = renderer.backend.device, gl = renderer.backend.gl;
       const idle = async () => { if (dev) return dev.queue.onSubmittedWorkDone(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
-      const frame = sh && shadows ? () => { shadows.force = sh === 'all'; shadows.update(camera); shadows.force = false; syncShared(); draw(); } : draw;
-      syncShared(); frame(); await idle();
+      const frame = sh && shadows ? () => { shadows.force = sh === 'all'; shadows.update(camera); shadows.force = false; sync(); draw(); } : draw;
+      sync(); frame(); await idle();
       const out = [];
       for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) frame(); await idle(); out.push((performance.now() - t0) / k); }
       out.sort((a, b) => a - b);
       return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) };
     },
     // the CPU side of the frame: K frames submitted back to back (no wait between them), the queue idle before; per
-    // frame, medians over rounds. sync: syncShared() alone, the same way
+    // frame, medians over rounds. sync: the per-render sync (sync(): instances, tree lights, syncShared) alone, the same way
     async cpu({ k = 16, rounds = 9 } = {}) {
       state.hold = true; await tick();
       const dev = renderer.backend.device, gl = renderer.backend.gl;
       const idle = async () => { if (dev) return dev.queue.onSubmittedWorkDone(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
-      syncShared(); draw(); await idle();
-      const out = [], sync = [];
+      sync(); draw(); await idle();
+      const out = [], syn = [];
       for (let r = 0; r < rounds; r++) {
         await idle(); let t0 = performance.now(); for (let i = 0; i < k; i++) draw(); out.push((performance.now() - t0) / k);
-        await idle(); t0 = performance.now(); for (let i = 0; i < k; i++) syncShared(); sync.push((performance.now() - t0) / k);
+        await idle(); t0 = performance.now(); for (let i = 0; i < k; i++) sync(); syn.push((performance.now() - t0) / k);
       }
       const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(3);
-      return { ms: med(out), min: +Math.min(...out).toFixed(3), sync: med(sync) };
+      return { ms: med(out), min: +Math.min(...out).toFixed(3), sync: med(syn) };
     },
     // the GPU's busy span by the same timestamps, read raw: per round K frames back to back, (last pass's end - first
     // pass's begin) / K, and beside it the sum of the passes' own durations / K (bench's number). When frames overlap on
@@ -237,8 +298,8 @@ async function main() {
         for (let i = 0; i < n; i += 2) { const a = t[i], b = t[i + 1]; if (!a || !b || b < a) continue; sum += Number(b - a); if (lo === null || a < lo) lo = a; if (hi === null || b > hi) hi = b; }
         return { span: Number(hi - lo) / 1e6, sum: sum / 1e6 };
       };
-      const frame = sh && shadows ? () => { shadows.force = sh === 'all'; shadows.update(camera); shadows.force = false; syncShared(); draw(); } : draw;
-      syncShared(); const sp = [], su = [];
+      const frame = sh && shadows ? () => { shadows.force = sh === 'all'; shadows.update(camera); shadows.force = false; sync(); draw(); } : draw;
+      sync(); const sp = [], su = [];
       for (let r = 0; r < rounds; r++) {
         frame(); await dev.queue.onSubmittedWorkDone(); await read();
         for (let i = 0; i < k; i++) frame();

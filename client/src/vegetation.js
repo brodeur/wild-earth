@@ -56,7 +56,7 @@ const NEAR_MARGIN = 60, NEAR_MOVE = 40, NEAR_CAP = { tree: 1500, shrub: 3000 };
 // close twigs (treegen spec.twigs, the cards' wood) are a second mesh on the close canopy's instance
 // matrices, faded in over the same band, drawn in every season.
 export const CLOSE_R = 90;
-const CLOSE_BAND = 20, CLOSE_MOVE = 15, CLOSE_CAP = { tree: 600, shrub: 1500 };
+export const CLOSE_BAND = 20, CLOSE_MOVE = 15, CLOSE_CAP = { tree: 600, shrub: 1500 };
 const ROOT_R2 = (ROOT_LOD[1] + CLOSE_MOVE + 2) ** 2;   // the surface roots (treegen ROOT_LOD) are drawn for a close set with a tree this near
 // Leaf level (2026-10-28; treegen.js "Leaf level"): inside R_leaf of the camera each close card is replaced by its single
 // leaves (or needle tufts, or spray segments). R_leaf = 15 + 9 x clamp((1 - scale) / 0.9, 0, 1) m by the body scale
@@ -389,7 +389,7 @@ export function hash(i, j, salt) { let h = (i * 73856093) ^ (j * 19349663) ^ (sa
 // the others. vLodT is one value per tree (all its vertices compute the same), as the impostor's
 // share; it is not declared flat: flat varyings cost about 0.85 ms at the start view here (ANGLE on
 // Metal). Mid trunks (a fraction of a pixel there) stop at farR.x without a dither.
-const LOD_BAND = 15;
+export const LOD_BAND = 15;
 // The drape onto the drawn surface (2026-10-26). On a tile with the lidar residual a plant is placed on the 1 m ground
 // (Heightfield.at), which only the fine square near the player draws (terrain.js FineTerrain); beyond it the 10 m mesh
 // is drawn. Each instance carries seatDc, the 10 m mesh minus the 1 m ground at its root (0 elsewhere), and is drawn
