@@ -125,3 +125,6 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   (130 m up and 60 m off, over cascade 0, where the planar shadows draw). `prep` paints the herds' trails out of the
   ground data (`P.clearTrails`; `{ trails: true }` keeps them): the game paints them on the GPU alone, so no state
   carries them, and near a herd they were the fallback's 0.5 levels on the near ground.
+  Part 5: kind `hero` (the textured tiers) is held with `KINDS` carrying `'hero'` (the page draws it unless `&ahero=0`);
+  `prep` keeps their caster proxies, the dump lists the stale ones (`staleCasters`: the hero pool's proxies keep the
+  disposed geometry) and `animalCheck.staleCasters` compares; poses `lamar_hero` (a bison at 12 m) and `lamar_hair`.

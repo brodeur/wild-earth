@@ -85,7 +85,10 @@ const ANIMAL_KINDS = ['skin', ...(P.get('aplanar') === '0' ? [] : ['planar'])];
 // part 3: the part rig and the procedural bodies (gpu/animalParts.js: kinds 'rig' and 'part', their casters, and a part
 // model's planar shadow 'planarPart'); &arig=0 leaves them out
 if (ANIMALS && P.get('arig') !== '0') ANIMAL_KINDS.push('rig', 'part', ...(P.get('aplanar') === '0' ? [] : ['planarPart']));
-const ANIMAL_CASTING = ['skin', 'rig', 'part'];
+// part 5: the textured tiers (gpu/animalHero.js: kind 'hero', the hero pool's and the part rig's, with their casters, the hero
+// pool's stale ones as the game draws them); &ahero=0 leaves them out
+if (ANIMALS && P.get('ahero') !== '0') ANIMAL_KINDS.push('hero');
+const ANIMAL_CASTING = ['skin', 'rig', 'part', 'hero'];
 // ?spirit=1 (the spirit's view, spirit.js): the client's own SpiritControl drawing the frame (the block before 'ready'); &post=0 without its post pass
 const SPIRIT = P.get('spirit') === '1';
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
@@ -627,6 +630,9 @@ async function main() {
             records: animalDiffer(animalSums(A, keys), D.sums), live: liveMiss.length ? liveMiss : animalDiffer(liveSums(A, keys), D.liveSums),
             ported: [...animalPort.made.values()].filter(Boolean).length,
             casters: JSON.stringify([...cast].sort()) === JSON.stringify([...castD].sort()) ? `same (${cast.length})` : { page: cast, game: castD } };
+          // part 5: the caster proxies that keep another geometry than their mesh's (the hero pool's swap), by key, with that geometry's sums
+          if (D.staleCasters) { const st = {}; for (const k of cast) { const p = (shadows.casters.get(M[k].mesh) || [])[0]; if (p && p.geometry !== M[k].mesh.geometry) st[k] = geoSum(p.geometry); }
+            this.animalCheck.staleCasters = animalDiffer(st, D.staleCasters) === 'same' ? `same (${Object.keys(st).length})` : { page: st, game: D.staleCasters }; }
           sync();
         }
       }

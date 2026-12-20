@@ -14,6 +14,7 @@ import { csmShadow, csmDepth } from './shadows.js';
 import { instanceColumns, treeLights } from './vegetation.js';
 import { animalKind, animalMeshes, modelOf, INST_ATTRS } from './animalSums.js';
 import { partMaterial, partDepthMaterial, planarPartMaterial } from './animalParts.js';
+import { heroMaterial } from './animalHero.js';
 
 // The animals on the WebGPU page (docs/webgpu-port.md, module 10): the client's own Animals (animals.js: its models,
 // tiers, far herds, attributes and per-frame arrays, animalModels.js unchanged) drawn by node materials that write out
@@ -45,24 +46,32 @@ const mAssign = (A, B) => A.forEach((c, i) => c.assign(B[i]));
 const mApply = (M, p) => M[0].mul(p.x).add(M[1].mul(p.y)).add(M[2].mul(p.z)).add(M[3].mul(p.w));   // M * p
 const m3Apply = (M, v) => M[0].xyz.mul(v.x).add(M[1].xyz.mul(v.y)).add(M[2].xyz.mul(v.z));      // mat3(M) * v
 
-// the per-vertex and per-instance buffers of one mesh's geometry
+// the per-vertex and per-instance buffers of one mesh's geometry: one per-instance buffer a geometry, and one per-vertex
+// buffer for each list of names asked for (the hero tier's lit material and the planar shadow sharing its geometry read
+// different lists)
 const BUF = new WeakMap();
 export function buffers(mesh, names) {
   const g = mesh.geometry;
-  let e = BUF.get(g);
-  if (!e) {
-    const A = g.attributes, cols = [], offs = {};
-    let stride = 0;
-    for (const n of names) { const a = A[n]; if (!a) continue; offs[n] = { off: stride, size: a.itemSize }; stride += a.itemSize; cols.push([n, a]); }
-    const count = A.position.count, arr = new Float32Array(count * stride);
-    for (const [n, a] of cols) { const { off, size } = offs[n]; for (let i = 0; i < count; i++) for (let c = 0; c < size; c++) arr[i * stride + off + c] = a.getComponent(i, c); }
-    const ib = new THREE.InterleavedBuffer(arr, stride);
+  let G = BUF.get(g);
+  if (!G) {
     // per instance: aAnim, aClip, aBend, aAnim2 (those the geometry has), 4 floats each
     const inst = INST_ATTRS.filter(n => g.attributes[n]?.isInstancedBufferAttribute), cap = inst.length ? g.attributes[inst[0]].count : 0;
     const iarr = new Float32Array(Math.max(1, cap) * 4 * Math.max(1, inst.length));
     const iib = new THREE.InstancedInterleavedBuffer(iarr, 4 * Math.max(1, inst.length), 1);
-    e = { ib, offs, stride, inst, iib, cap, ver: inst.map(() => -1), nodes: {} };
-    BUF.set(g, e);
+    G = { inst, iib, cap, ver: inst.map(() => -1), v: new Map() };
+    BUF.set(g, G);
+  }
+  const key = names.join();
+  let e = G.v.get(key);
+  if (!e) {
+    const A = g.attributes, cols = [], offs = {};
+    let stride = 0;
+    for (const n of names) { const a = A[n]; if (!a || a.isInstancedBufferAttribute) continue; offs[n] = { off: stride, size: a.itemSize }; stride += a.itemSize; cols.push([n, a]); }
+    const count = A.position.count, arr = new Float32Array(count * stride);
+    for (const [n, a] of cols) { const { off, size } = offs[n]; for (let i = 0; i < count; i++) for (let c = 0; c < size; c++) arr[i * stride + off + c] = a.getComponent(i, c); }
+    const ib = new THREE.InterleavedBuffer(arr, stride);
+    e = { ib, offs, stride, inst: G.inst, iib: G.iib, cap: G.cap, nodes: {} };
+    G.v.set(key, e);
   }
   return e;
 }
@@ -85,7 +94,7 @@ export function syncBuffers(mesh) {
 // t (model space), its rotation R (animR, as columns), the instance columns I, the decay's stage and weight (dec, decW:
 // vDecay and vDecayW, the weight only with lit) and the fed share (decFed), and the attribute nodes the callers read.
 const BODY_ATTRS = model => ['position', 'normal', 'color', 'skinIndex', 'skinWeight', ...(model.antler ? ['aAntler', 'aTine'] : [])];
-function skinConsts(model) {
+export function skinConsts(model) {
   const sk = model.skin;
   const nJ = sk.joints?.length || 0, hs = new Set(sk.head?.set || []), L = sk.legs;
   const g = model.geometry || model.tiers?.[0]; let dc = [0, 0.2, 0], dhz = 0.5, dhy = 0.2;   // decayConsts
@@ -99,11 +108,12 @@ function skinConsts(model) {
     decayC: vec3(...dc.map(f4)), decayHz: float(f4(dhz)), decayHy: float(f4(dhy)),
   };
 }
-function skinBody(e, mesh, model, K, { lit = false } = {}) {
+export function skinBody(e, mesh, model, K, { lit = false } = {}) {
   const live = !!model.live, antler = !!model.antler, { bones, ratio, clips, headArr, neck, L, roleArr, decayC, decayHz, decayHy } = K;
   const I = instanceColumns(mesh.instanceMatrix);
   const position = vAttr(e, 'position'), normal = vAttr(e, 'normal'), skinIndex = vAttr(e, 'skinIndex'), skinWeight = vAttr(e, 'skinWeight');
-  const aAnim = iAttr(e, 'aAnim'), aClip = iAttr(e, 'aClip'), aBend = iAttr(e, 'aBend'), aAnim2 = iAttr(e, 'aAnim2') || vec4(0, 0, 0, 1);
+  const D4 = () => vec4(0.0, 0.0, 0.0, 1.0);   // (an instance attribute the geometry lacks: WebGL's default value for an unbound attribute)
+  const aAnim = iAttr(e, 'aAnim') || D4(), aClip = iAttr(e, 'aClip') || D4(), aBend = iAttr(e, 'aBend') || D4(), aAnim2 = iAttr(e, 'aAnim2') || D4();
   const j = ivec4(skinIndex.add(0.5)).toVar();
   const bone = (frame, jj) => {
     const r0 = textureLoad(bones, ivec2(jj.mul(3), frame), int(0)).toVar(), r1 = textureLoad(bones, ivec2(jj.mul(3).add(1), frame), int(0)).toVar(), r2 = textureLoad(bones, ivec2(jj.mul(3).add(2), frame), int(0)).toVar();
@@ -310,19 +320,29 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
       // part 3: the part rig and the procedural bodies, and a part model's planar shadow (gpu/animalParts.js)
       if (kinds.includes(kind) && (kind === 'rig' || kind === 'part')) nm = partMaterial(mesh, src);
       if (kinds.includes(kind) && kind === 'planarPart') nm = planarPartMaterial(mesh, src);
+      // part 5: the textured tiers, the hero pool's and the part rig's (gpu/animalHero.js)
+      if (kinds.includes(kind) && kind === 'hero') nm = heroMaterial(mesh, model, src);
       made.set(mesh, nm); if (nm) { mesh.userData.gpuSrcMaterial = mesh.material; mesh.material = nm; }
       return nm;
     },
     // a caster proxy's material for an animal mesh: its depth twin on a ported path, else nothing drawn; null for a
     // mesh not the animals'
-    caster(src) {
+    caster(src, proxy = null) {
       let o = src; while (o && o !== A.group) o = o.parent;
       if (!o) return null;
-      const kind = animalKind(src), model = modelOf(A, src), c = casters.get(src);
-      if (c && c.kind === kind && c.geo === src.geometry) return c.mat;
-      const mat = kinds.includes('skin') && kind === 'skin' && model?.skin ? skinDepthMaterial(src, model)
-        : kinds.includes(kind) && (kind === 'rig' || kind === 'part') && partDepthMaterial(src, src.customDepthMaterial) || noCasterMaterial();
-      casters.set(src, { kind, geo: src.geometry, mat });
+      const kind = animalKind(src), model = modelOf(A, src), c = casters.get(src), geo = proxy ? proxy.geometry : src.geometry;
+      if (c && c.kind === kind && c.geo === src.geometry && c.pgeo === geo) return c.mat;
+      let mat = null;
+      if (kinds.includes('skin') && kind === 'skin' && model?.skin) mat = skinDepthMaterial(src, model);
+      else if (kinds.includes(kind) && (kind === 'rig' || kind === 'part')) mat = partDepthMaterial(src, src.customDepthMaterial);
+      // part 5: a textured tier's caster, its customDepthMaterial's body (the skin's, or the part rig's). A hero pool tier's
+      // proxy keeps the geometry hero.js's swap disposed (shadows.js addCaster binds src.geometry once): the game draws that
+      // geometry, without the instance attributes the swap moved off it (read as WebGL's (0, 0, 0, 1)), so the page does too
+      // (docs/webgpu-port.md, "Module 10, part 4": not fixed here, the game's own question)
+      else if (kinds.includes(kind) && kind === 'hero') mat = model?.skin ? skinDepthMaterial(geo === src.geometry ? src : { geometry: geo, instanceMatrix: src.instanceMatrix, name: src.name }, model)
+        : partDepthMaterial(src, src.customDepthMaterial);
+      mat ||= noCasterMaterial();
+      casters.set(src, { kind, geo: src.geometry, pgeo: geo, mat });
       return mat;
     },
     // every mesh of the ported kinds on its node material (the client's own is kept in userData for the records)
@@ -331,7 +351,7 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
       for (const [mesh, nm] of made) if (nm && mesh.visible) syncBuffers(mesh);
       // a caster proxy whose source changed path since (hero.js swaps a tier's material and geometry) draws nothing
       const S = port.shadows;
-      if (S) for (const [src, proxies] of S.casters) { if (!casters.has(src)) continue; const mat = port.caster(src); for (const p of proxies) if (p.material !== mat) p.material = mat; }
+      if (S) for (const [src, proxies] of S.casters) { if (!casters.has(src)) continue; for (const p of proxies) { const mat = port.caster(src, p); if (p.material !== mat) p.material = mat; } }
     },
   };
   return port;

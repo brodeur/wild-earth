@@ -145,6 +145,8 @@
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       // part 3: the part rig's and the procedural bodies' caster proxies too, when their kinds are held (kinds 'rig', 'part')
       if (P.animals?.casters) for (const [src, ps] of S.casters) { const kd = src.parent === W.animals.group ? P.animals.S.animalKind(src) : null; if ((kd === 'rig' || kd === 'part') && P.animals.kinds.includes(kd)) for (const p of ps) if (p.parent !== S.scene) S.scene.add(p); }
+      // part 5: the textured tiers' caster proxies too, when kind 'hero' is held (the hero pool's keep the geometry its swap disposed)
+      if (P.animals?.casters && P.animals.kinds.includes('hero')) for (const [src, ps] of S.casters) if (src.parent === W.animals.group && P.animals.S.animalKind(src) === 'hero') for (const p of ps) if (p.parent !== S.scene) S.scene.add(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
       // the ground in every cascade; drawn into the shadow maps only. Their list goes into the state, so the WebGPU
@@ -283,7 +285,9 @@
     }
     // the drawn meshes whose casters are in the held caster scene
     const Sh = window.__shadows, casters = P.animals.casters && Sh ? keys.filter(k => (Sh.casters.get(M[k].mesh) || []).some(p => p.parent === Sh.scene)) : [];
-    return { kinds: P.animals.kinds, meshes, live, casters, sums: S.animalSums(A, keys), liveSums: S.liveSums(A, keys), selfLit: P.animals.M.SELF_LIT.value, hidden: P.animals.visible };
+    // part 5: the held casters whose proxy keeps another geometry than its mesh's (the hero pool's swap), with that geometry's sums
+    const staleCasters = {}; for (const k of casters) { const p = Sh.casters.get(M[k].mesh)[0]; if (p.geometry !== M[k].mesh.geometry) staleCasters[k] = S.geoSum(p.geometry); }
+    return { kinds: P.animals.kinds, meshes, live, casters, staleCasters, sums: S.animalSums(A, keys), liveSums: S.liveSums(A, keys), selfLit: P.animals.M.SELF_LIT.value, hidden: P.animals.visible };
   };
   // the water's state: its uniforms (the base, every material's own, the falls'), season and meshes' visibility (the season's,
   // before prep hid any part), and its records: the game's water releases most arrays after their upload, so a second

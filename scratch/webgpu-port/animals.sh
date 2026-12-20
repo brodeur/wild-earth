@@ -47,6 +47,9 @@ P_lamar_under="utm12n_557_4964 air 2538 -7700 0 a_lamar_under 40"; A_lamar_under
 P_home_tree="utm10n_680_4280 air 5800 -6090 0.805 a_home_tree 60"; A_home_tree="'mesh lod|mesh air|^[a-z -]+$',6,-2"   # (caught a squirrel up a tree)
 P_home_rig="utm10n_680_4280 eye 5736.3 -6156.6 0.805 a_home_rig"; C_home_rig="'quail|jay|squirrel|raven|turkey',3,0.8"
 P_lamar_rodent="utm12n_557_4964 eye 2538 -7700 0 a_lamar_rodent"; C_lamar_rodent="'urocitellus|marmota',2.5,0.6"
+# part 5: the hero pool's tiers (kind hero: held with KINDS carrying 'hero'), a bison 12 m off at eye level and from 30 m up
+P_lamar_hero="utm12n_557_4964 eye 2468 -7822 0 a_lamar_hero"; C_lamar_hero="'bison_bison mesh lod',12,1.4"
+P_lamar_hair="utm12n_557_4964 air 2538 -7700 0 a_lamar_hair 40"; C_lamar_hair="'bison_bison mesh lod',30,12"
 EYEPRE="__we.anet && __we.anet.leave && __we.anet.leave(); __we.animals.setObserver('corvus_corax')"
 for k in ${@:-lamar_air lamar_eye}; do v=P_$k; c=C_$k; ca=A_$k; set -- ${!v}; echo "== $k"
   if [ -n "${!ca}" ]; then OVRJS="__p.closeToAir(${!ca})" run ${!v}; continue; fi
