@@ -64,7 +64,7 @@ function digExtra(m) {
 }
 const regionSums = m => { const out = {}; for (const R of drawnRegions(m)) { const g = R.mesh.geometry, A = g.attributes;
   out[R.key] = { v: A.position.count, pos: sum(A.position.array), nrm: sum(A.normal.array), mix: sum(A.aMix.array), gref: sum(A.aGRef.array), idx: sum(g.index.array), visible: R.mesh.visible, xvisible: R.xmesh.visible, order: [R.mesh.renderOrder, R.xmesh.renderOrder], layers: [R.mesh.layers.mask, R.xmesh.layers.mask] }; } return out; };
-export function gameState(name, m) {
+export function gameState(name, m, inputs = null) {
   const out = {};
   for (const [k, p] of Object.entries(gameParts(name, m))) {
     const o = p.obj, attrs = {};
@@ -72,14 +72,15 @@ export function gameState(name, m) {
     if (p.inst) attrs.instanceMatrix = Array.from(o.instanceMatrix.array.subarray(0, o.count * 16));
     out[k] = { visible: o.visible, shown: shown(o), layers: o.layers.mask, renderOrder: o.renderOrder, t: [o.position.toArray(), o.quaternion.toArray(), o.scale.toArray()], n: countOf(o), u: uniformsOf(p), props: propsOf(p), attrs };
   }
-  const extra = name === 'dig' ? digExtra(m) : name === 'first' ? { beams: m.beams.map(b => ({ height: b.height, radius: b.radius })) } : name === 'acorns' ? { group: m.group.visible, food: m.food.visible, revealed: m.revealed } : {};
+  const extra = name === 'dig' ? digExtra(m) : name === 'first' ? { beams: m.beams.map(b => ({ height: b.height, radius: b.radius })) }
+    : name === 'acorns' ? { group: m.group.visible, food: m.food.visible, revealed: m.revealed, sprites: inputs?.sprites || [] } : {};
   return { parts: out, extra, sums: gameSums(name, m) };
 }
 // The dumped state into the page's instance. ctx: what the page's side needs (the dig's region maker; the beams' constructor)
 export function applyGame(name, m, D, ctx = {}) {
   if (name === 'first') { while (m.beams.length < D.extra.beams.length) { const b = D.extra.beams[m.beams.length]; m.beams.push(ctx.beam(b.height, b.radius)); } }
   if (name === 'dig') applyDig(m, D.extra, ctx);
-  if (name === 'acorns') { m.group.visible = D.extra.group; m.food.visible = D.extra.food; m.revealed = D.extra.revealed; }
+  if (name === 'acorns') { m.group.visible = D.extra.group; m.food.visible = D.extra.food; m.revealed = D.extra.revealed; applySprites(m, D.extra.sprites, ctx); }
   for (const [k, p] of Object.entries(gameParts(name, m))) {
     const d = D.parts[k]; if (!d) { p.obj.visible = false; continue; }
     const o = p.obj, g = o.geometry, s = src(p);
@@ -107,6 +108,27 @@ function applyDig(m, X, ctx) {
   for (const [k, v] of Object.entries(X.xu)) if (m.xu[k] && v != null) set(m.xu[k], v);
   m.xk = X.xk; C.xrayOn = X.xrayOn;
 }
+// The acorn game's sprites made by the client's own label, marker and granaryLabel from the dumped inputs (a stash's live
+// entry and count, a granary's oak, count and last deposit), on a stand-in whose world holds just those counts
+export function applySprites(A, list, ctx = {}) {
+  for (const M of [A.labels, A.markers, A.granaryLabels]) for (const sp of M.values()) sp.visible = false;
+  for (const q of list) {
+    const X = Object.create(A); X.world = { stashes: { [q.id]: q.count }, granaries: { [q.id]: q.count } }; X.camera = ctx.camera || null;
+    if (q.kind === 'label') X.label(q.s); else if (q.kind === 'marker') X.marker(q.s);
+    else { X.oakById = () => q.oak; X.granaryAt = new Map(q.at ? [[q.id, q.at]] : []); X.family = q.mine ? q.id : null; X.granaryLabel(q.id, true); }
+  }
+}
+// what each drawn sprite shows: its text, place, size, order, material and its canvas's pixels
+const canvasSum = c => { if (!c?.getContext) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return sum(d); };
+export function spriteSums(A) {
+  const out = [];
+  for (const [kind, M] of [['label', A.labels], ['marker', A.markers], ['granary', A.granaryLabels]]) for (const [id, sp] of M) {
+    if (!sp.visible) continue; const s = sp.userData?.gpuSrcMaterial || sp.material;
+    out.push({ kind, id, p: sp.position.toArray().map(v => +v.toPrecision(7)), s: sp.scale.toArray(), order: sp.renderOrder, text: sp.userData?.text ?? null,
+      canvas: canvasSum(sp.userData?.canvas || s.map?.image), mat: [s.depthTest, s.depthWrite, s.sizeAttenuation, s.toneMapped, s.transparent] });
+  }
+  return out.sort((a, b) => (a.kind + a.id < b.kind + b.id ? -1 : 1));
+}
 // The hooks that would change a held frame, set aside (both sides do it): the ghost roads take uTime from the clock at
 // each draw (roadsOverlay.js onBeforeRender); the value they leave is the dump's
 export function holdGame(name, m) {
@@ -115,10 +137,12 @@ export function holdGame(name, m) {
 }
 export function hideGame(name, m) {
   for (const p of Object.values(gameParts(name, m))) p.obj.visible = false;
+  if (name === 'acorns') m.food.visible = false;
   if (name === 'dig') { for (const R of m.carve.regions.values()) if (R.mesh) { R.mesh.visible = false; R.xmesh.visible = false; } m.xk = 0; }
 }
 // what a held frame without the module draws: everything of it hidden (and the dig's x-ray pass off), then put back
 export function withoutGame(name, m, f) {
+  if (name === 'acorns') { const g = m.group.visible; m.group.visible = false; try { return f(); } finally { m.group.visible = g; } }
   const P = Object.values(gameParts(name, m)), v = P.map(p => p.obj.visible), R = name === 'dig' ? [...m.carve.regions.values()].filter(r => r.mesh) : [], rv = R.map(r => [r.mesh.visible, r.xmesh.visible]), xk = m.xk;
   P.forEach(p => { p.obj.visible = false; }); R.forEach(r => { r.mesh.visible = false; r.xmesh.visible = false; }); if (name === 'dig') m.xk = 0;
   try { return f(); } finally { P.forEach((p, i) => { p.obj.visible = v[i]; }); R.forEach((r, i) => { r.mesh.visible = rv[i][0]; r.xmesh.visible = rv[i][1]; }); if (name === 'dig') m.xk = xk; }
@@ -131,6 +155,7 @@ export function gameSums(name, m) {
       attrs: Object.fromEntries(p.attrs.map(a => [a, sum(g.attributes[a].array, sizeOf(o, a))])), m: p.inst ? sum(o.instanceMatrix.array, o.count * 16) : null,
       geo: { v: g.attributes.position?.count ?? 0, pos: g.attributes.position?.array?.length ? sum(g.attributes.position.array) : null }, u: uniformsOf(p), props: propsOf(p), mat };
   }
+  if (name === 'acorns') out.sprites = spriteSums(m);
   if (name === 'dig') { out.regions = regionSums(m); out.xk = m.xk; let gl = 0; m.carve.glowData.forEach((g, s) => { gl += g * (1 + (s % 97)); }); out.glow = gl;
     out.u = Object.fromEntries(Object.entries(m.u).filter(([k]) => !U_SKIP.has(k)).map(([k, o]) => [k, ser(o.value)])); out.xu = Object.fromEntries(Object.entries(m.xu).map(([k, o]) => [k, ser(o.value)])); }
   return out;
@@ -147,6 +172,7 @@ export function gameCheck(name, m, D, pre = null) {
   const mine = gameSums(name, m), parts = {};
   for (const k of Object.keys({ ...mine, ...D.sums })) parts[k] = k === 'regions' ? differ(mine[k], D.sums[k]) : differ(mine[k], D.sums[k]);
   const drawn = Object.fromEntries(Object.entries(D.parts).map(([k, d]) => [k, d.shown ? d.n ?? 'all' : 0]));
+  if (name === 'acorns') drawn.sprites = D.sums.sprites.map(q => q.kind).join(' ') || 0;
   if (name === 'dig') drawn.regions = `${D.extra.regions.filter(r => r.visible).length} of ${D.extra.regions.length} in the world, ${D.extra.regions.filter(r => r.xvisible).length} in the x-ray`;
   return { before: pre, parts, drawn };
 }

@@ -1170,6 +1170,10 @@ async function main() {
         const m = new Dig({ tile, scene, camera, flight, ground: gc, animals: { heights: tile.heights, list: [] }, squirrel: null, needs: null, season: none });
         const port = G.portDig(m, renderer, camera); return { m, sync: port.sync, after: port.draw, ctx: {} };
       },
+      acorns: async () => { const [{ AcornGame }, G] = await Promise.all([import('../acorns.js'), import('./acorns.js')]);
+        const m = new AcornGame(tile, scene, flight, { oaks: [], version: 0 }, {}); m.camera = camera;
+        return { m, sync: G.portAcorns(m, camera).sync, ctx: { camera } };
+      },
     };
     for (const k of GAMES) { built[k] = await make[k](); GS.hideGame(k, built[k].m); }
     const render3 = renderer.render.bind(renderer);

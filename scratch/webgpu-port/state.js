@@ -742,7 +742,25 @@
       await wait(600);   // the dig's own update (four times a second: the openings' cut discs and lights) at least twice
       return { mid, other: [D.node(main[2].id), D.node(bp)], pit: pid, nodes: D.world.nodes.length };
     };
+    const sunIn = W => { if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } };   // (the Lambert materials' lights)
     const drive = {
+      // acorns: the game's own live set and marks about the held eye (refresh, layMarks; the carried acorns as the AI left
+      // them), seen as a body that eats acorns sees them; two stash holes ahead within `r` m (80) given a count by a
+      // stand-in world (one part full, one full: their labels and the full one's marker) and the granary tags the game
+      // shows, all made by the client's own label, marker and granaryLabel from inputs the dump carries
+      acorns: (W, A, g) => {
+        A.camera = W.camera; A.food.visible = true; A.revealed = true; A.applyReveal(); A.refresh(); A.layMarks();
+        const c = W.camera.position, f = ahead(W).f, R = g.r ?? 80, ins = [];
+        const live = A.liveStashes.map(s => { const dx = s.x - c.x, dz = s.z - c.z, d = Math.hypot(dx, dz); return { s, d, k: (dx * f.x + dz * f.z) / d }; })
+          .filter(q => q.d < R && q.k > 0.5).sort((a, b) => a.d - b.d);
+        const pick = s => ({ id: s.id, info: { capacity: s.info.capacity }, x: s.x, y: s.y, z: s.z, nx: s.nx, nz: s.nz, tx: s.tx, top: s.top, tz: s.tz });
+        if (live[0]) ins.push({ kind: 'label', id: live[0].s.id, count: Math.max(1, Math.floor(live[0].s.info.capacity / 3)), s: pick(live[0].s) });
+        if (live[1]) { const s = live[1].s, cap = s.info.capacity; ins.push({ kind: 'label', id: s.id, count: cap, s: pick(s) }, { kind: 'marker', id: s.id, count: cap, s: pick(s) }); }
+        for (const [id, sp] of A.granaryLabels) if (sp.visible) { const o = A.oakById(id); if (o) ins.push({ kind: 'granary', id, count: A.world.granaries[id] || 0, oak: { x: o.x, y: o.y, z: o.z, height: o.height, scale: o.scale }, at: A.granaryAt.get(id) || null, mine: id === A.family }); }
+        P.gameS.applySprites(A, ins, { camera: W.camera }); P.gameInputs.acorns = { sprites: ins };
+        P.scene.add(A.group); sunIn(W);
+        return `${A.nuts.count} acorns, ${A.holes.count} stash holes (revealed), ${A.carriedNuts.count} carried, ${A.marks.count} marks, ${ins.map(q => q.kind).join(' ') || 'no sprites'}`;
+      },
       dig: (W, D, g, B) => {
         const Q = Object.create(D); Q.tun = { a: B.mid.id, b: B.mid.id, t: 1, prev: -1 }; Q.glowPass();   // the scent glow from the player's vole in the tunnel (glowPass's own search), and the trail a canid's nose sees
         D.roots.build({ x: B.mid.x, y: B.mid.y, z: B.mid.z }); D.roots.at = { x: B.mid.x, z: B.mid.z };
@@ -760,14 +778,14 @@
         const R = P.gameS.drawnRegions(D);
         for (const q of R) { P.scene.add(q.mesh); P.scene.add(q.xmesh); }
         for (const o of [D.trail, D.specks, D.fade, D.blobs, D.roots.strands, D.roots.bulbs]) P.scene.add(o);
-        if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); }   // (the specks' Lambert)
+        sunIn(W);   // (the specks' Lambert)
         return `${R.length} regions drawn (${R.filter(q => q.mesh.visible).length} drawn, ${R.filter(q => q.xmesh.visible).length} in the x-ray), ${D.trail.geometry.instanceCount} trail spots, ${D.roots.strands.geometry.instanceCount} strands, ${D.roots.bulbs.geometry.instanceCount} bulbs, ${D.specks.count} specks, x-ray ${D.xk}`;
       },
     };
     P.prep = async (o = {}) => { P.games = null; const W = we(), G = o.games || {};
       const built = G.dig ? await digBuild(W, G.dig === true ? {} : G.dig) : null;
       const r = await prep0(o); if (!o.games) return r;
-      P.gameS = await import(new URL('src/gpu/gamesState.js', location.href).href); P.games = {}; P.gameNotes = {}; const out = [];
+      P.gameS = await import(new URL('src/gpu/gamesState.js', location.href).href); P.games = {}; P.gameNotes = {}; P.gameInputs = {}; const out = [];
       for (const [k, g] of Object.entries(G)) { if (!g) continue; const m = of(W, k); out.push(`${k}: ${drive[k](W, m, g === true ? {} : g, built)}`);
         P.gameS.holdGame(k, m); P.games[k] = m; P.gameNotes[k] = out[out.length - 1]; }
       return r + ` with the games (${out.join('; ')})`; };
@@ -775,7 +793,7 @@
     P.capture = () => { const W = we(), D = P.games?.dig, R = W.renderer; if (!D || !(D.xk > 0.002)) return cap0();
       const r0 = R.render; R.render = function (s, c) { const out = r0.call(this, s, c); if (s === P.scene) { R.render = r0; const X = Object.create(D); X.scene = P.scene; X.xray(R); } return out; };
       try { return cap0(); } finally { R.render = r0; } };
-    P.dump = async () => { const s = await dump0(); if (P.games) { s.games = {}; for (const [k, m] of Object.entries(P.games)) s.games[k] = { ...P.gameS.gameState(k, m), note: P.gameNotes[k] }; } return s; };
+    P.dump = async () => { const s = await dump0(); if (P.games) { s.games = {}; for (const [k, m] of Object.entries(P.games)) s.games[k] = { ...P.gameS.gameState(k, m, P.gameInputs[k]), note: P.gameNotes[k] }; } return s; };
     P.apply = s => { const r = apply0(s); if (s.games && P.games) for (const [k, D] of Object.entries(s.games)) if (P.games[k] && k !== 'dig') P.gameS.applyGame(k, P.games[k], D); return r; };
     P.noGame = k => P.gameS.withoutGame(k, P.games[k], () => P.capture());
   }
