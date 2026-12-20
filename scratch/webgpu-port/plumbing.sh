@@ -4,6 +4,11 @@
 #                      writer (?trails=1) or not (trails=0), on WebGPU and on the fallback; compare.py on the frames and on
 #                      the frames without the animals, and the page's trailCheck. Poses as animals.sh's (default lamar_eye;
 #                      run July with GLQ='&date=2026-07-15').
+#   release            part b: release=dry against release=1 (NULLTEST=1 the null drop, FRAMECHECK=1 the held frame)
+#   timer              part c: the page's FrameTimer live, then against __wg.wall (one shadow cascade, then all);
+#                      with SCALE=<budget ms> the client's adaptive RenderScale fed by it, its scale read every 3 s
+#   loss               part c: device.destroy() on WebGPU, WEBGL_lose_context on the fallback, and the reload rebuild
+#   upload             part d: the large textures' whole uploads timed, against writeTexture bands (home, far=all)
 #   page <query>       one load of the page with <query> (the other pieces: release, timer, loss, upload), then EXPR=
 #                      evaluated and printed (after the page is ready).
 # Exports PORT (the viewer, default 8798) and CDP_PORT (the harness Chrome, default 9392): set them for your own lane.
@@ -52,6 +57,18 @@ release)
     [ -n "$NULLTEST" ] && echo "  nullTest: $($N "$C" eval 'JSON.stringify(__wg.release.nullTest())')"; done
   # the frame held, captured before and after one sweep and after the shadow passes run again (release=manual)
   [ -n "$FRAMECHECK" ] && { $0 page "$Q&release=manual" >/dev/null; wait_s ${SETTLE:-20}; echo "frameCheck: $($N "$C" eval 'JSON.stringify(__wg.release.frameCheck())')"; } ;;
+timer)
+  Q=${Q:-"tile=utm12n_557_4964&trees=all&far=all&date=2026-07-15"}
+  if [ -n "$SCALE" ]; then EXPR="(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const out = []; for (let i = 0; i < 6; i++) { await w(3000); out.push(__wg.ftimer.stats()); } return JSON.stringify(out.map(s => [s.busy, s.scale, s.changes, s.pr])); })()" $0 page "$Q&ftimer=scale&budget=$SCALE"
+  else EXPR="(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); await w(8000); const live = __wg.ftimer.stats(); __wg.ftimer.reset(); const wc0 = await __wg.wall({ sh: 'c0' }); await w(500); const t0 = __wg.ftimer.stats(); __wg.ftimer.reset(); const wa = await __wg.wall({ sh: 'all' }); await w(500); return JSON.stringify({ live, wall_c0: wc0, timer_c0: t0, wall_all: wa, timer_all: __wg.ftimer.stats() }); })()" $0 page "$Q&ftimer=1"; fi ;;
+loss)
+  E="(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); await w(2000); const l = __wg.loss.lose(); await w(3000); return JSON.stringify({ lose: l, events: __wg.loss.events, threeLost: __wg.loss.threeLost(), errors: __wg.loss.errors(), framesAfter: __wg.loss.frames() - l.frame }); })()"
+  EXPR="$E" $0 page "tile=utm12n_557_4964&trees=0&devloss=1"; EXPR="$E" $0 page "tile=utm12n_557_4964&trees=0&devloss=1&gl=1"
+  $0 page "tile=utm12n_557_4964&trees=0&devloss=reload" >/dev/null; $N "$C" eval "__wg.loss.lose().at" >/dev/null
+  for i in $(seq 1 30); do wait_s 1; r=$($N "$C" eval "window.__wgReady && __wg.loss && __wg.loss.rebuilt ? JSON.stringify(__wg.loss.rebuilt) : 'no'" 2>/dev/null); [ -n "$r" ] && [ "$r" != no ] && break; done
+  echo "reload rebuilt: $r" ;;
+upload)
+  EXPR="(async () => { await new Promise(r => setTimeout(r, 4000)); const a = await __wg.upload.measure(); const b = await __wg.upload.measure(); return JSON.stringify({ first: a, second: b }); })()" $0 page "${Q:-tile=utm10n_680_4280&trees=all&far=all&date=2026-07-15}&upload=1" ;;
 page)
   Q=$1; $N "$C" nav "http://127.0.0.1:$PORT/client/webgpu.html?$Q" >/dev/null
   for i in $(seq 1 120); do r=$($N "$C" eval "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 1; done

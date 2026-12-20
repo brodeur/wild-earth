@@ -11653,3 +11653,21 @@ the switch's plumbing as a stock-taking and a flag, not a switch: what `client/s
 query flag that is off by default, so the game's picture and default renderer do not change. Rejected: flipping the
 default (Aaron's decision), and leaving the plumbing until every module is in (it is the piece that tells us whether a
 whole frame holds its rate, which no page has shown yet).
+
+## 2026-12-20: the switch's plumbing, on the port page first, and the seam proposed rather than built
+
+The plumbing (`docs/webgpu-port.md`, "The switch's plumbing", parts a-d and 3) was built on the port page only, each
+piece behind its own page parameter, and `client/src/main.js` was left untouched: the seam that would let a second
+entry page hand the game a `WebGPURenderer` is written out (two lines reading `window.__weGpu`) for Aaron to approve.
+Rejected: putting the seam in now (the brief forbade any line in `main.js` this round, and two lines are cheap to add
+once the proposal is agreed), and a factory alone (the world's modules need their node materials applied after they
+are built, so a second hook before the warm-up is the least that works).
+
+Weak calls, recorded: (1) the release sweep leaves an empty array of the same type, not gpuRelease's `null`: three's
+WebGPU path reads the array's constructor and element size at every node and pipeline build, and a null broke a fresh
+pipeline on both backends; the WebGL client's `drop` could take the same form harmlessly, but it was not changed. (2)
+The frame timer's `lastFrameMs` is the union of the frame's pass intervals clipped to the previous frame's end
+(`busy`), not three's sum nor the page's `span`: it was the one within 10% of the wall at both shadow settings. (3) The
+device-loss rebuild is a page reload with the place and day in the URL, not an in-page rebuild: three r186.1 has no
+restore, and an in-page one needs `main.js` to take a new renderer mid-session. (4) Banding on WebGPU is needed for the
+two large images only (56-61 ms and 37 ms whole), not for the data textures (2-3 ms).
