@@ -11551,3 +11551,33 @@ herds' trails into the ground data with raw WebGL, so the WebGPU client needs it
 change renderer; until then the harness paints the trails out of held frames. Rejected: holding the merge for a
 timing on a quiet machine (it would stop two running lanes; the timing is owed and will be taken when the lanes are
 between runs).
+
+## 2026-12-20: the spirit's view on the WebGPU page
+
+The spirit's view (`client/src/spirit.js`) is on `client/webgpu.html` behind `?spirit=1` ([webgpu-port.md](webgpu-port.md),
+"The spirit's view", stock and parts 1 and 2). Decided:
+
+- **The client's own classes, node materials swapped on.** The page builds `SpiritControl` with stand-ins for the flight,
+  the raven and the bodies (it never possesses one there) and swaps six node materials (`gpu/spirit.js`) onto its meshes;
+  every `{ value }` stays the client's, read at each render. Its frame goes through the client's own `SpiritLook.render`.
+- **The post pass's copy is taken inside its render.** r186.1's `copyFramebufferToTexture` outside a render fails on
+  both backends; `viewportTexture` copies the frame in the post quad's own render (WebGPU ends the pass, copies the
+  canvas, resumes with `load`). The page passes over the client's own copy call. Rejected: `PostProcessing` with
+  `pass()` (a second scene render and a different place for the tone map) and a render target of the page's own (a
+  second path through every material for one view). Its cost on WebGPU, the census's unsized item: about 0.5 ms
+  (indicative, other lanes running).
+- **The mist's points are instanced quads** over the client's own arrays (WebGPU points are one pixel wide). Known
+  difference, not seen at any held pose: a GL point whose centre leaves the screen is dropped, a quad is clipped.
+- **No change to the WebGL client.** `gpu/spiritState.js` dumps and applies the look's state, the glow and column
+  records, the wisps and the mist texture's bytes so a frame is held from one state on both sides.
+
+## 2026-12-20: the spirit's view merged; the start screen takes its lane
+
+Merged after my own check at three poses (in `docs/webgpu-port.md`, "The orchestrator's check of the spirit's view"),
+one of them the spirit with the animals' casters and planar shadows, which no lane had run together. The census's
+largest unknown, the post pass, cost the lane forty minutes and about half a millisecond a frame on WebGPU by its own
+indicative timing. Next in the freed lane: the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`),
+because it shares no file with the two lanes still running. Rejected for now: the switch's plumbing (it edits the
+game's own `main.js`, which wants a lane on its own and a quiet machine to time), and the trail writer (it belongs with
+the terrain's data texture, which the plumbing lane will open). A unit test failed once under load and passed twice
+after; unidentified, because I kept only the tail of the first log: full logs are kept from now on.

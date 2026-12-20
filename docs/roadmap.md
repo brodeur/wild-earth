@@ -459,6 +459,9 @@ browser stays the renderer.
      game's herd trails, painted with raw WebGL, need a WebGPU writer before the switch. From 2026-12-20 the port runs in three
      lanes at once: the animals (next the part rig: birds with wings, small mammals, the procedural bodies), the spirit's view,
      and the ground cover (forbs, emergents, litter, fruit).
+     The spirit's view (`?spirit=1`, its own lane, 2026-12-20): the client's own
+     `SpiritControl` on the page with its veil, glows, columns, wisps and the post pass on node materials (the copy taken
+     inside the post render); records equal, the fallback the game's, WebGPU adding edge pixels only; no change to the WebGL client.
 
 ## The acorn game, version two
 

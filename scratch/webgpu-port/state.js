@@ -454,5 +454,32 @@
     const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(3);
     return { ms: med(out), min: +Math.min(...out).toFixed(3), slope: med(slope) };
   };
+  // the spirit's view (o.spirit: true, or { post: false } with the post quad hidden; docs/webgpu-port.md, "The spirit's
+  // view"): the veil, the glows, the columns and every wisp (the player's and the six souls') into the held scene, and the
+  // held frame drawn through the client's own SpiritLook.render (the world's pass, the post pass, the layer-1 redraw, the
+  // souls' layer 2); the dump carries gpu/spiritState.js spiritState, which P.apply sets (unchanged.sh). P.noSpirit() the
+  // same held frame with the world's pass alone; P.wallSpirit(o) P.wall over the spirit's frame
+  { const prep0 = P.prep, dump0 = P.dump, cap0 = P.capture, apply0 = P.apply;
+    P.prep = async (o = {}) => { P.spirit = null; const r = await prep0(o); if (!o.spirit) return r;
+      const W = we(), S = W.spirit, V = S.view; P.spiritS = await import(new URL('src/gpu/spiritState.js', location.href).href);
+      for (const x of [V.shell, V.glow, V.beam, ...P.spiritS.spiritWisps(S).map(w => w.group)]) P.scene.add(x);
+      P.spirit = o.spirit === true ? {} : o.spirit; V.post.scene.children[0].visible = P.spirit.post !== false;
+      return r + ' with the spirit\'s view' + (P.spirit.post === false ? ' (no post pass)' : ''); };
+    P.dump = async () => { const s = await dump0(); if (P.spirit) s.spirit = P.spiritS.spiritState(we().spirit); return s; };
+    const spiritFrame = () => { const W = we(); W.renderer.setRenderTarget(null); W.spirit.render(W.renderer, P.scene, W.camera); };
+    P.capture = () => { if (!P.spirit) return cap0(); const W = we(), gl = W.renderer.getContext();
+      if (P.windT) { const U = W.terrain.uniforms; U.time.value = P.windT[0]; U.windDir.value.copy(P.windT[1]); U.windStrength.value = P.windT[2]; }
+      spiritFrame(); W.renderer.state.buffers.color.setMask(true);
+      const cc = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.colorMask(true, true, true, true); gl.clearColor(cc[0], cc[1], cc[2], cc[3]); return W.renderer.domElement.toDataURL('image/png'); };
+    P.noSpirit = () => cap0();
+    P.apply = s => { const r = apply0(s); if (s.spirit && P.spirit) P.spiritS.applySpirit(we().spirit, s.spirit); return r; };
+    P.wallSpirit = async ({ k = 16, rounds = 9 } = {}) => {
+      const gl = we().renderer.getContext();
+      const idle = async () => { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (;;) { const r = gl.clientWaitSync(f, 0, 0); if (r === gl.ALREADY_SIGNALED || r === gl.CONDITION_SATISFIED) break; await new Promise(q => setTimeout(q, 0)); } gl.deleteSync(f); };
+      spiritFrame(); await idle(); const out = [];
+      for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) spiritFrame(); await idle(); out.push((performance.now() - t0) / k); }
+      out.sort((a, b) => a - b); return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) }; };
+  }
   return 'state ok';
 })()
