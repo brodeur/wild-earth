@@ -11551,3 +11551,13 @@ herds' trails into the ground data with raw WebGL, so the WebGPU client needs it
 change renderer; until then the harness paints the trails out of held frames. Rejected: holding the merge for a
 timing on a quiet machine (it would stop two running lanes; the timing is owed and will be taken when the lanes are
 between runs).
+
+## 2026-12-20: the WebGPU port's part rig reads its GLSL, and the hero pool's stale casters are left for the game
+
+The animals' part rig (module 10, part 3) is ported by reading every define and constant from the GLSL the client's own
+material compiles (its `onBeforeCompile` chain run on a stand-in shader), not by copying numbers, so a rig's tuning
+changed in `animalModels.js` reaches the WebGPU page without a second edit. Rejected: a per-species table on the page
+(the port names no species). The hero pool's caster proxies were found holding the geometry `heroPool`'s swap disposed
+(the pre-hero model, without its animation attributes); it is the game's bug, so the port records it and leaves the game
+as it is (fixing it would change the game's shadows, which a port lane may not do). The fix, for whoever owns the game:
+re-read an instanced caster's geometry in `Shadows.update`, or re-queue the caster after the swap.
