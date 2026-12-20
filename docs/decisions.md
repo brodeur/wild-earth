@@ -11648,8 +11648,9 @@ Merged after my own check at four poses (in `docs/webgpu-port.md`, "The orchestr
 and after loading every ported module on one page for the first time (it reaches `ready`). Two bugs of the game now
 wait for Aaron, both one line, both changing the game's picture: the hero pool's stale shadow casters, and the acorns'
 size (every acorn takes the first one's). The port copies the game in both until he decides. Next in the freed lane:
-the switch's plumbing as a stock-taking and a flag, not a switch: what `client/src/main.js` needs to run on
-`WebGPURenderer` (`await init()`, `compileAsync`, device loss, `gpuRelease`, `gpuTimer`, the trail writer), behind a
-query flag that is off by default, so the game's picture and default renderer do not change. Rejected: flipping the
+the switch's plumbing as a stock-taking, not a switch: what `client/src/main.js` needs to run on
+`WebGPURenderer` (`await init()`, `compileAsync`, device loss, `gpuRelease`, `gpuTimer`, the trail writer), with the
+pieces that have no home yet built on the port page, and the seam in the game's `main.js` only written out as a
+proposal for Aaron to approve: the lane does not edit `main.js` or `index.html` at all. Rejected: flipping the
 default (Aaron's decision), and leaving the plumbing until every module is in (it is the piece that tells us whether a
 whole frame holds its rate, which no page has shown yet).

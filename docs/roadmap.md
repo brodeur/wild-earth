@@ -468,6 +468,9 @@ browser stays the renderer.
      with the rings' skin-path bodies; their part-rig and procedural bodies (73 of home's 83) are next, then the weather.
      The ground cover (forbs, emergents, litter, fruit; `?forbs=1`, `?emergents=1`, `?litter=1`, `?fruit=1`)
      ported 2026-12-20 with no change to the WebGL client: records equal at every pose, the fallback within a level, WebGPU unbiased grain; a client bug in the acorns' size recorded for Aaron.
+     Merged the same day, with every ported module loading together on one page for the first time. Lanes after it: the rest of
+     the animals (hero tier, reptiles and snakes, silhouettes), the rings' remaining bodies then the weather, and the switch's
+     plumbing (stock, the trail writer, release, timer and device loss on the page; the seam in the game proposed, not added).
 
 ## The acorn game, version two
 
