@@ -20,6 +20,7 @@ next module's plan. Update it with every commit of the port.
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them ("Module 10, part 1"). Part 2 done: their casters through the caster seam (cascade 0, `&acast=0`) and the skin models' planar shadows (`&aplanar=0`); casters equal at seven poses, the fallback within 0.15 levels over their shadows, WebGPU within 0.9; the fallback's eye-level 0.5 levels traced to the herds' trails, which the game paints on the GPU alone (the harness paints them out; the page cannot paint them yet); time not measured (load 11). Next: the part rig and wings ("Module 10, part 2") |
 | spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1"). Part 2 done: the post pass (`postMaterial`: the copy by `viewportTexture` inside the post render, `&post=0`): the fallback the game's to two levels, WebGPU adding nothing of its own; its copy about 0.5 ms on WebGPU (indicative, other lanes running) ("The spirit's view, part 2"). Waits on the animals lane: the playable species' layer-1 redraw beyond the skin path |
 | 5, 11 | impostors (done with module 4's far tier) | |
+| title | the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) | Stock taken ("The start screen: the stock, taken first"). Parts 1-4 done on a page of its own (`client/webgpu-title.html`, the client's `TitleScreen` with the stub hub): the globe, stars and dots (points as quads), the map and outlines, the relief, the rings (tracks, halo, beams, shadows, the wisp, the skin path's bodies through `gpu/animals.js`) on node materials; records, state and map pictures `same` on both backends at rest, hovered and chosen; the fallback the game's to 0.000-0.001 levels on average over the frame, WebGPU the edge and facet class; no WebGL-client line changed. Waits on the animals lane: the part rig, the procedural part bodies and the hero tier on the rings ("The start screen, parts 1-4") |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -919,6 +920,102 @@ same kind of thing. The nodes are the same on both backends, so this is WebGPU's
 (three's WebGPU projection has z in [0, 1]) at the earth's scale, not the shader. The skeins' material is built but not
 seen in a frame: none fly over Lamar in December. A frame with them needs the date moved on both sides, and that was
 not done.
+
+## The start screen, part 4: the rings (2026-12-20)
+
+**The port** (`client/src/gpu/bodyRing.js`):
+
+- `trackMaterial` replaces the tracks' `MeshBasicMaterial` (colour and opacity, encoded, additive).
+- `haloMaterial`, `beamMaterial` (double sided, so two passes as in GL) and `shadowMaterial` write out `BEAM_VERT`
+  with `HALO_FRAG`, `BEAM_FRAG` and `SHADOW_FRAG`. The halo's reversed `smoothstep`s are written out.
+- The wisp goes through `gpu/spirit.js`'s `portWisp`, the spirit view's own port, used as it is.
+- The bodies on the skin path use `gpu/animals.js` read-only. A `portAnimals` over a stand-in group (`{ drawn: { code:
+  { tiers: [mesh], model } } }`) makes `skinMaterial` for each mesh: its body, its varyings and its per-instance
+  buffers, synced by the port's own `sync`. The page then replaces the material's `outputNode` with the rings' own:
+  three's Lambert under the ring scene's `HemisphereLight` and `DirectionalLight` (read from the light objects, in view
+  space at each render), flat normals from the view position's derivatives, BRDF / pi, the sRGB encode alone
+  (`toneMapped` false), then `ringPatch`'s flash over the encoded colour and its alpha. No atmosphere, no fog, as
+  `bodyRing.js`'s `PLAIN` patch has it.
+
+Three gaps between the skin material and the rings, each closed on the page alone:
+
+1. The rings' geometry has no `aClip` or `aBend`. The page adds them as (0, 0, 0, 1), which is GL's value for a missing
+   attribute, and the poses match the game's (the bodies' change on the fallback is within 2 levels).
+2. `skinMaterial` places a body by its instance's matrix alone, since the world's meshes have the identity. The ring's
+   meshes are placed and scaled by their groups, so the port writes each body's world matrix into its one instance
+   before each render.
+3. `BodyRing.step` sets `transparent` and `depthWrite` on the client's material when a body fades (reduced motion). The
+   port mirrors them onto the node material and rebuilds its pipeline when they change.
+
+`portRing` swaps the tracks, halo and wisp when the screen makes its `BodyRing` (its first choice; the page wraps the
+instance's `choose`), and each body before its `compileAsync`: the page wraps `renderer.compileAsync` to swap first.
+The part rig (56 at Lamar), the procedural part bodies (3) and anything else wait on the animals lane. Their meshes are
+hidden on the page, and the game's frames are taken with them hidden too (`hide('unported')`). Their beams, shadows
+and halo are ported and drawn.
+
+**The state.** The ring camera (the earth camera in the tile's frame, with its view offset), the world group, each
+ring's turn, group and track, the halo, and every body's state, holder, inner and mesh transforms, flash, fade,
+flash colour, `transparent` and `depthWrite`, `aAnim` and `aAnim2`, its beam and its shadow. Also the wisp's arrays,
+core and `uScale`, and its mist texture's bytes (`Math.random`'s, per load). The page makes its ring by choosing the
+place, as the screen does, shows the tile, waits for every model, and then sets the dump's values. The rings are
+applied first, because choosing moves the screen's own state, and everything else is set after. `ringSums` checksums
+each body's kind, positions, colours, normals and material type, the wisp's arrays and the mist texture.
+
+**The check** (Lamar chosen, landed, the relief in, all 74 bodies loaded, the rings turning; the 59 bodies waiting on
+the animals lane hidden on both sides):
+
+| | game vs WebGPU: mad, gt8, max | game vs gl=1 |
+|---|---|---|
+| the whole frame | 0.119, 0.006, 124 | 0.000, 0, 9 |
+
+| Each part's change (with against without) | WebGPU: diff_mad, touched_gt8, touched_signed | gl=1: diff_mad, touched_gt8 |
+|---|---|---|
+| the map | 0.023, 0.0016, about 0 | 0.000, 0 |
+| the outlines | 0.010, 0.094, about 0 | 0.000, 0 |
+| the relief | 0.054, 0.014, about 0 | 0.000, 0 |
+| the rings, all | 0.066, 0.052, about 0 | 0.0004, 0 |
+| the 15 skin bodies | 0.052, 0.120, about 0 | 0.0002, 0 |
+| the wisp | 0.005, 0.009, about 0 | 0.0002, 0 |
+| the tracks, halo, beams and shadows | 0.014, 0.045, about 0 | 0.000, 0 |
+
+The page's check, on both backends: uniforms, records (the bodies' geometry, kinds and materials, the wisp, the mist
+texture), state and pictures (118) `same`. Ring: 74 bodies (56 rig, 15 skin, 3 part), wisp shown. On the fallback the
+whole start screen is the game's to 9 levels at most and 0.000 on average. On WebGPU every part differs only at edges
+and facets, with no signed shift: the relief's and outline's sub-pixel edges (part 3) and, on the bodies, the facet
+seams of their flat normals, which come from WebGPU's derivatives. The first check found a bug of the port's own: two
+light uniforms shared one `Vector3` as the value their updates returned, so the sun's direction became the sky's and
+the bodies came out 20 levels dark on both backends.
+
+**The other states, the whole screen** (no part hidden):
+
+| State | page check (both backends) | game vs WebGPU: mad, gt8, max | game vs gl=1 |
+|---|---|---|---|
+| at rest (32 map tiles) | all `same`, pictures `same (32)` | 0.010, 0.0003, 47 | 0.001, 0, 47 |
+| Hoh's dot hovered | all `same`, pictures `same (32)` | 0.010, 0.0003, 44 | 0.001, 0, 43 |
+
+At rest, each part's change on WebGPU (diff_mad, touched_gt8): the stars 0.0001, 0.058; the dots 0.0005, 0.0002; the
+globe 0.008, 0.0006; the map 0.009, 0.0005. The flight in (the camera moving between the states) was not held: every
+object it draws is in the states above.
+
+**Frame time** (the held frame's wall time, 16 draws a round, the median of 9; indicative only, with other lanes'
+pages drawing, load average 9-15):
+
+| State | game | WebGPU | fallback |
+|---|---|---|---|
+| the globe at rest (everything drawn) | 1.03 ms | 0.76 ms | 1.08 ms |
+| Lamar chosen (relief, rings, 15 bodies; 59 hidden) | 1.96 ms | 2.04 ms | 3.61 ms |
+
+**The game unchanged.** No line of the WebGL client changed: `git diff main` touches nothing in `client/src` outside
+`client/src/gpu/`, and nothing in `client/index.html`. Control: the game's start screen at rest was held and dumped,
+the page reloaded, the dump applied to the game's own screen (`applyTitle` works on either side), and held again. The
+two frames are equal to the bit (mad 0, max 0), with records and state `same`.
+
+**Open.** (1) The part rig, the procedural part bodies and the hero tier on the rings wait on the animals lane's port
+of those paths. When it lands, `portRing` takes them through the same `portAnimals` stand-in and the rings' fragment
+(the part rig's `aPartW` and the wings' underwing light want their own lines there). (2) The skeins have never been
+seen in a frame (December). (3) The WebGPU edge class on the relief and outlines at the earth's scale is not
+explained. (4) The page's `Points` are drawn as quads, so a star whose centre is past the frame's edge draws its inside
+half where GL drops it.
 
 ## The spirit's view, part 2: the post pass (2026-12-20)
 

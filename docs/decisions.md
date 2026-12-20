@@ -11581,3 +11581,18 @@ because it shares no file with the two lanes still running. Rejected for now: th
 game's own `main.js`, which wants a lane on its own and a quiet machine to time), and the trail writer (it belongs with
 the terrain's data texture, which the plumbing lane will open). A unit test failed once under load and passed twice
 after; unidentified, because I kept only the tail of the first log: full logs are kept from now on.
+
+## 2026-12-20: the start screen on WebGPU, on a page of its own
+
+The start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) is ported on its own page,
+`client/webgpu-title.html`, rather than inside `client/webgpu.html`. It shares nothing with a world page: no terrain,
+no sky, its own two scenes, and the page builds the client's own `TitleScreen` with the stub hub, so nothing signs in.
+Every swap is made on the page instance (a method wrapped, `renderer.compileAsync` wrapped), so no line of the WebGL
+client changed. The rings' bodies use `gpu/animals.js` read-only: `portAnimals` over a stand-in group gives the skin
+material, and the page gives it the rings' own fragment, since the world's lights, atmosphere and shadows are not the
+rings'. Three gaps were closed on the page: GL's (0, 0, 0, 1) for the rings' missing `aClip` and `aBend`, the world
+matrix written into the one instance, and the fade's `transparent` mirrored. The part rig, the procedural part bodies
+and the hero tier wait on the animals lane and are hidden on both sides of a comparison. The map's pictures are not
+carried in the dump: the page's own worker draws them from the same OpenFreeMap tiles, and both sides checksum them
+(118 of 118 equal). Weak call: drawing the points as quads keeps a star's inside half at the frame's edge, where GL
+drops the whole point. It is a few pixels, and it is left as it is.

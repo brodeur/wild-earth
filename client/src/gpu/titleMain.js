@@ -10,6 +10,7 @@ import { syncShared } from './shared.js';
 import { portTitle } from './title.js';
 import { portMap } from './mapGlobe.js';
 import { portRelief } from './relief.js';
+import { portRing } from './bodyRing.js';
 import * as TS from './titleState.js';
 
 const P = new URLSearchParams(location.search);
@@ -37,8 +38,13 @@ async function main() {
   // the ports, before the screen's first frame (its constructor asked for it; it runs after this task)
   syncs.push(portTitle(T), portMap(T), portRelief(T));
   // not yet ported on the page: the rings draw nothing
+  // the rings: ported when the screen makes them (its first choice); each body swapped before BodyRing.load compiles it
+  let ring = null;
   const choose0 = T.choose.bind(T);
-  T.choose = id => { choose0(id); if (T.ring && !T.ring.gpuPorted) { T.ring.gpuPorted = true; T.ring.render = () => {}; T.ring.show = async () => null; } };
+  T.choose = id => { choose0(id); if (T.ring && !ring) { ring = portRing(T.ring); syncs.push(ring.sync); } };
+  const compile0 = renderer.compileAsync.bind(renderer);
+  renderer.compileAsync = (...a) => { ring?.swapItems(); return compile0(...a); };
+  const ringOpts = { ring: (T, id) => { T.choose(id); return T.ring; }, swap: () => ring?.swapItems(), keepHidden: true };
 
   const tick = () => new Promise(r => setTimeout(r, 0));
   const idle = async () => {
@@ -55,7 +61,7 @@ async function main() {
     async applyState(D) {
       TS.hold(T);
       const pre = TS.uniformDiff(T, D);
-      await TS.applyTitle(T, D, renderer);
+      await TS.applyTitle(T, D, renderer, ringOpts);
       this.check = TS.titleCheck(T, D, pre);
       this.check.pictures = await TS.picturesCheck(T, D);
       return 'applied';
