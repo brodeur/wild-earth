@@ -703,6 +703,10 @@
   // the games' overlays (docs/webgpu-port.md, "The games' overlays"): prep({ games: { dig, acorns, roads, first } }), each
   // true or its options, with the player in a body (load.sh: the coyote), each module driven by its own code to a state at
   // the held pose, its drawn objects moved into the held scene, the hooks that would change a held frame set aside
+  // the carcass's body (P.closeToDead(d, h)): closeTo, from the dead body games.sh's carcass PRE made (the nearest dead one)
+  P.closeToDead = (d = 5, h = 1.0) => { const W = we(), A = W.animals, c = W.camera;
+    const a = A.list.filter(a => a.dead && !a.gone).sort((p, q) => Math.hypot(p.x - c.position.x, p.z - c.position.z) - Math.hypot(q.x - c.position.x, q.z - c.position.z))[0]; if (!a) return 'none dead';
+    c.position.set(a.x + 0.05, c.position.y, a.z + 0.05); return P.closeTo(A.speciesList()[a.sp].one, d, h) + ` (decay ${(a.decay || 0).toFixed(2)}, fed ${(a.fed || 0).toFixed(2)})`; };
   P.closeToLit = (re = '', d = 8, h = 1.2) => { const W = we(), S = W.sight, A = W.animals, rx = new RegExp(re), c = W.camera;
     const hit = [...S.meshes].find(([k, m]) => m.visible && m.count && rx.test(A.speciesList()[k].one)); if (!hit) return 'none lit';
     const [k, m] = hit, a = m.instanceMatrix.array, i = m.count - 1;   /* a highlight instance as Sight.draw left it */
