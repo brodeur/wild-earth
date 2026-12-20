@@ -702,6 +702,103 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## Module 9, water: the stock, taken first (2026-12-20)
+
+Written before any of module 9's porting. Read from `client/src/water.js` (919 lines), `client/src/waterfall.js` (363),
+the parts of `atmosphere.js` (`ATMOSPHERE_GLSL`: `atmoInscatter`, `cloudOnly`, `csmShadow`, `atmosphereApply`) and
+`gpuRelease.js` they use, three r186.1's two renderers (`three.module.js` `renderObject`, `three.webgpu.js`
+`Renderer.renderObject`, `reversePainterSortStable`, `NodeMaterial.setup`), and the running WebGL client (a probe
+of `__we.water`, not kept) on both tiles.
+
+**What it is and who builds it.** `new Water(tile, scene)` and its `build()` generator (main.js runs it sliced): ponds
+(`buildPonds`: flat polygons at the water system's level, an inset skirt fading to the shore), then streams
+(`buildStreams`: every reach resampled every 10 m, a dry-bed ribbon draped on the ground and a water ribbon at the
+reach's level, both merged into one geometry per class; the white water walk `walkFoam` bakes each section's foam,
+roughness and the emergent rocks' stretches into vertex attributes and lists the rocks for `rocks.js`), then the falls
+(`Waterfalls.build` over the runs the streams handed over). All of it is CPU code over the tile, static per world; the
+port keeps it whole and draws its meshes.
+
+| Mesh (`water.group`) | Material | Geometry | renderOrder | Home (`utm10n_680_4280`) | Lamar (`utm12n_557_4964`) |
+|---|---|---|---|---|---|
+| `ponds` (permanent) | `pondMaterial` (WATER_FRAG, `pond` 1, ripple 0.07, opacity 0.93) | 7 attributes, released after upload | 3 | 400 tris | 304 |
+| `pondsSeasonal` (intermittent) | `pondMaterial` | the same | 3 | 71 | 99 |
+| `pondBeds` (the intermittent ponds' dry pans) | `pondBedMaterial` (BED_FRAG, `classWet` 0, opacity 0.8) | the same, released | 1 | 71 | 99 |
+| `streams.ephemeral`, `.intermittent`, `.perennial` | `waterMaterial` (WATER_FRAG, `pond` 0, ripple 0.22, opacity 0.88) | 8 attributes with `aCoarseY` at a lidar tile, 7 without; kept (the squirrel reads them) | 2 | 56,656 / 19,102 / 10,222 | 46,096 / 20,792 / 71,522 |
+| `beds` (every reach's dry bed) | `bedMaterial` (BED_FRAG, `classWet` by season, opacity 1) | the same layout, released | 1 | 99,338 | 172,222 |
+| `waterfalls` | `Waterfalls.material` (its own VERT and FRAG) | 5 attributes, released | 4 | none (no fall on the tile) | 4 falls, 228 tris |
+
+Every material is a `ShaderMaterial`: transparent, `depthWrite: false`, `DoubleSide`, three's normal blending. Home is a
+lidar tile, so its ribbons compile with `DRAPE` (the vertex height eased between the 1 m ground and the 10 m mesh across
+the fine square's band); Lamar's do not. Home's walk found 362 white-water vertices on its perennial reaches (336 at
+rocks) and 898 emergent rocks; Lamar's 13,235 (10,388 at rocks) and 5,489 rocks, the Lamar River's cascades.
+
+**The shaders.** One vertex shader for the ribbons and ponds (`VERT`: `DRAPE`, the depth pull toward the camera along the
+view ray, `depthPull + d * depthPullK`, which lets a ribbon beat the terrain triangles it lies on without moving on screen);
+two fragment shaders. `WATER_FRAG`: the ripple normal (two octaves of value noise in flow coordinates, advected in two
+phases a half cycle apart, finite differences at 0.12 m), the profile's depth and riffle index (`profileTex`), the white
+water (the walk's foam per vertex, patchy by the riffle index; the emergent rocks' wakes in a five-cell loop: pillow, tail,
+vee, the ripples bent round each rock; the standing waves of a rapid), the Fresnel sky reflection (`atmoInscatter`,
+`skyZenith`, a bank colour below a channel's horizon), the cloud and cascaded shadow (`cloudOnly`, `csmShadow` per
+fragment, one call), the body and its bed through shallow water, the sun glint, the shore fade, the foam lace
+(`FOAM_GLSL`: `foamField`, `foamCut`, `foamTune`), the cliff fade, `atmosphereApply`, three's tone mapping and sRGB.
+`BED_FRAG`: sand and gravel noise, the bed material from the water system grid (`waterTex` G, nearest, at the cell's
+centre), wet-dark where the class runs this season, Lambert with the cascaded shadow only where lit, the ragged edges.
+The falls' shaders (`waterfall.js`): the four kinds (curtain, run-out, mist, boil) in one draw, a vertex shader that
+clips a dry class, billboards the mist, widens the curtain to at least 1.3 px and pulls toward the camera; a fragment
+shader with its own value noise (`fNoise`), `foamField` and `foamCut`, the cloud and cascaded shadow, and `discard` under
+0.004 alpha. The noise (`wHash`: `fract(sin(dot(p, (127.1, 311.7))) * 43758.5453)`) is the same `sin` hash kind as
+grass's, which rounded apart under the two compilers there ("Module 7, part 5"); `rHash` is integer and exact.
+
+**Uniforms.** Shared `{ value }` objects, which the port reads by `su` / `st`: the atmosphere's (`sunDir`, `sunLight`,
+`ambientSky`, `ambientGround`, `skyZenith`, the haze, the cloud map, the cascades); the water's own base
+(`water.uniforms`: `uTime`, `depthPull`, `depthPullK`, `tileSize`, `fineRect`, `fineBand`, `foamTune`, which the falls
+share); per material `rippleAmp`, `opacity`, `pond`, `classWet`, `hasWater`, `waterPx`, `profileTex`, `hasProfile`; the
+falls' `classWet`, `flow`, `pull0`, `pullK`. **Textures**: `waterTex` (the water system grid, 2,000 px square, Nearest,
+no mips; a 1 px DataTexture where the tile has none), `profileTex` (`channel_profile.png`, Linear, no mips, loaded after
+the build: a 1 px stand-in until then). **No render target, no texture of the frame**: the water does not read the colour
+or depth behind it. Its transparency is plain alpha blending over what the opaque pass drew (the shore fade is the pond's
+skirt and the ribbon's flow coordinates, not a depth fade), so nothing like three's `viewportSharedTexture` or
+`viewportDepthTexture` is needed (each would cost a copy of the frame's colour or depth mid-pass, about a full-screen
+blit). **Per frame**: `Water.update(dt, look)` (`uTime` advances, mod 3600 s; `fineRect` and `fineBand` follow the
+terrain's fine square; the season follows the look: which classes and ponds show, the beds' `classWet`, the falls'
+`classWet` and `flow`). Nothing else changes after the build but `hasProfile` and `profileTex` when the profile arrives.
+
+**What each needs on WebGPU.**
+
+- One node material per GLSL material (four, and the falls'), a vertex node and a fragment node written out from the
+  GLSL, the client's output transform at the end (`clientOutput`). `NodeMaterial` with `fragmentNode` (no lighting setup),
+  transparent, `depthWrite` false, `DoubleSide`: both renderers draw a transparent double-sided material in two passes,
+  back faces then front (`renderObject` in both builds), and sort transparent draws by group, `renderOrder`, depth from the
+  far end, id (`reversePainterSortStable`, the same function in both), so the game's order comes over as it is.
+- Vertex buffers: 8 for a ribbon at a lidar tile, WebGPU's limit here (no instancing, so nothing more is bound); 7 for a
+  pond, 5 for the falls.
+- `waterTex` is Nearest: `st` starts the node on a filterable stand-in and swaps it in (the bed reads it at cell centres,
+  so the sampler's filter cannot change a value). `profileTex` swaps in when it loads, the same way.
+- `discard` in the falls (`Discard`), the rocks' wake loop with `continue` (`Loop`, `Continue`), `uint` arithmetic for
+  `rHash` (as the rocks' `rkH`), `fwidth`, `pow`, `exp`, `reflect`: all generated as their GLSL (the function grid and
+  module 8 showed it).
+- The atmosphere's functions are in `gpu/atmosphere.js`; `atmoInscatter` with no `atmoTransmittance` before it in the
+  invocation is `atmoSky(v) * atmoContrast(0.12, 0.0)`, which is `atmoSky(v)` times exactly 1. `csmShadow` is in
+  `gpu/shadows.js`.
+
+**What depends on other modules.** The terrain draws the water system's wet margins and the beds' stones under the water
+(`terrain.js` `groundWater` and the near bed, ported in module 2: `waterMap`, `waterOn`); the water's depth test is against
+the terrain, its fine square and the rocks. The atmosphere's uniforms and the cascaded shadows (module 3) light it; the
+water casts no shadow and has no contact AO. The emergent rocks are `rocks.js`'s (module 8), placed from `water.js`'s
+list; the page already builds the client's `Water` for them. The white water is woven into the stream shader (the
+foam's coverage, the rocks' wakes bending the ripples, the rapids' standing waves changing the normal and the glint), so
+it cannot be drawn apart from the streams; the falls are a mesh of their own and carry the rest of the white water.
+
+**The order.** (1) Still water: the ponds and the intermittent ponds' dry pans (the WATER_FRAG pond branch and
+BED_FRAG with no `DRAPE`), which builds the shared parts (the noise, the reflection, the body, the glint, the shading)
+once. (2) Streams and rivers: the water ribbons and the dry beds, `DRAPE`, the profile, and the white water in the
+channel (walk foam, riffles, the rocks' wakes, standing waves), since the stream shader carries it. (3) The falls
+(`waterfall.js`), the white water that is a mesh of its own. Part switches on the page: `?water=1`, `&ponds=0`,
+`&streams=0` (the ribbons and the beds), `&falls=0`. Records per mesh: its triangles, its visibility and checksums of
+every attribute; the game releases most of its arrays after their upload, so `state.js` builds a second `Water` from the
+tile in the game page, sums it before any upload and checks its streams' kept arrays against the drawn ones. Time is
+held: the game's loop does not run `Water.update` while held, and the dump carries `uTime`, which the page sets.
+
 ## Module 8: the rocks on the page (2026-12-20)
 
 **What was ported.** The client's own `Rocks` built on the page (`?rocks=1`; `&rkc=0` leaves their casters out), after
