@@ -11271,3 +11271,45 @@ touches, signed -0.02). Not settled: WebGPU took 17.7 ms at that pose on a busy 
 there; the lane had WebGPU 1.1 ms behind the game at `lamar_eye` inside the noise. The ship gate is the start view at
 home, where WebGPU leads, but a dense twig-shrub pose is to be timed against the game before the gate is called.
 Rejected: timing the game in the pane (not to be trusted there). Left for Aaron: nothing new.
+
+## 2026-12-19: the sagebrush pose timed; grass's frame update and sward shells on the WebGPU page
+
+Timed the orchestrator's dense-sagebrush pose at Lamar in the lane's headless harness: main pass game 15.1-15.6 ms,
+WebGPU 18.0-19.4, fallback 14.6; with every cascade re-rendered game 20.5, WebGPU 18.9. WebGPU is behind on the main pass
+by more than the noise there; the field costs it 9.8 ms to the game's 6.1, 0.8 of it the twig meshes' per-fragment shadow
+compare (the remedy already written for their fallback difference would take it back), the rest unsplit (alpha to
+coverage over the overlapping domes is the candidate). Module 7, parts 1 and 2: the page runs the client's own
+`Grass.update` each frame (chosen over porting its fades: it is CPU code, and it also drives the pools and the cards
+later parts draw); its bake stays the page's until part 3. The sward shells on a node material, the cast shadow's
+compare moved to the fragment as for every vertex-shaded part before (rejected for now: a per-vertex `textureLoad`
+compare, untried on the fallback, whose compare sampler cannot be fetched). Checked: 41 uniforms and the shell grids
+equal at six poses on both dates; the fallback exact but under shrub shadows at home (0.09-1.0 levels over the shells'
+pixels, traced: 0.000 with the shrub casters out); WebGPU the alpha-to-coverage grain. Left for Aaron: nothing new; the
+sagebrush figure bears on the ship gate (WebGPU behind the game at the field's densest).
+
+## 2026-12-19: grass's card atlas baked on the WebGPU page by the client's own bake
+
+Module 7, part 3. Chosen, as the stock planned: the bake's four programs ported to TSL and swapped onto the client's own
+bake meshes, copy quad and sheets' plot, and the client's own `Grass.bake` loop run with the page's renderer (rejected
+again: a second GL context, which would need a readback of every mip level each season change). Found and fixed on the
+way: WebGPU's 0..1 depth clip (the depth mapped as GL's viewport maps it), a texture's mip count fixed at its creation
+(the atlas made once with mips before the first bake), and ANGLE rasterizing the GL client's strip the other way up in
+Metal (the strip drawn upside down on WebGPU, which halved the texels that differ). Checked by reading both atlases back
+level by level: the fallback's equal to the game's to the bit at home and Lamar on both dates (two texels by 1 at Lamar);
+WebGPU's level 0 off on 1.7-2.3 % of texels, all at blades' edges, the blades' hash exact (a new function-grid case), the
+rest not traced. Two bare exports in `grass.js` (`unchanged.sh`: max 1). Left for Aaron: nothing.
+
+## 2026-12-19: grass's frame update, sward shells and card atlas bake merged; the shrub field's speed goes first
+
+Merged to main with the lane's two commits (4d9395b, 561735b). Checked by me at Lamar in July, 15 m over open
+grassland: grass's 41 uniforms and the shells' grid equal on both page renderers; the fallback's frame 0.002 levels
+from the game's, WebGPU's 0.10 (the shells 0.39 over the pixels they touch, no shift of tone); the fallback's atlas
+equal to the game's, WebGPU's differing on 2.3 % of level-0 texels at blade edges, as the lane found. Chosen for the
+next lane, ahead of grass's cards: the shrub field's speed on WebGPU, because the lane's timing put WebGPU 2.5 to 4 ms
+behind the game on the main pass at the field's densest pose (the game 15.1-15.6 ms, WebGPU 18.0-19.4; without the
+field the two are level), and the ship gate is WebGPU at least as fast as the game. First the cast shadow per vertex
+on the twig meshes and the shells (written, worth 0.8 ms and both remaining fallback differences), then the 2 ms not
+yet split (alpha to coverage where the domes overlap is the lane's guess, unconfirmed). Rejected: carrying on with
+grass's cards first and leaving the gap for the end, since every later module adds to a frame that is already behind
+at this pose. The gate itself is the start view at home, where WebGPU leads; this pose is not the gate, but a player
+standing in sagebrush is an ordinary view at Lamar. Left for Aaron: nothing new.

@@ -184,7 +184,7 @@ const STRIDE = 8;
 
 // Impostor atlas: every card kind baked from its blade clump, 8 azimuths x 5 elevations x 2 variants.
 // Kinds (atlas row blocks): 0 needlegrass tussock, 1 annual (tufts), 2 wild oat.
-const IMP = { T: 128, AZ: 8, EL: 5, VAR: 2, KINDS: 3, EL_STEP: 16 * Math.PI / 180, MARGIN: 124 / 128 };
+export const IMP = { T: 128, AZ: 8, EL: 5, VAR: 2, KINDS: 3, EL_STEP: 16 * Math.PI / 180, MARGIN: 124 / 128 };
 IMP.TX = IMP.AZ * IMP.VAR; IMP.TY = IMP.EL * IMP.KINDS + 1;   // + the sward sheets' strip in the last row (SHEET)
 // Sward sheets (2026-11-01, step 3 of the grassland sward): for a level eye (the deer, the lion, the fox, the chase camera a
 // couple of metres up) the 5-80 m band is seen at grazing angles, where the shells separate into layers and the thinned blade
@@ -197,7 +197,7 @@ IMP.TX = IMP.AZ * IMP.VAR; IMP.TY = IMP.EL * IMP.KINDS + 1;   // + the sward she
 // the depression angle over EL, where the shells come in) and from 8-14 m up. Placed per 2 m cell of the world grid, a pure
 // function of the cell (nothing re-rolls), in 10 m blocks cached and culled like the tiers'; thinned by the sward density
 // (habitat, herb cover, the bare patches, outcrops, roads, water) as the plants are.
-const SHEET = { W: 3.0, H: 0.75, SPACING: 2, BLOCK: 10, PLACE: 92, REBUILD: 10, CAP: 14000, BAND: [4, 8, 70, 90], EL: [0.12, 0.3], TEXW: 6, ROW: IMP.EL * IMP.KINDS, TIER: 4, PLOT: [84, 26] };
+export const SHEET = { W: 3.0, H: 0.75, SPACING: 2, BLOCK: 10, PLACE: 92, REBUILD: 10, CAP: 14000, BAND: [4, 8, 70, 90], EL: [0.12, 0.3], TEXW: 6, ROW: IMP.EL * IMP.KINDS, TIER: 4, PLOT: [84, 26] };
 
 // Season palettes (sRGB). Annuals: wild oat and bromes; bunch: purple needlegrass. The season's
 // `grass` tint stays the overall tone: these are scaled by tint / SEASON_LOOK[season].grass.

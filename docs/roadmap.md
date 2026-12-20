@@ -437,8 +437,10 @@ browser stays the renderer.
      until then), its shadow casters and AO. Aaron the same day: the WebGL client stays for browsers without WebGPU only while it costs nothing,
      so the fallback's speed gates nothing. The rest of the shrub field merged the same day: the twig shrubs (close meshes and pictures), its
      shadow casters and contact AO; records equal, the fallback matched but for twig stems at a shadow edge (0.01 levels), WebGPU the same grain.
-     Grass begun (`?grass=1`): its stock taken and its season on the page by its own code; nothing of grass drawn yet. To time before the ship
-     gate: a dense twig-shrub pose, game against WebGPU. Next: grass's sward shells, card atlas, cards, blades and sheets, then rocks, water, animals.
+     Grass (`?grass=1`): its stock taken, its season and its frame update on the page by its own code, the sward shells drawn and the card
+     atlas baked in TSL (merged 2026-12-19: the fallback matched, WebGPU 0.4 levels on the shells, 2.3 % of atlas texels at blade edges).
+     The dense sagebrush pose timed: the game 15.1-15.6 ms, WebGPU 18.0-19.4, the shrub field the whole difference. Next: the shrub field's
+     speed (the cast shadow per vertex, then the 2 ms not yet split), then grass's cards, blades and sheets, then rocks, water, animals.
 
 ## The acorn game, version two
 

@@ -39,6 +39,14 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   loop and weather move `time`, `windDir` and `windStrength` between calls).
 - Grass (module 7): `gseason.sh <tile> [&date=2026-07-15]` reads grass's own uniforms (`gseason.js`) from the game and
   from the page at `?grass=1` running free, and lists the keys that differ.
+- Grass, parts 1 and 2: `prep({ grass: { shells: true } })` dumps grass's own uniforms, its body scale and (with shells)
+  its shell grid, which go into the held scene; the page (`?grass=1`, `&shells=0` without them) runs `grass.update` once
+  at the held camera and checks (`__wg.grassCheck`). `P.noShells()` / `__wg.noShells()`. `grass.sh [pose...]` both page
+  renderers at six poses (`PART=shells`; `GLQ='&date=2026-07-15'`).
+- Grass, part 3 (the card atlas): `PART=atlas grass.sh [pose...]`: `atlas_gl.js` reads every mip level of the game's atlas
+  into the Cache API ('wg-atlas', deleted after), `atlas_wg.js` reads the page's (`gpu/grassBake.js` `readAtlas`) and
+  compares level by level in either orientation (bytes and texels that differ, and where). `fntest.sh only=grass.h11`
+  checks the blades' hash.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
   WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
