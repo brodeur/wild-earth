@@ -1563,6 +1563,12 @@ The lane's timings bear on the ship gate's second clause: at home's 55 species t
 game's 18-20 (its CPU, about 0.087 ms a draw at 386 draws), far outside "within about 15 %". That is decision 3 in
 "Next" (keep the WebGL client for browsers without WebGPU), now with a number.
 
+**Decided by Aaron the same day (2026-12-19).** The WebGL client is kept for browsers without WebGPU only as long as
+keeping it does not slow the work in any way; otherwise those players upgrade (about 88 % of usage has WebGPU, good
+enough). So the ship gate's second clause (the page's WebGL2 fallback within about 15 %) is dropped: the fallback
+stays as the port's check (it must still match the game's frame, which is what proves a module's maths), and its speed
+is recorded but gates nothing. Details in `docs/decisions.md`.
+
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 
 Read: `vegetation.js` (906 lines), `treegen.js` (3921), the depth proxies in `shadows.js`; `impostors.js` (696) and

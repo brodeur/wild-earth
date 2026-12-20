@@ -11154,3 +11154,21 @@ the lens as `?fov=` so it could be judged by eye first). `LENS_DEFAULT` in `clie
   14.24 M at 70 (instanced meshes are not culled per instance, so a narrower lens drops only whole chunks and meshes).
 
 The WebGPU port's page already defaulted to 50 and its held frames take the lens from the client's dump.
+
+## 2026-12-19: browsers without WebGPU keep the WebGL client only while it costs nothing
+
+Aaron's call, in his words: "Keep the WebGL Client as long as its not going to slow us down in any way, otherwise
+people can just upgrade - 88% seems like good enough." (About 88 % of global usage has WebGPU by caniuse's November
+2026 figures; without it in a stable release: Firefox on Linux, Android and Intel Macs, Safari and every iPhone and
+iPad browser before OS 26, Chrome on most Linux GPUs, on Windows ARM and on older or less common Android phones.)
+
+What it settles:
+- The ship gate's second clause, the new page's WebGL2 fallback within about 15 % of the game, is dropped. At home's
+  55 species the fallback took 33-35 ms against the game's 18-20; nothing will be spent making it faster.
+- The fallback stays in the port as a check only: a module is right when the fallback's frame matches the game's.
+- When the game moves to the new renderer, browsers without WebGPU get today's WebGL client as it stands.
+
+How it is read from here (the orchestrator's reading, not his words): the WebGL client is not a second target. New
+rendering work goes to the WebGPU client alone; the WebGL client is served as long as that takes no work, and the day
+keeping it would mean doing something twice or holding something back, it goes and those browsers get a notice to
+upgrade. Until the switch nothing changes: the WebGL client is still the game.
