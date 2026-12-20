@@ -471,5 +471,27 @@
     P.apply = s => { const r = apply0(s); if (s.cover?.emergents && P.cover?.emergents) stage(we().emergents); return r; };
     P.noEmergents = () => { const G = we().emergents.group; if (!P.cover?.emergents) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
   }
+  // the ground cover, part 3: prep({ litter: true }) the client's Litter (litter.js: the ring round a small body; set the body
+  // scale under 0.6 first) into the held scene with the sky's two lights (its Lambert materials' own), its cells made again
+  // from none about the body by its own update (the fine square and micro patch as prep left them); dump's cover.litter:
+  // the scale, ring and body position, the near plants its crowns are built from (vegetation.js nearPlants: the fields
+  // buildCrowns reads), and per kind the count and checksums of its instance arrays; noLitter
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    const lit = W => P.litterL || (P.litterL = W.scene.getObjectByName('litter')?.userData.litter);   // (held: prep moves its group into the held scene)
+    const stage = (W, L) => { L.cells.clear(); L.fillAt = null; L.dirty = true;
+      for (let n = 0; n < 3000 && L.maskGen; n++) L.update(0, W.camera, W.flight.pos);
+      let k = -1; for (let n = 0; n < 3000; n++) { L.update(0, W.camera, W.flight.pos); const c = L.stats.planned + L.stats.reseats; if (c === k && !L.dirty) break; k = c; } };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(), L = lit(W);
+      if (o.litter) { if (!L?.enabled) throw new Error('prep litter: no litter'); P.scene.add(L.group); if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } stage(W, L); P.cover.litter = true; }
+      return r + (o.litter ? ` with the litter (${L.meshes ? Object.values(L.meshes).reduce((a, m) => a + m.count, 0) : 0}, scale ${L.scale})` : ''); };
+    P.litterSums = L => Object.fromEntries(Object.entries(L.meshes).map(([k, m]) => [k, { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.geometry.attributes.aLitC.array, m.count * 3), r: sum(m.geometry.attributes.aLitR.array, m.count * 3), visible: m.visible }]));
+    P.dump = async () => { const s = await dump0(), W = we(), L = lit(W);
+      s.cover.litter = P.cover?.litter ? { scale: L.scale, R: L.R, ring: L.ring.value.toArray(), pos: [W.flight.pos.x, W.flight.pos.y, W.flight.pos.z], visible: L.group.visible,
+        plants: (W.veg?.nearPlants || []).map(p => ({ id: p.id, species: p.species, x: p.x, z: p.z, crownR: p.crownR, trunkR: p.trunkR, old: p.old, snag: p.snag })),
+        kinds: P.litterSums(L), cells: L.cells.size, sv: L._sv ? L._sv.toArray() : null } : null;   // sv: the acorns' one size (litter.js seat: the first acorn's, kept)
+      return s; };
+    P.apply = s => { const r = apply0(s), W = we(); if (s.cover?.litter && P.cover?.litter) stage(W, lit(W)); return r; };
+    P.noLitter = () => { const G = lit(we())?.group; if (!P.cover?.litter) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
+  }
   return 'state ok';
 })()

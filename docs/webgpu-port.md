@@ -19,7 +19,7 @@ next module's plan. Update it with every commit of the port.
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
 | 5, 11 | impostors (done with module 4's far tier) | |
-| cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2") |
+| cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3") |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -828,6 +828,57 @@ is on the thin stems' edges against the sky, unbiased (signed within 0.13). It i
 the frame without the emergents. WebGPU's coverage mask from alpha is not ANGLE/Metal's, so a cut-out edge falls on other
 samples. The same holds for the forbs' edges (part 1's dark outline on Lamar's snow). It is a property of the two
 backends, not of the port, and is left as it is.
+
+## The ground cover, part 3: the litter (2026-12-20)
+
+`?litter=1` builds the client's own `Litter` on the page (its plans, seats, fills and ring) with the page's trees as its
+near plants when they are planted, else none; `&scale=` sets its body scale (default 0.39; it draws only under 0.6, so
+not round the coyote). Its update runs from the page's `cover` list about the camera's ground point, and its eleven
+meshes are drawn by `gpu/litter.js` `litterNodeMaterial`, one per kind, a new one when `ensure()` replaces a mesh's
+arrays. Each is the GLSL the client compiles, written out: three's Lambert (vertex colours; flat shading for grit, stone
+and cone; two-sided leaves; the sun and the hemisphere light), `atmosphere.patchLambert` (the cloud and cascaded shadow
+on the sun term, after the chain's translucency; the aerial perspective) and `litterMaterial`'s chain (the ring and its
+thinning, each kind's transform, the colour against the ground under it, the wet darkening, the sky occlusion and contact
+AO on the indirect light, the leaf atlas, the wood's bark). The material reads the client's own uniform objects by running
+its `onBeforeCompile` chain on an empty shader. Three things change place, not value:
+
+- the ring's early return is a select of the clip position;
+- the instance matrix is read as four columns of one buffer (`instanceColumns`), so a kind binds at most seven vertex
+  buffers;
+- flat shading's derivative normal is turned toward the camera, as GL's comes out on its own (WebGPU's derivatives' y
+  runs the other way).
+
+`aLitC` and `aLitR` are set static (`fill` sets `needsUpdate` with its range). No WebGL-client line changed.
+
+The harness: `cover.sh litter <pose>`, with the coyote's camera at the gray fox's body scale (0.39, `setBodyScale` in
+the game before the settle). `state.js` `prep({ litter: true })` moves the litter into the held scene and makes its cells
+again from none about the body. The dump carries the scale, the ring, the body's position, the near plants its crowns are
+built from, and per kind the count and checksums of its three instance arrays. The page's `litterCheck` stages the
+client's litter from those plants and compares every kind.
+
+A client bug, found by the check and left as it is (the game's picture must not change): `litter.js` `seat` gives every
+acorn the size of the first acorn that `Litter` ever seated,
+`M4.compose(..., this._sv || (this._sv = new THREE.Vector3(s, s, s)).set(s, s, s))`, because the `.set` binds to the
+parenthesised assignment, not to the `||`. Once `_sv` exists it is passed on unchanged. So the acorns' size depends on
+where the body first stood: at home the game's first acorn was 5.7 % smaller than the page's. The dump carries `_sv` so
+both sides seat with it. The fix is to move the `.set` outside: `(this._sv || (this._sv = new THREE.Vector3())).set(s, s, s)`.
+It is the user's call, since it changes the game's acorns (a few per cent each, on average none).
+
+| Pose (as the coyote's camera at the gray fox's scale; from the air at 20 m, pitch -0.55) | Records (both backends) | Fallback (`&gl=1`): the litter's change | WebGPU: the litter's change |
+|---|---|---|---|
+| home, under blue oaks, eye, December | 31,336 instances (leaves 27,645, twigs 2,950, acorns 523), every kind same | 0.045 over the frame, 0.61 over its pixels, signed within 0.02 | 0.38 over the frame, 5.0 over its pixels, signed within 0.04 |
+| home, air, December | same | 0.0001 (the ring is a few pixels from 20 m) | 0.0006 |
+| Lamar, Douglas-fir stand, eye, December | 44,544 (needles 26,600, leaves 14,656, stones 558, grit 449, cones 122), same | 0.079, 1.4 over its pixels, signed +0.01 / +0.02 | 0.29, 4.8 over its pixels, signed within 0.02 |
+| Lamar, air, December | same | 0.0000 | 0.0003 |
+| home, eye, 15 July | 17,339, same | 0.082, 1.2 over its pixels, signed +0.02 | 0.75, 10.6 over its pixels, signed within 0.04 |
+| home, air, 15 July | same | 0.0001 | 0.0007 |
+| Lamar, eye, 15 July | 34,018, same | 0.10, 2.1 over its pixels, signed +0.08 / +0.11 | 0.33, 6.6 over its pixels, signed within 0.07 |
+| Lamar, air, 15 July | same | 0.0000 | 0.0002 |
+
+The records are equal at every pose. On the fallback the litter is within the last levels. Its worst crop is single
+pixels along the needles and a cone's edge, which are thin and flat shaded. On WebGPU the frames side by side show the
+same leaves, twigs, needles and stones. The difference is unbiased grain over the litter's pixels: the eye-level
+ground's own speckle (the frames without the litter differ by 1.6 to 6.4 levels) seen around thin shapes.
 
 ## What is left before the game can switch: a census (2026-12-20)
 
