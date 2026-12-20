@@ -804,6 +804,56 @@ one dump (`titleCheck`), held frames game | WebGPU | `gl=1` in each state (at re
 its relief and rings), each module's change (the frame with it against without it, on both sides), and the globe at
 rest's frame time on the game, WebGPU and the fallback by wall time.
 
+## The start screen, part 1: the page, the globe, the stars and the dots (2026-12-20)
+
+**The page.** `client/webgpu-title.html?tile=<id>` (`&gl=1` the WebGL2 backend) with `client/src/gpu/titleMain.js`: the
+client's own `TitleScreen` with `hub: 'stub'` and no `onSelect` (a chosen place builds no world), on a
+`WebGPURenderer` as the game's (antialias, pixel ratio at most 1.5) set to the convention's output, with
+`renderer.capabilities = { getMaxAnisotropy }` (the only thing `title.js` and `mapGlobe.js` read from it). The page's
+`renderer.render` runs `syncShared` and each port's sync first. The ports are swapped on right after the constructor,
+before the screen's first frame. Parts not yet ported are stubbed on the page instance (the map's `update`, the
+relief's `show`, the ring's `render` and `show`) and hidden on both sides of a comparison. The harness handle is
+`window.__wgt` (`hold`, `run`, `applyState`, `check`, `capture(parts)`, `wall`).
+
+**The port** (`client/src/gpu/title.js`): `earthMaterial`, `starMaterial`, `dotMaterial` write out `EARTH_*`, `STAR_*`
+and `DOT_*` with the same constants and order, reading the client's `{ value }` uniforms (`live`: a uniform node
+refreshed at each render call). The globe ends in `clientOutput` (its GLSL includes the tone map). The stars and dots end
+in the sRGB encode alone (`toneMapped` false). GLSL's `smoothstep(1.0, 0.3, r)` and `smoothstep(0.55, 0.15, r)` (edge0 >
+edge1) are written out (`smoothstepF`), since WGSL leaves them undefined. `pointQuads(points, mat)` draws a `Points` as
+instanced quads: a child mesh whose instanced attributes share the points' own arrays (position as `iPos`; re-uploaded
+when the client's attribute's version moves), `gl_PointSize` as `clip.xy += k * size / screenSize * clip.w`, and
+`gl_PointCoord` from the corner. The `Points` gets a material with `visible` false, so its children still draw with its
+transform, order and visibility. The dots' horizon test keeps the GLSL's answer (a vertex outside the clip volume). A
+quad whose centre is past the screen's edge still draws its inside half where GL drops the whole point: at most a star's
+few pixels at the frame's edge.
+
+**The state** (`client/src/gpu/titleState.js`, imported by both sides; game side `scratch/webgpu-port/titleState.js`,
+driver `scratch/webgpu-port/title.sh <rest|hover|chosen|flight>`): `hold` (the instance's `frame` a no-op),
+`drawTitle` (the two renders as `frame` and `BodyRing.render` make them), `hide(parts)`, `titleState` (camera with view
+offset, earth group, stars' four arrays (random per load) and uniforms, globe, dots' arrays and uniforms, every outline's
+transform and uniforms), `applyTitle`, `titleSums` (counts and checksums of the geometry and the client's own material
+types, read back), `titleCheck` (`before`: the uniforms the page's own screen had otherwise before the apply;
+`uniforms`, `records`, `state` after it). The game's held frame is captured with its alpha cleared to 1 (the canvas
+keeps alpha), the page's as `gpu/main.js` does.
+
+**The check** (Lamar faced, 1920 x 1200 drawing buffer, map, outlines, relief and rings hidden on both sides):
+
+| State | page check (WebGPU, gl=1) | game vs WebGPU: mad, gt8, max | game vs gl=1 | each part's change, game vs WebGPU: diff_mad, touched_gt8 |
+|---|---|---|---|---|
+| at rest | uniforms, records, state `same` | 0.009, 0.0003, 45 | 0.001, 0, 31 | stars 0.0002, 0.037 (max 31); dots 0.0004, 0.0002; globe 0.0086, 0.0005 |
+| Hoh's dot hovered | `same` | 0.009, 0.0003, 47 | 0.001, 0, 36 | dots 0.0004, 0.0002 (gl=1: 0.0004, 0) |
+| Lamar chosen (landed, close) | `same` | 0.003, 0, 53 | 0.000, 0, 2 | dots 0.0001, 0; globe 0.0028, 0 (stars off screen) |
+
+`before` at rest held `stars.uT`, `stars.uIn`, `dots.uFade` (the page's own clock), and once chosen also every
+outline's uniforms and `dots.uLift`: all carried over by the dump. The WebGPU frame's worst block is the globe's limb and
+its grazing texels (the earth picture's anisotropic and mip sampling: WebGPU's sampler, not the shader; on the fallback
+the same block is 0). The stars' touched pixels differ by up to 31 on WebGPU and on the fallback alike: a star's quad
+against its point at the frame's edge and in the sub-pixel coverage of the smallest (1.5 px) points.
+
+**Frame time, the globe at rest** (wall time of the held frame, 16 draws a round, median of 9, the map, outlines,
+relief and rings hidden; indicative, other lanes on the GPU, load average 10-13): the game 0.69 ms, WebGPU 0.40 ms,
+the fallback 0.62 ms.
+
 ## The spirit's view, part 2: the post pass (2026-12-20)
 
 **What is drawn.** The post quad on `postMaterial` (`gpu/spirit.js`): the frame read by
