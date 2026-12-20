@@ -11,6 +11,8 @@
 //   aClip, aBend) over the drawn instances; liveSums(animals, keys): per bone texture (by name) the checksum of its live
 //   pose rows (legs.js writes them for the near instances); geoSum(geometry): its vertex count and position and colour
 //   checksums; animalDiffer(a, b): the keys that differ, or 'same'.
+//   Part 3: the part rig's bodies told apart by what the client's material compiles (compiledOf): 'reptile' (RIG_REPTILE,
+//   REPTILE_BODY) and 'snake' (RIG_SNAKE, SNAKE_BODY) out of what was 'rig'; 'rig' and 'part' (ANIM_BODY) as before.
 export function animalKind(m) {
   const mt = m.material?.isNodeMaterial && m.userData?.gpuSrcMaterial || m.material;   // (the client's own, where the page swapped a node material in)
   if (mt?.type === 'ShaderMaterial') return /#define ANIM_SKIN/.test(mt.vertexShader || '') ? 'planar' : 'planarPart';
@@ -18,7 +20,36 @@ export function animalKind(m) {
   if (!/\|animal\|/.test(key)) return 'other';
   if (mt.map) return 'hero';
   if (/\|s\d+\.\d{4}:/.test(key)) return 'skin';
+  const vs = compiledOf(mt)?.vs || '';
+  if (/#define RIG_REPTILE\b/.test(vs)) return 'reptile';
+  if (/#define RIG_SNAKE\b/.test(vs)) return 'snake';
   return m.geometry?.attributes.aPartW || m.geometry?.attributes.aAnim2 ? 'rig' : 'part';
+}
+// What the client's own animal material compiles (its onBeforeCompile chain: patchLambert, animalMaterial, selfLit) run on
+// a stand-in of three's Lambert shaders holding only the chunks the chain replaces: its vertex and fragment text, so a
+// port reads the program's defines and constants as the GLSL has them (toFixed and all). The chain writes only into the
+// shader object it is given. Cached per material and program key.
+const FAKE_VS = ['#include <common>', '#include <beginnormal_vertex>', '#include <begin_vertex>', '#include <color_vertex>', '#include <project_vertex>', '#include <fog_vertex>'].join('\n');
+const FAKE_FS = ['#include <common>', '#include <map_fragment>', '#include <color_fragment>', '#include <lights_lambert_pars_fragment>', '#include <aomap_fragment>',
+  'vec3 outgoingLight = reflectedLight.directDiffuse;', '#include <opaque_fragment>'].join('\n');
+const COMPILED = new WeakMap();
+export function compiledOf(mt) {
+  if (!mt?.onBeforeCompile) return null;
+  const key = mt.customProgramCacheKey?.() || '', c = COMPILED.get(mt);
+  if (c && c.key === key) return c;
+  const sh = { vertexShader: FAKE_VS, fragmentShader: FAKE_FS, uniforms: {}, defines: {} };
+  try { mt.onBeforeCompile(sh, null); } catch (e) { return null; }
+  const out = { key, vs: sh.vertexShader, fs: sh.fragmentShader, uniforms: sh.uniforms };
+  COMPILED.set(mt, out);
+  return out;
+}
+// A GLSL text's defines (a Set of names) and constants (`const float|vec2|vec3|vec4|int name = value`, a declaration
+// of several too): a number, or an array of a vector's components; arrays (`name[n]`) are left out
+export function glslConsts(src) {
+  const defs = new Set([...src.matchAll(/#define (\w+)/g)].map(m => m[1])), c = {};
+  for (const m of src.matchAll(/const (?:float|vec2|vec3|vec4|int) ([^;]+);/g))
+    for (const d of m[1].matchAll(/(?:^|,\s*)(\w+) = (vec\d\(([^)]*)\)|-?[\d.]+(?:e[-+]?\d+)?)/g)) c[d[1]] = d[3] !== undefined ? d[3].split(',').map(Number) : +d[2];
+  return { defs, c };
 }
 export function animalMeshes(A) {
   const out = {}, seen = {}, far = new Map();

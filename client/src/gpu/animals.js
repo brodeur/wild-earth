@@ -13,6 +13,7 @@ import { atmosphereApply, cloudOnly } from './atmosphere.js';
 import { csmShadow, csmDepth } from './shadows.js';
 import { instanceColumns, treeLights } from './vegetation.js';
 import { animalKind, animalMeshes, modelOf, INST_ATTRS } from './animalSums.js';
+import { partMaterial, partDepthMaterial, planarPartMaterial } from './animalParts.js';
 
 // The animals on the WebGPU page (docs/webgpu-port.md, module 10): the client's own Animals (animals.js: its models,
 // tiers, far herds, attributes and per-frame arrays, animalModels.js unchanged) drawn by node materials that write out
@@ -28,11 +29,11 @@ import { animalKind, animalMeshes, modelOf, INST_ATTRS } from './animalSums.js';
 // beside the instance matrix's columns (gpu/vegetation.js instanceColumns): three buffers where three would bind 9-13
 // (WebGPU's limit is 8). sync() copies the client's instance attributes into the interleaved one when their versions move.
 
-const RECIPROCAL_PI = 0.3183098861837907;
+export const RECIPROCAL_PI = 0.3183098861837907;
 const f4 = x => +(+x || 0).toFixed(4);   // the GLSL's constants are written with toFixed(4) (animalModels.js skinDecl, antlerDecl)
-const hemi = N => mix(su(atmo.ambientGround), su(atmo.ambientSky), dot(N, su(treeLights.upView)).mul(0.5).add(0.5));
-const worldNormal = N => normalize(vec4(N, 0.0).mul(cameraViewMatrix).xyz);   // transformNormalByInverseViewMatrix
-const OUTSIDE = vec4(2.0, 2.0, 2.0, 1.0);
+export const hemi = N => mix(su(atmo.ambientGround), su(atmo.ambientSky), dot(N, su(treeLights.upView)).mul(0.5).add(0.5));
+export const worldNormal = N => normalize(vec4(N, 0.0).mul(cameraViewMatrix).xyz);   // transformNormalByInverseViewMatrix
+export const OUTSIDE = vec4(2.0, 2.0, 2.0, 1.0);
 
 // RY(a) * v as GLSL's mat3(c, 0, -s, 0, 1, 0, s, 0, c) * v (skinRY): the columns summed, written out
 const rotY = (a, v) => { const c = cos(a), s = sin(a); return vec3(c.mul(v.x).add(s.mul(v.z)), v.y, s.negate().mul(v.x).add(c.mul(v.z))); };
@@ -46,7 +47,7 @@ const m3Apply = (M, v) => M[0].xyz.mul(v.x).add(M[1].xyz.mul(v.y)).add(M[2].xyz.
 
 // the per-vertex and per-instance buffers of one mesh's geometry
 const BUF = new WeakMap();
-function buffers(mesh, names) {
+export function buffers(mesh, names) {
   const g = mesh.geometry;
   let e = BUF.get(g);
   if (!e) {
@@ -66,9 +67,9 @@ function buffers(mesh, names) {
   return e;
 }
 const vtype = n => ['', 'float', 'vec2', 'vec3', 'vec4'][n];
-const vAttr = (e, n) => e.nodes[n] ||= bufferAttribute(e.ib, vtype(e.offs[n].size), e.stride, e.offs[n].off);
-const iAttr = (e, n) => { const i = e.inst.indexOf(n); return i < 0 ? null : (e.nodes['i' + n] ||= instancedBufferAttribute(e.iib, 'vec4', 4 * e.inst.length, 4 * i)); };
-function syncBuffers(mesh) {
+export const vAttr = (e, n) => e.nodes[n] ||= bufferAttribute(e.ib, vtype(e.offs[n].size), e.stride, e.offs[n].off);
+export const iAttr = (e, n) => { const i = e.inst.indexOf(n); return i < 0 ? null : (e.nodes['i' + n] ||= instancedBufferAttribute(e.iib, 'vec4', 4 * e.inst.length, 4 * i)); };
+export function syncBuffers(mesh) {
   const e = BUF.get(mesh.geometry); if (!e) return;
   const g = mesh.geometry, k = e.inst.length;
   let moved = false;
@@ -186,7 +187,7 @@ function skinBody(e, mesh, model, K, { lit = false } = {}) {
   return { t, R, I, dec, decW, decFed: dkK.div(15.0), aAnim, aAnim2, position, normal };
 }
 // the instance's world point of a posed model point (the meshes' world matrix is the identity)
-const worldOf = (I, t) => I[0].mul(t.x).add(I[1].mul(t.y)).add(I[2].mul(t.z)).add(I[3]);
+export const worldOf = (I, t) => I[0].mul(t.x).add(I[1].mul(t.y)).add(I[2].mul(t.z)).add(I[3]);
 
 // ---- the skin path (animalMaterial without a map, model.skin): SKIN_BODY + DECAY_BODY, three's Lambert vertex chain
 export function skinMaterial(mesh, model, src) {
@@ -291,7 +292,7 @@ export function planarMaterial(mesh, model, src) {
 }
 
 // The port: a node material for every mesh of a ported path (part 1: 'skin'; part 2: 'planar', the skinned models'
-// planar shadows), made once per mesh (each mesh has its own buffers); every other mesh of the group hidden by the page's
+// planar shadows; part 3: 'rig', 'part' and 'planarPart', gpu/animalParts.js), made once per mesh (each mesh has its own buffers); every other mesh of the group hidden by the page's
 // applyState. sync() before each render. The casters (part 2) come through shadows.js's `caster` seam (animalShadowMaterials).
 export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
   const made = new Map(), casters = new Map();   // casters: proxy source mesh -> { kind, mat } as last made
@@ -306,6 +307,9 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
       const src = mesh.material.isNodeMaterial ? mesh.userData.gpuSrcMaterial : mesh.material;
       if (kinds.includes(kind) && kind === 'skin' && model?.skin) nm = skinMaterial(mesh, model, src);
       if (kinds.includes(kind) && kind === 'planar' && model?.skin) nm = planarMaterial(mesh, model, src);
+      // part 3: the part rig and the procedural bodies, and a part model's planar shadow (gpu/animalParts.js)
+      if (kinds.includes(kind) && (kind === 'rig' || kind === 'part')) nm = partMaterial(mesh, src);
+      if (kinds.includes(kind) && kind === 'planarPart') nm = planarPartMaterial(mesh, src);
       made.set(mesh, nm); if (nm) { mesh.userData.gpuSrcMaterial = mesh.material; mesh.material = nm; }
       return nm;
     },
@@ -316,7 +320,8 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
       if (!o) return null;
       const kind = animalKind(src), model = modelOf(A, src), c = casters.get(src);
       if (c && c.kind === kind && c.geo === src.geometry) return c.mat;
-      const mat = kinds.includes('skin') && kind === 'skin' && model?.skin ? skinDepthMaterial(src, model) : noCasterMaterial();
+      const mat = kinds.includes('skin') && kind === 'skin' && model?.skin ? skinDepthMaterial(src, model)
+        : kinds.includes(kind) && (kind === 'rig' || kind === 'part') && partDepthMaterial(src, src.customDepthMaterial) || noCasterMaterial();
       casters.set(src, { kind, geo: src.geometry, mat });
       return mat;
     },
