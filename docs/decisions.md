@@ -11682,3 +11682,16 @@ which merge next), rain and snow match at two poses of my own, and the whole pag
 Taken from the lane: ANGLE on Metal draws a point whose centre is off the screen, so quads that copy the GL ES rule and
 drop it lose pixels at the frame's edge; plain quads match. The same may hold for the stars, the dots and the mist,
 which earlier sections list as an open edge case: to be re-read when those pages are next touched, not assumed.
+
+## 2026-12-20: the animals' parts 5 to 7 merged; the player's body and the planar shadows' tone left open
+
+Merged after my own check (in `docs/webgpu-port.md`, "The orchestrator's check of module 10, parts 5 to 7"): the hero
+tier, the reptiles and snakes and the herd silhouettes match the game on the fallback and differ by unbiased grain on
+WebGPU at poses of my own. The lane did not build the player's own body (part 8: it needs a held state that carries
+the player, the head cut, the snake's path and the hero's fur shells) and did not fix the planar shadows' tone on
+WebGPU (part 9: a depth bias of -16, -1 removes the mean darkening and makes the edge pixels worse, so the page keeps
+the game's -2, -2; the likelier cause is the depth format). Decided: the player's body gets a lane of its own next,
+with the rings' seven reptiles; the bias is not taken (a mean fixed by moving which pixels pass is not a match); the
+page keeps `asil=1` as a switch until the game's seam exists, since the game creates its renderer with a stencil
+always. The stale caster stays copied from the game until Aaron decides on the game's fix. Rejected: counting my first
+poses, which held none of the new kinds.

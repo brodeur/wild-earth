@@ -14,6 +14,7 @@ import { csmShadow, csmDepth } from './shadows.js';
 import { instanceColumns, treeLights } from './vegetation.js';
 import { RECIPROCAL_PI, hemi, worldNormal, buffers, vAttr, iAttr, worldOf } from './animals.js';
 import { compiledOf, glslConsts } from './animalSums.js';
+import { reptileBody, snakeBody, reptileColor } from './animalReptiles.js';
 
 // Module 10, part 3 (docs/webgpu-port.md): the part rig's bodies on the WebGPU page, the client's ANIM_BODY (animalModels.js)
 // written out in TSL with birdWing.js's WING_BODY (the segmented wing on the wing rig), DECAY_BODY and, for the lit
@@ -30,30 +31,34 @@ import { compiledOf, glslConsts } from './animalSums.js';
 // geometry has) and one per-instance (aAnim, aAnim2), beside the instance matrix's columns: six buffers where three would
 // bind 7-10. The depth twin (cascade 0) and the planar shadow share the mesh's geometry and so its buffers.
 
-const PI3 = 3.14159;   // (the GLSL's own)
+export const PI3 = 3.14159;   // (the GLSL's own)
 // rotations as column triples (GLSL's animRX/RY/RZ, column-major), applied by hand as the skin path's matrices are
-const RX = a => { const c = cos(a).toVar(), s = sin(a).toVar(); return [vec3(1.0, 0.0, 0.0), vec3(0.0, c, s), vec3(0.0, s.negate(), c)]; };
-const RY = a => { const c = cos(a).toVar(), s = sin(a).toVar(); return [vec3(c, 0.0, s.negate()), vec3(0.0, 1.0, 0.0), vec3(s, 0.0, c)]; };
-const RZ = a => { const c = cos(a).toVar(), s = sin(a).toVar(); return [vec3(c, s, 0.0), vec3(s.negate(), c, 0.0), vec3(0.0, 0.0, 1.0)]; };
-const mv = (M, v) => M[0].mul(v.x).add(M[1].mul(v.y)).add(M[2].mul(v.z));   // M * v
-const mm = (A, B) => B.map(b => mv(A, b));                                 // A * B
-const vars = M => M.map(c => c.toVar());
-const ident = () => [vec3(1.0, 0.0, 0.0).toVar(), vec3(0.0, 1.0, 0.0).toVar(), vec3(0.0, 0.0, 1.0).toVar()];
-const setM = (R, M) => { const t = vars(M); R.forEach((c, i) => c.assign(t[i])); };   // (through temporaries: M may read R)
+export const RX = a => { const c = cos(a).toVar(), s = sin(a).toVar(); return [vec3(1.0, 0.0, 0.0), vec3(0.0, c, s), vec3(0.0, s.negate(), c)]; };
+export const RY = a => { const c = cos(a).toVar(), s = sin(a).toVar(); return [vec3(c, 0.0, s.negate()), vec3(0.0, 1.0, 0.0), vec3(s, 0.0, c)]; };
+export const RZ = a => { const c = cos(a).toVar(), s = sin(a).toVar(); return [vec3(c, s, 0.0), vec3(s.negate(), c, 0.0), vec3(0.0, 0.0, 1.0)]; };
+export const mv = (M, v) => M[0].mul(v.x).add(M[1].mul(v.y)).add(M[2].mul(v.z));   // M * v
+export const mm = (A, B) => B.map(b => mv(A, b));                                 // A * B
+export const vars = M => M.map(c => c.toVar());
+export const ident = () => [vec3(1.0, 0.0, 0.0).toVar(), vec3(0.0, 1.0, 0.0).toVar(), vec3(0.0, 0.0, 1.0).toVar()];
+export const setM = (R, M) => { const t = vars(M); R.forEach((c, i) => c.assign(t[i])); };   // (through temporaries: M may read R)
 const v3c = a => vec3(float(a[0]), float(a[1]), float(a[2]));
-const ANY = (p, ...ns) => ns.map(n => p.equal(n)).reduce((a, b) => a.or(b));
+export const ANY = (p, ...ns) => ns.map(n => p.equal(n)).reduce((a, b) => a.or(b));
 
 // the body's attributes for a part-rig geometry (the same list for the lit material and its twins: one buffer set a geometry)
-const PART_ATTRS = ['position', 'normal', 'color', 'aPart', 'aPivot', 'aPartW', 'aColorB'];
+const PART_ATTRS = ['position', 'normal', 'color', 'aPart', 'aPivot', 'aPartW', 'aColorB', 'aBlue'];   // (aBlue: the reptile's patches, part 6)
 // the defines this port does not draw on the part path (the mesh then gets no node material)
-const NOT_PORTED = ['ANIM_SKIN', 'RIG_REPTILE', 'RIG_SNAKE', 'ANIM_ANTLER', 'PLAYER_HEAD', 'SN_PATH', 'HERO'];
+// (part 6: the reptile and the snake are drawn, by their own bodies, gpu/animalReptiles.js; the hooded snake's display and the
+// player's path are not)
+const NOT_PORTED = ['ANIM_SKIN', 'ANIM_ANTLER', 'PLAYER_HEAD', 'SN_PATH', 'SN_HOOD', 'HERO'];
 
 // A program's constants and defines (glslConsts) with what the body needs from its text: is the wing's bow aAnim2.x
 export function partConsts(src) {
   const K = glslConsts(src);
   K.bow = /float bow = aAnim2\.x/.test(src);
-  K.ok = /\bANIM_BODY_MARK\b/.test(src) || /int animPart = int\(aPart \+ 0\.5\);/.test(src);   // ANIM_BODY is the body
+  K.ok = /\bANIM_BODY_MARK\b/.test(src) || /int animPart = int\(aPart \+ 0\.5\);/.test(src) || K.defs.has('RIG_SNAKE');   // ANIM_BODY (or the reptile's, the snake's) is the body
   for (const d of NOT_PORTED) if (K.defs.has(d)) K.ok = false;
+  // the body this program compiles (part 6): REPTILE_BODY, SNAKE_BODY or ANIM_BODY
+  K.body = K.defs.has('RIG_REPTILE') ? reptileBody : K.defs.has('RIG_SNAKE') ? snakeBody : partBody;
   return K;
 }
 
@@ -161,7 +166,13 @@ export function partBody(e, mesh, K, { lit = false } = {}) {
       });
     }
   }
-  // DECAY_BODY (as gpu/animals.js skinBody's: every path's body, the twins' too; only the lit material reads the weight)
+  const { dec, decW, decFed } = decayBody(t, R, I, position, normal, aAnim, C, lit);
+  return { t, R, I, dec, decW, decFed, aAnim, aAnim2, position, part };
+}
+
+// DECAY_BODY (as gpu/animals.js skinBody's: every path's body, the twins' too; only the lit material reads the weight), on
+// the posed point t (assigned) and rotation R; the program's decay_c, decay_hz, decay_hy from C
+export function decayBody(t, R, I, position, normal, aAnim, C, lit) {
   const decayC = v3c(C.decay_c), decayHz = float(C.decay_hz), decayHy = float(C.decay_hy);
   const dkV = select(aAnim.x.lessThan(-0.5), aAnim.x.negate().sub(1.0), float(0.0)).toVar(), dkK = floor(dkV.mul(0.5).add(0.0001)).toVar();
   const dec = clamp(dkV.sub(dkK.mul(2.0)), 0.0, 1.0).toVar(), decW = float(0.0).toVar();
@@ -178,7 +189,7 @@ export function partBody(e, mesh, K, { lit = false } = {}) {
       decW.assign(dkMid.mul(smoothstep(0.15, 0.6, dot(normalize(mv(R, normal)), dkUp))));
     }
   });
-  return { t, R, I, dec, decW, decFed: dkK.div(15.0), aAnim, aAnim2, position, part };
+  return { dec, decW, decFed: dkK.div(15.0) };
 }
 
 // birdWing.js wingRig(p, part, ampW, poseW, w, out R), inlined: writes the posed point into t and the rotation into R
@@ -245,11 +256,12 @@ export function partMaterial(mesh, src) {
   const m = new MeshBasicNodeMaterial(); m.name = `gpu animal part ${mesh.name}`; m.side = src.side;
   m.setupPosition = () => positionLocal;
   m.vertexNode = Fn(() => {
-    const { t, I, dec, decW, decFed, aAnim, aAnim2, position, part } = partBody(e, mesh, K, { lit: true });
+    const { t, I, dec, decW, decFed, aAnim, aAnim2, position, part } = K.body(e, mesh, K, { lit: true });
     vDecay.assign(dec); vDecayFed.assign(decFed); vDecayW.assign(decW);
     // color_vertex, then the variant's second colours
     vColor.assign(vAttr(e, 'color').xyz);
     if (VARIANT) vColor.assign(mix(vColor, vAttr(e, 'aColorB').xyz, aAnim2.w));
+    if (K.defs.has('RIG_REPTILE')) reptileColor(vColor, e, K, position, aAnim, aAnim2);   // REPTILE_COLOR (part 6)
     // UNDERWING_VERT: the feathers' thinness by part and chord, times how much light the colour passes
     if (UW) {
       const chord = clamp(float(K.c.uw_lead).sub(position.z).mul(K.c.uw_invChord), 0.0, 1.0).toVar();
@@ -299,7 +311,7 @@ export function partDepthMaterial(mesh, depth) {
   const e = buffers(mesh, PART_ATTRS);
   const m = new NodeMaterial(); m.name = `gpu animal part caster ${mesh.name}`; m.side = THREE.DoubleSide; m.colorWrite = false;
   m.setupPosition = () => positionLocal;
-  m.vertexNode = Fn(() => { const { t, I } = partBody(e, mesh, K); return cameraProjectionMatrix.mul(cameraViewMatrix).mul(worldOf(I, t)); })();
+  m.vertexNode = Fn(() => { const { t, I } = K.body(e, mesh, K); return cameraProjectionMatrix.mul(cameraViewMatrix).mul(worldOf(I, t)); })();
   m.fragmentNode = vec4(1.0);
   return m;
 }
@@ -319,7 +331,7 @@ export function planarPartMaterial(mesh, src) {
   m.forceSinglePass = true;
   m.setupPosition = () => positionLocal;
   m.vertexNode = Fn(() => {
-    const { t, I, aAnim } = partBody(e, mesh, K);
+    const { t, I, aAnim } = K.body(e, mesh, K);
     const w = mat4(I[0], I[1], I[2], I[3]).mul(vec4(t, 1.0)).toVar();
     const ground = (drop > 0 ? I[3].y.add(float(drop).mul(aAnim.z).mul(I[0].xyz.length())) : I[3].y).add(0.08).toVar();
     const L = vec3(sunDir.x, max(sunDir.y, 0.12), sunDir.z).toVar();

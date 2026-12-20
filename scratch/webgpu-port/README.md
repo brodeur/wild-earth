@@ -125,3 +125,10 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   (130 m up and 60 m off, over cascade 0, where the planar shadows draw). `prep` paints the herds' trails out of the
   ground data (`P.clearTrails`; `{ trails: true }` keeps them): the game paints them on the GPU alone, so no state
   carries them, and near a herd they were the fallback's 0.5 levels on the near ground.
+  Part 5: kind `hero` (the textured tiers) is held with `KINDS` carrying `'hero'` (the page draws it unless `&ahero=0`);
+  `prep` keeps their caster proxies, the dump lists the stale ones (`staleCasters`: the hero pool's proxies keep the
+  disposed geometry) and `animalCheck.staleCasters` compares; poses `lamar_hero` (a bison at 12 m) and `lamar_hair`.
+  Part 6: kinds `reptile` and `snake` (the page's `&areptile=0`), held with `KINDS` carrying them, their casters kept by
+  `prep`; poses `home_rep` (a fence lizard) and `lamar_snake` (the garter snake), both with `GLQ='&date=2026-07-15'`.
+  Part 7: `SIL=<species> ./animals.sh lamar_sil` holds the herd silhouettes of that species' nearest group
+  (`P.silhouettes`) on the page's `&asil=1`; "the casters' change" lines are then the silhouettes' (`noSil`).
