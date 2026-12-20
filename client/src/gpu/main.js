@@ -1174,6 +1174,9 @@ async function main() {
         const m = new AcornGame(tile, scene, flight, { oaks: [], version: 0 }, {}); m.camera = camera;
         return { m, sync: G.portAcorns(m, camera).sync, ctx: { camera } };
       },
+      roads: async () => { const [{ RoadsOverlay }, G] = await Promise.all([import('../roadsOverlay.js'), import('./roads.js')]);
+        const m = new RoadsOverlay(tile, scene); G.portRoads(m); return { m, ctx: {} };
+      },
     };
     for (const k of GAMES) { built[k] = await make[k](); GS.hideGame(k, built[k].m); }
     const render3 = renderer.render.bind(renderer);

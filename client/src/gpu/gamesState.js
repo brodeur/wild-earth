@@ -42,7 +42,7 @@ export function gameParts(name, m) {
 }
 // the count a part draws: an InstancedMesh's count, an instanced geometry's instances, else its draw range (null: all)
 const countOf = o => o.isInstancedMesh ? o.count : o.geometry.isInstancedBufferGeometry ? o.geometry.instanceCount : Number.isFinite(o.geometry.drawRange.count) ? o.geometry.drawRange.count : null;
-const sizeOf = (o, a) => { const at = o.geometry.attributes[a]; return at.isInstancedBufferAttribute ? (countOf(o) ?? 0) * at.itemSize : at.array.length; };
+const sizeOf = (o, a) => { const at = o.geometry.attributes[a]; return at.isInstancedBufferAttribute ? (countOf(o) ?? 0) * at.itemSize : at.array?.length ?? 0; };
 const uniformsOf = p => { const u = {}; for (const [k, o] of Object.entries(src(p).uniforms || {})) { const v = ser(o.value); if (v !== undefined) u[k] = v; } return u; };
 const propsOf = p => Object.fromEntries((p.props || []).map(k => [k, ser(src(p)[k])]));
 const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
@@ -73,6 +73,7 @@ export function gameState(name, m, inputs = null) {
     out[k] = { visible: o.visible, shown: shown(o), layers: o.layers.mask, renderOrder: o.renderOrder, t: [o.position.toArray(), o.quaternion.toArray(), o.scale.toArray()], n: countOf(o), u: uniformsOf(p), props: propsOf(p), attrs };
   }
   const extra = name === 'dig' ? digExtra(m) : name === 'first' ? { beams: m.beams.map(b => ({ height: b.height, radius: b.radius })) }
+    : name === 'roads' ? { group: m.group.visible }
     : name === 'acorns' ? { group: m.group.visible, food: m.food.visible, revealed: m.revealed, sprites: inputs?.sprites || [] } : {};
   return { parts: out, extra, sums: gameSums(name, m) };
 }
@@ -80,6 +81,7 @@ export function gameState(name, m, inputs = null) {
 export function applyGame(name, m, D, ctx = {}) {
   if (name === 'first') { while (m.beams.length < D.extra.beams.length) { const b = D.extra.beams[m.beams.length]; m.beams.push(ctx.beam(b.height, b.radius)); } }
   if (name === 'dig') applyDig(m, D.extra, ctx);
+  if (name === 'roads') m.group.visible = D.extra.group;
   if (name === 'acorns') { m.group.visible = D.extra.group; m.food.visible = D.extra.food; m.revealed = D.extra.revealed; applySprites(m, D.extra.sprites, ctx); }
   for (const [k, p] of Object.entries(gameParts(name, m))) {
     const d = D.parts[k]; if (!d) { p.obj.visible = false; continue; }
@@ -153,9 +155,11 @@ export function gameSums(name, m) {
     const o = p.obj, g = o.geometry, s = src(p), mat = Object.fromEntries(MAT.map(q => [q, s[q] ?? null]));
     out[k] = { visible: o.visible, shown: shown(o), layers: o.layers.mask, renderOrder: o.renderOrder, n: countOf(o), t: [o.position.toArray(), o.quaternion.toArray(), o.scale.toArray()].flat().map(v => +v.toPrecision(7)),
       attrs: Object.fromEntries(p.attrs.map(a => [a, sum(g.attributes[a].array, sizeOf(o, a))])), m: p.inst ? sum(o.instanceMatrix.array, o.count * 16) : null,
-      geo: { v: g.attributes.position?.count ?? 0, pos: g.attributes.position?.array?.length ? sum(g.attributes.position.array) : null }, u: uniformsOf(p), props: propsOf(p), mat };
+      geo: { v: g.attributes.position?.count ?? 0, pos: g.attributes.position?.array?.length ? sum(g.attributes.position.array) : 'released' }, u: uniformsOf(p), props: propsOf(p), mat };
   }
   if (name === 'acorns') out.sprites = spriteSums(m);
+  if (name === 'roads') { out.group = m.group.visible; out.index = m.mesh?.geometry.index?.array ? sum(m.mesh.geometry.index.array) : null; out.rib = m.mesh?.geometry.attributes.aRib.array ? sum(m.mesh.geometry.attributes.aRib.array) : 'released';
+    out.labels = m.group.children.filter(o => o.isSprite).map(o => { const s = o.userData.gpuSrcMaterial || o.material; return { p: o.position.toArray().map(v => +v.toPrecision(7)), s: o.scale.toArray(), canvas: canvasSum(s.map?.image), mat: [s.depthTest, s.depthWrite, s.toneMapped, s.transparent] }; }); }
   if (name === 'dig') { out.regions = regionSums(m); out.xk = m.xk; let gl = 0; m.carve.glowData.forEach((g, s) => { gl += g * (1 + (s % 97)); }); out.glow = gl;
     out.u = Object.fromEntries(Object.entries(m.u).filter(([k]) => !U_SKIP.has(k)).map(([k, o]) => [k, ser(o.value)])); out.xu = Object.fromEntries(Object.entries(m.xu).map(([k, o]) => [k, ser(o.value)])); }
   return out;

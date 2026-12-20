@@ -761,6 +761,14 @@
         P.scene.add(A.group); sunIn(W);
         return `${A.nuts.count} acorns, ${A.holes.count} stash holes (revealed), ${A.carriedNuts.count} carried, ${A.marks.count} marks, ${ins.map(q => q.kind).join(' ') || 'no sprites'}`;
       },
+      // roads: the ghost roads shown (G), as the client built them from the tile at load (never drawn before: their arrays
+      // still held, so the check sums them on both sides), uTime the clock's value now or `t`
+      roads: (W, R, g) => {
+        if (!R.mesh) return 'no roads on this tile';
+        R.group.visible = true; R.mesh.material.uniforms.uTime.value = g.t ?? (performance.now() / 1000) % 10000;
+        P.scene.add(R.group);
+        return `${R.vertices} vertices, ${R.group.children.filter(o => o.isSprite).length} names, uTime ${R.mesh.material.uniforms.uTime.value.toFixed(2)}`;
+      },
       dig: (W, D, g, B) => {
         const Q = Object.create(D); Q.tun = { a: B.mid.id, b: B.mid.id, t: 1, prev: -1 }; Q.glowPass();   // the scent glow from the player's vole in the tunnel (glowPass's own search), and the trail a canid's nose sees
         D.roots.build({ x: B.mid.x, y: B.mid.y, z: B.mid.z }); D.roots.at = { x: B.mid.x, z: B.mid.z };

@@ -25,7 +25,7 @@ next module's plan. Update it with every commit of the port.
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
-| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2) |
+| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3) |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -844,6 +844,23 @@ check compares every part and every sprite's text, place, size, order, material 
 `gameCheck` same on both backends; on the fallback the frame with the acorns differs from the game's by 0.039 (without
 them 0.038), on WebGPU by the ground's own 5.37 (5.38 without). Not checked on pixels: a stash's ring and the full
 marker (out of this view; drawn by the same material and sprite paths as the checked glows and tags).
+
+## The games' overlays, part 3: the ghost roads (2026-12-20)
+
+`?roads=1` builds the client's own `RoadsOverlay` from the tile (the same ribbons and names as the game builds at load)
+and `gpu/roads.js portRoads` swaps a node material onto the ribbon (VERT's pull toward the eye, FRAG's `fwidth` hairline,
+pulse and colours, normal blending, double-sided in one pass) and a `SpriteNodeMaterial` onto each name (encoded, as
+`toneMapped: false`). The mesh's `onBeforeRender` (uTime from the clock) is the client's and runs on the page; held, both
+sides set it aside and draw the dumped `uTime`. `releaseGeometry` drops the arrays once drawn; the group starts hidden, so
+both sides still hold them when the state is taken and the check sums the positions, `aRib` and the index.
+
+| Pose (`OPT='{t:4321.5}' scratch/webgpu-port/games.sh roads home_air`: home from 150 m, north) | Covers | Its change, game / page (mean) | Change differs, WebGPU / fallback | Over its pixels, WebGPU gt8 |
+|---|---|---|---|---|
+| the network to the north and its names | 2.7% | 0.200 / 0.200 | 0.026 / 0.000 | 6.2% |
+
+`gameCheck` same on both backends; the fallback's frame is the game's to the level. On WebGPU what differs is the far
+ribbons' edges, a pixel or less wide (the hairline's `fwidth` and the coverage of a sub-pixel strip), not the fill. From
+home's start at eye level no road is in view (`home_eye`: nothing drawn).
 
 ## Module 10, part 8: the player's body, the held state (2026-12-20)
 

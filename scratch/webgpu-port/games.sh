@@ -29,4 +29,6 @@ run() { n=${6}_$M$SUF; ./compare.sh $1 $2 $3 $4 $5 $n 2>&1 | grep -v "^applied";
 # home's start (the coyote's chase camera), looking north and south; Lamar's start
 P_home_eye="utm10n_680_4280 eye 4704 -5192 0 g_home_eye"; P_home_south="utm10n_680_4280 eye 4704 -5192 3.14 g_home_south"
 P_lamar_eye="utm12n_557_4964 eye 5221 -4839 0 g_lamar_eye"
+# home from 150 m (AGL=), looking north (the ghost roads read from the air)
+P_home_air="utm10n_680_4280 air 4704 -5192 0 g_home_air"
 for k in ${@:-home_eye}; do v=P_$k; echo "== $M $k ${OPT} ${GLQ}"; run ${!v}; done
