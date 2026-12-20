@@ -25,7 +25,7 @@ next module's plan. Update it with every commit of the port.
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
-| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first") |
+| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1) |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -777,6 +777,47 @@ dig channel, no acorn world and no AI.
 `gpu/animalSil.js`'s and `gpu/animals.js`'s exports read-only) and the carcass's own body (the dead animal's instance in
 its species' mesh, already drawn by `gpu/animals.js`'s `DECAY_*`: what is left is a held pose with the carcass in the
 animals' dump). No line of the WebGL client is planned to change.
+
+## The games' overlays, part 1: the dig and its underground view (2026-12-20)
+
+`?dig=1` builds the client's own `Dig` (with its `Carve`, `Roots` and `Dens`) on the page's scene and camera, with stand-ins
+for the ground control, the animals (the tile's heights) and the season, and `gpu/dig.js portDig` swaps node materials onto
+what it draws: `Carve.dirtMat` and `Carve.xrayMat` (set before any region is made, so every region `Carve.rebuild` makes
+carries them), the trail, the underground view's glows and fade, the specks (an unpatched Lambert lit from the
+atmosphere's sun and sky, which the game's two lights carry) and the roots' strands and bulbs. Each writes out its GLSL in
+the same order with the same constants: the dirt's uint hash and value noise as `Fn`s, its loop over the lights to
+`lightN` written out eight times under `If`, the reversed `smoothstep(1.0, 0.7, d)` of the stones as its formula, the
+glow per node slot by `textureLoad` from the client's own float texture (no sampler: it is Nearest). The underground
+view's pass is the client's own `Dig.xray` called after the page's frame (`portDig`'s `draw`, guarded against its own
+render): r186.1's `clearDepth()` on the canvas runs a pass with no colour attachment and the depth cleared, and
+`autoClear = false` keeps the colour, so it is the game's pass as it is. One fix found by the check: `xray` sets the fade's
+`aspect` (a number) inside its pass, after the page's uniform sync, so that uniform is read at the draw (`live`).
+
+**The held state** (`gpu/gamesState.js`, `state.js prep({ games: { dig } })`): a small system written into the game's world
+by the client's own `applyEvent` and `drawEvent` (nothing sent; the dig channel and the server's world untouched): a hole,
+a tunnel across the view, a branch toward the eye, a coyote's pit over its far end opening it; meshed by the client's
+own `Carve` and workers until nothing is pending; then `visPass`, `glowPass` (on a stand-in with the player's vole in the
+tunnel), `Roots.build`, a few specks thrown from the pit, and with `xray` the underground view eased in as for a body in
+the tunnel. The dump carries every drawn region's geometry, the glow slots, the dig's two uniform sets and each part's
+draw state; the page gives each region to `Carve.rebuild` as one chunk's result. `gameCheck`: every part's counts, arrays,
+transforms, uniforms and material state, every region's arrays, visibility, order and layers, the glow slots, `u`, `xu`
+and `xk`: **same** on both backends at every pose. The dig is held with the micro patch on (the game's own ground: a
+mouth's patch is meshed against the drawn ground, and with the patch turned off after, the terrain under the far lip
+moves by millimetres and wins it in ragged patches on the game and not on the page; with it on, the three frames agree
+at the lip). So these frames carry the micro patch's own difference ("an unmatched micro patch", module 2).
+
+| Pose (`scratch/webgpu-port/games.sh dig home_eye`, home 4704 -5192) | Module covers | Frame, WebGPU / fallback (without it) | Its change, game / page (mean) | Over its pixels, with / without |
+|---|---|---|---|---|
+| the world, 5 m off (default) | 2.6% | 3.922 / 3.795 (3.940 / 3.814) | 1.793 / 1.783 | 6.04 / 6.75 |
+| the underground view (`OPT='{xray:true}' SUF=_xr`) | the whole frame | 1.840 / 1.714 (4.672 / 4.464) | 36.739 / 36.734 | 1.84 / 4.67 |
+| looking into the pit from 1.3 m (`PREP='{micro:true,games:{dig:{d:2,s:0.45,n:5,look:1.3}}}' SUF=_look`: the near ground's grain, stones and roof roots) | 26% | 8.123 / 8.136 (9.161 / 9.165) | 18.706 / 18.705 | 4.07 / 8.00 |
+
+Each module raises nothing over the ground's own difference: over the pixels it touches the frames differ less with it
+than without (it covers part of the micro patch), its signed difference is under 0.03 levels, and the side-by-sides agree
+by eye (the carved surface, the channel, the roots on it, the pit's red bowl and the trail). Not checked on pixels: the
+bulbs (none near home's start), the dens' outlines (`digDen.js`: `MeshBasicMaterial` wireframes on layer XR, converted by
+three and so ending linear; key 1 underground; not ported), the player's own body in the underground view (it joins layer
+XR in play; the page has no body).
 
 ## Module 10, part 8: the player's body, the held state (2026-12-20)
 
