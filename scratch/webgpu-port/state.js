@@ -493,5 +493,25 @@
     P.apply = s => { const r = apply0(s), W = we(); if (s.cover?.litter && P.cover?.litter) stage(W, lit(W)); return r; };
     P.noLitter = () => { const G = lit(we())?.group; if (!P.cover?.litter) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
   }
+  // the ground cover, part 4: prep({ fruit: true }) the client's Fruit (fruit.js, for the body the game is in) into the held
+  // scene with the sky's two lights, its arrays rebuilt by its own rebuild about the body; dump's cover.fruit: the body,
+  // season, key and uniforms, the plants its gather() finds there, and per mesh the count, checksums and whether its model
+  // is drawn; noFruit
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    const fr = W => P.fruitF || (P.fruitF = W.fruit);
+    const sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    const stage = (W, F) => { const p = W.flight.pos; F.update(0); F.U.body.value.set(p.x, p.z, F.U.body.value.z, F.U.body.value.w); F.rebuild(p.x, p.z); F.last = [p.x, p.z]; };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(), F = fr(W);
+      if (o.fruit) { if (!F) throw new Error('prep fruit: no fruit'); P.scene.add(F.group); if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } stage(W, F); P.cover.fruit = true; }
+      return r + (o.fruit ? ` with the fruit (${JSON.stringify(F.counts())})` : ''); };
+    P.dump = async () => { const s = await dump0(), W = we(), F = fr(W);
+      if (P.cover?.fruit) { const p = W.flight.pos, o = {};
+        for (const [id, m] of F.meshes) if (m.count) o[id] = { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.instanceColor.array, m.count * 3), p: sum(m.geometry.attributes.aPlant.array, m.count * 4), model: F.models.has(id) };
+        const G = F.glow, n = G.count; o.glow = { n, m: sum(G.instanceMatrix.array, n * 16), c: sum(G.instanceColor.array, n * 3), s: sum(F.aSize.array, n), p: sum(F.gPlant.array, n * 4) };
+        s.cover.fruit = { code: F.code, season: F.season(), key: F.key, all: F.all, k: F.k, active: F.active.size, pos: [p.x, p.z], plants: F.gather(p.x, p.z), u: { body: F.U.body.value.toArray(), self: F.U.self.value, gain: F.U.gain.value }, meshes: o, visible: F.group.visible }; }
+      return s; };
+    P.apply = s => { const r = apply0(s), W = we(); if (s.cover?.fruit && P.cover?.fruit) stage(W, fr(W)); return r; };
+    P.noFruit = () => { const F = fr(we()); if (!P.cover?.fruit) return P.capture(); const v = F.group.visible; F.group.visible = false; const r = P.capture(); F.group.visible = v; return r; };
+  }
   return 'state ok';
 })()

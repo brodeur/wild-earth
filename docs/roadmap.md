@@ -456,7 +456,8 @@ browser stays the renderer.
      census (35 modules, 54 shader sites, 1,425 GLSL lines, about 190 hours), the animals' stock, and the animals' part 1
      (`?animals=1`: the skinned herds with vertex colours; records equal, the fallback within 0.007 levels, WebGPU outline and
      face-seam grain, 0.3-0.4 ms ahead of the game with them; no change to the WebGL client). Next: their casters, then the
-     birds and small mammals.
+     birds and small mammals. The ground cover (forbs, emergents, litter, fruit; `?forbs=1`, `?emergents=1`, `?litter=1`, `?fruit=1`)
+     ported 2026-12-20 with no change to the WebGL client: records equal at every pose, the fallback within a level, WebGPU unbiased grain; a client bug in the acorns' size recorded for Aaron.
 
 ## The acorn game, version two
 

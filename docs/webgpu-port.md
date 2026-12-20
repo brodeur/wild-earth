@@ -19,7 +19,7 @@ next module's plan. Update it with every commit of the port.
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
 | 5, 11 | impostors (done with module 4's far tier) | |
-| cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3") |
+| cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3"). Part 4 done: `Fruit` (`?fruit=1`, `&body=`, `gpu/fruit.js`: the fruit's Phong and seat, the additive glow); records equal at home on both dates (Lamar and the spirit draw none), both backends within a level ("The ground cover, part 4"). The ground cover is ported |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -879,6 +879,48 @@ The records are equal at every pose. On the fallback the litter is within the la
 pixels along the needles and a cone's edge, which are thin and flat shaded. On WebGPU the frames side by side show the
 same leaves, twigs, needles and stones. The difference is unbiased grain over the litter's pixels: the eye-level
 ground's own speckle (the frames without the litter differ by 1.6 to 6.4 levels) seen around thin shapes.
+
+## The ground cover, part 4: the fruit (2026-12-20)
+
+`?fruit=1` builds the client's own `Fruit` on the page (its kinds, diet rows, season, models and instance arrays) for the
+body `&body=` names. With no body nothing is in fruit; the spirit eats nothing. It gathers its plants from the page's
+trees when they are planted, and its update runs from the page's `cover` list about the camera's ground point.
+`gpu/fruit.js` draws it:
+
+- `fruitNodeMaterial` is three's `MeshPhongMaterial` as the client compiles it (vertex colour times the instance's tint,
+  shininess 48, specular 0.16, the sun and the hemisphere light; no atmosphere and no shadow, since the client patches
+  neither) with fruit.js's seat (the fruit slid toward the eye in front of an impostor shrub's card, shrinking away from
+  the body, lit a little from within).
+- `glowNodeMaterial` is the glow's ShaderMaterial: an additive billboard, no depth write, written straight out with no
+  tone mapping, as the GLSL is.
+
+The instance matrix is read as one buffer and the tint as an instanced buffer of its own, so a fruit binds six vertex
+buffers. `aPlant`, `aSize` and the glow's `aPlant` are set static. Each mesh gets a new material when its arrays are
+replaced (a Meshy model arriving keeps them). No WebGL-client line changed.
+
+The harness: `cover.sh fruit <pose>`, as the coyote. `prep({ fruit: true })` moves the fruit into the held scene and
+rebuilds it by its own `rebuild` about the body. The dump carries the body, season, key and uniforms, and the plants
+`gather()` found. Those are the near trees and the shrub field's cells, which the page does not hold, so the page's
+`fruitCheck` rebuilds from that list. Per mesh the dump also carries the count, the checksums of its matrix, tint and
+plant arrays, and whether its model is drawn. The page waits for the same models to load, then compares every mesh and
+the glow.
+
+| Pose (as the coyote's camera) | Records (both backends) | Fallback (`&gl=1`): the fruit's change | WebGPU: the fruit's change |
+|---|---|---|---|
+| home start, eye looking south, December | toyon 98, rose 27 (its Meshy model), glow 125, every mesh same | 0.0006 over the frame, 0.046 over its pixels (1.3 % of the frame) | 0.006, 0.44 over its pixels, signed within 0.05 |
+| home start, eye looking west, December | the same | 0.0002, 0.027 over its pixels | 0.004, 0.50, signed within 0.03 |
+| home start, eye looking west, 15 July | manzanita 63, currant 21, glow 84, same | 0.0002, 0.035 over its pixels | 0.003, 0.51, signed within 0.02 |
+| home start, eye looking south, 15 July | the same, all behind the camera | 0 | 0 |
+| home, air (the spirit), both dates | nothing in fruit, same | 0 | 0 |
+| Lamar start, eye, both dates | nothing gathered (the coyote's kinds there are the library's, none of them grows at Lamar), same | 0 | 0 |
+
+The fruit and the glow are within a level on both backends. The only differences are on the fruit's outline and on the
+glow's last bit where it is added over the ground's grain.
+
+Timing, home under the oaks at eye level in December with the litter on (31,336 instances), indicative only: other lanes
+were running, at load 12-15. Wall times were 9.84 ms for the game, 9.49 ms for WebGPU (span 9.63 ms) and 11.91 ms for the
+fallback. The CPU side was 0.18 ms for the game, 0.33 ms for WebGPU and 3.45 ms for the fallback. The fruit was not
+timed: it is a few hundred instances.
 
 ## What is left before the game can switch: a census (2026-12-20)
 

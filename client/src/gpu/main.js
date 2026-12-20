@@ -47,6 +47,8 @@ import { Emergents } from '../emergents.js';
 import { portEmergents } from './emergents.js';
 import { Litter } from '../litter.js';
 import { portLitter } from './litter.js';
+import { Fruit } from '../fruit.js';
+import { portFruit } from './fruit.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -93,6 +95,8 @@ const FORBS = P.get('forbs') === '1';
 const EMERGENTS = P.get('emergents') === '1';
 // ?litter=1 the client's own Litter on node materials (gpu/litter.js); &scale= its body scale (default 0.39: it draws under 0.6)
 const LITTER = P.get('litter') === '1';
+// ?fruit=1 the client's own Fruit on node materials (gpu/fruit.js); &body=<species code> the body it is in fruit for
+const FRUIT = P.get('fruit') === '1';
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -850,6 +854,40 @@ async function main() {
     Object.assign(W, { litter: L, litPort,
       async applyState(s) { const r = await apply0.call(this, s); this.litterCheck = null; L.group.visible = !!s.cover?.litter; if (s.cover?.litter) { this.litterCheck = applyLitter(s.cover.litter); sync(); } return r; },
       noLitter() { const v = L.group.visible; L.group.visible = false; const r = this.capture(); L.group.visible = v; return r; } });
+  }
+  // ---- the ground cover, part 4: the fruit (?fruit=1). The client's own Fruit (fruit.js: its kinds, diet rows, season,
+  // models and instance arrays) for the body &body= names (none: nothing in fruit), its plants gathered from the page's
+  // trees when planted and its update run each frame about the camera's ground point (cover); its meshes and glow drawn
+  // by gpu/fruit.js. The harness's held state (state.js prep({ fruit: true })): the body, season, uniforms, the plants the
+  // client gathered (gather() reads the near trees and the shrub field's cells, which the page does not hold) and its
+  // models, the arrays rebuilt by the client's own rebuild, then every mesh's records against the client's (fruitCheck)
+  if (FRUIT) {
+    const near = { nearPlants: [], nearVersion: 0 }, at = new THREE.Vector3();
+    const F = new Fruit({ tile, scene, flight: { pos: at }, veg: veg || near, shrubs: null, season: () => season });
+    if (P.get('body')) F.setBody(P.get('body'));
+    const frPort = portFruit(F);
+    const sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    const light = () => { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); };
+    cover.push({ update: dt => { at.set(camera.position.x, tile.heights.at(camera.position.x, -camera.position.z), camera.position.z); F.update(dt); frPort.sync(); light(); } });
+    const sums = () => { const o = {}; for (const [id, m] of F.meshes) if (m.count) o[id] = { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.instanceColor.array, m.count * 3), p: sum(m.geometry.attributes.aPlant.array, m.count * 4), model: F.models.has(id) };
+      const G = F.glow, n = G.count; o.glow = { n, m: sum(G.instanceMatrix.array, n * 16), c: sum(G.instanceColor.array, n * 3), s: sum(F.aSize.array, n), p: sum(F.gPlant.array, n * 4) }; return o; };
+    const applyFruit = async D => {
+      F.setBody(D.code); F.all = D.all; F.k = D.k; F.setKey(D.code, D.season);
+      const ids = Object.keys(D.meshes).filter(k => k !== 'glow' && D.meshes[k].model);   // the models the client drew, loaded here too
+      for (let i = 0; i < 200 && ids.some(id => !F.models.has(id)); i++) await new Promise(r => setTimeout(r, 50));
+      const gather0 = F.gather; F.gather = () => D.plants.map(p => ({ ...p }));
+      F.U.body.value.fromArray(D.u.body); F.U.self.value = D.u.self; F.U.gain.value = D.u.gain;
+      F.rebuild(D.pos[0], D.pos[1]); F.gather = gather0; F.last = null; F.group.visible = true;
+      frPort.sync(); light();
+      const mine = sums(), keys = new Set([...Object.keys(mine), ...Object.keys(D.meshes)]);
+      const differ = [...keys].filter(k => JSON.stringify(mine[k]) !== JSON.stringify(D.meshes[k])).map(k => [k, mine[k], D.meshes[k]]);
+      return { body: [F.code, D.code], season: D.season, key: [F.key, D.key], active: [[...F.active.keys()].length, D.active], plants: D.plants.length,
+        meshes: differ.length ? differ : 'same', n: Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, v.n])), models: ids };
+    };
+    const W = window.__wg, apply0 = W.applyState;
+    Object.assign(W, { fruit: F, frPort,
+      async applyState(s) { const r = await apply0.call(this, s); this.fruitCheck = null; F.group.visible = false; if (s.cover?.fruit) { this.fruitCheck = await applyFruit(s.cover.fruit); sync(); } return r; },
+      noFruit() { const v = F.group.visible; F.group.visible = false; const r = this.capture(); F.group.visible = v; return r; } });
   }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;

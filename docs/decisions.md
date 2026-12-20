@@ -11524,3 +11524,19 @@ check pictures and records; frame times are taken by the orchestrator at each me
 drawing at once spoil each other's timings. Merges stay one at a time (every lane adds to `gpu/main.js` and the
 docs). Rejected for now: more than three lanes (the machine had 6 of 7 GB of swap in use with one running; six lanes
 swapped 14 GB in November); a fourth, the start screen, follows if the machine holds.
+
+## 2026-12-20: the ground cover on the port, and the acorns' size left as the game has it
+
+The ground cover lane ported its four modules (forbs, emergents, litter, fruit) as the earlier lanes did: the client's
+own classes built on the page, their materials written out in TSL beside them, each checked record by record against
+the game from one held state. No line of the WebGL client changed. Two findings are left for Aaron rather than fixed:
+
+- the alpha-to-coverage edges of the forbs and the emergents differ between WebGPU and ANGLE/Metal. With coverage off on
+  both, the emergents' whole difference went. It is a property of the two backends, kept, and judged at the ship gate
+  with the trees' close grain;
+- `litter.js` `seat` gives every acorn the first seated acorn's size (`this._sv || (...).set(s, s, s)` binds the `.set`
+  to the new vector only). Fixing it changes the game's acorns by a few per cent each, so it waits for his call; the
+  check carries the kept size in the held state.
+
+Rejected: a default body naming a species on the port's page (`&scale=` and `&body=` instead), and changing
+`unchanged.sh`'s port for this lane (a temporary copy ran on 8793).
