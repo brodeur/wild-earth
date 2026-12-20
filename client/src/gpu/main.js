@@ -111,6 +111,8 @@ const EMERGENTS = P.get('emergents') === '1';
 const LITTER = P.get('litter') === '1';
 // ?fruit=1 the client's own Fruit on node materials (gpu/fruit.js); &body=<species code> the body it is in fruit for
 const FRUIT = P.get('fruit') === '1';
+// the senses' overlays (docs/webgpu-port.md, "The senses' overlays"): ?scent=1, ?sniff=1, ?forage=1, ?quarry=1, ?sight=1, ?carrion=1 the client's own classes on node materials (gpu/scent.js, ...)
+const SENSES = ['scent', 'sniff', 'forage', 'quarry', 'sight', 'carrion'].filter(k => P.get(k) === '1');
 // the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js);
 // ?release=1 static arrays released once uploaded (gpu/release.js; release=dry counts them, dropping none; release=manual on frameCheck alone)
 // ?ftimer=1 the frame's GPU time by timestamps (gpu/frameTimer.js; ftimer=scale feeds it to the client's adaptive RenderScale, &budget=);
@@ -1108,6 +1110,42 @@ async function main() {
     };
     W.noWeather = () => { const v = precip.points.visible; precip.points.visible = false; try { return W.capture(); } finally { precip.points.visible = v; } };
     W.precip = precip; W.weatherPort = wp;
+  }
+  // ---- the senses' overlays (docs/webgpu-port.md, "The senses' overlays"): ?scent=1, ?sniff=1, ?forage=1, ?quarry=1,
+  // ?sight=1, ?carrion=1 build the client's own Scent, SniffWave, Forage, Quarry, Sight and Carrion on the page's scene and
+  // camera, each constructor given stand-ins for the body, the animals and the needs (none of which it reads when built),
+  // and swap node materials onto what they draw (gpu/scent.js, sniffWave.js, forage.js, quarry.js, sight.js, carrion.js).
+  // The page has no player body, so running free nothing of theirs is drawn; held, applyState puts the game's dumped draw
+  // state into each (gpu/sensesState.js) and checks it (senseCheck), and a dump without one hides it; noSense(name) is the
+  // same held frame without that module
+  if (SENSES.length) {
+    const SS = await import('./sensesState.js'), W = window.__wg, built = {};
+    const flight = { pos: new THREE.Vector3(), yaw: 0 }, seasonNow = () => season;
+    const A0 = { observer: null, list: [], meshes: [], rarity: [], heights: tile.heights, speciesList: () => [], scentSources() {}, alive: () => false, scentHeight: () => 0, scavenges: () => false };
+    const make = {
+      scent: async () => { const [{ Scent }, G] = await Promise.all([import('../scent.js'), import('./scent.js')]); const m = new Scent({ tile, animals: A0, flight, ground: null, flier: null, scene, camera }); return { m, sync: G.portScent(m) }; },
+      sniff: async () => { const [{ SniffWave }, G] = await Promise.all([import('../sniffWave.js'), import('./sniffWave.js')]); const m = new SniffWave({ tile, scene, camera, animals: A0, forage: null, scent: null, flight, season: seasonNow }); return { m, sync: G.portSniff(m) }; },
+      forage: async () => { const [{ Forage }, G] = await Promise.all([import('../forage.js'), import('./forage.js')]);
+        const m = new Forage({ tile, needs: { foodPlants: () => new Set() }, forbs: W.forbs || { uniforms: {}, species: [], states: [] }, shrubs: shrubs || { uniforms: {} }, veg, grass, scene, flight, ground: null, season: seasonNow }); return { m, sync: G.portForage(m) }; },
+      quarry: async () => { const [{ Quarry }, G] = await Promise.all([import('../quarry.js'), import('./quarry.js')]); const m = new Quarry({ animals: A0, sight: { focus: null }, camera, scene, dom: renderer.domElement, flight }); return { m, sync: G.portQuarry(m) }; },
+      sight: async () => { const [{ Sight }, G] = await Promise.all([import('../sight.js'), import('./sight.js')]); const m = new Sight({ tile, animals: A0, flight, veg: null, scene, camera }); return { m, sync: G.portSight(m) }; },
+      carrion: async () => { const [{ Carrion }, G] = await Promise.all([import('../carrion.js'), import('./carrion.js')]); const m = new Carrion({ tile, animals: A0, scene, flight, ground: null, flier: null, needs: null, season: seasonNow }); return { m, sync: G.portCarrion(m) }; },
+    };
+    for (const k of SENSES) { built[k] = await make[k](); SS.hideSense(k, built[k].m); }
+    const render2 = renderer.render.bind(renderer);
+    renderer.render = (s, c) => { if (s === scene) for (const b of Object.values(built)) b.sync(); return render2(s, c); };
+    const apply2 = W.applyState;
+    W.applyState = async function (s) {
+      const r = await apply2.call(this, s); const D = s.senses || {}; this.senseCheck = {};
+      for (const [k, b] of Object.entries(built)) {
+        if (!D[k]) { SS.hideSense(k, b.m); this.senseCheck[k] = 'none in the dump'; continue; }
+        const pre = SS.senseUniformDiff(k, b.m, D[k]); SS.applySense(k, b.m, D[k]); this.senseCheck[k] = SS.senseCheck(k, b.m, D[k], pre);
+      }
+      sync(); return r;
+    };
+    W.noSense = k => { const P0 = Object.values(SS.senseParts(k, built[k].m)), v = P0.map(p => p.obj.visible); P0.forEach(p => { p.obj.visible = false; });
+      try { return W.capture(); } finally { P0.forEach((p, i) => { p.obj.visible = v[i]; }); } };
+    W.senses = built;
   }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;

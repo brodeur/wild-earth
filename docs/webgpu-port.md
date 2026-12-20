@@ -24,6 +24,7 @@ next module's plan. Update it with every commit of the port.
 | cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3"). Part 4 done: `Fruit` (`?fruit=1`, `&body=`, `gpu/fruit.js`: the fruit's Phong and seat, the additive glow); records equal at home on both dates (Lamar and the spirit draw none), both backends within a level ("The ground cover, part 4"). The ground cover is ported |
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
+| senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1") |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -753,6 +754,50 @@ sides) for the dump, apply and check. The page: `?scent=1`, `?sniff=1`, `?forage
 `cover.sh`. Order: scent and the sniff's wave first, then forage, quarry, sight (its marks and spikes; the highlight on
 the animals' twin only with `?animals=1`, the animals' own body paths), carrion. No line of the WebGL client is planned to
 change.
+
+## The senses' overlays, part 1: the smell wisps and the sniff's wave (2026-12-20)
+
+**What is drawn.** `client/webgpu.html?scent=1` builds the client's own `Scent` and `?sniff=1` its own `SniffWave` on the
+page's scene and camera (the block before 'ready' in `gpu/main.js`, one for all six modules; the constructors get
+stand-ins for the body, the animals and the needs). `gpu/scent.js` `wispMaterial` is `VERT` and `FRAG` in TSL;
+`pointQuads` draws the `Points` as one instanced quad a point over the client's own `position`, `aCol` and `aSize`
+arrays (as the weather's drops and the spirit's mist), the corner moved half the GLSL's `gl_PointSize` (clamped 3-96 px)
+in drawing-buffer pixels about the clip position, `gl_PointCoord` a varying, nothing clipped by the centre; the quads are
+a child of the `Points`, which keeps its order and visibility on a material that draws nothing, and the quads' draw
+calls the `Points`' own `onBeforeRender`. The blend is the client's (One, OneMinusSrcAlpha; alpha Zero, One), copied
+from its material. `gpu/sniffWave.js` `pulseMaterial` is the pulses' `ShaderMaterial` on the client's own instanced
+quads; the ring is drawn by a child `Line` over the loop's 96 points and the first again (WebGPU will not draw a
+`LineLoop`), on `ringMaterial`: `vec4(diffuse, opacity)` with the sRGB encode, as three's `LineBasicMaterial` compiles
+in the game (its own conversion would end in the page's linear output).
+
+**The state.** `gpu/sensesState.js` (both sides): `senseParts` lists each module's drawn objects with the client's own
+material and the attributes it writes; `senseState` dumps per part the visibility, render order, transform, count,
+every attribute array, every uniform and the material's props; `applySense` puts them into the page's instance;
+`senseCheck` compares per part every sum (counts, attribute checksums, uniforms, props, and the client material's type,
+blending, depth flags, side and offset) with the game's; `holdSense` sets aside the wisps' staleness hook (no update for
+a second turns `uOn` off) on both sides while held. `state.js` `prep({ senses: { scent: true } })` holds the sniff on
+and runs `Scent.update` for 2 s at the pose (every source in reach, new strands faded in); `{ sniff: { phase } }`
+starts the sniff and runs `SniffWave.update` for `phase` s (default 1.2: the ring partway out, the near pulses lit).
+`senses.sh <module> [pose...]` (`OPT=` the module's options). The player is the coyote (`load.sh`), settled 25 s at the
+pose so its nose has its sources.
+
+**The check** (`senseCheck` `same` for every part on both backends at every pose below; the uniforms the page's own
+instance held before the apply differed in the per-frame ones only: `uScale`, `uOn`, `uTime`. The module's change by
+`treedelta.py`: its pixels, then touched_mad, touched over 8, touched_signed; the frame by `compare.py` mad):
+
+| Pose (the coyote's chase camera) | Drawn | Its pixels | Fallback (`&gl=1`): frame; its change | WebGPU: frame; its change |
+|---|---|---|---|---|
+| home start (4704, -5192), facing north, December: the wisps | 22 strands lit (all 24 slots drawn, 480 motes) | 0.71 % | 0.023; 0.18, 0.01 %, -0.01 | 3.12 (the ground's eye-level grain); 3.06, 16 %, -0.12 |
+| Lamar start (5221, -4839), facing north, December: the wisps | 22 strands lit | 0.53 % | 0.0009 over the frame; 0.16, 0, -0.01 | 1.00, 3.4 %, -0.01 |
+| home start, the wave at 1.2 s | 216 pulses (plants and prey), the ring | 38.7 % | 0.026; 0.000 (max 1) | 3.97; 0.03, 0.17 %, ~0 |
+| Lamar start, the wave at 0.5 s | no pulses (nothing the coyote eats in reach there), the ring | 0.14 % | 0.000 (max 3) | 0.51, 3.5 %, ~0 |
+
+The fallback draws the game's wisps, pulses and ring to a level or two on single pixels. On WebGPU the wisps' shape and
+colour are the game's (by eye, `scent_crop`: the same strands, the difference panel darker under them than around);
+their touched figure at home is the ground's own eye-level WebGPU grain (the "Next" item, 3.1 levels over this frame)
+showing through, since a mote dims the ground under it by its alpha: the change is `a * ground` there, and the signed
+mean stays within 0.12. The pulses are the game's to the last level (additive, no ground in them); the ring's few
+pixels differ on the line's edge (a one-pixel line under MSAA). The game unchanged: no WebGL-client line changed.
 
 ## The weather: rain and snow on the page (2026-12-20)
 

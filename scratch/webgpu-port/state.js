@@ -635,5 +635,47 @@
         red: ks.map(k => red[Math.floor((Math.floor(k / F.N) + 0.5) * per) * w + Math.floor((k % F.N + 0.5) * per)]) };
       return s; };
   }
+  // the senses' overlays (docs/webgpu-port.md, "The senses' overlays"): prep({ senses: { scent, sniff, forage, quarry, sight,
+  // carrion } }), each true or its options, with the player in a body (load.sh: the coyote): each module's own update run
+  // at the held pose to the state asked for (below), its drawn objects moved into the held scene, the hooks that would
+  // change a held frame set aside (gpu/sensesState.js holdSense); the dump carries each one's draw state (senseState),
+  // which P.apply sets (unchanged.sh). P.noSense(name) the same held frame without it. In the order given:
+  // scent: the sniff held (every source in reach shown) and its update run for `s` s (default 2: new strands faded in);
+  // sniff: the sniff started and the wave run for `phase` s (default 1.2); forage: its update run and its halos placed;
+  // quarry: the most central lit prey (else the nearest animal on the screen) selected, its ring placed at pulse phase `t`;
+  // sight: its update run, every prey in view held lit and its marks run in (`s` s, default 1); carrion: two carcasses of
+  // the nearest animal's species made ahead of the eye by the client's own make (a fresh one `d` m out, default 7, its
+  // halo; one emptied to bones `d2` m out, default 10), its update and halos run. Nothing of it is logged
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply, F = 1 / 30;
+    const of = (W, k) => ({ scent: W.scent, sniff: W.sniffWave, forage: W.forage, quarry: W.quarry, sight: W.sight, carrion: W.carrion })[k];
+    const steps = (s, f) => { for (let i = 0, n = Math.round(s / F); i < n; i++) f(F); };
+    const drive = {
+      scent: (W, S, g) => { S.sniff(true); steps(g.s ?? 2, dt => S.update(dt)); return `${S.slots.filter(q => q.a && q.alpha > 0).length} strands`; },
+      sniff: (W, S, g) => { S.clear(); W.scent.sniff(true); steps(g.phase ?? 1.2, dt => S.update(dt, true)); return S.last ? `${S.last.n} pulses, reach ${S.last.reach}` : 'no wave'; },
+      forage: (W, S) => { steps(0.5, dt => S.update(dt)); S.placeHalos(W.flight.pos); return `${S.nHalo} halos, on ${S.on}`; },
+      quarry: (W, Q, g) => { const lit = W.sight.litPrey(), E = W.camera.position, c = e => e.sx * e.sx + e.sy * e.sy;
+        let a = lit.sort((p, q) => c(p) - c(q))[0]?.a; if (!a) { Q.mode = 'hunt'; a = Q.onScreen(-1, false).sort((p, q) => p.d - q.d)[0]?.a; }
+        if (!a) return 'no target'; Q.select(a); Q.mode = 'hunt'; if (g.t !== undefined) Q.t = g.t; Q.place(); return `a target ${Math.hypot(a.x - E.x, a.z - E.z).toFixed(0)} m off`; },
+      sight: (W, S, g) => { steps(0.5, dt => S.update(dt)); const P0 = W.flight.pos;
+        for (const e of S.track.values()) if (S.prey.has(e.a.sp) && e.inView && !e.a.dead && Math.hypot(e.a.x - P0.x, e.a.z - P0.z) < S.range[e.a.sp]) e.spotUntil = S.t + 5;
+        steps(g.s ?? 1, dt => { S.t += dt; S.draw(dt); }); S.marks.points.onBeforeRender(); return `${S.marks.geo.drawRange.count} marks, ${S.spikeGeo.instanceCount} spikes`; },
+      carrion: (W, C, g) => { const A = W.animals, c = W.camera, f = c.getWorldDirection(new P.THREE.Vector3()); f.y = 0; f.normalize();
+        const near = A.list.filter(a => !a.dead && !a.gone && a.sp !== undefined).sort((p, q) => Math.hypot(p.x - c.position.x, p.z - c.position.z) - Math.hypot(q.x - c.position.x, q.z - c.position.z))[0];
+        if (!near) return 'no species'; const sp = A.speciesList()[near.sp], H = W.tile.heights, at = d => { const x = c.position.x + f.x * d, z = c.position.z + f.z * d; return { x, y: H.atXZ(x, z), z }; };
+        const p1 = at(g.d ?? 7), p2 = at(g.d2 ?? 10), now = C.now();
+        C.make({ id: 'harness carcass', one: sp.one, code: sp.code, ...p1, yaw: 0.6, size: 1, born: now - 1800 });
+        C.make({ id: 'harness bones', one: sp.one, code: sp.code, ...p2, yaw: 2.1, size: 1, born: now - 3600, meat: 0 });
+        C.stageT = 0; steps(0.2, dt => C.update(dt)); C.placeHalos(W.flight.pos); C.placeBones(); return `${C.nHalo} halos, ${C.nBones} bones`; },
+    };
+    P.prep = async (o = {}) => { P.senses = null; const r = await prep0(o); if (!o.senses) return r;
+      const W = we(); P.senseS = await import(new URL('src/gpu/sensesState.js', location.href).href); P.senses = {}; const out = [];
+      for (const [k, g] of Object.entries(o.senses)) { if (!g) continue; const m = of(W, k); out.push(`${k}: ${drive[k](W, m, g === true ? {} : g)}`);
+        for (const p of Object.values(P.senseS.senseParts(k, m))) P.scene.add(p.obj); P.senseS.holdSense(k, m); P.senses[k] = m; }
+      return r + ` with the senses (${out.join('; ')})`; };
+    P.dump = async () => { const s = await dump0(); if (P.senses) { s.senses = {}; for (const [k, m] of Object.entries(P.senses)) s.senses[k] = P.senseS.senseState(k, m); } return s; };
+    P.apply = s => { const r = apply0(s); if (s.senses && P.senses) for (const [k, D] of Object.entries(s.senses)) if (P.senses[k]) P.senseS.applySense(k, P.senses[k], D); return r; };
+    P.noSense = k => { const Q = Object.values(P.senseS.senseParts(k, P.senses[k])), v = Q.map(p => p.obj.visible); Q.forEach(p => { p.obj.visible = false; });
+      try { return P.capture(); } finally { Q.forEach((p, i) => { p.obj.visible = v[i]; }); } };
+  }
   return 'state ok';
 })()
