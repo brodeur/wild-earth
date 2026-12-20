@@ -36,7 +36,11 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   runs both page renderers at seven poses: the frame, without the field (`noShrubs`), the twig shrubs as domes
   (`noTwigs`), without the casters (`noShrubCasters`), and each part's change (`treedelta.py`); `GLX3`/`GLX4` and
   `WGX3`/`WGX4` are compare.sh's third and fourth expressions. `capture` puts back the wind the dump read (the client's
-  loop and weather move `time`, `windDir` and `windStrength` between calls).
+  loop and weather move `time`, `windDir` and `windStrength` between calls). The page's `?shv=0` takes the cast shadow per
+  fragment again on the far and near programs, the twig meshes and the shells (the GLSL's is per vertex), for timing.
+  Time with the measured tab in front (`cdp.mjs` brings it there only for `nav`): a hidden tab's frames run slow and
+  scatter, and another process drawing on the GPU (a second browser running the game) adds 2-4 ms to WebGPU's wall at
+  the densest sagebrush (docs/webgpu-port.md, "Task 1").
 - Grass (module 7): `gseason.sh <tile> [&date=2026-07-15]` reads grass's own uniforms (`gseason.js`) from the game and
   from the page at `?grass=1` running free, and lists the keys that differ.
 - Grass, parts 1 and 2: `prep({ grass: { shells: true } })` dumps grass's own uniforms, its body scale and (with shells)

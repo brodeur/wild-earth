@@ -22,12 +22,13 @@ import { portBake } from './grassBake.js';
 // renderer's: tuftPx reads grass.renderer's canvas (the page hands it its own), and the card atlas's bake draws with it, its
 // programs ported (part 3, gpu/grassBake.js), its loop the client's own.
 //
-// Part 2, the sward shells (grassShells.js VERT / FRAG): shellMaterial. One change of place, not of value: the GLSL's
-// per-vertex cloudShadow (cloudOnly x one csmShadow compare tap) keeps its cloud factor per vertex and takes the compare in
-// the fragment at the interpolated shell point (a depth compare is fragment-only in r186.1's TSL, as for the far trees and
-// the shrub field), so the vertex stage passes the sun's and the sky's parts of the light apart.
+// Part 2, the sward shells (grassShells.js VERT / FRAG): shellMaterial, the GLSL's per-vertex cloudShadow (cloudOnly x one
+// csmShadow compare tap) per vertex as the GLSL takes it (gpu/shadows.js anyStage). ?shv=0 takes the compare in the
+// fragment at the interpolated shell point instead, as the port first did (the vertex stage passing the sun's and the sky's
+// parts of the light apart), for the measure.
 
 const INV32 = 1.0 / 4294967296.0;
+const SHV = new URLSearchParams(globalThis.location?.search || '').get('shv') !== '0';
 
 // FRAG h32: three hashes of a lattice cell, in uint
 const h32 = p => {
@@ -75,10 +76,16 @@ export function shellMaterial(shells) {
     const col = g.mul(select(lt.lessThan(0.3), float(0.9), mix(1.02, 1.25, lt.sub(0.5).mul(2.0)))).mul(gs.mul(0.07).add(1.0)).toVar();
     const diff = max(dot(normal, sunDir), 0.0);
     const occ = G.groundSkyOcclusion(G.groundUv(p)).mul(G.groundContactAO(p));
-    // light = sunLight * diff * cloudShadow(p) * mix(0.92, 1, lt) + ambient: the sun's part without the compare tap (the
-    // fragment's), the sky's part whole
-    vSun.assign(col.mul(u('sunLight').mul(diff).mul(cloudOnly(p)).mul(mix(0.92, 1.0, lt)).mul(0.3183099)));
-    vAmb.assign(col.mul(mix(u('ambientGround'), u('ambientSky'), normal.y.mul(0.5).add(0.5)).mul(mix(0.85, 1.0, lt)).mul(occ).mul(0.3183099)));
+    const amb = mix(u('ambientGround'), u('ambientSky'), normal.y.mul(0.5).add(0.5)).mul(mix(0.85, 1.0, lt)).mul(occ);
+    if (SHV) {
+      // vCol *= light * 0.3183099, light = sunLight * diff * cloudShadow(p) * mix(0.92, 1, lt) + ambient (vSun holds vCol)
+      const light = u('sunLight').mul(diff).mul(cloudOnly(p).mul(csmShadow(null, p, vec3(0.0), 0.0, 2.0, 0.0))).mul(mix(0.92, 1.0, lt)).add(amb);
+      vSun.assign(col.mul(light.mul(0.3183099)));
+    } else {
+      // (?shv=0) the sun's part without the compare tap (the fragment's), the sky's part whole
+      vSun.assign(col.mul(u('sunLight').mul(diff).mul(cloudOnly(p)).mul(mix(0.92, 1.0, lt)).mul(0.3183099)));
+      vAmb.assign(col.mul(amb.mul(0.3183099)));
+    }
     const In = atmosphereApply(vec3(0.0), p, cameraPosition).toVar();
     vIn.assign(In); vT.assign(atmosphereApply(vec3(1.0), p, cameraPosition).sub(In));
     vPosW.assign(p); vLA.assign(vec2(lt, vA)); vWD.assign(vec4(vWind, vDir));
@@ -87,7 +94,7 @@ export function shellMaterial(shells) {
   m.outputNode = clientOutput(Fn(() => {
     const vLt = vLA.x, vA = vLA.y;
     Discard(vA.lessThan(0.02));
-    const col = vSun.mul(csmShadow(null, vPosW, vec3(0.0), 0.0, 2.0, 0.0)).add(vAmb).toVar();
+    const col = (SHV ? vSun : vSun.mul(csmShadow(null, vPosW, vec3(0.0), 0.0, 2.0, 0.0)).add(vAmb)).toVar();
     const out = vec4(0.0).toVar();
     const p = vPosW.xz.sub(vWD.xy).toVar(), lean = vWD.zw.mul(0.35).toVar();
     const pa = p.div(0.3).toVar(), pb = vec2(p.x.mul(0.866).sub(p.y.mul(0.5)), p.x.mul(0.5).add(p.y.mul(0.866))).div(0.21).add(17.0).toVar();

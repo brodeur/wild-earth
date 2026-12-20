@@ -23,8 +23,23 @@ const M = [0, 1, 2].map(i => su({ value: atmo.csmMatrix.value[i] }, 'mat4'));   
 const comp = (v, i) => (i === 0 ? v.x : i === 1 ? v.y : v.z);
 const maps = () => [st(atmo.csmMap0, 'depth'), st(atmo.csmMap1, 'depth'), st(atmo.csmMap2, 'depth')];
 
+// A compare tap that also builds in a vertex stage. r186.1's builders emit a depth compare in the fragment stage only
+// (both generateTextureCompare refuse any other), but both languages have one that runs anywhere: WGSL's
+// textureSampleCompareLevel (level 0, the same filtered 2x2 compare) and GLSL ES 3.0's texture(sampler2DShadow) in a vertex
+// shader (the GL client's own per-vertex taps). So a per-vertex caller takes its tap where the GLSL does; in a fragment
+// stage the snippet is three's own.
+function anyStage(node) {
+  const own = node.generateSnippet;
+  node.generateSnippet = function (builder, tp, uv, level, bias, depth, cmp, ...rest) {
+    if (cmp !== null && builder.shaderStage !== 'fragment' && !depth) {
+      return builder.renderer.backend.isWebGPUBackend ? `textureSampleCompareLevel( ${tp}, ${tp}_sampler, ${uv}, ${cmp} )` : `texture( ${tp}, vec3( ${uv}, ${cmp} ) )`;
+    }
+    return own.call(this, builder, tp, uv, level, bias, depth, cmp, ...rest);
+  };
+  return node;
+}
 function tap(map, xy, z) {
-  return texture(map, vec2(xy.x, xy.y.oneMinus())).compare(z01 ? z.mul(2.0).sub(1.0) : z);
+  return anyStage(texture(map, vec2(xy.x, xy.y.oneMinus())).compare(z01 ? z.mul(2.0).sub(1.0) : z));
 }
 function csmTap(i, c, soft) {
   const map = maps()[i];
@@ -36,7 +51,8 @@ function csmTap(i, c, soft) {
 const csmCoord = (i, p, o) => M[i].mul(vec4(p.add(o.mul(comp(su(atmo.csmTexel), i))), 1.0)).xyz;
 const csmEdge = c => { const a = abs(c.xy.sub(0.5)).mul(2.0); return select(c.z.greaterThan(1.0), float(2.0), max(a.x, a.y)); };
 
-// 1 lit, 0 in a cast shadow. kN, kL, soft: numbers (as every GLSL caller passes them).
+// 1 lit, 0 in a cast shadow. kN, kL, soft: numbers (as every GLSL caller passes them). In a vertex stage as in a
+// fragment one (anyStage above): the GLSL's per-vertex callers take it per vertex.
 export function csmShadow(U, p, n, kN, kL, soft) {
   const strength = su(atmo.csmStrength), sunDir = su(atmo.sunDir);
   const s = float(1.0).toVar();

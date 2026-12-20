@@ -11313,3 +11313,19 @@ yet split (alpha to coverage where the domes overlap is the lane's guess, unconf
 grass's cards first and leaving the gap for the end, since every later module adds to a frame that is already behind
 at this pose. The gate itself is the start view at home, where WebGPU leads; this pose is not the gate, but a player
 standing in sagebrush is an ordinary view at Lamar. Left for Aaron: nothing new.
+
+## 2026-12-19: the cast shadow per vertex on the WebGPU page; the shrub field's gap was the GPU's contention
+
+The WebGPU port's lane after module 7, part 3. The twig shrubs' close meshes, the sward shells and the shrub field's far
+and near programs take the cast shadow per vertex on the page as the GLSL does, through a wrapper on the shadow tap that
+writes WGSL's `textureSampleCompareLevel` or GLSL's `texture(sampler2DShadow)` in the vertex stage, where three's
+builders refuse a compare (rejected: the planned `textureLoad` and a hand compare, which would have rebuilt the
+hardware's filter by hand). Both of the fallback's last differences are closed (`lamar_eye` in July 0.006-0.026 to
+0.000; the shells under shrub shadows at home 0.09-1.0 to 0.000). The 2-4 ms the earlier lane measured at the sagebrush
+pose came back only with a second browser drawing the game beside the harness; on a quiet GPU, with the measured tab in
+front, WebGPU leads the game there (11.39 ms against 11.80), at `lamar_eye` (8.74 against 10.08) and at `home_eye` (6.85
+against 7.52). The far mesh's draw order on the page set to the game's (`renderOrder` -0.5: three's WebGPU renderer
+sorts by depth alone) for 0.15 ms. What is left under contention (about 2 ms, mostly the twig meshes) is Dawn's vertex
+pulling on Metal and the two backends' share of a busy GPU, not the page's. No WebGL client file changed. Left for
+Aaron: whether the ship gate is measured on a quiet machine (the lanes have measured with other sessions drawing, which
+moved WebGPU's numbers by more than the gaps being judged).

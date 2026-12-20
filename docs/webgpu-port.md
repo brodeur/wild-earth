@@ -13,8 +13,8 @@ next module's plan. Update it with every commit of the port.
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the cloud shadow map's v mirror fixed (2026-12-19, "The cloud shadow at Lamar in July"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
-| 6 | shrubfield | Done: the far and near programs, the twig shrubs (close meshes on `twigMaterial`, their pictures baked by the client's own `TwigShrubs.bake` in a WebGL context of the page's own, `twigPicture` in the far program), and the field's casters and contact AO through `Shadows`' `nodeMaterials` seam (`gpu/shrubfield.js`, `?shrubs=1`). Records, twig sets and the pictures' atlas equal to the bit at seven poses on both dates; the fallback matched but at `lamar_eye` in July (0.006-0.026 over the frame: the twig meshes' cast shadow per fragment where the client takes it per vertex, open); WebGPU the edge and alpha-to-coverage class, densest on the twigs ("Module 6, step 1", "steps 2 and 3") |
-| 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched but under shrub shadows at home (0.09-1.0 levels over the shells' pixels: the compare per fragment, as the twigs'), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"); nothing reads it yet |
+| 6 | shrubfield | Done: the far and near programs, the twig shrubs (close meshes on `twigMaterial`, their pictures baked by the client's own `TwigShrubs.bake` in a WebGL context of the page's own, `twigPicture` in the far program), and the field's casters and contact AO through `Shadows`' `nodeMaterials` seam (`gpu/shrubfield.js`, `?shrubs=1`). Records, twig sets and the pictures' atlas equal to the bit at seven poses on both dates; the fallback matched at every pose on both dates since the cast shadow went per vertex, as the GLSL's ("Task 1": `lamar_eye` in July 0.006-0.026 before, 0.000 after); WebGPU level with or ahead of the game at the sagebrush pose, `lamar_eye` and `home_eye` on a quiet GPU; WebGPU the edge and alpha-to-coverage class, densest on the twigs ("Module 6, step 1", "steps 2 and 3") |
+| 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"); nothing reads it yet |
 | 5, 8-11 | impostors (done with module 4's far tier), rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -112,9 +112,14 @@ target and tone maps in an output pass (`?out=pass` on the page shows that mode)
 - `readRenderTargetPixelsAsync` of an RG half-float target returns an empty array on the WebGL2 backend.
 - Mipmaps: three's WebGPU mipmap pass and ANGLE/Metal's `glGenerateMipmap` differ by one level on some texels of the
   cloud noise (no simple CPU box filter reproduces the GL's: `scratch/webgpu-port/glmips.js`).
-- **A depth compare is fragment-only.** `texture(depthTexture).compare(ref)` errors outside the fragment stage on both
-  backends ("THREE.DepthTexture.compareFunction() does not support vertex shader"): a per-vertex shadow tap has to move
-  to the fragment or become a manual compare without the hardware filter.
+- **A depth compare is fragment-only in three's builders, not in the languages.** `texture(depthTexture).compare(ref)`
+  errors outside the fragment stage on both backends ("THREE.DepthTexture.compareFunction() does not support vertex
+  shader"), but WGSL's `textureSampleCompareLevel` and GLSL ES 3's `texture(sampler2DShadow, vec3)` are both legal in a
+  vertex stage, with the hardware's 2x2 filter. `gpu/shadows.js` `anyStage` wraps the tap's `generateSnippet` to write
+  one of those two outside the fragment stage (2026-12-19, "Task 1" below), so a per-vertex shadow tap is the GLSL's own.
+- **Three's WebGPU renderer sorts opaque draws by depth alone** (`painterSortStable`: group order, `renderOrder`, z, id),
+  where its WebGL renderer sorts by program (material id) before depth. Two meshes the game draws in program order can
+  come out interleaved on the page; a `renderOrder` between their neighbours' restores the game's order.
 - **The fallback's canvas is always `alpha: true`** (three's WebGL backend says so "for performance reasons"); WebGPU
   honours `alpha`. Alpha to coverage leaves partial alpha in the canvas, which `toDataURL` un-premultiplies: captures
   of either page need an opaque canvas or an alpha clear first.
@@ -691,10 +696,80 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). Next, in order: (1) grass (module 7, parts 3-6 in the order of "Module 7, grass: the stock, taken first": the cards and the tussocks' casters next; parts 1-3 are in); (2) the twig meshes' cast shadow per vertex (`textureLoad` and a hand compare), which closes module 6's last fallback difference; (3) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Next, in order: (1) grass (module 7, parts 4-6 in the order of "Module 7, grass: the stock, taken first"; parts 1-3 are in); (2) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## Task 1: the shrub field's speed on WebGPU, and the cast shadow per vertex (2026-12-19)
+
+**The per-vertex cast shadow.** The GLSL takes the cast shadow (`cloudShadow`'s one hardware-filtered compare) per vertex
+on the twig shrubs' close meshes, the sward shells and the shrub field's far and near programs; the page took it per
+fragment, because three's builders refuse a depth compare outside the fragment stage. The languages do not: WGSL's
+`textureSampleCompareLevel` and GLSL ES 3's `texture(sampler2DShadow, vec3)` are legal in a vertex stage with the same 2x2
+filter. `gpu/shadows.js` `anyStage` wraps the tap's `generateSnippet` so that outside the fragment stage it writes one of
+those two (WebGPU or the fallback), and `csmShadow` is now called per vertex where the GLSL calls it: the far and near
+programs (their two points, `vSun` carrying the product as the GLSL's), the twig meshes (`vSunC`, in the GLSL's order of
+products) and the shells (`light` whole, as `SHELL_VERT`). This replaces the `textureLoad` and hand compare the last
+lane planned: no filter to rebuild, and the cascade choice and blend are `csmShadow`'s own. `?shv=0` puts the
+per-fragment taps back, for measuring.
+
+Checked by `shrubs.sh` at its seven poses and `grass.sh` (shells) at its two, both dates (records, twig sets, the pictures'
+atlas, grass's 41 uniforms and the shells' grid equal at every pose):
+
+| | Before | After |
+|---|---|---|
+| Fallback, `lamar_eye` July, frame (twigs' change, touched) | 0.006-0.026 | 0.000 (0.001) |
+| Fallback, `home_grass` shells' pixels, December / July | 0.09 / 1.0 | 0.000 / 0.000 |
+| Fallback, every other pose and date, frame | 0.000-0.001 | 0.000-0.001 (largest 27, one pixel) |
+| WebGPU, frame, the seven poses (Dec; Jul) | as recorded | 0.01-1.70; 0.002-2.32: the edge and alpha-to-coverage class, no shift of tone (signed means within 0.15) |
+
+Both of the fallback's remaining differences are closed: the page's fallback now draws every shrub-field and shell pixel
+the game draws. Sagebrush pose: fallback 0.000 (was 0.010), WebGPU 1.157 (was 1.16), the new WebGPU frame 0.01 from
+the old.
+
+**The 2-4 ms gap was another process's GPU load, not the page.** At the orchestrator's sagebrush pose, timed again in
+this lane's headless harness with the measured tab in front (a hidden tab's timings run slow and scatter, 7.5 to 78 ms)
+and nothing else drawing: game 11.66-11.88 ms of main-pass wall, WebGPU 11.37-11.47 before any change. The earlier lane's
+gap came back only when a second Chrome drew the game freely at home beside the harness (load 9-20): game 15.1-15.9,
+WebGPU 17.3-18.1, which is the earlier lane's 15.1-15.6 against 18.0-19.4. Under that contention WebGPU loses about 2.3
+ms, by knock-out: the twig meshes +1.5 (game 1.5-2.1, WebGPU 2.9-3.0), the near program +0.7, the far program -0.5; the
+frame without the field is level (9.0-10.6 / 9.4-10.0). On a quiet GPU the parts are level (game / WebGPU, ms): the far
+program 2.2 / 2.1, the near 0.6 / 0.9, the twig meshes 1.6 / 1.75, the whole field 4.3 / 4.07, the rest 7.5 / 7.4.
+
+Where each part's cost was looked for:
+- **The per-fragment compares**: 0.8 ms under contention (the earlier lane's figure), within 0.2 ms on a quiet GPU at full
+  size (11.42 per fragment against 11.51 per vertex) and 0.23 ms at 480 px wide, where the twigs are vertex-bound (4.28
+  against 4.05). Kept per vertex: it is the GLSL's and it closes the fallback.
+- **Draw order**: the game draws the near program, the far program, then the twig meshes (three's WebGL renderer sorts by
+  program before depth, and the far material is made first); three's WebGPU renderer sorts by depth alone and drew 16
+  twig meshes before the far mesh and 3 after. The far mesh's `renderOrder` -0.5 on the page gives the game's order: 0.15
+  ms (11.54 to 11.39, twice). Depth and blend states are the same in both (shrubs `LessEqual` with writes and alpha to
+  coverage, the ground `Less`).
+- **The canvas pass's stores**: discarding the multisampled colour and depth at the pass's end made no difference (18.3
+  against 17.6-18.2 under contention).
+- **Vertex fetch**: Dawn runs with `metal_enable_vertex_pulling` on in this Chrome (chrome://gpu): attributes are fetched
+  in the shader with bounds checks, where ANGLE uses Metal's fixed-function fetch. On the vertex-bound twig meshes that is
+  worth about 0.2 ms on a quiet GPU (1.58 against 1.35 at 480 px) and most of their +1.5 under contention. It is Dawn's
+  choice, not the page's; nothing in three or the page changes it.
+
+**Re-timed after the changes** (main-pass wall, ms, three rounds of four frames each, the tab in front, no tests running):
+
+| Pose | Game | WebGPU | Load |
+|---|---|---|---|
+| Sagebrush (Lamar, December, 2.5 m) | 11.73-11.88 (11.80) | 11.37-11.43 (11.39) | 4.7-5.2 |
+| `lamar_eye` | 9.93-10.26 (10.08) | 8.72-8.75 (8.74) | 5.8-6.2 |
+| `home_eye` | 7.41-7.65 (7.52) | 6.83-6.87 (6.85) | 7.0-7.6 |
+
+WebGPU leads the game at all three, by 0.4, 1.3 and 0.7 ms. The earlier lane's `lamar_eye` (game 12.99, WebGPU 14.14) and
+`home_eye` (9.81 / 9.40) were taken at load 4.5-11.8 with other sessions drawing; these replace them. What is left at the
+sagebrush pose under another process's GPU load (about 2 ms, most of it the twig meshes) is Dawn's vertex pulling on
+Metal and how the two backends share a contended GPU; the page cannot change either. The fallback was not re-timed.
+
+The WebGL client is unchanged by this task (no file under `client/src` outside `gpu/`); `unchanged.sh` at the sagebrush
+pose (twig shrubs off) and at `home_grass` (shells): 0.000 (largest 4 and 0).
+`scratch/webgpu-port/captures/task1_lamar_eye_jul_pervertex.jpg` and `task1_home_grass_jul_shells_pervertex.jpg`: game |
+WebGPU | fallback.
 
 ## The sagebrush pose timed, game against WebGPU (2026-12-19, owed from the merge)
 

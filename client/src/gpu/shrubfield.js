@@ -18,16 +18,16 @@ import { ditherN } from './vegetation.js';
 // shrubfield.js's clump field on the WebGPU page (docs/webgpu-port.md, module 6): the client's own ShrubField (its
 // placement, cells, density LOD, season and uniform objects) drawn by node materials that read its very uniform objects.
 // shrubMaterial(field, { near }) is the GLSL VERT / FRAG the WebGL client compiles for the far program and (near: the
-// NEAR define) for the near one, in its own order of operations. Two changes of place, not of value:
-// - The cast shadow (csmShadow, two single-tap compares per plant) is taken in the fragment at the same two points (the
-//   vertex stage passes them, constant over the quad): a depth compare is fragment-only in r186.1's TSL (as the far
-//   trees found, gpu/impostors.js). The sun term is linear in it, so vSun is the GLSL's to rounding.
+// NEAR define) for the near one, in its own order of operations. The cast
+// shadow (csmShadow, two single-tap compares per plant) is taken per vertex, as the GLSL takes it (gpu/shadows.js anyStage:
+// a compare in a vertex stage, which r186.1's builders do not emit); ?shv=0 takes it in the fragment at the same two points
+// (the vertex stage passing them), as the port first did, for the measure. One change of place, not of value:
 // - The twig shrubs' pictures (FRAG twigPicture, the far program past a twig shrub's hand-over, module 6 step 2) are the
 //   client's own atlases (TwigShrubs.bake), baked by the client's code in a WebGL context of the page's own (portShrubs):
 //   the bake reads its targets back at once to build its coverage-keeping mips on the CPU, which WebGPU's readback (async
 //   only) cannot do inside the field's update. Its early return becomes an If / Else about the dome (see the far program).
 // twigMaterial: the twig shrubs up close (TWIG_VERT / TWIG_FRAG, the tuft picture), its cast shadow moved to the fragment
-// as the far program's. shrubShadowMaterials: shadows.js's CLUMP_VERT / CLUMP_FRAG and SHRUB_AO_VERT / SHRUB_AO_FRAG
+// per vertex as the far program's. shrubShadowMaterials: shadows.js's CLUMP_VERT / CLUMP_FRAG and SHRUB_AO_VERT / SHRUB_AO_FRAG
 // (module 6 step 3), through its nodeMaterials seam (clump, shrubAO).
 
 const FH_N = FH.length, LOOK = FH.map(fhLook), INV32 = 1.0 / 4294967296.0;
@@ -42,6 +42,8 @@ const C_TWIG = { value: FH_TWIG.map(t => (t ? 1 : 0)) };
 const C_TUFT = { value: FH.map(id => +tuftOf(id).toFixed(3)) };   // TWIG_VERT's TW_TUFT
 // clumpPor (shrubfield.js CLUMP_POR_GLSL): CP_FH is FH_POR; chamise's and manzanita's from their records
 const POR_CHAMISE = +porOf('adenostoma_fasciculatum').toFixed(3), POR_MANZ = +porOf('arctostaphylos_viscida').toFixed(3);
+// ?shv=0: the cast shadow's compare in the fragment, as the port first had it (a depth compare was fragment-only there)
+const SHV = new URLSearchParams(globalThis.location?.search || '').get('shv') !== '0';
 const TILT = +TUFT_TILT_MEAN.toFixed(2), VIS_H = +(VIS_W / 2).toFixed(3), TB_PER = TWIG_COPIES * TB_EL * TB_AZ;
 
 // ---- the GLSL's hashes and noise
@@ -232,10 +234,13 @@ export function shrubMaterial(field, { near = false } = {}) {
     });
     V.albedo.assign(a);
     const sunDir = u('sunDir');
-    V.sh1.assign(C.add(sunDir.mul(max(R, H.mul(0.5)))).add(vec3(0.0, H.mul(0.25), 0.0)));
-    V.sh2.assign(C.add(vec3(0.0, H.mul(0.5), 0.0)));
+    const sh1 = C.add(sunDir.mul(max(R, H.mul(0.5)))).add(vec3(0.0, H.mul(0.25), 0.0)), sh2 = C.add(vec3(0.0, H.mul(0.5), 0.0));
     const tw = select(isTwig, vec2(0.58, 0.68), vec2(1.0, 1.0));   // TW_LIGHT for a twig shrub past its hand-over
-    V.sun.assign(u('sunLight').mul(cloudOnly(C)).mul(tw.x));
+    if (SHV) {
+      // the cast shadow per vertex, at the GLSL's two points (vSun = sunLight * cloudOnly(C) * shS, then TW_LIGHT)
+      const shS = csmShadow(null, sh1, vec3(0.0), 0.0, 0.3, 0.0).add(csmShadow(null, sh2, vec3(0.0), 0.0, 0.6, 0.0)).mul(0.5);
+      V.sun.assign(u('sunLight').mul(cloudOnly(C)).mul(shS).mul(tw.x));
+    } else { V.sh1.assign(sh1); V.sh2.assign(sh2); V.sun.assign(u('sunLight').mul(cloudOnly(C)).mul(tw.x)); }
     V.amb.assign(u('ambientGround').mul(occ).mul(tw.y)); V.ambUp.assign(u('ambientSky').mul(occ).mul(tw.y));
     const vIn = atmosphereApply(vec3(0.0), C, cameraPosition).toVar();
     V.In.assign(vIn); V.T.assign(atmosphereApply(vec3(1.0), C, cameraPosition).sub(vIn));
@@ -256,9 +261,8 @@ export function shrubMaterial(field, { near = false } = {}) {
   m.outputNode = clientOutput(Fn(() => {
     Discard(V.fade.lessThan(0.995).and(ditherN().greaterThanEqual(V.fade)));
     const sunDir = u('sunDir'), dry = u('dry');
-    // the cast shadow at the vertex stage's two points (see the header); vSun as the GLSL's
-    const shS = csmShadow(null, V.sh1, vec3(0.0), 0.0, 0.3, 0.0).add(csmShadow(null, V.sh2, vec3(0.0), 0.0, 0.6, 0.0)).mul(0.5);
-    const vSun = V.sun.mul(shS).toVar(), vAmb = V.amb, vAmbUp = V.ambUp;
+    // (?shv=0: the cast shadow at the vertex stage's two points, here; see the header)
+    const vSun = (SHV ? V.sun : V.sun.mul(csmShadow(null, V.sh1, vec3(0.0), 0.0, 0.3, 0.0).add(csmShadow(null, V.sh2, vec3(0.0), 0.0, 0.6, 0.0)).mul(0.5))).toVar(), vAmb = V.amb, vAmbUp = V.ambUp;
     const kind = V.kind.toVar(), vv = V.Var.toVar(), vSeed = V.seed.toVar(), vDim = V.dim.toVar();
     const fh = kind.lessThan(-0.5).toVar(), fk = select(fh, int(kind.negate().sub(0.5)), int(0)).toVar();
     const manz = kind.greaterThan(0.5).toVar(), broad = manz.or(fh).toVar(), fine = fh.and(TB.fine.element(fk).greaterThan(0.5)).toVar();
@@ -546,7 +550,7 @@ export function shrubMaterial(field, { near = false } = {}) {
 
 // ---- The twig shrubs up close (shrubfield.js TwigShrubs: TWIG_VERT / TWIG_FRAG and TUFT_GLSL's tuft), one material for
 // every species, age class and copy, as the client's. Their cast shadow (one tap at the crown's sunward surface) is taken
-// in the fragment at the vertex's point, a depth compare being fragment-only; the sun term is linear in it.
+// per vertex, as the GLSL's (?shv=0: in the fragment at the vertex's point, as the port first did).
 // tuftMap: the client's { value } holding its tuft picture (bakeTuft)
 export function twigMaterial(field, tuftMap) {
   const U = field.uniforms, u = k => su(U[k]), G = groundLib(U), TB = fieldTable(U), treeAO = treeAOf(U, G);
@@ -595,7 +599,8 @@ export function twigMaterial(field, tuftMap) {
     const tx = max(qb.negate().add(sqrt(max(qb.mul(qb).sub(qa.mul(qc)), 0.0))).div(qa), 0.0).toVar();
     const kd = log(max(TB.por.element(fk), 0.05)).negate().div(float(2.0).mul(max(dot(Rc, vec3(0.3333)), 0.05)));
     const trans = exp(kd.negate().mul(tx));
-    vShP.assign(wp.add(sunDir.mul(tx.add(0.15))));
+    const shP = wp.add(sunDir.mul(tx.add(0.15)));
+    if (!SHV) vShP.assign(shP);
     const sf = dot(Nf, sunDir).toVar();
     const diff = select(leaf, select(sf.greaterThan(0.0), sf, sf.mul(-0.2)), float(0.25).add(max(dot(N, sunDir), 0.0).mul(0.75)));
     const guv = G.groundUv(iP.xyz);
@@ -608,7 +613,8 @@ export function twigMaterial(field, tuftMap) {
     const vGlow = TB.glowFh.element(fk).mul(glow.w).mul(pow(clamp(float(1.0).sub(gd.div(max(glow.z, 0.01))), 0.0, 1.0), 1.2))
       .mul(float(1.0).add(float(0.8).mul(smoothstep(0.0, glow.z.mul(0.15), gd).oneMinus()))).mul(select(leaf, float(1.0), float(0.3)));
     P1.assign(vec4(alb.mul(amb).mul(0.3183099), vGlow));
-    vSunC.assign(alb.mul(u('sunLight')).mul(cloudOnly(Cc).mul(trans).mul(diff).mul(0.3183099)));   // (times the cast shadow in the fragment)
+    vSunC.assign(SHV ? alb.mul(u('sunLight')).mul(cloudOnly(Cc).mul(csmShadow(null, shP, vec3(0.0), 0.0, 0.5, 0.0)).mul(trans).mul(diff).mul(0.3183099))
+      : alb.mul(u('sunLight')).mul(cloudOnly(Cc).mul(trans).mul(diff).mul(0.3183099)));   // (?shv=0: times the cast shadow in the fragment)
     vIn.assign(atmosphereApply(vec3(0.0), wp, cameraPosition));
     vT.assign(atmoT(wp.sub(cameraPosition), cameraPosition.y));
     P0.assign(vec4(uv0, select(leaf, float(1.0), float(0.0)), aT.z));
@@ -632,8 +638,7 @@ export function twigMaterial(field, tuftMap) {
     const isLeaf = vLeaf.greaterThan(0.5).toVar();
     const a = select(isLeaf, ta, float(1.0)).toVar(), sh = select(isLeaf, shade, float(1.0)), tl = select(isLeaf, tilt, float(1.0));
     Discard(isLeaf.and(a.lessThan(0.02)));
-    const shS = csmShadow(null, vShP, vec3(0.0), 0.0, 0.5, 0.0);
-    const col = P1.xyz.add(vSunC.mul(shS).mul(tl.div(TILT))).mul(sh).toVar();
+    const col = P1.xyz.add((SHV ? vSunC : vSunC.mul(csmShadow(null, vShP, vec3(0.0), 0.0, 0.5, 0.0))).mul(tl.div(TILT))).mul(sh).toVar();
     const vGlow = P1.w;
     If(vGlow.greaterThan(0.0), () => { col.addAssign(u('glowCol').mul(vGlow).mul(dot(u('sunLight').mul(0.5).add(u('ambientSky').mul(1.5)), vec3(0.3333))).mul(0.3183099).mul(0.25)); });
     return vec4(col.mul(vT).add(vIn), a);
@@ -728,6 +733,11 @@ export function shrubShadowMaterials() {
 export function portShrubs(field, { bakeRenderer = null } = {}) {
   const far = shrubMaterial(field), near = shrubMaterial(field, { near: true });
   field.mesh.onBeforeRender = () => {};
+  // The game draws the far plants before the twig shrubs' close meshes: three's WebGL renderer sorts opaque draws of one
+  // renderOrder by program before depth, and the far mesh's material is made first. Three's WebGPU renderer sorts by depth
+  // alone, which put the far mesh among the twig meshes. Its renderOrder between the near mesh's (-1) and theirs (0) gives
+  // the game's order on the page (0.15 ms of the main pass at the densest sagebrush; docs/webgpu-port.md, "Task 1").
+  field.mesh.renderOrder = -0.5;
   const T = field.twigs;
   let twig = null;
   if (T) {
