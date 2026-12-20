@@ -65,6 +65,7 @@ export function titleState(T, r) {
     dots: { ...xform(T.dots), u: uniformState(T.dotU), a: { aSize: arr(dg.aSize.array), aGlow: arr(dg.aGlow.array), aHot: arr(dg.aHot.array) } },
     outlines: T.places.map(p => ({ id: p.id, ...xform(p.outline.mesh), u: uniformState(p.outline.uniforms) })),
     map: mapState(T.map),
+    relief: reliefState(T.relief),
   };
   D.sums = titleSums(T);
   return D;
@@ -80,6 +81,7 @@ export async function applyTitle(T, D, r) {
   if (r) r.toneMappingExposure = D.exposure;
   T.scene.updateMatrixWorld(true);
   await applyMap(T, D);
+  await applyRelief(T, D.relief);
   // the dots last: the hub's counts (aGlow, aSize) can come in while the map waits for its pictures
   setXform(T.dots, D.dots); setUniforms(T.dotU, D.dots.u);
   const dg = T.dots.geometry.attributes;
@@ -125,6 +127,29 @@ export async function applyMap(T, D, ms = 60000) {
   for (const m of made) M.root.add(m);
   M.gpuSwap?.();
 }
+// ---- the relief: the chosen place's model (built by the page's own Relief from the same files), its fade, its herd
+// boxes, the skeins' count and matrices (Date.now() places them each frame: carried)
+const reliefParts = m => [m, ...m.children];
+function reliefState(R) {
+  const m = R.mesh; if (!m) return R.fading.length ? { fading: R.fading.length } : null;
+  return { id: R.id, ...xform(m), u: uniformState(m.material.uniforms), transparent: m.material.transparent, ud: { ex: m.userData.ex, lo: m.userData.lo, hi: m.userData.hi },
+    parts: reliefParts(m).map(c => ({ name: c.name || (c === m ? 'relief' : 'herd boxes'), visible: c.visible, count: c.isInstancedMesh ? c.count : null,
+      inst: c.isInstancedMesh ? arr(c.instanceMatrix.array.subarray(0, c.count * 16)) : null, opacity: c.isInstancedMesh ? c.material.opacity : null })) };
+}
+export async function applyRelief(T, d, ms = 60000) {
+  const R = T.relief;
+  for (const m of R.fading) { R.group.remove(m); } R.fading.length = 0;
+  if (!d || d.fading) { R.hide(); R.fading.length = 0; return; }
+  if (R.id !== d.id) { R.hide(); R.fading.length = 0; const t0 = performance.now(); R.show(d.id); while (R.id !== d.id && performance.now() - t0 < ms) await new Promise(r => setTimeout(r, 50)); }
+  const m = R.mesh; if (!m) return;
+  setXform(m, d); setUniforms(m.material.uniforms, d.u); m.material.transparent = d.transparent;
+  reliefParts(m).forEach((c, i) => { const p = d.parts[i]; if (!p) return; c.visible = p.visible;
+    if (c.isInstancedMesh) { c.count = p.count; c.instanceMatrix.array.set(p.inst); c.instanceMatrix.needsUpdate = true; c.material.opacity = p.opacity; } });
+}
+function reliefSums(R) {
+  const m = R.mesh; if (!m) return null;
+  return reliefParts(m).map(c => { const A = c.geometry.attributes; return [c.name || c.type, c.geometry.index?.count ?? null, ...['position', 'normal', 'color'].map(k => A[k] ? [A[k].count, sum(A[k].array)] : null), srcMat(c).type]; });
+}
 // a checksum of each drawn picture's pixels (the worker's ImageBitmap read back on a 2D canvas)
 export async function mapPictures(T) {
   const M = T.map, out = {}, cv = new OffscreenCanvas(512, 512), g = cv.getContext('2d', { willReadFrequently: true });
@@ -149,6 +174,7 @@ export function titleSums(T) {
     globe: [T.globe.geometry.attributes.position.count, sum(T.globe.geometry.attributes.position.array), srcMat(T.globe).type],
     outlines: T.places.map(p => [p.id, p.outline.mesh.geometry.attributes.position.count, sum(p.outline.mesh.geometry.attributes.position.array), srcMat(p.outline.mesh).type]),
     map: T.map.root.children.map(m => [m.userData.tile.key, m.geometry.attributes.position.count, sum(m.geometry.attributes.position.array), srcMat(m).type]),
+    relief: reliefSums(T.relief),
   };
 }
 const diffKeys = (a, b) => { const j = JSON.stringify, d = [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => j(a?.[k]) !== j(b?.[k])); return d.length ? d.map(k => [k, a?.[k], b?.[k]]) : 'same'; };
@@ -169,8 +195,9 @@ export async function picturesCheck(T, D) {
 export function titleCheck(T, D, pre = null) {
   const now = titleState(T, { getSize: v => v.fromArray(D.size), getPixelRatio: () => D.pr, toneMappingExposure: D.exposure });
   const j = JSON.stringify, parts = {};
-  for (const k of ['cam', 'earth', 'stars', 'globe', 'dots', 'outlines', 'map']) parts[k] = j(now[k]) === j(D[k]) ? 'same' : k;
+  for (const k of ['cam', 'earth', 'stars', 'globe', 'dots', 'outlines', 'map', 'relief']) parts[k] = j(now[k]) === j(D[k]) ? 'same' : k;
   return { before: pre, uniforms: uniformDiff(T, D), records: diffKeys(titleSums(T), D.sums), state: Object.values(parts).every(v => v === 'same') ? 'same' : Object.values(parts).filter(v => v !== 'same'),
     drawn: { phase: D.phase, sel: D.sel, hot: D.hot, stars: D.stars.visible, dots: D.dots.visible, outlines: D.outlines.filter(o => o.visible).map(o => o.id),
+      relief: D.relief ? `${D.relief.id} at ${D.relief.u.opacity}, ${D.relief.parts.map(p => p.name + (p.count != null ? ' ' + p.count : '')).join(', ')}` : 'none',
       map: D.map.visible ? `${D.map.tiles.length} tiles from ${new Set(D.map.tiles.map(t => t.src)).size} pictures, mix ${+D.map.mix.toFixed(3)}` : 'off' } };
 }

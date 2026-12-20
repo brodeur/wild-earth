@@ -890,6 +890,36 @@ Its cause is not found. A float32 product in the shader was the first one, and i
 **Frame time, the globe at rest with the map** (as part 1; load average 13-23): the game 0.91 ms, WebGPU 0.51 ms, the
 fallback 0.69 ms. An earlier run at a busier moment gave 1.58, 1.25 and 1.40.
 
+## The start screen, part 3: the relief (2026-12-20)
+
+**The port** (`client/src/gpu/relief.js`): `reliefMaterial` (VERT and FRAG: vertex colours lit by the title's sun and
+the fixed northwest light; the sRGB encode; `DoubleSide`, depth write, transparent while it fades) on the relief and
+its herd boxes (one material, as in the game). `skeinMaterial` stands in for the skeins' `MeshBasicMaterial`: its
+colour and opacity with the client's ACES and encode, since the game's is tone mapped. `portRelief(T)` wraps the page
+instance's `Relief.build`, so the model's materials are swapped as it is made. `Relief.update` sets `transparent`
+directly as the model fades. GL changes the blending at the next draw, but a WebGPU pipeline holds its blending, so the
+port's sync sets `needsUpdate` when `transparent` changes. Without that the model would keep its fading pipeline at
+full opacity.
+
+**The state.** The relief's id, transform, uniforms, `transparent`, its exaggeration and range, and each part (relief,
+herd boxes, skeins: visibility, and for the skeins the count, matrices and opacity, which `Date.now()` sets each frame).
+`applyRelief` has the page's own `Relief` build the same place from the same files (`heights.png`, the canopy,
+`water.png`, `herds.json`), then sets the dump's values. `reliefSums` checksums each part's index count, positions,
+normals and colours, so the two builds are shown to be the same.
+
+**The check** (Lamar chosen, landed, relief at full opacity; the rings hidden; December, so the skeins have count 0):
+
+| | page check (WebGPU, gl=1) | game vs WebGPU: mad, gt8, max | game vs gl=1 | relief's change, game vs WebGPU: diff_mad, touched_gt8, signed (gl=1) |
+|---|---|---|---|---|
+| Lamar chosen | records (the relief's three parts' geometry), state, pictures `same` | 0.061, 0.0027, 124 | 0.000, 0, 2 | 0.053, 0.014, about 0 (0, 0, 0) |
+
+On the fallback the relief is the game's to two levels. On WebGPU it differs at single pixels along the relief's
+small triangles' edges and its walls against the map, with a signed mean of about 0. The ribbon's edge in part 2 is the
+same kind of thing. The nodes are the same on both backends, so this is WebGPU's rasterization or its depth range
+(three's WebGPU projection has z in [0, 1]) at the earth's scale, not the shader. The skeins' material is built but not
+seen in a frame: none fly over Lamar in December. A frame with them needs the date moved on both sides, and that was
+not done.
+
 ## The spirit's view, part 2: the post pass (2026-12-20)
 
 **What is drawn.** The post quad on `postMaterial` (`gpu/spirit.js`): the frame read by

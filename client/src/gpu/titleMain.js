@@ -9,6 +9,7 @@ import { TitleScreen } from '../title.js';
 import { syncShared } from './shared.js';
 import { portTitle } from './title.js';
 import { portMap } from './mapGlobe.js';
+import { portRelief } from './relief.js';
 import * as TS from './titleState.js';
 
 const P = new URLSearchParams(location.search);
@@ -34,9 +35,8 @@ async function main() {
   renderer.render = (scene, camera) => { syncShared(); for (const f of syncs) f(); return render0(scene, camera); };
   const T = new TitleScreen({ root: document.getElementById('opening'), renderer, index, tileId: P.get('tile'), hub: 'stub', onSelect: null, onBegin: () => {} });
   // the ports, before the screen's first frame (its constructor asked for it; it runs after this task)
-  syncs.push(portTitle(T), portMap(T));
-  // not yet ported on the page: the relief and the rings draw nothing
-  T.relief.show = async () => {};
+  syncs.push(portTitle(T), portMap(T), portRelief(T));
+  // not yet ported on the page: the rings draw nothing
   const choose0 = T.choose.bind(T);
   T.choose = id => { choose0(id); if (T.ring && !T.ring.gpuPorted) { T.ring.gpuPorted = true; T.ring.render = () => {}; T.ring.show = async () => null; } };
 
