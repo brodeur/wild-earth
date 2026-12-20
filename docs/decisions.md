@@ -11722,8 +11722,9 @@ unreported by three on WebGPU, and the two large images need banding. The seam i
 written out and not added: it changes a file the port has never touched, so it is Aaron's to approve, with the lane's
 two other questions (an empty array in place of `null` in `gpuRelease.js`'s drop; a page reload as the device-loss
 rebuild). With every lane finished the GPU was quiet for the first time since the three began, so I took the frame
-times owed ("Frame times owed"): WebGPU within about a tenth of the game either way on six frames, behind by 9 % on
-the hero herd and by 17 % on the start screen, ahead on the snow, litter and the frame under the spirit. Decided: the
+times owed ("Frame times owed"): WebGPU ahead of the game on three of seven frames (the snow, the litter, the
+frame under the spirit, by 7 to 16 %) and behind on four (the spirit's view 3 %, the forbs 6 %, the hero herd 9 %, the
+start screen 17 % of a 2.5 ms frame), most ranges overlapping. Decided: the
 ship gate's own frame (the start view, every module on) is the next thing to time, by a lane that builds the held
 state for the whole page; per-module times cannot stand in for it. Next lanes, three again: the player's own body with
 the rings' seven reptiles; the senses' overlays (`forage`, `scent`, `sight`, `sniffWave`, `quarry`) with `carrion`; and

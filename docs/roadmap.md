@@ -473,7 +473,7 @@ browser stays the renderer.
      plumbing (stock, the trail writer, release, timer and device loss on the page; the seam in the game proposed, not added).
      All three merged 2026-12-20 (main: the rings at 76 of 83 and the weather; the hero tier, reptiles, snakes and silhouettes;
      the plumbing's pieces on the page). The seam in the game's `main.js` is written and waits for Aaron. Frame times taken on a
-     quiet GPU: WebGPU within about a tenth of the game either way, module by module; the whole page is not yet timed. Next: the
+     quiet GPU: WebGPU ahead on three of seven frames and behind on four (3 to 17 % either way), module by module; the whole page is not yet timed. Next: the
      player's own body and the rings' reptiles; the senses' overlays and carrion; the whole page held and timed, with the leaf level.
 
 ## The acorn game, version two
