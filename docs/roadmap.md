@@ -455,8 +455,10 @@ browser stays the renderer.
      (checked by the orchestrator at two Lamar poses of its own): the page's water in one pass (its 7 extra draws were each water mesh drawn twice: `forceSinglePass`), the
      census (35 modules, 54 shader sites, 1,425 GLSL lines, about 190 hours), the animals' stock, and the animals' part 1
      (`?animals=1`: the skinned herds with vertex colours; records equal, the fallback within 0.007 levels, WebGPU outline and
-     face-seam grain, 0.3-0.4 ms ahead of the game with them; no change to the WebGL client). Next: their casters, then the
-     birds and small mammals.
+     face-seam grain, 0.3-0.4 ms ahead of the game with them; no change to the WebGL client). Their casters and planar shadows (part 2) merged the same day; the
+     game's herd trails, painted with raw WebGL, need a WebGPU writer before the switch. From 2026-12-20 the port runs in three
+     lanes at once: the animals (next the part rig: birds with wings, small mammals, the procedural bodies), the spirit's view,
+     and the ground cover (forbs, emergents, litter, fruit).
 
 ## The acorn game, version two
 
