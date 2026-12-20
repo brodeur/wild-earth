@@ -88,6 +88,7 @@ if (ANIMALS && P.get('arig') !== '0') ANIMAL_KINDS.push('rig', 'part', ...(P.get
 const ANIMAL_CASTING = ['skin', 'rig', 'part'];
 // ?spirit=1 (the spirit's view, spirit.js): the client's own SpiritControl drawing the frame (the block before 'ready'); &post=0 without its post pass
 const SPIRIT = P.get('spirit') === '1';
+const WEATHER = P.get('weather') === '1';
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
@@ -800,6 +801,32 @@ async function main() {
     };
     W.noSpirit = () => { sp.on = false; try { return W.capture(); } finally { sp.on = true; } };
     W.spirit = spirit; W.spiritPort = sp;
+  }
+  // ---- the weather (docs/webgpu-port.md, "The weather"): ?weather=1 builds the client's own Precip (weather.js: its seeds,
+  // its update, its uniforms) on the page's scene and camera, its Points drawn as instanced quads (gpu/weather.js); the
+  // page runs no Weather (no forecast is fetched). Running free, &wx=rain or &wx=snow feeds Precip.update a fixed rain or
+  // snow after the atmosphere's update; held, applyState sets the game's dumped Precip (gpu/weatherState.js) and checks it
+  // (weatherCheck), and a dump without one hides it; noWeather() is the same held frame without the rain or snow
+  if (WEATHER) {
+    const { portWeather } = await import('./weather.js'), WS = await import('./weatherState.js'), W = window.__wg;
+    const wp = portWeather({ renderer, scene, camera }), precip = wp.precip;
+    const render1 = renderer.render.bind(renderer);
+    renderer.render = (s, c) => { if (s === scene) wp.sync(); return render1(s, c); };
+    const wx = P.get('wx');
+    if (wx === 'rain' || wx === 'snow') {
+      const fx = { rain: wx === 'rain' ? 3 : 0, snow: wx === 'snow' ? 1 : 0, drizzle: 0, windMs: 2.8, gust: 1, windTo: [1, 0.25] };
+      const haze1 = atmosphere.applyWeatherHaze.bind(atmosphere); let t1 = performance.now();
+      atmosphere.applyWeatherHaze = (...a) => { const now = performance.now(); precip.update(Math.min((now - t1) / 1000, 0.1), fx); t1 = now; return haze1(...a); };
+    }
+    const apply1 = W.applyState;
+    W.applyState = async function (s) {
+      const r = await apply1.call(this, s); this.weatherCheck = null;
+      if (s.weather) { const pre = WS.precipUniformDiff(precip, s.weather); WS.applyPrecip(precip, s.weather); this.weatherCheck = WS.precipCheck(precip, s.weather, pre); }
+      else precip.points.visible = false;
+      return r;
+    };
+    W.noWeather = () => { const v = precip.points.visible; precip.points.visible = false; try { return W.capture(); } finally { precip.points.visible = v; } };
+    W.precip = precip; W.weatherPort = wp;
   }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;

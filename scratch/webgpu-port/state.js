@@ -503,5 +503,19 @@
       for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) spiritFrame(); await idle(); out.push((performance.now() - t0) / k); }
       out.sort((a, b) => a - b); return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) }; };
   }
+  // the weather's rain or snow (o.weather: true for the day's as it is, or { force: 'rain' | 'snow', rate }: forced through
+  // the client's own Precip.update with the day's wind and light; docs/webgpu-port.md, "The weather"): the Precip's points
+  // into the held scene; the dump carries gpu/weatherState.js precipState (uniforms, draw range, seeds), which P.apply sets
+  // (unchanged.sh). P.noWeather() the same held frame without them
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    P.prep = async (o = {}) => { P.weather = null; const r = await prep0(o); if (!o.weather) return r;
+      const W = we(), g = o.weather === true ? {} : o.weather; P.wxS = await import(new URL('src/gpu/weatherState.js', location.href).href);
+      const f = g.force ? P.wxS.forcePrecip(W.weather, g.force, g.rate ?? null) : null;
+      P.scene.add(W.weather.precip.points); P.weather = { ...g, forced: f };
+      return r + ' with the weather' + (f ? ` (${f.kind} ${f.rate}, ${f.n} drops)` : ` (${W.weather.precip.count || 0} drops)`); };
+    P.dump = async () => { const s = await dump0(); if (P.weather) { s.weather = P.wxS.precipState(we().weather.precip); s.weather.forced = P.weather.forced; } return s; };
+    P.apply = s => { const r = apply0(s); if (s.weather && P.weather) P.wxS.applyPrecip(we().weather.precip, s.weather); return r; };
+    P.noWeather = () => { const pt = we().weather.precip.points, v = pt.visible; pt.visible = false; try { return P.capture(); } finally { pt.visible = v; } };
+  }
   return 'state ok';
 })()

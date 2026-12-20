@@ -21,6 +21,7 @@ next module's plan. Update it with every commit of the port.
 | spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1"). Part 2 done: the post pass (`postMaterial`: the copy by `viewportTexture` inside the post render, `&post=0`): the fallback the game's to two levels, WebGPU adding nothing of its own; its copy about 0.5 ms on WebGPU (indicative, other lanes running) ("The spirit's view, part 2"). Waits on the animals lane: the playable species' layer-1 redraw beyond the skin path |
 | 5, 11 | impostors (done with module 4's far tier) | |
 | title | the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) | Stock taken ("The start screen: the stock, taken first"). Parts 1-4 done on a page of its own (`client/webgpu-title.html`, the client's `TitleScreen` with the stub hub): the globe, stars and dots (points as quads), the map and outlines, the relief, the rings (tracks, halo, beams, shadows, the wisp, the skin path's bodies through `gpu/animals.js`) on node materials; records, state and map pictures `same` on both backends at rest, hovered and chosen; the fallback the game's to 0.000-0.001 levels on average over the frame, WebGPU the edge and facet class; no WebGL-client line changed. Part 5 done: the rings' part-rig and procedural bodies through `gpu/animalParts.js` with the rings' fragment and the underwing light; home 76 of 83 bodies drawn, Lamar 70 of 74; the fallback the game's to 0.001 with the reptiles hidden, WebGPU the edge and facet class. Waits on the animals lane: the reptiles and snakes on the rings (7 at home, 4 at Lamar); no hero model draws on the rings ("The start screen, parts 1-5") |
+| weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -708,6 +709,64 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The weather: rain and snow on the page (2026-12-20)
+
+**What is drawn.** `client/webgpu.html?weather=1` builds the client's own `Precip` (weather.js unchanged: its seeds,
+its `update`, its uniforms) on the page's scene and camera through `gpu/weather.js` `portWeather`, whose renderer
+stand-in answers the constructor's two reads: on WebGPU the point range ANGLE on Metal gives here, (1, 511), so `uMaxPt`
+is the game's 256; on the fallback the real GL context. `precipMaterial` is `PRECIP_VERT` and `PRECIP_FRAG` in TSL;
+`precipQuads` draws the `Points` as one instanced quad a drop (`iSeed` over the client's own `aSeed` array, instance
+count the draw range's), the `Points` keeping a material that draws nothing so the quads keep its order and visibility.
+Each quad is the GLSL's `gl_PointSize` square about the point's centre; `gl_PointCoord`'s pixel offset is a varying
+(the corner times the half size). The page runs no `Weather` and fetches nothing; running free, `&wx=rain` or `&wx=snow`
+feeds `Precip.update` a fixed rain (3 mm/h) or snow (1 cm/h). The `gpu/main.js` block (one, before 'ready') wraps the
+page's `renderer.render` for the quads' sync and `applyState` for the dumped Precip, and adds `noWeather()`.
+
+**A point whose centre leaves the screen.** The first version put such a drop outside the clip volume, as GL ES's rule
+drops a point. The fallback then missed 2 % of the rain's pixels, all along the frame's edges (the weather's change
+-0.3 levels signed over its touched pixels, on both backends alike). Drawn as a plain quad, the fallback matched to 3
+levels: the game's renderer (ANGLE on Metal) draws the inside part of a point whose centre is off the screen. So the
+quads clip nothing by the centre. The open point noted for the stars, dots and mist sprites (a quad drawing what GL
+would drop) probably does not hold on this machine either; not re-checked there.
+
+**The state.** `gpu/weatherState.js` (imported by both sides): `precipState` (every uniform, the draw range, visibility,
+the 28,000 seeds), `applyPrecip`, `precipSums` (seed count and checksum, draw range, the client's material's type,
+blending flags, render order), `precipCheck`; `forcePrecip(weather, 'rain' | 'snow', rate)` runs the client's own
+`Precip.update` with the day's `fx` but its rain or snow replaced (dt 0), the harness's way to hold rain or snow on any
+day. `state.js` `prep({ weather: true | { force, rate } })` (additive) puts the Precip's points in the held scene,
+`dump` carries `weather`, `P.apply` sets it, `P.noWeather()`. `weather.sh [pose...]` (`WX=rain|snow|day`, `RATE=`).
+The air's own haze, wind and ground stay the day's (the dump's uniforms): only the drops are forced.
+
+**The check** (`weatherCheck` at every pose and backend: uniforms `same`, records `same`; 5,180 drops of rain, 5,600 of
+snow; before the apply the page's own Precip differed in the per-frame uniforms only. Frame `compare.py` mad (max); the
+weather's change `treedelta.py`: its pixels, diff_mad, touched_gt8, touched_signed):
+
+| Pose | | Its pixels, mean change | Fallback: frame; change | WebGPU: frame; change |
+|---|---|---|---|---|
+| home, eye (5800, -6090) | rain | 0.28 %, 0.068 | 0.009 (max 23); 0.0010, 0, ~0 (max 3) | 0.692 (the ground's eye-level speckle, 0.688 without); 0.0047, 0.048, -0.03 |
+| | snow | 0.44 %, 0.204 | 0.010 (max 94: one pixel); 0.0019, 0.0003, +0.02 | 0.692; 0.0049, 0.021, +0.02 |
+| home, air 40 m | rain | 1.04 %, 0.107 | 0.002 (max 5); 0.0022, 0, ~0 | 0.010 (max 17); 0.0051, 0, ~0 |
+| | snow | 0.56 %, 0.169 | 0.002 (max 7); 0.0018, 0, ~0 | 0.009 (max 17); 0.0037, 0.0017, ~0 |
+| Lamar, eye (2468, -7822) | rain | 0.29 %, 0.016 | 0.000 (max 1); 0.0002, 0, ~0 | 0.038 (max 15); 0.0003, 0, ~0 |
+| | snow | 0.48 %, 0.062 | 0.001 (max 2); 0.0005, 0, ~0 | 0.039 (max 18); 0.0006, 0.0005, +0.01 |
+| Lamar, air 40 m | rain | 1.16 %, 0.155 | 0.002 (max 2); 0.0020, 0, ~0 | 0.017 (max 43, the ridge's edge); 0.0020, 0, ~0 |
+| | snow | 0.82 %, 0.387 | 0.002 (max 5); 0.0024, 0, ~0 | 0.018 (max 43); 0.0025, 0.0001, ~0 |
+
+The fallback draws the game's rain and snow to a few levels on single pixels; WebGPU does the same, with a few percent
+of the drops' touched pixels at home's eye level over 8 levels (the streaks' sub-pixel edges under MSAA; signed about
+0). Capture: `scratch/webgpu-port/captures/weather_lamar_air_snow.jpg` (game | WebGPU | difference).
+
+**The game unchanged.** No line of the WebGL client changed (`git diff main` lists only `client/src/gpu/`, `docs/` and
+`scratch/`). `unchanged.sh` with `PREP="{shadows:true,weather:{force:'rain'}}"` at home from the air (the load-to-load
+control, the rain carried by the dump): 0 levels, max 0. (It was run from a copy pointed at this lane's port.)
+
+**Not done, not checked.** Drizzle (its own fall, streak and opacity: only the branch's constants differ) and the
+day's own precipitation unforced (`WX=day`) were not held; nor lightning (`fx.flash` is the atmosphere's, a uniform the
+page already carries); nor the box's wrap in motion; no frame times. The page shows the weather's drops only: the
+weather's CPU (the forecast, the day, `fx`) runs in the game alone, and the switch will need `Weather` itself built on
+the WebGPU renderer, where its constructor's `getContext().getParameter` must get the stand-in (or the one GL read
+moved behind a seam): that is the one WebGL-client change this module will need at the switch.
 
 ## The weather: the stock, taken first (2026-12-20)
 

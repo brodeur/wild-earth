@@ -11634,3 +11634,13 @@ reptiles and snakes on the rings (7 at home, 4 at Lamar) stay hidden on the page
 paths; `hide('unported')` now follows the page's own rule (`portedOnRings`), so a comparison hides exactly what the page
 cannot draw, and the page reports its waiting list against that rule. Rejected: porting the reptile body here (it is
 the animals lane's file and work).
+
+## 2026-12-20: the weather's drops on WebGPU, the Weather itself left in the game
+
+Rain and snow are on the world page as the client's own `Precip` drawn as instanced quads; the page builds `Precip`
+and not `Weather`, so it fetches no forecast, and the harness forces rain or snow through `Precip.update` with the
+day's wind and light, because the live weather may have neither. `Precip`'s one GL read (the point-size range) is met
+by a renderer stand-in on the page, so no WebGL-client line changed; at the switch that read needs a seam or the
+stand-in in the game. Measured, not assumed: the game's ANGLE on Metal draws a point whose centre has left the screen,
+so the quads are not clipped by the centre (doing so lost 2 % of the rain's pixels at the frame's edges). Rejected:
+building `Weather` on the page (a second forecast request, and its result would differ from the game's dump anyway).
