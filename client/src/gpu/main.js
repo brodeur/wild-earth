@@ -25,7 +25,7 @@ import { Impostors } from '../impostors.js';
 import { portFar, farCasterMaterial } from './impostors.js';
 import { farOnly, farSums } from './farOnly.js';
 import { ShrubField, ClumpField } from '../shrubfield.js';
-import { terrainHeight } from '../grass.js';
+import { terrainHeight, Grass } from '../grass.js';
 import { portShrubs, shrubSum, shrubShadowMaterials } from './shrubfield.js';
 import { twigSums, atlasSum, buildAt, resetTwigs } from './shrubSums.js';
 
@@ -48,7 +48,10 @@ const FAR = P.get('far') || null; const FAR_CASTERS = FAR && P.get('farc') !== '
 // its far and near programs, its twig shrubs (close meshes and pictures; ?twigs=0 leaves the pictures unbaked, so the
 // twig shrubs are domes past their hand-over) and its shadow casters and contact AO (?shc=0 leaves them out) on node
 // materials (gpu/shrubfield.js)
-const SHRUBS = P.get('shrubs') === '1', TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
+// ?grass=1 (module 7, part 1): the client's own Grass built on the page (grass.js: its placement, its uniforms and its
+// season, applyLook), none of its meshes drawn yet; the shrub field is then grass's own (grass.shrubs), its season grass's
+const GRASS = P.get('grass') === '1';
+const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
@@ -107,8 +110,13 @@ async function main() {
   }
   // the shrub field (built before the Shadows, which takes its casters and AO proxy; its node materials after, as they read
   // the contact-AO map the Shadows makes)
-  let shrubs = null, shrubPort = null, twigGL = null;
-  if (SHRUBS) {
+  let shrubs = null, shrubPort = null, twigGL = null, grass = null;
+  if (GRASS) {
+    // built into a scene of its own, which is never drawn: its blades, cards and shells are GLSL materials, not ported yet
+    status(`${backend}: grass…`);
+    grass = new Grass(tile, new THREE.Scene()); await runSliced(grass.build(), 'grass');
+    shrubs = grass.shrubs; scene.add(shrubs.mesh);
+  } else if (SHRUBS) {
     status(`${backend}: the shrub field…`);
     shrubs = ShrubField(tile, terrainHeight(tile), { heightScale: { value: 1 }, heads: { value: 1 }, dry: { value: 1 } });
     scene.add(shrubs.mesh);
@@ -150,6 +158,9 @@ async function main() {
   const date = parseDate(P.get('date')) || new Date();
   await runSliced(terrain.setDateSteps(date), 'season colour');
   const season = seasonOfDate(date), look = SEASON_LOOK[season];
+  // grass's season for the date, by grass's own code (Grass.update's look key, then applyLook): its palettes and the three
+  // values the shrub field reads (heightScale, heads, dry; the field takes its foothill shrubs' season from dry)
+  if (grass) grass.applyLook(look);
   if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, veg.ids, { mid: MID, close: CLOSE }); }
   if (far) { far.setSeason(season); farPort = portFar(far); }
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
@@ -210,7 +221,7 @@ async function main() {
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -218,7 +229,7 @@ async function main() {
       camera.position.fromArray(s.camera.p); camera.quaternion.fromArray(s.camera.q);
       camera.fov = s.camera.fov; camera.near = s.camera.near; camera.far = s.camera.far; camera.aspect = s.camera.aspect;
       camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
-      if (s.date) { await runSliced(terrain.setDateSteps(new Date(s.date)), 'season colour'); }
+      if (s.date) { await runSliced(terrain.setDateSteps(new Date(s.date)), 'season colour'); if (grass) grass.applyLook(SEASON_LOOK[seasonOfDate(new Date(s.date))]); }
       // the fine mesh built at once around the held camera (state.js rebuilds the client's the same way)
       terrain.setMicro(!!s.micro);   // the micro patch as the WebGL client's was (state.js prep({ micro: true }))
       // the old square's hole in the coarse chunks closed first: FineTerrain.hole re-indexes a chunk the new square leaves

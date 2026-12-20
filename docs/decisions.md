@@ -11247,4 +11247,14 @@ the shrub field its free-run season), the sward shells, the card atlas, the card
 blades and body tier, the sward sheets. The card atlas is baked in TSL on the page's renderer, not in a WebGL context
 of the page's own as the far atlas and the twig pictures are: the client keeps it on the GPU with GPU mipmaps, so the
 other context could hand it over only by reading back every level. Rejected: a readback per mip level (a CPU copy of
-16 MB of mips for every season change). Left for Aaron: nothing.
+about 22 MB of mips for every season change). Left for Aaron: nothing.
+
+## 2026-12-19: grass's season on the WebGPU page, by grass's own code
+
+Module 7, part 1: `?grass=1` builds the client's own `Grass` on the page (nothing of it drawn yet) and calls its
+`applyLook` for the date, so the page's season (palettes, `heightScale`, `heads`, `dry`, and the shrub field's foothill
+season from `dry`) is grass's own; the shrub field is then `grass.shrubs`. Chosen: the whole `Grass` built, not its
+season functions lifted out (they read the tile's species set, its own season curve and the measured colour, all of
+which `build` makes; lifting them would copy grass's CPU code). Rejected: keeping the bare `ShrubField` with values
+handed in. Checked: grass's 43 own uniforms equal to the game's at home and Lamar on both dates but for the per-frame
+fades the page does not update yet. Left for Aaron: nothing.

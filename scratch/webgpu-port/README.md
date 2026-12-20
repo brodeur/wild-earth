@@ -37,6 +37,8 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   (`noTwigs`), without the casters (`noShrubCasters`), and each part's change (`treedelta.py`); `GLX3`/`GLX4` and
   `WGX3`/`WGX4` are compare.sh's third and fourth expressions. `capture` puts back the wind the dump read (the client's
   loop and weather move `time`, `windDir` and `windStrength` between calls).
+- Grass (module 7): `gseason.sh <tile> [&date=2026-07-15]` reads grass's own uniforms (`gseason.js`) from the game and
+  from the page at `?grass=1` running free, and lists the keys that differ.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
   WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
