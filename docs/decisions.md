@@ -11695,3 +11695,37 @@ with the rings' seven reptiles; the bias is not taken (a mean fixed by moving wh
 page keeps `asil=1` as a switch until the game's seam exists, since the game creates its renderer with a stencil
 always. The stale caster stays copied from the game until Aaron decides on the game's fix. Rejected: counting my first
 poses, which held none of the new kinds.
+
+## 2026-12-20: the switch's plumbing, on the port page first, and the seam proposed rather than built
+
+The plumbing (`docs/webgpu-port.md`, "The switch's plumbing", parts a-d and 3) was built on the port page only, each
+piece behind its own page parameter, and `client/src/main.js` was left untouched: the seam that would let a second
+entry page hand the game a `WebGPURenderer` is written out (two lines reading `window.__weGpu`) for Aaron to approve.
+Rejected: putting the seam in now (the brief forbade any line in `main.js` this round, and two lines are cheap to add
+once the proposal is agreed), and a factory alone (the world's modules need their node materials applied after they
+are built, so a second hook before the warm-up is the least that works).
+
+Weak calls, recorded: (1) the release sweep leaves an empty array of the same type, not gpuRelease's `null`: three's
+WebGPU path reads the array's constructor and element size at every node and pipeline build, and a null broke a fresh
+pipeline on both backends; the WebGL client's `drop` could take the same form harmlessly, but it was not changed. (2)
+The frame timer's `lastFrameMs` is the union of the frame's pass intervals clipped to the previous frame's end
+(`busy`), not three's sum nor the page's `span`: it was the one within 10% of the wall at both shadow settings. (3) The
+device-loss rebuild is a page reload with the place and day in the URL, not an in-page rebuild: three r186.1 has no
+restore, and an in-page one needs `main.js` to take a new renderer mid-session. (4) Banding on WebGPU is needed for the
+two large images only (56-61 ms and 37 ms whole), not for the data textures (2-3 ms).
+
+## 2026-12-20: the switch's plumbing merged; the seam waits for Aaron; the owed frame times taken
+
+Merged after my own check (in `docs/webgpu-port.md`, "The orchestrator's check of the switch's plumbing"): the trail
+writer matches the game to the byte at a pose of my own, the release sweep frees what it says, a destroyed device goes
+unreported by three on WebGPU, and the two large images need banding. The seam in the game's `main.js` is two lines,
+written out and not added: it changes a file the port has never touched, so it is Aaron's to approve, with the lane's
+two other questions (an empty array in place of `null` in `gpuRelease.js`'s drop; a page reload as the device-loss
+rebuild). With every lane finished the GPU was quiet for the first time since the three began, so I took the frame
+times owed ("Frame times owed"): WebGPU within about a tenth of the game either way on six frames, behind by 9 % on
+the hero herd and by 17 % on the start screen, ahead on the snow, litter and the frame under the spirit. Decided: the
+ship gate's own frame (the start view, every module on) is the next thing to time, by a lane that builds the held
+state for the whole page; per-module times cannot stand in for it. Next lanes, three again: the player's own body with
+the rings' seven reptiles; the senses' overlays (`forage`, `scent`, `sight`, `sniffWave`, `quarry`) with `carrion`; and
+the whole page held and timed against the game with the leaf level. Rejected: adding the seam on my own reading that it
+is inert (it is the switch's first line in the game, and that is his decision).

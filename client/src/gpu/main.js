@@ -111,6 +111,12 @@ const EMERGENTS = P.get('emergents') === '1';
 const LITTER = P.get('litter') === '1';
 // ?fruit=1 the client's own Fruit on node materials (gpu/fruit.js); &body=<species code> the body it is in fruit for
 const FRUIT = P.get('fruit') === '1';
+// the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js);
+// ?release=1 static arrays released once uploaded (gpu/release.js; release=dry counts them, dropping none; release=manual on frameCheck alone)
+// ?ftimer=1 the frame's GPU time by timestamps (gpu/frameTimer.js; ftimer=scale feeds it to the client's adaptive RenderScale, &budget=);
+// ?devloss=1 the device's loss watched (devloss=reload builds the page again on a loss)
+// ?upload=1 the whole-texture uploads' stall measured (upload.measure()), against banded writeTexture
+const PLUMB = { trails: P.get('trails') === '1', release: P.get('release'), ftimer: P.get('ftimer'), devloss: P.get('devloss'), upload: P.get('upload') === '1' };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -934,6 +940,121 @@ async function main() {
     Object.assign(W, { fruit: F, frPort,
       async applyState(s) { const r = await apply0.call(this, s); this.fruitCheck = null; F.group.visible = false; if (s.cover?.fruit) { this.fruitCheck = await applyFruit(s.cover.fruit); sync(); } return r; },
       noFruit() { const v = F.group.visible; F.group.visible = false; const r = this.capture(); F.group.visible = v; return r; } });
+  }
+  // ---- the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"), each piece behind its parameter (PLUMB).
+  // a. ?trails=1: the herds' trails (gpu/trails.js TrailWriter: the game's paintTrails draw on either backend, into the GPU
+  // texture three holds for the ground data). Held (state.js prep({ trails: true }), whose dump repaints every cell with
+  // trail in the game first and carries the field's cells, clock and level 0's red read back): a field made of the dumped
+  // cells on HerdFields' own T(), every cell painted by the writer, the page's level 0 read back and checked (trailCheck)
+  if (PLUMB.trails) {
+    const { TrailWriter, paintTrails, redSum } = await import('./trails.js'), { HerdFields, FCELL } = await import('../herdField.js');
+    const writer = new TrailWriter(renderer), W = window.__wg, apply0 = W.applyState;
+    W.trails = { writer, paintTrails, redSum };
+    W.applyState = async function (s) {
+      const r = await apply0.call(this, s); this.trailCheck = null; const D = s.trails; if (!D) return r;
+      const F = Object.create(HerdFields.prototype), n2 = D.N * D.N;
+      Object.assign(F, { N: D.N, h: D.h, T0: new Uint8Array(n2), tT: new Uint16Array(n2), trailDirty: new Set() });
+      D.k.forEach((k, i) => { F.T0[k] = D.T0[i]; F.tT[k] = D.tT[i]; F.trailDirty.add(k); });
+      const tex = terrain.uniforms.roads.value, Wt = tex.image.width, Ht = tex.image.height, t0 = performance.now();
+      const n = paintTrails(F, writer, tex, tile.size), ms = performance.now() - t0;
+      const red = await writer.readRed(tex, Wt, Ht), sum = redSum(red), per = FCELL / (tile.size / Wt);
+      let differ = 0, worst = 0;
+      D.k.forEach((k, i) => { const x = Math.floor((k % D.N + 0.5) * per), y = Math.floor((Math.floor(k / D.N) + 0.5) * per), d = Math.abs(red[y * Wt + x] - D.red[i]); if (d) differ++; worst = Math.max(worst, d); });
+      this.trailCheck = { cells: [n, D.k.length], size: [[Wt, Ht], D.size], level0: sum === D.rsum ? 'same' : (sum - D.rsum).toPrecision(4), cellsDiffer: differ, worst, paintMs: +ms.toFixed(2) };
+      sync(); return r;
+    };
+  }
+  // b. ?release=1: gpuRelease.js's job done from outside (gpu/release.js releaseUploaded: every attribute releaseGeometry
+  // registered and the backend has uploaded, its array dropped), a sweep a second over the page's scene and the shadow and
+  // AO scenes; release=dry the same sweep dropping nothing. Each array swept is registered with a FinalizationRegistry, so
+  // the harness can tell what was freed (an idle wait after a forced collection), not guess it from heap numbers
+  if (PLUMB.release) {
+    const R = await import('./release.js'), { MeshNormalNodeMaterial, MeshLambertNodeMaterial } = await import('three/webgpu'), drop = PLUMB.release === '1' || PLUMB.release === 'manual', W = window.__wg;
+    const fin = { n: 0, bytes: 0 }, registry = new FinalizationRegistry(b => { fin.n++; fin.bytes += b; });
+    const tot = { n: 0, bytes: 0, sweeps: 0, waiting: 0, ms: 0 }, seen = new WeakSet();
+    const sweep = () => { const t0 = performance.now(), r = R.releaseUploaded(renderer, [scene, shadows?.scene, shadows?.ao?.scene], { drop, registry, seen });
+      tot.n += r.n; tot.bytes += r.bytes; tot.waiting = r.waiting; tot.sweeps++; tot.ms = Math.max(tot.ms, performance.now() - t0); return r; };
+    const timer = PLUMB.release === 'manual' ? null : setInterval(sweep, 1000);
+    W.release = { sweep, stop: () => clearInterval(timer), stats: () => ({ mode: drop ? 'drop' : 'dry', ...tot, ms: +tot.ms.toFixed(2), finalized: { ...fin } }),
+      // a new pipeline on a released geometry (a material of a kind the page draws nothing with, so its nodes and pipeline
+      // are built afresh, rendered once), with the empty stand-in, then with gpuRelease's own null on the same attribute
+      // (another fresh kind): whether each builds and draws (the disposal apart: a half-built render object can throw there)
+      nullTest() {
+        let g = null; scene.traverse(o => { if (!g && o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position?.array?.length === 0) g = o.geometry; });
+        if (!g) return 'no released geometry';
+        const try1 = Mat => { const s = new THREE.Scene(), m = new THREE.Mesh(g, new Mat()); m.frustumCulled = false; s.add(m); let r;
+          try { renderer.render(s, camera); r = 'drew'; } catch (e) { r = 'threw: ' + String(e.message || e).slice(0, 160); }
+          try { m.material.dispose(); } catch (e) { r += ' (its disposal threw)'; } return r; };
+        const a = g.attributes.position, empty = a.array, out = { standIn: try1(MeshNormalNodeMaterial) };
+        R.dropNull(a); try { out.null = try1(MeshLambertNodeMaterial); } finally { a.array = empty; } return out;
+      },
+      // release=manual (no sweeps of its own): the frame held, captured, one sweep, captured again, then every cascade and
+      // the AO map rendered again (the shadow passes after the release) and captured: whether the frames are the same
+      frameCheck() { state.hold = true; const a = W.capture(), r = sweep(), b = W.capture(); reshadow(); const c = W.capture();
+        return { released: r.n, bytes: r.bytes, afterSweep: a === b ? 'same' : 'differs', afterShadows: a === c ? 'same' : 'differs' }; } };
+  }
+  // c. ?ftimer=1: gpu/frameTimer.js FrameTimer read after each render of the page's scene to the canvas (the frame's last;
+  // the shadows render before it), its busy time as lastFrameMs; ftimer=scale also runs the client's own RenderScale
+  // (renderScale.js, adaptive, &budget= ms) on it each frame, as main.js runs it on gpuTimer.js's lastFrameMs.
+  // ?devloss=1: the device's lost promise watched (three reports a loss through onDeviceLost but not one with reason
+  // 'destroyed'), three's own report and its uncaptured errors counted, the frames counted after; loss.lose() forces one
+  // (device.destroy() on WebGPU, WEBGL_lose_context on the fallback); devloss=reload builds the page again on a loss (the
+  // game's rebuild: a new renderer and the world built again), and the next load reports how long that took (rebuilt)
+  if (PLUMB.ftimer) {
+    const { FrameTimer } = await import('./frameTimer.js'), { RenderScale } = await import('../renderScale.js'), W = window.__wg;
+    let timer = null; const rs = PLUMB.ftimer === 'scale' ? new RenderScale(renderer, { adaptive: true, budget: +(P.get('budget') || 14) }) : null;
+    const r0 = renderer.render.bind(renderer);
+    renderer.render = (s, c) => { const out = r0(s, c);
+      if (s === scene && renderer.getRenderTarget() === null) { timer ||= FrameTimer.for(renderer); timer?.frameEnd(); if (rs) { rs.apply(true); rs.adapt(performance.now(), timer?.lastFrameMs ?? null); } }
+      return out; };
+    W.ftimer = { get timer() { return timer; }, reset: () => timer?.reset(), stats: () => ({ ...(timer ? timer.stats() : { error: 'no timestamp pool (WebGPU with trackTimestamp only)' }), scale: rs ? rs.scale : null, changes: rs ? rs.changes : null, pr: renderer.getPixelRatio() }) };
+  }
+  if (PLUMB.devloss) {
+    const W = window.__wg, dev = renderer.backend.device, events = [], at = () => Math.round(performance.now());
+    let errors = 0; const err0 = renderer.onError, lost0 = renderer.onDeviceLost;
+    renderer.onError = info => { errors++; if (errors <= 3) err0.call(renderer, info); };
+    renderer.onDeviceLost = info => { events.push({ by: 'three onDeviceLost', reason: info.reason, message: String(info.message).slice(0, 120), at: at(), frame: frames }); lost0.call(renderer, info); };
+    const lost = info => { events.push({ by: dev ? 'device.lost' : 'webglcontextlost', reason: info?.reason ?? null, message: String(info?.message ?? '').slice(0, 120), at: at(), frame: frames });
+      if (PLUMB.devloss === 'reload') { sessionStorage.setItem('weLostAt', String(Date.now())); setTimeout(() => location.reload(), 0); } };
+    if (dev) dev.lost.then(lost); else renderer.domElement.addEventListener('webglcontextlost', lost);
+    const lostAt = sessionStorage.getItem('weLostAt'); sessionStorage.removeItem('weLostAt');
+    W.loss = { events, errors: () => errors, frames: () => frames, threeLost: () => renderer._isDeviceLost, rebuilt: lostAt ? { ms: Date.now() - +lostAt } : null,
+      lose() { if (dev) dev.destroy(); else renderer.backend.gl.getExtension('WEBGL_lose_context').loseContext(); return { at: at(), frame: frames }; } };
+  }
+  // d. ?upload=1: what the page's whole-texture uploads cost (the game bands the large ones through gpuUpload.js, a GL-only
+  // path that is off on WebGPU, so they upload whole on first use). upload.measure(): each large texture the frame draws
+  // (the ground photo, masks, ground data, and the far atlases with ?far=) as a fresh copy over the same image, uploaded by
+  // initTexture: the call's own time (the task's stall) and to the queue idle after; then the same bytes as a DataTexture's
+  // level 0 written by device.queue.writeTexture in bands of BAND rows into a texture of its own (WebGPU only): the
+  // longest band's call, and all of them to the queue idle
+  if (PLUMB.upload) {
+    const W = window.__wg, dev = renderer.backend.device;
+    const idle = async () => { if (dev) await dev.queue.onSubmittedWorkDone(); else { const gl = renderer.backend.gl; gl.finish(); } };
+    W.upload = { async measure({ band = 400 } = {}) {
+      state.hold = true; await idle();
+      const list = [['map', terrain.uniforms.map.value], ['masks', terrain.uniforms.masks.value], ['roads', terrain.uniforms.roads.value]];
+      if (far) for (const [k, u] of Object.entries(far.uniforms)) if (u.value?.isTexture && (u.value.image?.width || u.value.mipmaps?.[0]?.width) >= 1024) list.push(['far.' + k, u.value]);
+      const out = [];
+      for (const [name, t] of list) {
+        if (!t) continue;
+        const c = t.clone(); c.needsUpdate = true; await idle();
+        const t0 = performance.now(); let fail = null; try { renderer.initTexture(c); } catch (e) { fail = String(e.message || e).slice(0, 100); }
+        const call = performance.now() - t0; await idle(); const all = performance.now() - t0;
+        const w = c.image?.width || c.mipmaps?.[0]?.width, h = c.image?.height || c.mipmaps?.[0]?.height;
+        const row = { name, size: [w, h], mips: c.mipmaps?.length || (c.generateMipmaps ? 'generated' : 1), kind: c.isDataTexture ? 'data' : c.image?.constructor?.name, call: +call.toFixed(1), toIdle: +all.toFixed(1), ...(fail ? { fail, data: c.mipmaps?.[0]?.data?.constructor?.name ?? c.image?.data?.constructor?.name } : {}) };
+        c.dispose();
+        if (dev && w && h) {   // the same size's level 0, RGBA8, in bands by writeTexture (the bytes: a data texture's own, else zeros)
+          const bytes = c.isDataTexture && c.image.data?.length === w * h * 4 ? c.image.data : new Uint8Array(w * h * 4);
+          const g = dev.createTexture({ size: [w, h], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+          await idle(); let worst = 0; const b0 = performance.now();
+          for (let y = 0; y < h; y += band) { const n = Math.min(band, h - y), t1 = performance.now();
+            dev.queue.writeTexture({ texture: g, origin: [0, y] }, bytes, { offset: y * w * 4, bytesPerRow: w * 4 }, [w, n]); worst = Math.max(worst, performance.now() - t1); }
+          await idle(); row.banded = { band, bands: Math.ceil(h / band), worstCall: +worst.toFixed(2), toIdle: +(performance.now() - b0).toFixed(1) }; g.destroy();
+        }
+        out.push(row);
+      }
+      state.hold = false; return out;
+    } };
   }
   // ---- the spirit's view (docs/webgpu-port.md, "The spirit's view"): ?spirit=1 builds the client's own SpiritControl on
   // the page (gpu/spirit.js: its veil, post pass, glows, columns and wisps on node materials) and draws the page's frame

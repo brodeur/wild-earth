@@ -132,3 +132,8 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   `prep`; poses `home_rep` (a fence lizard) and `lamar_snake` (the garter snake), both with `GLQ='&date=2026-07-15'`.
   Part 7: `SIL=<species> ./animals.sh lamar_sil` holds the herd silhouettes of that species' nearest group
   (`P.silhouettes`) on the page's `&asil=1`; "the casters' change" lines are then the silhouettes' (`noSil`).
+- The switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): `plumbing.sh trails [pose...]` the trail writer
+  (`prep({ trails: true })`: the dump repaints every cell with trail in the game and carries the field's cells and level
+  0's red; the page's `?trails=1` paints them and checks, `__wg.trailCheck`; `SEED` wears trails first); `plumbing.sh
+  page <query>` one load of the page, then `EXPR=` (the release, timer, loss and upload pieces). `PORT` and `CDP_PORT`
+  default to 8798 and 9392 there: set your own.
