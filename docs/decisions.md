@@ -11524,3 +11524,22 @@ check pictures and records; frame times are taken by the orchestrator at each me
 drawing at once spoil each other's timings. Merges stay one at a time (every lane adds to `gpu/main.js` and the
 docs). Rejected for now: more than three lanes (the machine had 6 of 7 GB of swap in use with one running; six lanes
 swapped 14 GB in November); a fourth, the start screen, follows if the machine holds.
+
+## 2026-12-20: the spirit's view on the WebGPU page
+
+The spirit's view (`client/src/spirit.js`) is on `client/webgpu.html` behind `?spirit=1` ([webgpu-port.md](webgpu-port.md),
+"The spirit's view", stock and parts 1 and 2). Decided:
+
+- **The client's own classes, node materials swapped on.** The page builds `SpiritControl` with stand-ins for the flight,
+  the raven and the bodies (it never possesses one there) and swaps six node materials (`gpu/spirit.js`) onto its meshes;
+  every `{ value }` stays the client's, read at each render. Its frame goes through the client's own `SpiritLook.render`.
+- **The post pass's copy is taken inside its render.** r186.1's `copyFramebufferToTexture` outside a render fails on
+  both backends; `viewportTexture` copies the frame in the post quad's own render (WebGPU ends the pass, copies the
+  canvas, resumes with `load`). The page passes over the client's own copy call. Rejected: `PostProcessing` with
+  `pass()` (a second scene render and a different place for the tone map) and a render target of the page's own (a
+  second path through every material for one view). Its cost on WebGPU, the census's unsized item: about 0.5 ms
+  (indicative, other lanes running).
+- **The mist's points are instanced quads** over the client's own arrays (WebGPU points are one pixel wide). Known
+  difference, not seen at any held pose: a GL point whose centre leaves the screen is dropped, a quad is clipped.
+- **No change to the WebGL client.** `gpu/spiritState.js` dumps and applies the look's state, the glow and column
+  records, the wisps and the mist texture's bytes so a frame is held from one state on both sides.

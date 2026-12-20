@@ -18,7 +18,7 @@ next module's plan. Update it with every commit of the port.
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
-| spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1") |
+| spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1"). Part 2 done: the post pass (`postMaterial`: the copy by `viewportTexture` inside the post render, `&post=0`): the fallback the game's to two levels, WebGPU adding nothing of its own; its copy about 0.5 ms on WebGPU (indicative, other lanes running) ("The spirit's view, part 2"). Waits on the animals lane: the playable species' layer-1 redraw beyond the skin path |
 | 5, 11 | impostors (done with module 4's far tier) | |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -707,6 +707,66 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The spirit's view, part 2: the post pass (2026-12-20)
+
+**What is drawn.** The post quad on `postMaterial` (`gpu/spirit.js`): the frame read by
+`viewportTexture(screenUV, null, framebufferTexture)`, then `SpiritLook.postMat`'s hue pull and contrast written out in
+the GLSL's order (`mod` is three's `x - y * floor(x / y)` on both backends, as GLSL's). The copy is made by the node's
+`updateBefore` inside the post render, after the world's pass and before the quad, which is where the client's
+`copyFramebufferToTexture` puts it; the client's own call (outside a render) is passed over by the page. The quad's
+`uv` would read the frame upside down on WebGPU (the first try did: the copy of the canvas is top-down there);
+`screenUV` is the pixel's centre on both backends, as the game's `vUv` is. `&post=0` (page) and `{ post: false }`
+(`state.js`) leave the quad out. Part 1's frames had it out on both sides.
+
+**Records, fallback and WebGPU** (everything drawn: the post pass, the veil, glows, columns and wisp; `spiritCheck`
+`same` for uniforms, records and the core texture at every pose and backend, as in part 1; "spirit": the change of
+all the spirit's passes, "post": the post pass's own, the frame with the quad against the frame with it hidden; each
+is `treedelta.py`'s `diff_mad` over the frame, `touched_gt8` over the pixels changed).
+
+| Pose | Date | Souls | Spirit: pixels, mean | Post: pixels, mean | Fallback frame; spirit, post | WebGPU frame; spirit (touched gt8), post (touched gt8) |
+|---|---|---|---|---|---|---|
+| Lamar over the herds, 40 m | 12-20 | 592 | 98 %, 23.2 | 58 %, 2.05 | 0.001 (max 30); 0.0009, 0.0001 (max 2) | 0.016 (max 71); 0.0057 (0.0001), 0.0034 (0.0000) |
+| Home over the pond, 60 m | 12-20 | 428 | 99 %, 6.33 | 56 %, 3.31 | 0.000 (max 29); 0.0002, 0.0000 (max 1) | 0.003 (max 30); 0.0017 (0.0000), 0.0009 (0.0000) |
+| Lamar over the river, 60 m (2650, -6540) | 12-20 | 0 | 99 %, 4.85 | 63 %, 2.07 | 0.000 (max 2); 0.0004, 0.0000 (max 2) | 0.008 (max 61); 0.0022 (0.0000), 0.0014 (0.0000) |
+| Home over the pond, 60 m | 07-15 | 439 | 85 %, 5.20 | 41 %, 2.61 | 0.000 (max 34); 0.0002, 0.0000 (max 2) | 0.006 (max 34); 0.0023 (0.0000), 0.0013 (0.0000) |
+| Lamar over the herds, with the animals (`ANIMALS=1`) | 12-20 | 592 | 98 %, 23.2 | 58 %, 2.05 | 0.001 (max 26); 0.0009, 0.0001 (max 5) | 0.028 (max 80); 0.040 (0.0021), 0.0065 (0.0006) |
+
+The post pass on the fallback is the game's to one or two levels in a handful of pixels; on WebGPU it adds nothing of
+its own beyond the frame it is given (its change differs by 0.001-0.003 levels over the frame, no pixel over 8 away from
+the animals): the copy is exact and the hue maths the GLSL's. The fallback's 25-34-level pixel group at (960, 832) is
+in the frames without the spirit too. With the animals (the skin path on the page, its playable species redrawn on
+layer 1 by their own `layers`), the fallback is still the game's; WebGPU adds the animals' outline class (module 10,
+part 1). Capture: `scratch/webgpu-port/captures/spirit_lamar_herd_dec.jpg` (game | WebGPU | their difference x8, the
+animals in).
+
+**Time** (Lamar over the herds, the frame through `SpiritLook.render`, `wall` 16 frames a round, the median of 9;
+WebGPU's `span` beside it; load 9-11 from the other lanes on the same GPU, so indicative only, for the orchestrator to
+time at the merge):
+
+| | Game | WebGPU wall (span) | Fallback |
+|---|---|---|---|
+| all the spirit's passes / the world's pass alone | 12.61 / 9.13 (the latter 5.1-11.1 over rounds) | 9.29 (9.96) / 7.49 (7.53) | 16.42 / 11.87 |
+| the copy and the post quad (`k` 1 against 0, the wisp's redraw kept), two alternations in one load | 6.81, 6.91 / 6.93, 6.67 | 7.04, 7.11 / 6.57, 6.47 | 8.49, 8.71 / 7.78, 7.54 |
+
+So the census's unsized item, the post pass's copy of the multisampled canvas on WebGPU, costs about 0.5-0.6 ms here
+(the pass ended, the copy, the pass resumed with `load`), against no measurable cost in the game at this load; the
+spirit's passes in all cost WebGPU about 1.8 ms of wall time against about 3.5 in the game, and WebGPU stays ahead of
+the game with them. `__wg.bench` is not used (its sum, 121 ms, counts the four render calls' queue).
+
+**The game unchanged.** No module of the WebGL client changed in either part (`client/src` outside `gpu/` untouched), so
+`unchanged.sh` with `PREP='{shadows:true,spirit:true}'` is the load-to-load control through the spirit's own render:
+Lamar over the herds (40 m) and home over the pond (60 m), 0 levels, max 0 (the mist texture carried by the dump into
+the second load).
+
+**Not done, and what waits.** The playable species' own layer-1 redraw is whatever the animals' port draws: the skin
+path now; the part rig and wings, the hero tier, the procedural bodies and the reptiles with the animals lane. The other
+players' wisps (`players.js`) are the same `Wisp` and would take `portWisp`, but the page builds no `RemotePlayers` and
+no held pose had one; the souls leaving the dead are ported (the six `SoulPool` wisps) but no held pose had one out
+(`souls` 0 at every pose). `sight.js`'s marks can take `columnMaterial` when the abilities are ported. Not checked: a
+pose low among animals (the swell, a glow at contact), the arrival's fade (`k` between 0 and 1), dusk (`uGlow`'s
+twilight term was at its December value only), the mist sprites at the screen's edge (a GL point whose centre leaves
+the screen is dropped, a quad is clipped), and Safari.
 
 ## The spirit's view, part 1: the veil, glows, columns and wisps (2026-12-20)
 

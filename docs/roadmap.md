@@ -456,7 +456,9 @@ browser stays the renderer.
      census (35 modules, 54 shader sites, 1,425 GLSL lines, about 190 hours), the animals' stock, and the animals' part 1
      (`?animals=1`: the skinned herds with vertex colours; records equal, the fallback within 0.007 levels, WebGPU outline and
      face-seam grain, 0.3-0.4 ms ahead of the game with them; no change to the WebGL client). Next: their casters, then the
-     birds and small mammals.
+     birds and small mammals. The spirit's view (`?spirit=1`, its own lane, 2026-12-20): the client's own
+     `SpiritControl` on the page with its veil, glows, columns, wisps and the post pass on node materials (the copy taken
+     inside the post render); records equal, the fallback the game's, WebGPU adding edge pixels only; no change to the WebGL client.
 
 ## The acorn game, version two
 
