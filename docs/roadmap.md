@@ -446,7 +446,12 @@ browser stays the renderer.
      blades a pixel aside on the fallback (the game's own hash; Aaron's call whether to change it). Merged later on 2026-12-20: the
      rocks (`?rocks=1`, `&rkc=0`; every role and class with their casters), records equal to the bit, the fallback 0.0002-0.03 levels
      from the game's but for a pixel's shift along the patterns' hard edges up close (32-bit world positions; Aaron's call whether the
-     game's rock patterns move to local coordinates), WebGPU 0.8-1.3 ms ahead of the game with the rocks on. Next: water, then animals.
+     game's rock patterns move to local coordinates), WebGPU 0.8-1.3 ms ahead of the game with the rocks on. The water (module 9,
+     `?water=1`; the ponds and pans, the streams and dry beds with their white water, the falls) merged the same day: records equal to the bit at seven poses on both
+     dates, the fallback exact from the air and within 0.005 levels at eye level (the ripple normal's last bit through the glint),
+     WebGPU 0.02-0.30 levels over the water and 0.6-1.1 ms ahead of the game with it; no change to the WebGL client. Open: the page
+     submits 7 more draw calls than the game with the water on (nothing of them shows). Next: a census of every shader the plan did
+     not list (the spirit's, the weather's, the start screen's and others), then the animals.
 
 ## The acorn game, version two
 

@@ -11409,3 +11409,50 @@ water (the game's switch of renderer follows the animals and wants water on the 
 local coordinates (a change to the game's picture: Aaron's call, with grass's hash). Three questions now wait for Aaron
 from the port's checks, none blocking: grass's per-blade hash, the rocks' pattern coordinates, and how the ship gate is
 timed.
+
+## 2026-12-20: still water on the WebGPU page
+
+Module 9, part 1. Chosen: the client's own `Water` built into the page's scene (`?water=1`), its records summed before
+anything draws it, its ponds and the intermittent ponds' dry pans on node materials that write out `water.js`'s GLSL
+(`gpu/water.js`), `pond` a constant of each material and every other value its own uniform; part switches `&ponds=0`,
+`&streams=0`, `&falls=0`. Records: the game's water releases most arrays after upload, so the harness builds a second
+`Water` from the tile in the game page and sums it before any upload (the same code on the same tile), and checks the live
+water's kept arrays against it. Checked at four poses on both dates: records equal to the bit, the fallback exact from the
+air and 0.001-0.005 levels over the frame at eye level (the ripple normal's last-bit rounding lifted by the glint, traced
+by flattening the ripples on both sides), WebGPU 0.16-0.24 levels over the water at eye level. Found and fixed: TSL's
+`mat2` takes its entries by rows, so the ripples' fine octave was turned the wrong way. Rejected: matching the game by
+comparing against a rebuilt Water alone (the live water's kept arrays are checked too), and a `viewportSharedTexture`
+or depth copy (the water reads nothing behind it). No change to the WebGL client.
+
+## 2026-12-20: streams and rivers on the WebGPU page
+
+Module 9, part 2. Chosen: the ribbons and dry beds on the same node materials as the ponds (`pond` false), the
+white water (the walk's foam, the riffles, the rocks' wakes, the standing waves) written out with the rest, `DRAPE`
+taken from the client's material when the port is made. Found and fixed: the client's `defines = { DRAPE: '' }` is
+present but falsy, so the port must test for the key, not the value; without it the page's ribbons lost the depth test
+to the 10 m ground. Checked at five poses on both dates: records equal, the fallback exact from the air (max 1-3) and
+0.003-0.005 levels at eye level (part 1's cause), WebGPU 0.02-0.30 levels over the water. Rejected: carrying the
+drape as a page option (the client's material says it; one source).
+
+## 2026-12-20: the falls on the WebGPU page
+
+Module 9, part 3. Chosen: `waterfall.js`'s single draw of every fall on one node material, the kinds as branches in
+the shader as the GLSL has them, the dry class clipped in the vertex stage by a `select` (the GLSL returns early; the
+varyings it then leaves unwritten are never read); NOISE_GLSL's `wNoise` for its identical `fNoise`. Checked at two
+Lamar poses on both dates: records equal, the fallback 0.011-0.043 levels over the falls' pixels, WebGPU 0.07-0.13.
+Rejected: a material per kind (four draws for what the client does in one, and four programs to keep in step).
+
+## 2026-12-20: the water merged; a census of what is left, then the animals
+
+The orchestrator's merge of module 9. Checked before it: no line of the WebGL client changed, the syntax of four modules,
+the 506 tests, and `water.sh` headless at three air poses of my own at Lamar and at home (records, uniforms and visibility
+the same on both backends; the fallback 0.000 levels from the game's frame; WebGPU 0.07-0.09 levels over the water's
+pixels; at the Lamar river the game 5.74 ms, WebGPU 4.63). Left open: the page submits 7 more draw calls and 0.3 M more
+triangles than the game with the water on, none of it visible. Chosen next: before the animals, a census of every shader
+site left in `client/src` that the plan of 2026-12-18 did not list. A count at the merge finds custom shaders or chunk
+patches in some twenty modules beyond the plan's eleven (`spirit.js`, `weather.js`, `forbs.js`, `litter.js`, `fruit.js`,
+`carrion.js`, the `dig` modules, `bodyRing.js`, `emergents.js`, `scent.js`, `sight.js`, `sniffWave.js`, `title.js`,
+`mapGlobe.js` and others), and the game cannot switch renderer until each is ported or shown not to need it; the size of
+that remainder is what Aaron needs to judge the switch. Then the animals (`animalModels.js` and what draws through it),
+then the acorns. Rejected: starting the animals without the census (the plan's last item would read as the end of the
+port when it is not).

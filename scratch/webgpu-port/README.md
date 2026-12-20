@@ -78,6 +78,16 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   `lamar_reye`): both page backends, `compare.py` on the frames and `treedelta.py` on the rocks' and casters' change;
   `GLQ='&date=2026-07-15'` for July. With `PREP` carrying `rocks`, `unchanged.sh` fills the client after the change
   about the dumped centres too (`P.loadTreeMats` loads `rocks.js`'s radii).
+- Water (module 9): `prep({ water: true })` or `{ water: { ponds, streams, falls } }` (a part `false` hidden) puts the
+  client's water group in the held scene; the dump carries its uniforms (the base, each material's, the falls'), its
+  season, each mesh's visibility and its records (`client/src/gpu/waterSums.js`: a second `Water` built from the tile
+  in the game page and summed before upload, since the live one releases its arrays; the live one's kept arrays checked
+  against it). The page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`) puts in the dumped values and time and
+  checks (`__wg.waterCheck`). `P.noWater()` / `__wg.noWater()`, `P.noWaterPart(part)` / `__wg.noWaterPart(part)`.
+  `water.sh [pose...]` (`PART=ponds|streams|all`, `ROCKS=1`): both page backends, `compare.py` on the frames, the
+  frames without the water and without the part, `treedelta.py` on the water's and the part's change. To find where
+  a difference comes from, `OVRJS` sets a client value before the dump (the page takes it from the dump); `GLX`/`WGX`
+  can change both sides before a capture (the depth test off on the water's materials found the drape flag).
 - Grass's `body.R` in the dump now also sets the page's `bodyFade` (as `grass.js` `updateBody` left it), so
   `__wg.grassCheck` no longer reports it when the client's ring ran before the pose and was off at the dump.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
@@ -91,3 +101,11 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   turn for each override of terrain uniforms (`'{"detailOn":0}'`). `ko.sh <parts> [query]`: after `ab.sh`, parts of the
   near-detail layer knocked out of both shaders (`nosample,nowarp,noextra`; the page's `?diag=`); `aniso.sh`.
 - `profile.mjs EXPR`: V8's CPU profile while EXPR runs, self time by function.
+- `__wg.bench` is not a frame time on WebGPU; read `span` (or `wall`). Its number is three's timestamp pool summed: each
+  render pass's own (end - begin), over K frames submitted back to back, / K. On this Apple GPU a pass's begin
+  timestamp is written when the pass is taken up, long before the passes queued ahead of it finish, so the passes'
+  intervals overlap and the sum counts the queue: at Lamar's fall pose (2026-12-20, the page's terrain and sky, one main
+  pass a frame) `span({ k })` gave sum / K = 11.2, 11.3, 18.7, 30.8 ms for K = 1, 2, 4, 8 while the span / K held at
+  7.6 ms (K >= 2) and `wall` read 7.65. A lone frame on an idle GPU (K = 1) reads 11.2 by both, above its wall (8.7):
+  the GPU's wake from idle is inside the pass. So `span` with K >= 2 is the GPU's frame, as `wall` is; `bench` grows
+  with the queue (29.4 against 9.0 at module 8's densest pose was this) and is kept only to compare with old notes.

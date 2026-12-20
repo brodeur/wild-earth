@@ -36,6 +36,8 @@ import { Rocks, NEAR_SET, NEAR_R, NEAR_W, FAR_SET, FAR_R1 } from '../rocks.js';
 import { Water } from '../water.js';
 import { portRocks, rockShadowMaterials } from './rocks.js';
 import { rockSums, rockDiffer } from './rockSums.js';
+import { portWater } from './water.js';
+import { waterSums, waterDiffer, waterMeshes, WATER_PARTS } from './waterSums.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -69,6 +71,10 @@ const SHEETS = GRASS && P.get('sheets') !== '0';
 // ?rocks=1 (module 8): the client's own Rocks (rocks.js: its plans, fills, seats and casters) on node materials (gpu/rocks.js),
 // with the client's Water built (never drawn) for the white water's emergent rocks it places; &rkc=0 leaves their casters out
 const ROCKS = P.get('rocks') === '1', ROCK_CASTERS = ROCKS && P.get('rkc') !== '0';
+// ?water=1 (module 9): the client's own Water (water.js: its ponds, streams, dry beds, white water walk and emergent rocks,
+// and its falls, waterfall.js) drawn on node materials (gpu/water.js); &ponds=0, &streams=0 (the ribbons and the dry beds),
+// &falls=0 leave a part out
+const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -144,10 +150,15 @@ async function main() {
     scene.add(shrubs.mesh);
   }
   // the rocks (before the Shadows, which their casters' seam reads; the water's emergent rocks are in their plans)
-  let rocks = null, rockPort = null, water = null;
+  let rocks = null, rockPort = null, water = null, waterPort = null, waterRec = null;
+  if (ROCKS || WATER) {
+    status(`${backend}: water…`);
+    water = new Water(tile, WATER ? scene : new THREE.Scene()); await runSliced(water.build(), 'water');
+    // (its records summed before anything is drawn: water.js releases most arrays after their upload)
+    if (WATER) { waterRec = waterSums(water); await water.profileReady; waterPort = portWater(water, WATER_ON); }
+  }
   if (ROCKS) {
     status(`${backend}: rocks…`);
-    water = new Water(tile, new THREE.Scene()); await runSliced(water.build(), 'water');
     rocks = new Rocks(tile, scene, atmosphere); rockPort = portRocks(rocks);
     if (!ROCK_CASTERS) rocks.registerCasters = () => {};
   }
@@ -231,6 +242,7 @@ async function main() {
     if (grass && !state.held) grass.update(camera.position.x, camera.position.z, dt, camera, look);
     else if (shrubs && !state.held) shrubs.update(camera, true, null);
     if (rocks && !state.held) rocks.update(camera);
+    if (waterPort && !state.held) water.update(dt, look);
     // (before the shadows: a caster whose instance arrays were replaced gets its new material)
     if (rockPort) rockPort.sync();
     sky.update(camera);
@@ -268,12 +280,21 @@ async function main() {
     else if (cur.fromArray) cur.fromArray(v);
   };
   const tick = () => new Promise(r => setTimeout(r, 0));
+  // the water's uniforms as state.js's dump writes them (the base, every material's own, the falls'), its season
+  const waterState = () => {
+    const u = {}, put = (pre, o) => { for (const [k, x] of Object.entries(o)) { const v = ser(x.value); if (typeof v === 'number' || Array.isArray(v)) u[pre + k] = v; } };
+    put('', water.uniforms);
+    for (const [n, m] of [['water.', water.waterMaterial], ['pond.', water.pondMaterial], ['bed.', water.bedMaterial], ['pondBed.', water.pondBedMaterial]])
+      for (const k of ['rippleAmp', 'opacity', 'pond', 'classWet', 'hasWater', 'waterPx', 'hasProfile']) if (m.uniforms[k]) put(n, { [k]: m.uniforms[k] });
+    if (water.waterfalls?.material) for (const k of ['classWet', 'flow', 'pull0', 'pullK']) put('falls.', { [k]: water.waterfalls.material.uniforms[k] });
+    return { u, season: water.season };
+  };
   // every cascade and the contact-AO map rendered again at the held state (twice: cascade 0 is double buffered)
   const reshadow = () => { if (!shadows) return; shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); };
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort, sheetPort, rocks, rockPort, water,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort, sheetPort, rocks, rockPort, water, waterPort, waterRec,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -513,6 +534,28 @@ async function main() {
           sync();
         }
       }
+      // the water as the WebGL client's (state.js prep({ water })): its season by its own update at the page's look, then the
+      // drawn instant (uTime) and the fine square's rect as the client's last frame left them; the parts the client left out
+      // hidden; its records (summed at the build) and uniforms against the client's (waterCheck)
+      this.waterCheck = null;
+      if (waterPort) {
+        water.group.visible = !!s.water;
+        if (s.water) {
+          const D = s.water, look0 = SEASON_LOOK[seasonOfDate(new Date(s.date || Date.now()))], U = water.uniforms;
+          water.update(0, look0);
+          setValue(U.uTime, D.u.uTime); setValue(U.fineRect, D.u.fineRect); setValue(U.fineBand, D.u.fineBand);
+          const mine = waterState(), M = waterMeshes(water), vis = {};
+          for (const [k, m] of Object.entries(M)) if (m) { vis[k] = m.visible; if (D.parts[WATER_PARTS[k]] === false) m.visible = false; }
+          const du = Object.keys(D.u).filter(k => JSON.stringify(mine.u[k]) !== JSON.stringify(D.u[k])).map(k => [k, mine.u[k], D.u[k]]);
+          const dv = Object.keys(D.visible).filter(k => vis[k] !== D.visible[k]).map(k => [k, vis[k], D.visible[k]]);
+          // then every dumped value put in (a diagnostic override in the client, OVRJS, is carried over; the check above reports it)
+          const dicts = { '': U, 'water.': water.waterMaterial.uniforms, 'pond.': water.pondMaterial.uniforms, 'bed.': water.bedMaterial.uniforms, 'pondBed.': water.pondBedMaterial.uniforms, 'falls.': water.waterfalls?.material?.uniforms || {} };
+          for (const [k, x] of Object.entries(D.u)) { const i = k.indexOf('.'), pre = i < 0 ? '' : k.slice(0, i + 1), o = dicts[pre]?.[k.slice(pre.length)]; if (o) setValue(o, x); }
+          this.waterCheck = { season: [water.season, D.season], records: waterDiffer(waterRec, D.sums), live: D.live, uniforms: du.length ? du : 'same', visible: dv.length ? dv : 'same',
+            drawn: Object.entries(M).filter(([, m]) => m && m.visible && m.parent === water.group).map(([k]) => k) };
+          sync();
+        }
+      }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); }
       return 'applied';
     },
@@ -526,6 +569,10 @@ async function main() {
       const r = this.capture(); F.forEach((f, i) => { f.mesh.visible = v[i]; }); reshadow(); return r; },
     // the same held frame without the rocks (their casters with them: the shadows re-rendered without, then with them)
     noRocks() { if (!rocks) return this.capture(); const v = rocks.group.visible; rocks.group.visible = false; reshadow(); const r = this.capture(); rocks.group.visible = v; reshadow(); return r; },
+    // the same held frame without the water, and without one part of it (ponds, streams, falls); it casts nothing
+    noWater() { if (!waterPort) return this.capture(); const v = water.group.visible; water.group.visible = false; const r = this.capture(); water.group.visible = v; return r; },
+    noWaterPart(part) { if (!waterPort) return this.capture(); const M = Object.entries(waterMeshes(water)).filter(([k, m]) => m && WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);
+      M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach((m, i) => { m.visible = v[i]; }); return r; },
     // the same held frame without the rocks' casters (the rocks drawn)
     noRockCasters() { if (!rocks || !shadows) return this.capture(); const C = [rocks.groups.far, rocks.groups.bould].flatMap(g => shadows.casters.get(g) || []).filter(p => p.parent === shadows.scene);
       for (const p of C) shadows.scene.remove(p); reshadow(); const r = this.capture(); for (const p of C) shadows.scene.add(p); reshadow(); return r; },
@@ -558,8 +605,10 @@ async function main() {
       }
       return renderer.domElement.toDataURL('image/png');
     },
-    // the GPU time of the frame by timestamp queries: per round one untimed frame, the queue idle, then K frames; each
-    // render pass carries its begin and end timestamps (three's trackTimestamp), summed over the K frames
+    // the render passes' timestamps (three's trackTimestamp) summed over K frames, per frame: per round one untimed
+    // frame, the queue idle, then K frames. Not the frame's GPU time on a tiler: a pass's begin is written when it is
+    // taken up, while the passes ahead of it still run, so the sum counts the queue (scratch/webgpu-port/README.md);
+    // span() is the frame
     async bench({ k = 6, rounds = 12 } = {}) {
       state.hold = true; await tick();
       const out = [], dev = renderer.backend.device;
