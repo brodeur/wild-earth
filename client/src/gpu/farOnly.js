@@ -5,8 +5,9 @@
 // anyway), then each chunk keeps its records of that species in their rank order, so a rebuild's thinning keeps the same
 // trees it would have kept of that species. Plain JS (no three): the WebGL client imports it as well.
 const STRIDE = 8;   // impostors.js's record: x y z rot | scale tree rank width
+// species: one id or a list of them (the page's ?trees= list)
 export function farOnly(far, species) {
-  const frames = far.bake.frames, keep = frames.map(f => f.species === species);
+  const ids = new Set([].concat(species)), frames = far.bake.frames, keep = frames.map(f => ids.has(f.species));
   if (!keep.some(Boolean)) throw new Error(`farOnly: ${species} is not in the far atlas`);
   const rec = far.records, out = new Float32Array(far.nRecords * STRIDE), chunks = [];
   let n = 0;

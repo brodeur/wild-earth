@@ -17,6 +17,11 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   frame without the trees, `GLX=`/`WGX=` evaluate an expression after each capture; `treedelta.py gl gl_nt wg wg_nt`
   the trees' change in each renderer compared; `trees.sh [pose...]` all of it at the four tree poses (`AO=1` the AO
   maps through `treeao_gl.js`, `treeao_wg.js`, `treeao.py`). `unchanged.sh` takes `PREP=` and `AGL=`.
+  Several species (step 7): `trees: 'all'` or a list (`['a', 'b']` or `'a,b'`), with the page's `?trees=all` or
+  `?trees=a,b`; `radius: 900` sets the client's detail radius first (the far ring's `NEEDLE` variant compiles there).
+  `treedelta.py` also prints `touched_signed` (the mean signed difference over the touched pixels: a colour shift) and
+  `block8_mad` (the same over 8 x 8 blocks: the edge and alpha-to-coverage grain averages out there). The dump carries
+  the client's set centres (`midCentre`, `nearCentre`: they lag the eye), and the page builds its own sets about them.
 - The far tier: `prep({ far: true })` (one species' far sectors, `farCasters: true` their shadow proxies, `far: 'all'`
   every species); `far.sh [pose...]` both page renderers at the trees' poses plus `lamar_far` (`faroff_*.js` the frames
   without the far tier, `midoff_*.js` without the mid tier; `treedelta.py` the far tier's change, `banddelta.py` the

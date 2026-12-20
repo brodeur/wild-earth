@@ -29,8 +29,12 @@
     // near cards draw at every distance, as on the WebGPU page, which has no close tier), and below, their casters and
     // contact-AO discs kept
     P.trees = null; const near = new Set();
+    // o.radius: the vegetation's detail radius (the client's detail setting: 900, 1500, 2400 m), set and the sets rebuilt
+    // about the eye first; at 900 the far ring compiles its NEEDLE variant (impostors.js update)
+    if (o.radius) { const V = W.veg, e = V.lodU.lodEye.value; V.radius = o.radius; V.update(e.x, e.z, true); }
     if (o.trees) {
-      const V = W.veg, ids = o.trees === 'all' ? Object.keys(V.meshes) : [o.trees];
+      // o.trees: a species id, a list of ids (an array or a comma-separated string), or 'all' (every species planted)
+      const V = W.veg, ids = o.trees === 'all' ? Object.keys(V.meshes) : [].concat(o.trees).flatMap(t => String(t).split(',')).filter(Boolean);
       if (!ids.every(id => V.meshes[id])) throw new Error(`prep trees: ${o.trees} not planted here`);
       for (const id of ids) for (const e of V.meshes[id]) for (const m of [e.near.trunk, e.near.canopy]) { near.add(m); P.scene.add(m); }
       P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi);
@@ -55,7 +59,7 @@
     P.far = null;
     if (o.far) {
       const F = W.far; if (!P.trees) throw new Error('prep far: needs trees');
-      if (o.far !== 'all') (await import(new URL('src/gpu/farOnly.js', location.href).href)).farOnly(F, P.trees[0]);
+      if (o.far !== 'all') (await import(new URL('src/gpu/farOnly.js', location.href).href)).farOnly(F, P.trees);
       F.center = null; F.update(W.camera, W.veg.radius); P.scene.add(F.group); P.far = o.far;
     }
     P.shadows = !!o.shadows;
@@ -127,7 +131,8 @@
   const treeState = W => {
     const V = W.veg, L = V.lodU, out = { ids: P.trees, lod: {}, aoCentre: P.aoCentre, species: {} };
     for (const k of ['lodEye', 'lodR', 'closeEye', 'closeR', 'seatF', 'seatB', 'seatOn']) out.lod[k] = ser(L[k].value);
-    out.radius = V.radius; out.handR = V.handR; out.mid = P.mid; out.close = P.close;
+    out.radius = V.radius; out.handR = V.handR; out.midCentre = V.lastCenter; out.nearCentre = V.lastNear;   // (the sets' centres: they lag the eye by up to MID_MOVE, NEAR_MOVE)
+    out.mid = P.mid; out.close = P.close;
     const mats = P.treeMats;
     out.wind = { time: mats.windUniforms.time.value, windDir: ser(mats.windUniforms.windDir.value), windStrength: mats.windUniforms.windStrength.value };
     out.barkWx = ser(mats.barkUniforms.barkWx.value);

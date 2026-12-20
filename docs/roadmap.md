@@ -429,7 +429,10 @@ browser stays the renderer.
      merge after ca03602): they were the page's own state handling (a stale fine-mesh hole left by `applyState`, the cloud bake's origin read a
      sync late), not the ported terrain. Douglas-fir's close tier (cards, twigs, roots; `?close=1`) merged with them: the fallback matched,
      WebGPU with a finer alpha-to-coverage grain on the close foliage at the same mean (a look to judge at the ship gate); the leaf level not ported.
-     Next: a second species (the broadleaf canopy), then shrubs; the fallback's CPU cost (2-4 ms a frame at 69 draws) bears on the ship gate.
+     Every planted species (Lamar's 15, home's 55, `?trees=all`) merged 2026-12-19 at all four tiers with their casters: the fallback matched,
+     WebGPU the edge class and the close grain, as fast as the game or faster; the fallback at home 33-35 ms against the game's 18-20 (its CPU
+     per draw), outside the ship gate's 15 %. Open: the leaf level, the squirrel's cut, the cloud shadow at Lamar in July (the sky's).
+     Next: the shrub field, then grass, rocks, water, animals.
 
 ## The acorn game, version two
 

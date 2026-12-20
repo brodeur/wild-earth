@@ -11081,3 +11081,58 @@ now; the look is to be judged when the game itself is put on the new renderer. N
 home pose, any timing but WebGPU's.
 
 Next in the plan's order: a second tree species (the broadleaf canopy), then the shrub field.
+
+## 2026-12-19: the WebGPU port's remaining species, ported by feature, not by species
+
+Before porting the rest of the trees, the stock was taken from the WebGL client itself: Lamar plants 15 species and home
+55, the woody shrubs included (they are grown and drawn by the same tiers and materials). Their canopies differ by a
+handful of features, not by species: three light models (needle, two-sided broadleaf, plain cards), the whole-plant
+hand-over that shrubs take instead of the pixel dither, and mid cards with the distance thinning. The table is in
+docs/webgpu-port.md, "Module 4, step 7".
+
+Chosen: port each feature once in the page's card material, chosen from what the material carries (its userData and
+program key), so every species that uses a feature draws; no code names a species. Rejected: a species at a time (the
+broadleaf light alone serves 56 of the 70). The shrub field (shrubfield.js) is another module and stays out.
+
+## 2026-12-19: every planted species on the WebGPU page; the page's casters and sets follow the game's own timing
+
+Every species Lamar (15) and home (55) plant now draws on the WebGPU page at all four tiers with its shadow casters
+(`?trees=all`). The page's card material picks its light from what the material carries (needle, two-sided broadleaf,
+plain), shrubs take their whole-plant hand-over, and the mid tier draws cards with the distance thinning where a
+species has them; no code names a species. On the WebGL2 fallback the trees match the game to a few hundredths of a
+level at five poses on the game's own date and in July, except Lamar in July (below). On WebGPU the differences are the
+two recorded classes (edge pixels; the close foliage's alpha-to-coverage grain), with no colour shift.
+
+Two of the page's mismatches were the game's timing, and the page now copies it rather than the other way round:
+- The game's canopy shadow caster keeps the texture the canopy had when `Shadows` was built, before the season is
+  set; the page had read the live one. Chosen: copy the game (the page's job is to draw what the game draws). Left
+  open for Aaron: in winter a bare deciduous crown casts its summer leaves' shadow in the game. Changing it would
+  change the game's picture, so not done here.
+- The game's mid and near sets are built about centres that lag the eye; the dump now carries both, so the page
+  builds about them.
+
+Not decided, recorded: at Lamar on 15 July the page's cloud shadow over the far valley differs from the game's (the
+frames without any trees differ; with the cloud shadows off on both, everything matches). It belongs to the sky's
+port, not the trees. The close tier's leaf level is still not ported.
+
+## 2026-12-19: every species merged; the orchestrator's check at home with a walked body
+
+Merged the lane's step 7 (every planted species at all four tiers, `?trees=all`). Checked in the browser pane at home,
+eye level, the client's date, with a body that had walked 92 m from where it was placed (the lane held its poses): all
+55 species' sets and the far records equal on both backends; the fallback's trees 0.032 levels from the game's; WebGPU's
+1.49, the edge class and the close grain, no colour shift. Numbers in docs/webgpu-port.md, "The orchestrator's check of
+step 7".
+
+Recorded, not decided:
+- The bare near ground on WebGPU was 4.58 levels off the game's in this frame, zero-mean speckle. Read as step 2's
+  eye-level class (sub-pixel ground detail), because a 1 mm camera move on the page changes the frame more (6.86). It is
+  larger than at the standing pose (0.63), so the ground detail's grain is the thing to look at when the game's own
+  switch is judged, with the close foliage's grain.
+- The fallback at home's 55 species: 33-35 ms a frame against the game's 18-20 (the lane's timing), its CPU at about
+  0.087 ms a draw. The ship gate's "fallback within about 15 %" cannot hold at that; keeping the WebGL client for
+  browsers without WebGPU (already a question for Aaron) is the way out, or batching the fallback's draws.
+- The game's bare deciduous crowns cast their summer leaves' shadow in winter (the lane found it; the page copies the
+  game). A question for Aaron; fixing it changes the game's picture.
+
+Next lane: the shrub field (`shrubfield.js`), module 6 in the plan's order; the leaf level stays open with the
+squirrel's cut.
