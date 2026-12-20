@@ -125,3 +125,8 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   (130 m up and 60 m off, over cascade 0, where the planar shadows draw). `prep` paints the herds' trails out of the
   ground data (`P.clearTrails`; `{ trails: true }` keeps them): the game paints them on the GPU alone, so no state
   carries them, and near a herd they were the fallback's 0.5 levels on the near ground.
+- The switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): `plumbing.sh trails [pose...]` the trail writer
+  (`prep({ trails: true })`: the dump repaints every cell with trail in the game and carries the field's cells and level
+  0's red; the page's `?trails=1` paints them and checks, `__wg.trailCheck`; `SEED` wears trails first); `plumbing.sh
+  page <query>` one load of the page, then `EXPR=` (the release, timer, loss and upload pieces). `PORT` and `CDP_PORT`
+  default to 8798 and 9392 there: set your own.

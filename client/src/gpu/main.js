@@ -105,6 +105,8 @@ const EMERGENTS = P.get('emergents') === '1';
 const LITTER = P.get('litter') === '1';
 // ?fruit=1 the client's own Fruit on node materials (gpu/fruit.js); &body=<species code> the body it is in fruit for
 const FRUIT = P.get('fruit') === '1';
+// the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js)
+const PLUMB = { trails: P.get('trails') === '1' };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -909,6 +911,29 @@ async function main() {
     Object.assign(W, { fruit: F, frPort,
       async applyState(s) { const r = await apply0.call(this, s); this.fruitCheck = null; F.group.visible = false; if (s.cover?.fruit) { this.fruitCheck = await applyFruit(s.cover.fruit); sync(); } return r; },
       noFruit() { const v = F.group.visible; F.group.visible = false; const r = this.capture(); F.group.visible = v; return r; } });
+  }
+  // ---- the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"), each piece behind its parameter (PLUMB).
+  // a. ?trails=1: the herds' trails (gpu/trails.js TrailWriter: the game's paintTrails draw on either backend, into the GPU
+  // texture three holds for the ground data). Held (state.js prep({ trails: true }), whose dump repaints every cell with
+  // trail in the game first and carries the field's cells, clock and level 0's red read back): a field made of the dumped
+  // cells on HerdFields' own T(), every cell painted by the writer, the page's level 0 read back and checked (trailCheck)
+  if (PLUMB.trails) {
+    const { TrailWriter, paintTrails, redSum } = await import('./trails.js'), { HerdFields, FCELL } = await import('../herdField.js');
+    const writer = new TrailWriter(renderer), W = window.__wg, apply0 = W.applyState;
+    W.trails = { writer, paintTrails, redSum };
+    W.applyState = async function (s) {
+      const r = await apply0.call(this, s); this.trailCheck = null; const D = s.trails; if (!D) return r;
+      const F = Object.create(HerdFields.prototype), n2 = D.N * D.N;
+      Object.assign(F, { N: D.N, h: D.h, T0: new Uint8Array(n2), tT: new Uint16Array(n2), trailDirty: new Set() });
+      D.k.forEach((k, i) => { F.T0[k] = D.T0[i]; F.tT[k] = D.tT[i]; F.trailDirty.add(k); });
+      const tex = terrain.uniforms.roads.value, Wt = tex.image.width, Ht = tex.image.height, t0 = performance.now();
+      const n = paintTrails(F, writer, tex, tile.size), ms = performance.now() - t0;
+      const red = await writer.readRed(tex, Wt, Ht), sum = redSum(red), per = FCELL / (tile.size / Wt);
+      let differ = 0, worst = 0;
+      D.k.forEach((k, i) => { const x = Math.floor((k % D.N + 0.5) * per), y = Math.floor((Math.floor(k / D.N) + 0.5) * per), d = Math.abs(red[y * Wt + x] - D.red[i]); if (d) differ++; worst = Math.max(worst, d); });
+      this.trailCheck = { cells: [n, D.k.length], size: [[Wt, Ht], D.size], level0: sum === D.rsum ? 'same' : (sum - D.rsum).toPrecision(4), cellsDiffer: differ, worst, paintMs: +ms.toFixed(2) };
+      sync(); return r;
+    };
   }
   // ---- the spirit's view (docs/webgpu-port.md, "The spirit's view"): ?spirit=1 builds the client's own SpiritControl on
   // the page (gpu/spirit.js: its veil, post pass, glows, columns and wisps on node materials) and draws the page's frame

@@ -809,6 +809,58 @@ so a kept index (the terrain chunks', `keepIndex: true`) costs twice its bytes o
 
 `client/index.html` and `client/src/main.js` are not edited in this lane, and no other WebGL-client file either.
 
+## The switch's plumbing, part a: the trail writer (2026-12-20)
+
+**What it does.** `gpu/trails.js` `TrailWriter` writes trail cells into the ground data texture's red channel, level 0,
+on either backend, into the GPU texture three holds for the texture object (`renderer.backend.get(t)`), with the other
+channels and the other levels untouched, as the game's `paintTrails` does:
+
+- WebGPU: a render pass of its own on a view of level 0 (three gives every uncompressed texture `RENDER_ATTACHMENT`),
+  one instanced quad per cell `ps` texels square (WebGPU draws a point one pixel wide), the colour target's `writeMask`
+  `RED` and `loadOp: 'load'`, submitted on the device's queue between three's own submits. The data's row j is the GL
+  draw's window row j from the bottom and WebGPU's from the top, so y is flipped in the vertex stage.
+- The fallback: the game's own program and point draw on the backend's context, then `renderer.resetState()` (the
+  WebGL2 backend resets its state cache there, as `WebGLRenderer.resetState` does for the game).
+
+`trailCells` is `paintTrails`' CPU part as the game has it (each dirty cell's centre in texels and its value,
+`T > 6 ? min(125, 8 + 0.46 T) / 255 : 0`), and `paintTrails(F, writer, tex, tileSize)` the whole of it with the writer
+in place of the GL calls. On the page it is `?trails=1`; running free the page's animals have no field (their AI does not
+run), so only the held state paints.
+
+**The check** (`scratch/webgpu-port/plumbing.sh trails`, `GLQ='&date=2026-07-15'`): `state.js` `prep({ trails: true })`
+keeps the game's trails; the dump then marks every cell with trail dirty and runs the game's own `paintTrails` once (so
+the texture holds each cell's value at one field clock), and carries the field's cells (index, `T0`, `tT`), its clock
+and size, and the ground data's level 0 red read back from the game (its weighted sum and each cell's centre byte). The
+page builds a field of those cells on `HerdFields`' own `T()`, paints them all through the writer, reads its level 0 back
+and checks it (`__wg.trailCheck`). Then the four page frames: WebGPU and the fallback, each with the writer and without
+(`trails=0`), against the game's, with and without the animals (`compare.py`).
+
+The game laid no trail of its own in a run's settle: 60 s at Lamar in July left `T0` all zero (a cell needs four passes
+of a walking herd to reach the painted band). So the harness wears trails first (`SEED`, before the settle): the field's
+own write (`HerdFields.walk`) every 5 m along the 80 m behind each animal on the ground, 10-82 units a cell; the game
+paints them itself during the settle and again at the dump. 2,006 cells at the pose below. `SEED=` leaves the field as
+the game has it.
+
+| Lamar, eye, July, 7 m from an elk (`P.closeTo('lod', 7, 1.2)`, 42 meshes, 1,688 animals, `animalCheck` all `same`) | WebGPU | Fallback |
+|---|---|---|
+| `trailCheck`: cells painted, level 0's red against the game's, cells off | 2,006 of 2,006; `same`; 0 | 2,006 of 2,006; `same`; 0 |
+| the writer's call (2,006 cells; CPU side, the GPU's work not waited for) | 0.9 ms | 2.1 ms |
+| frame without the animals, with the writer (`diff_mad`, max) | 1.81 (79) | **0.000 (9)** |
+| frame without the animals, without it | 7.46 (91) | 6.76 (32) |
+| frame with the animals, with the writer | 1.82 (79) | 0.000 (54) |
+
+The whole of level 0's red is the game's to the byte on both backends, and with it the fallback's frame is the game's
+(within single pixels: max 9 over the frame, mean 0.000), where without a writer the worn ground reads 6.8 levels off
+over the frame (these trails are heavier than the 0.5-0.7 of module 10, part 2's natural ones). WebGPU's remainder (1.8)
+is its eye-level ground-detail class (module 10, part 2 read 0.85 at another Lamar pose), the same with and without the
+animals, and the trails' share of it gone (7.5 without the writer). Load 13-18 through the runs: the times are
+indicative only.
+
+**For the switch**: `paintTrails` in `animals.js` would hand its cells to a writer instead of its GL calls on WebGPU
+(part 3's proposal lists the line); the ground data texture on WebGPU is three's own (no banded `ExternalTexture`), so
+`backend.get(t).texture` is always there once the texture is uploaded (`initTexture` otherwise). No WebGL-client line is
+changed by part a.
+
 ## The start screen: the stock, taken first (2026-12-20)
 
 Written before any of the start screen's porting. Read from `client/src/title.js` (1,432 lines: `TitleScreen`),

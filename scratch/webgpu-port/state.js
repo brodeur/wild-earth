@@ -579,5 +579,25 @@
       for (let r = 0; r < rounds; r++) { await idle(); const t0 = performance.now(); for (let i = 0; i < k; i++) spiritFrame(); await idle(); out.push((performance.now() - t0) / k); }
       out.sort((a, b) => a - b); return { ms: +out[out.length >> 1].toFixed(2), min: +out[0].toFixed(2), max: +out[out.length - 1].toFixed(2) }; };
   }
+  // the switch's plumbing, part a (docs/webgpu-port.md, "The switch's plumbing"): with prep({ trails: true }) the dump's
+  // trails: every cell with trail repainted now by the game's own paintTrails (so the ground data holds each one's value
+  // at this field clock), then the field's cells (index, T0, tT), its clock and size, and the ground data's level 0 red
+  // read back (its weighted sum, and the byte at each cell's centre texel), for the page's writer (?trails=1) to paint and check
+  { const dump0 = P.dump;
+    const readRed = W => { const R = W.renderer, gl = R.getContext(), tex = W.terrain.uniforms.roads.value, from = tex.userData?.banded?.from;
+      const w = from?.image?.width || tex.image?.width, h = from?.image?.height || tex.image?.height, g = tex.isExternalTexture ? tex.sourceTexture : R.properties.get(tex)?.__webglTexture;
+      const fb = gl.createFramebuffer(), px = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, g, 0);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); R.resetState();
+      const red = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) red[i] = px[i * 4]; return { red, w, h }; };
+    P.dump = async () => { const s = await dump0(); if (!P.trails) return s; const W = we(), A = W.animals, F = A?.fields; if (!F) { s.trails = null; return s; }
+      for (let k = 0; k < F.T0.length; k++) if (F.T0[k] > 0) F.trailDirty.add(k);
+      A._ptT = 0; A.paintTrails(0.016);
+      const { red, w, h } = readRed(W), per = 10 / (W.tile.size / w), ks = [];
+      for (let k = 0; k < F.T0.length; k++) if (F.T0[k] > 0) ks.push(k);
+      let rsum = 0; for (let i = 0; i < red.length; i++) rsum += red[i] * (1 + (i % 251));
+      s.trails = { N: F.N, h: F.h, k: ks, T0: ks.map(k => F.T0[k]), tT: ks.map(k => F.tT[k]), size: [w, h], rsum,
+        red: ks.map(k => red[Math.floor((Math.floor(k / F.N) + 0.5) * per) * w + Math.floor((k % F.N + 0.5) * per)]) };
+      return s; };
+  }
   return 'state ok';
 })()
