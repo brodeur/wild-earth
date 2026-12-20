@@ -1313,7 +1313,7 @@ function inRing(x, y, ring) {
 // radius r.y), eased over r.z. Dropped by an interleaved-gradient dither against the strength a.w, as the LOD
 // cross-fades do (alpha hash), so the edge is a soft dissolve rather than a cut line. a.w = 0 skips it all (the raven,
 // the woodpecker, the squirrel on the ground). Shadows are drawn with the depth materials, so a cut leaf still shades.
-const LEAF_CUT = { a: { value: new THREE.Vector4() }, b: { value: new THREE.Vector4() }, r: { value: new THREE.Vector4() }, lens: { value: new THREE.Vector2() } };
+export const LEAF_CUT = { a: { value: new THREE.Vector4() }, b: { value: new THREE.Vector4() }, r: { value: new THREE.Vector4() }, lens: { value: new THREE.Vector2() } };
 const cutDone = new WeakSet();
 function leafCut(veg) {
   const mats = [veg?.twigMat];

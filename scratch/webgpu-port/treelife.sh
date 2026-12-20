@@ -12,7 +12,7 @@
 #   cut        the squirrel's cut (squirrelControl.js 'sq-cut'): the game in the squirrel (?as=squirrel; playable.js playAs
 #              again with a longer timeout if that gives up), put on a limb of the nearest tree with limbs (the AI squirrels'
 #              own limb list, animals.sqWood; SP=<regex> keeps to species matching it, named in the pose, not in code) by its
-#              own attachWood, S along the limb (default 0.6 of it), facing the trunk (SIGN=1: the tip); its own update runs
+#              own attachWood (its "moved from outside" mark set there, or its update puts it back on the ground), S along the limb (default 0.6 of it), facing the trunk (SIGN=1: the tip); its own update runs
 #              the camera and eases the cut in (SETTLE s); the trees all held with the close tier (NEAR=1: the near tier
 #              alone, the close tier out of both, the near cards at every distance; LEAVES=1: the game's leaf level settled
 #              into the held scene as well, the page's &leaves=1); record cutCheck and the trees' own.
@@ -42,7 +42,7 @@ CUTPOSE="(() => { const W = __we, S = W.squirrel, b = W.flight.pos, rx = new Reg
   const T = W.veg.nearPlants.filter(p => rx.test(p.species) && d(p) < 200).sort((p, q) => d(p) - d(q));
   for (const t of T) { const rec = W.animals.sqWood(t); if (!rec) continue; const Q = S.Q, L = rec.sqLimbs.slice().sort((p, q) => Q.at(q.st, q.s, {}).y - Q.at(p.st, p.s, {}).y)[${LIMB:-0}] || rec.sqLimbs[0];
     const s = Q.baseS(L.st) + (L.s - Q.baseS(L.st)) * ${S:-0.6}, a = Q.at(L.st, s, {});
-    S.attachWood(rec, L.st, s, 0, 1, 0, ${SIGN:--1}); S.camSettled = false;
+    S.attachWood(rec, L.st, s, 0, 1, 0, ${SIGN:--1}); S.last.copy(W.flight.pos); S.camSettled = false;
     return JSON.stringify({ tree: t.species, from: +d(t).toFixed(0), limbs: rec.sqLimbs.length, h: +(a.y - W.tile.heights.atXZ(a.x, a.z)).toFixed(1), r: +a.r.toFixed(3), mode: S.mode }); }
   return 'no tree with limbs within 200 m'; })()"
 run_page() {   # tile x z yaw name WQ RECORD-expressions...
@@ -96,6 +96,22 @@ run() {   # tile x z yaw name
   evo $OUT/${NAME}_state.json "__p.dump().then(JSON.stringify)"; evo $OUT/${NAME}_gl.txt "__p.capture()"; evo $OUT/${NAME}_glx.txt "$GX"
   [ -z "$R3" ] && R3=$TREEREC; [ $M = dens ] || R3=$TREEREC
   run_page $T $X $Z $Y $NAME "$Q0" "$WX" "$R2" "$R3"
+  # cut: the shaders the page's WebGPU backend compiles for a near card, a close card and the close twigs, with the cut off
+  # and on (renderer.debug.getShaderAsync), searched for the cut's dither constant and its uniforms: off, no trace
+  if [ $M = cut ]; then
+    local DQ=$(printf '%s' "$GLQ" | grep -o 'date=[^&]*') Q1
+    for Q1 in "$Q0" "${Q0/&sqcut=1/}"; do
+      (cd "$H" && $N cdp.mjs nav "http://127.0.0.1:$PORT/client/webgpu.html?tile=$T&$Q1${DQ:+&$DQ}" >/dev/null)
+      for i in $(seq 1 90); do r=$(ev "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 2; done
+      { printf '__wg.applyState('; cat $OUT/${NAME}_state.json; printf ')'; } > $OUT/apply.js; (cd "$H" && $N cdp.mjs evalf $OUT/apply.js >/dev/null)
+      echo "  shaders ($Q1): $(ev "(async () => { const W = __wg, T = W.treeLife || {}, U = T.cutU, sw = T.cut, r = W.renderer, out = {}, id = Object.keys(W.port.mats).find(k => W.port.mats[k].close), e = W.veg.meshes[id][0];
+        const pick = [['near', e.near.canopy], ['close', e.close.canopy], ['twigs', e.close.twigs]];
+        const look = async (mesh) => { const c = await r.debug.getShaderAsync(W.scene, W.camera, mesh); const t = c.fragmentShader + c.vertexShader; return { dithers: (t.match(/52\\.98/g) || []).length, bytes: t.length, hash: [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7), mat: mesh.material.name }; };
+        const w0 = U ? U.a.value.w : 0;
+        for (const [k, mesh] of pick) { if (U) { U.a.value.w = 0; sw.sync(); } const o = { off: await look(mesh) }; if (U) { U.a.value.w = 1; sw.sync(); o.on = await look(mesh); } out[k] = o; }
+        if (U) { U.a.value.w = w0; sw.sync(); } return JSON.stringify(out); })()")"
+    done
+  fi
 }
 # Poses: tile, x, z, yaw, name. home: the oak woodland at the leaf level's home pose (whole.sh home_leaf); the dig's pose is
 # games.sh's home_eye

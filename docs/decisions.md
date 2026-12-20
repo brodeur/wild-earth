@@ -11837,3 +11837,16 @@ not before: `export` on `SIL_ATTRS` and `STATE` in `gpu/animalSil.js` so `gpu/si
 is with the animals' residue lane now). What is left of the census after this: `closeLife.js`, the squirrel's cut,
 the dens' wireframes, the entry page behind the seam, and the differences being traced (the eye-level ground, the
 animals' WebGPU-only residues, the micro patch).
+
+## 2026-12-20: the trees' last pieces: the close life on the raven's material, the squirrel's cut by a material swap
+
+The close life (granaries' holes, acorns, galls) needed no new shader: `closeLife.js`'s own class runs on the page's
+Vegetation and its three instanced meshes take `lambertNodeMaterial` (the patched Lambert already ported for the raven),
+with the holes' polygon offset carried as WebGPU's depth bias. The squirrel's cut is the one place the port adds a term to
+the trees' materials, and it must cost nothing when off: the choice was a material swap, not a uniform branch. The
+materials the trees already had stay as they were (their WGSL hashes the same with `?sqcut=1` as without), and twins with
+the term go in only while `LEAF_CUT.a.w > 0`, built the first time the cut comes on. The cost is a pipeline build on the
+first climb and one `export` in `squirrelControl.js`, the lane's only WebGL-client line. The leaf level is left uncut
+because the game leaves it uncut (it came three days after the cut and was never added to its list), so in an evergreen
+or leafy crown the leaves of the leaf level still stand in the squirrel's view on both renderers: whether that is meant is
+Aaron's call.

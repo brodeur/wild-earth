@@ -13,6 +13,7 @@ import { su, st } from './shared.js';
 import { clientOutput } from './output.js';
 import { atmosphereApply, cloudOnly } from './atmosphere.js';
 import { csmShadow, aoDiscMaterial } from './shadows.js';
+import { cutDiscard } from './cutTerm.js';
 import { shimmerSway, windTrunks, plantHash, plantPhase, trunkBend, needleNormal, barkSurface, tangentFrame, windSlow, crownLocal, crownSwayW, crownMicro, crownFlexW } from './treegen.js';
 
 // The vegetation's near tier on the WebGPU page (docs/webgpu-port.md, module 4): the client's own Vegetation (its trees,
@@ -142,7 +143,8 @@ export const ditherN = () => fract(float(52.9829189).mul(fract(dot(vec2(screenCo
 // - the per-plant tint and leaf rank (the `vary` block) when the species has color_var or leaf_on_var, else the card's rank.
 // - whole (a shrub's materials, lodPatch's `whole`): every hand-over keeps or gives up the whole plant by a hash of its root
 //   (vLodH) instead of the pixel dither, and the leaf level's share is taken at the root (vLodD).
-// The squirrel's cut (sqCutA.w > 0 while one climbs this tree) is not ported: 0 in every held frame
+// - the squirrel's cut (squirrelControl.js 'sq-cut', on the near and close cards): with { cut: LEAF_CUT } only (gpu/squirrelCut.js
+//   builds those twins and swaps them in while LEAF_CUT.a.w > 0), so the materials made without it carry nothing of it
 const CANOPY_KEYS = new Set(['leafOn', 'leafVar', 'texScale', 'gain', 'needleAux', 'needleLight', 'needleScatterK', 'needleTint', 'leafTrans']);
 // lodPatch's whole-plant hash and distance to the close eye, at the instance's root (wholeV)
 function wholeLod(L, I, vLodH, vLodD) {
@@ -152,7 +154,7 @@ function wholeLod(L, I, vLodH, vLodD) {
 }
 // THIN_NEAR, THIN_MIN, THIN_GROW as the GLSL prints them (toFixed(1), (2), (2))
 const THIN = [300.0, 0.25, 0.6];
-export function canopyCards(mat, spec, L, tier = 'near') {
+export function canopyCards(mat, spec, L, tier = 'near', { cut = false } = {}) {
   const U = mat.userData, close = tier === 'close', mid = tier === 'mid';
   for (const k of Object.keys(U)) if (!CANOPY_KEYS.has(k)) throw new Error(`gpu/vegetation: canopy uniform ${k} not ported`);
   if (!mat.map) throw new Error('gpu/vegetation: canopyCards takes a card material (one with a map)');
@@ -166,7 +168,7 @@ export function canopyCards(mat, spec, L, tier = 'near') {
   const vRank = varyingProperty('float', 'vLeafRank'), vShim = varyingProperty('float', 'vShim'), vTint = varyingProperty('vec3', 'vPlantTint');
   const vLeafH = varyingProperty('float', 'vLeafH'), vLodH = varyingProperty('float', 'vLodH'), vLodD = varyingProperty('float', 'vLodD');
   if (close !== !!mat.alphaToCoverage) throw new Error('gpu/vegetation: alpha to coverage expected on the close cards only');
-  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = `gpu canopy ${tier} ${light}${whole ? ' whole' : ''}`;
+  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = `gpu canopy ${tier} ${light}${whole ? ' whole' : ''}${cut ? ' cut' : ''}`;
   m.alphaToCoverage = !!mat.alphaToCoverage;
   m.vertexNode = Fn(builder => {
     const { I, IM } = inst(builder);
@@ -196,6 +198,7 @@ export function canopyCards(mat, spec, L, tier = 'near') {
   })();
   const diffuse = su(ref(mat, 'color')), map = st(ref(mat, 'map'));
   m.outputNode = clientOutput(Fn(() => {
+    if (cut) cutDiscard(vView, cut);   // (the GLSL's at clipping_planes_fragment, before the rest)
     Discard(vRank.greaterThanEqual(su(U.leafOn)));
     const lodN = whole ? vLodH : ditherN();
     if (close) {
@@ -249,12 +252,14 @@ export const canopyNear = (mat, spec, L, close = false) => canopyCards(mat, spec
 // ---- the close twigs (twigSway(trunkMaterial(patch)) + lodPatch close + patchLambert, as compiled): the cards' wood on the
 // close canopy's instances, plain vertex colour, swaying with the crown at its twigT share (crownSwayW at rank 0.5 with no
 // spray jitter, plus the whole crown's bow), dithered in as the close canopy is; three's Lambert, front faces only (no
-// DOUBLE_SIDED, so the normal is not turned). The squirrel's cut is not ported (as the close cards)
-export function twigsClose(mat, L) {
+// DOUBLE_SIDED, so the normal is not turned). The squirrel's cut with { cut: LEAF_CUT } only (as the cards; its vViewPosition then
+// a varying of its own)
+export function twigsClose(mat, L, { cut = false } = {}) {
   const vColor = varyingProperty('vec3', 'vColor'), vNormal = varyingProperty('vec3', 'vNormal'), vAtmo = varyingProperty('vec3', 'vAtmoPos');
   const vLodT = varyingProperty('float', 'vLodT');
   if (mat.side !== THREE.FrontSide || mat.map) throw new Error('gpu/vegetation: the twigs are ported front-sided and without a map');
-  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = 'gpu twigs close';
+  const vView = cut ? varyingProperty('vec3', 'vViewPosition') : null;
+  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = `gpu twigs close${cut ? ' cut' : ''}`;
   m.vertexNode = Fn(builder => {
     const { I, IM } = inst(builder);
     vColor.assign(attribute('color', 'vec3'));
@@ -264,11 +269,12 @@ export function twigsClose(mat, L) {
     t.addAssign(crownLocal(I, attribute('twigT', 'float').mul(crownSwayW(swR, crownMicro(swR, float(0.5)), swS, float(0.5), 0)).add(crownFlexW(swR, swS, plantPhase(I[3].xyz)))));
     applySeat(L, I, t);
     const wp = IM.mul(vec4(t, 1.0)).toVar(), lod = lodClose(L, I);
-    vLodT.assign(lod.T); vAtmo.assign(wp.xyz);
+    vLodT.assign(lod.T); vAtmo.assign(wp.xyz); if (cut) vView.assign(cameraViewMatrix.mul(wp).xyz.negate());
     return select(lod.collapse, OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(wp));
   })();
   const diffuse = su(ref(mat, 'color'));
   m.outputNode = clientOutput(Fn(() => {
+    if (cut) cutDiscard(vView, cut);
     Discard(ditherN().greaterThanEqual(vLodT));
     const N = normalize(vNormal).toVar();
     const brdf = diffuse.mul(vColor).mul(RECIPROCAL_PI).toVar();
