@@ -437,5 +437,25 @@
     const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(3);
     return { ms: med(out), min: +Math.min(...out).toFixed(3), slope: med(slope) };
   };
+  // ---- the ground cover (docs/webgpu-port.md, "The ground cover"), wrapping prep, dump and apply. prep({ forbs: true }): the
+  // client's Forbs into the held scene, staged again about the held camera by its own update (with the fine square and the
+  // micro patch as prep left them); dump's cover.forbs: its own uniforms (not the terrain's), season and month, its records'
+  // count and checksum; apply stages it the same way; noForbs the same held frame without it
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    // (from an empty cell cache: the game's cached cells can be older than its inputs now, 4613 forbs cached against 4610 made
+    // again at home's meadow; the page makes every cell at the held state)
+    const stage = M => { we().camera.updateMatrixWorld(true); M.cache.clear(); M.mixCache.clear(); M.last = null; M.update(we().camera, null); };
+    const own = (W, U) => { const u = {}; for (const [k, o] of Object.entries(U)) { if (k in W.terrain.uniforms || o.value?.isTexture) continue; const v = ArrayBuffer.isView(o.value) ? Array.from(o.value) : ser(o.value); if (v !== undefined) u[k] = v; } return u; };
+    // a picture atlas's canvas summed (its bytes as drawn: the canvas 2D raster can differ between page loads)
+    const atlasSum = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 0; i < d.length; i++) t += d[i] * (1 + (i % 251)); return t; };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(); P.cover = {};
+      if (o.forbs) { P.scene.add(W.forbs.group); stage(W.forbs); P.cover.forbs = true; }
+      return r + (o.forbs ? ` with the forbs (${W.forbs.n})` : ''); };
+    P.dump = async () => { const s = await dump0(), W = we(), F = W.forbs;
+      s.cover = { forbs: P.cover?.forbs ? { u: own(W, F.uniforms), season: F.season, month: F.month, atlas: atlasSum(F.canvas), n: F.n, sum: sum(F.buf.array, F.n * 10), last: F.last, visible: F.mesh.visible } : null };
+      return s; };
+    P.apply = s => { const r = apply0(s); if (s.cover?.forbs && P.cover?.forbs) stage(we().forbs); return r; };
+    P.noForbs = () => { const G = we().forbs.group; if (!P.cover?.forbs) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
+  }
   return 'state ok';
 })()

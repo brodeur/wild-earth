@@ -41,6 +41,8 @@ import { waterSums, waterDiffer, waterMeshes, WATER_PARTS } from './waterSums.js
 import { Animals, SELF_LIT } from '../animals.js';
 import { portAnimals } from './animals.js';
 import { animalMeshes, animalKind, animalSums, liveSums, animalDiffer, modelOf, liveRows, geoSum, INST_ATTRS } from './animalSums.js';
+import { Forbs } from '../forbs.js';
+import { portForbs } from './forbs.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -81,6 +83,8 @@ const ROCKS = P.get('rocks') === '1', ROCK_CASTERS = ROCKS && P.get('rkc') !== '
 // skin path, vertex coloured); its AI never runs, the harness sets every drawn mesh to the game's state (applyState)
 const ANIMALS = P.get('animals') === '1', ANIMAL_KINDS = ['skin'];
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
+// the ground cover (docs/webgpu-port.md, "The ground cover"): ?forbs=1 the client's own Forbs on node materials (gpu/forbs.js)
+const FORBS = P.get('forbs') === '1';
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -242,6 +246,8 @@ async function main() {
   if (rocks) { camera.updateMatrixWorld(); rocks.update(camera); rockPort.sync(); }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
+  // the ground cover's frame updates (each module's block below, after the harness, pushes its own)
+  const cover = [];
   let last = performance.now(), frames = 0;
   const update = dt => {
     if (!state.held) {
@@ -263,6 +269,7 @@ async function main() {
     else if (shrubs && !state.held) shrubs.update(camera, true, null);
     if (rocks && !state.held) rocks.update(camera);
     if (waterPort && !state.held) water.update(dt, look);
+    if (!state.held) for (const c of cover) c.update(dt);
     // (before the shadows: a caster whose instance arrays were replaced gets its new material)
     if (rockPort) rockPort.sync();
     sky.update(camera);
@@ -753,6 +760,32 @@ async function main() {
     },
     release() { state.hold = false; return 'released'; },
   };
+  // ---- the ground cover, part 1: the forbs (?forbs=1). The client's own Forbs (forbs.js: its species set, cells, staging and
+  // season bake) built on the page with grass's ground function (grass.ground with ?grass=1, else terrainHeight: the same
+  // function), its mesh drawn by gpu/forbs.js, its own update run each frame (cover). The harness's held state (state.js
+  // prep({ forbs: true })): the season baked as the client's, its own uniforms (not the terrain's) set as the client's, its
+  // records staged about the held camera by its own update and checked against the client's (forbCheck); noForbs
+  if (FORBS) {
+    const forbs = new Forbs(tile, scene, grass || { ground: terrainHeight(tile) }); forbs.setLook(look);
+    const forbPort = portForbs(forbs), sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    cover.push({ update: () => forbs.update(camera, look) });
+    const applyForbs = (D, s) => {
+      forbs.setLook(SEASON_LOOK[seasonOfDate(new Date(s.date || Date.now()))]); const own = [forbs.season, forbs.month];
+      if (forbs.season !== D.season || forbs.month !== D.month) { forbs.season = D.season; forbs.bake(D.month); }
+      camera.updateMatrixWorld(true); forbs.cache.clear(); forbs.mixCache.clear(); forbs.last = null; forbs.update(camera, null);
+      const du = [];
+      for (const [k, v] of Object.entries(D.u)) { const o = forbs.uniforms[k]; if (!o || o.value?.isTexture) continue; const cur = ArrayBuffer.isView(o.value) ? Array.from(o.value) : ser(o.value);
+        if (JSON.stringify(cur) !== JSON.stringify(v)) du.push([k, cur, v]); if (ArrayBuffer.isView(o.value)) o.value.set(v); else setValue(o, v); }
+      forbPort.sync();
+      const mine = sum(forbs.buf.array, forbs.n * 10), d = forbs.canvas.getContext('2d').getImageData(0, 0, forbs.canvas.width, forbs.canvas.height).data;
+      let atlas = 0; for (let i = 0; i < d.length; i++) atlas += d[i] * (1 + (i % 251));   // (state.js atlasSum)
+      return { season: [own, [D.season, D.month]], atlas: atlas === D.atlas ? 'same' : (atlas - D.atlas).toPrecision(4), n: [forbs.n, D.n], sum: mine === D.sum ? 'same' : (mine - D.sum).toPrecision(4), last: [forbs.last, D.last], u: du.length ? du : 'same', visible: [forbs.mesh.visible, D.visible] };
+    };
+    const W = window.__wg, apply0 = W.applyState;
+    Object.assign(W, { forbs, forbPort,
+      async applyState(s) { const r = await apply0.call(this, s); this.forbCheck = null; forbs.group.visible = !!s.cover?.forbs; if (s.cover?.forbs) { this.forbCheck = applyForbs(s.cover.forbs, s); sync(); } return r; },
+      noForbs() { const v = forbs.group.visible; forbs.group.visible = false; const r = this.capture(); forbs.group.visible = v; return r; } });
+  }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;
 }

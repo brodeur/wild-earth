@@ -1,0 +1,29 @@
+#!/bin/bash
+# cover.sh <module> [pose ...]: the ground cover (docs/webgpu-port.md, "The ground cover") against the WebGL client: the
+# WebGL client, the page on WebGPU and on its WebGL2 fallback, each frame with and without the module (__p.noX / __wg.noX),
+# compare.py on the frames and on the frames without it, and treedelta.py on the module's own change. The page's check of
+# its records and uniforms against the client's (forbCheck, ...) is printed after each page. The trees, grass, the shrub field
+# and the rocks are out of both; the sun shadows on, cast by the terrain.
+# module: forbs. GLQ='&date=2026-07-15' for July; NOTIME= (empty) also times; PORT (default 8793) and CDP_PORT as the harness's.
+HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
+M=$1; shift
+case $M in
+  forbs) X=Forbs; CHECK=forbCheck ;;
+  *) echo "cover.sh: module forbs"; exit 1 ;;
+esac
+export OUT=${OUT:-/private/tmp/claude-501/s/879391654986/scratchpad/cover/cmp} NOTIME=${NOTIME-1} PORT=${PORT:-8793} CDP_PORT=${CDP_PORT:-9386}
+export PREP=${PREP:-"{shadows:true,$M:true}"} WQ=${WQ:-"trees=0&$M=1"}
+export GLX="__p.no$X()" WGX="__wg.no$X()" WGX2="JSON.stringify(__wg.$CHECK)"
+PY="arch -arm64 ../../.venv/bin/python"
+# a pose: tile, air|eye, x, z, yaw, name, the height for air; PITCH= (air) the camera's pitch, held through the settle (the
+# hover levels out otherwise)
+run() { n=$6; [ "$2" = air ] && export PRE="setInterval(() => { __we.flight.pitch = ${PITCH:--0.55}; }, 10)" || unset PRE
+  AGL=$7 ./compare.sh $1 $2 $3 $4 $5 $n 2>&1 | grep -v "^applied"; echo "check: $(head -c 900 $OUT/${n}_wgx2.txt)"
+  SKIPGL=1 AGL=$7 ./compare.sh $1 $2 $3 $4 $5 $n gl=1 2>&1 | grep -v "^applied"; echo "check (gl=1): $(head -c 900 $OUT/${n}_wgx2_gl1.txt)"
+  for r in "" _gl1; do echo "page$r: frame | without the module; its change:"
+    $PY compare.py $OUT/${n}_gl.txt $OUT/${n}_wg$r.txt $OUT/${n}$r 2>&1 | tail -1; $PY compare.py $OUT/${n}_glx.txt $OUT/${n}_wgx$r.txt $OUT/${n}${r}_no 2>&1 | tail -1
+    $PY treedelta.py $OUT/${n}_gl.txt $OUT/${n}_glx.txt $OUT/${n}_wg$r.txt $OUT/${n}_wgx$r.txt; done; }
+# forbs: home's foothill meadow (filaree, poppies, lupines) and Lamar's sagebrush steppe (lupine, larkspur, fleabane)
+P_home_feye="utm10n_680_4280 eye 6960 -7032 0 f_home_eye"; P_home_fair="utm10n_680_4280 air 6960 -7032 0 f_home_air 20"
+P_lamar_feye="utm12n_557_4964 eye 8513 -7702 0 f_lamar_eye"; P_lamar_fair="utm12n_557_4964 air 8513 -7702 0 f_lamar_air 20"
+for k in ${@:-home_feye}; do v=P_$k; echo "== $k ${GLQ}"; run ${!v}; done
