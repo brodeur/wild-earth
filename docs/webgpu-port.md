@@ -10,7 +10,7 @@ next module's plan. Update it with every commit of the port.
 | # | Module | State |
 |---|---|---|
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
-| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
+| 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the cloud shadow map's v mirror fixed (2026-12-19, "The cloud shadow at Lamar in July"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
@@ -644,6 +644,43 @@ So the fallback now matches the far tier and its casters under a high sun too, a
 keeps only the edge class. The records, counts and checksums were equal as before (91 118 records, 47 997 drawn, 19 696
 casters). Not re-run: Lamar air and high with the mid tier, the home poses with trees.
 
+### The cloud shadow at Lamar in July (2026-12-19)
+
+Step 7 left the page's frame without trees at Lamar on `&date=07-15` up to 19 levels off the game's over a sharp-edged
+region of the far valley, exact with `cloudStrength` 0 on both. The cause: **the page baked its cloud shadow map mirrored
+in v.** three r186.1 samples a render-target texture with its v = 0 at the image's top on both backends (the GLSL
+backend flips v for any `isRenderTargetTexture`, `TextureNode.setupUV` with `isFlipY()` true; WebGPU's rows are
+top-down and it does not flip). The client's bake (and the page's copy of it) gives each fragment the cloud field at
+`bakeOrigin + vUv * CLOUD_PERIOD` with the plane's own uv, whose v = 0 is clip y = -1, the image's bottom: the GL
+convention. So on the page the ground read each texel's shadow reflected across the map's middle row (in world z, about
+the sun ray's crossing near the camera). Fix (`gpu/sky.js` `CloudBake`): the bake's v is `1 - uv.y`. The client is
+untouched.
+
+How it was found: `compare.sh` at `lamar_eye` on 15 July (no trees, the terrain casting, 10:00) with the two maps read
+back after the capture (`GLX`/`WGX`, `cloudmap.sh`'s reader). Every input was equal (the fallback's map to the bit, the
+origin, `cloudOffset`, `sunDir`, `cloudHeight`, the page's `cloudMap.value` the finished target), and the ground's TSL
+is the GLSL line for line. The ground under the camera sat on a cloud shadow's edge in the game's map, and fully inside
+the shadow in the same map read upside down: the page's frame. In this load the drift put the edge under the near
+ground, so the whole foreground differed, not the far valley step 7 saw (the clouds are live per load).
+
+Why December matched: its maps are overcast at these poses (at `lamar_air`, 98.5 % of texels cloudy, mean 250 of
+255), so the mirror changes little (10.6 mean over the whole map, and next to nothing where the near ground reads). Any
+earlier record on a clear-ish sky with clouds about was carrying it; the July Lamar rows of step 7 were.
+
+Numbers (whole frame, levels of 255: mean; share over 2, over 8; largest):
+
+| Pose (no trees, terrain casting) | Fallback before | Fallback after | WebGPU before | WebGPU after |
+|---|---|---|---|---|
+| `lamar_eye`, 15 July 10:00 | 5.87; 49.9 %, 42.1 %; 33 | 0.000; 0 %, 0 %; 1 | 6.23; 49.4 %, 39.9 %; 79 | 1.58; 9.0 %, 6.1 %; 65 |
+| the same, `cloudStrength` 0 on both | 0.000; max 1 | | | 1.74; 10.0 %, 6.9 %; 71 |
+| `lamar_air` (40 m), 15 July | | 0.000; 0 %, 0 %; 2 | | |
+| `lamar_air` (40 m), the client's date (19 Dec) | | 0.001; 0.01 %, 0 %; 11 | | |
+
+WebGPU's remainder at the eye is the step-2 eye-level class (sub-pixel ground detail, the bottom rows): it is the same
+with the clouds off. `cloudmap.sh` now reads the WebGPU map unflipped against the game's and the fallback's flipped
+(`flipY_mad`): both stored images are the game's under three's convention. Step 7's July rows at Lamar are superseded;
+the trees were not re-run here.
+
 ## Next
 
 The micro patch's derivatives (Aaron's call above). Douglas-fir's near, mid and far tree tiers are drawn ("Module 4", steps
@@ -651,10 +688,8 @@ The micro patch's derivatives (Aaron's call above). Douglas-fir's near, mid and 
 patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both in the page's own code). The far tier and its
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
-checked at a 900 m detail radius). Next, in order: (1) the cloud shadow's field at Lamar on `&date=07-15` (the frames
-without trees differ by up to 19 levels over a sharp-edged region of the far valley; with `cloudStrength` 0 on both they
-match to 0.000, so it is the sky's state on the page, not the trees); (2) the close tier's leaf level (`leafMaterial`);
-(3) the next module, the shrub field. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
+July"). Next, in order: (1) the shrub field (module 6, below); (2) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.

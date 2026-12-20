@@ -29,7 +29,8 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   `GLX2=`/`WGX2=` (a second expression). `times.sh` with the same `PREP`/`WQ` times all three tiers.
   `far.sh` leaves the far casters out of both (`?farc=0`; `FARC=1` keeps them); `farc.sh [pose...]` checks them: every
   caster in both, `farcoff_*.js` the frames with only the far casters out of the cascades.
-- `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state.
+- `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
+  WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
   transform, the 8-bit conversion, sRGB mip filtering and the GL's mip levels, renderer against renderer.
 - `cdplog.mjs URL secs`: a page's console (shader compile errors land there), the cache off; `clearcache.mjs`.

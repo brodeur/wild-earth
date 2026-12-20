@@ -11136,3 +11136,16 @@ Recorded, not decided:
 
 Next lane: the shrub field (`shrubfield.js`), module 6 in the plan's order; the leaf level stays open with the
 squirrel's cut.
+
+## 2026-12-19: the WebGPU page's cloud shadow map was baked upside down
+
+The open July difference at Lamar (the frames without trees off by up to 19 levels, exact with the cloud shadows off)
+was the page's cloud-shadow bake, mirrored in v. three r186.1's `WebGPURenderer` samples render targets with v = 0 at
+the image's top on both its backends; the bake, copied from the GL client, writes v = 0 at the bottom. Chosen: flip the
+bake's v on the page (`gpu/sky.js`), so the stored map is the game's under three's convention and every reader of
+`cloudMap` (the ground, the trees, the far tier) is unchanged. Rejected: flipping v where the map is read (one place
+today, `atmoCloudDensity`, but every later port that reads a baked target would have to remember it). The fallback now
+matches at `lamar_eye` in July to the level (5.87 before); WebGPU's remainder is the eye-level ground class. December
+had hidden it: its maps are overcast at these poses. Nothing for Aaron; the game is untouched. Every later port of a
+pass that draws a full-screen quad into a target must take the same care (the micro patch's bakes already do: they address texels by
+`screenCoordinate`, which three flips alike).
