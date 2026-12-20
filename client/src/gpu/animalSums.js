@@ -2,8 +2,8 @@
 // (scratch/webgpu-port/state.js) and by client/webgpu.html (gpu/main.js), so both sides list and sum the same way.
 // - animalKind(mesh): which body path a drawn mesh's material compiles, read from the client's own material (its program
 //   cache key, animalModels.js programKey): 'skin' (vertex coloured), 'hero' (a textured tier), 'rig' (the part rig with a
-//   template: birds, the small mammals' modelled tiers), 'part' (the procedural part bodies), 'planar' (a planar shadow),
-//   'other' (the burrows); no species is named.
+//   template: birds, the small mammals' modelled tiers), 'part' (the procedural part bodies), 'planar' (a skinned model's
+//   planar shadow), 'planarPart' (a part body's planar shadow), 'other' (the burrows); no species is named.
 // - animalMeshes(animals): every mesh of the client's Animals group, keyed by name (a repeated name gets #i), with the
 //   species slot of a far-herds mesh.
 // - animalDrawn(animals, kinds): the keys of the meshes drawn now (visible all the way up, material visible, count > 0).
@@ -13,7 +13,7 @@
 //   checksums; animalDiffer(a, b): the keys that differ, or 'same'.
 export function animalKind(m) {
   const mt = m.material?.isNodeMaterial && m.userData?.gpuSrcMaterial || m.material;   // (the client's own, where the page swapped a node material in)
-  if (mt?.type === 'ShaderMaterial') return 'planar';
+  if (mt?.type === 'ShaderMaterial') return /#define ANIM_SKIN/.test(mt.vertexShader || '') ? 'planar' : 'planarPart';
   const key = mt?.customProgramCacheKey?.() || '';
   if (!/\|animal\|/.test(key)) return 'other';
   if (mt.map) return 'hero';
@@ -49,7 +49,7 @@ export function animalSums(A, keys) {
 }
 // the model a mesh draws (its tier's, or its far-herds mesh's): for its live rows
 export function modelOf(A, m) {
-  for (const st of Object.values(A.drawn || {})) if (st?.tiers?.includes(m)) return st.model;
+  for (const st of Object.values(A.drawn || {})) if (st?.tiers?.includes(m) || st?.planar?.includes(m)) return st.model;   // (a planar shadow shares its tier's model)
   for (const M of A.farT?.meshes?.values() || []) if (M.mesh === m) return M.model;
   return null;
 }

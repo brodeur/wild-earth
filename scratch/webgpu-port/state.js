@@ -10,6 +10,11 @@
   const we = () => window.__we;
   const ser = v => v == null ? null : typeof v === 'number' || typeof v === 'boolean' ? +v : v.isTexture ? undefined
     : Array.isArray(v) ? v.map(ser) : v.isMatrix4 || v.isMatrix3 ? [...v.elements] : v.toArray ? v.toArray() : undefined;
+  P.clearTrails = () => {
+    const A = we().animals, F = A?.fields; if (!F) return 0;
+    let n = 0; for (let k = 0; k < F.T0.length; k++) if (F.T0[k] > 0) { F.T0[k] = 0; F.trailDirty.add(k); n++; }
+    A._ptT = 0; A.paintTrails(0.016); return n;
+  };
   P.prep = async (o = {}) => {
     P.THREE ||= await import('https://unpkg.com/three@0.186.1/build/three.module.js');   // the client's own three (its import map's URL)
     const W = we();
@@ -18,6 +23,10 @@
     P.micro = !!o.micro; W.terrain.setMicro(P.micro);
     // the fine mesh rebuilt now, at once: built while the micro patch was on, its heights carry the patch's relief
     const F = W.terrain.fine; P.noFine = !!o.noFine; if (F && o.noFine) W.terrain.setFine(false); else if (F) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; W.terrain.update(W.camera.position.x, W.camera.position.z); }
+    // the herds' trails painted out (o.trails keeps them): animals.js paintTrails writes them into the ground data's R
+    // channel, level 0, on the GPU alone, so no state carries them; near a herd (P.closeTo) they were the fallback's 0.5
+    // levels on the near ground (2026-12-20)
+    P.trails = !!o.trails; if (!P.trails) P.clearTrails();
     W.shadows = W.shadows || null;
     // a scene of the two alone (the client's scene keeps re-showing its own children)
     P.scene = new W.scene.constructor(); P.scene.add(W.terrain.group); P.scene.add(W.sky.sky);
@@ -116,14 +125,14 @@
       P.water = { parts: { ponds: g.ponds !== false, streams: g.streams !== false, falls: g.falls !== false }, visible: {}, S };
       for (const [k, m] of Object.entries(S.waterMeshes(Wt))) if (m) { P.water.visible[k] = m.visible; if (!P.water.parts[S.WATER_PARTS[k]]) m.visible = false; }
       P.scene.add(Wt.group); }
-    // the animals (o.animals, module 10: true for the ported paths, or { kinds: [...] }): their group into the held scene with
+    // the animals (o.animals, module 10: true for the ported paths, or { kinds: [...], casters }): their group into the held scene with
     // the sky's two lights, every mesh of a path not ported hidden (its visibility recorded first) and the name tags out;
     // the loop does not run Animals.update while held, so every count, instance array and live row holds. Leave the
     // animals channel first (__we.anet.leave(): a stale connection can make this page a mirror with no animals) and let
-    // the AI run before prep
+    // the AI run before prep. Their casters (part 2: the skin path's proxies in cascade 0) are kept unless casters is false
     P.animals = null;
-    if (o.animals) { const A = W.animals, S = await import(new URL('src/gpu/animalSums.js', location.href).href), kinds = o.animals === true ? ['skin'] : o.animals.kinds;
-      P.animals = { kinds, S, visible: {}, M: await import(new URL('src/animals.js', location.href).href) };
+    if (o.animals) { const A = W.animals, S = await import(new URL('src/gpu/animalSums.js', location.href).href), g = o.animals === true ? {} : o.animals, kinds = g.kinds || ['skin', 'planar'];
+      P.animals = { kinds, casters: g.casters !== false, S, visible: {}, M: await import(new URL('src/animals.js', location.href).href) };
       for (const [k, { mesh }] of Object.entries(S.animalMeshes(A))) { P.animals.visible[k] = mesh.visible; if (!kinds.includes(S.animalKind(mesh))) mesh.visible = false; }
       A.tagGroup.visible = false; P.scene.add(A.group);
       if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } }
@@ -131,7 +140,8 @@
     if (P.shadows) {
       const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh)
         || (P.shrubCasters && p.userData.src === P.shrubs.mesh) || (P.shrubCasters && !!P.grass?.cards && p.userData.src === W.grass.clumps.mesh)
-        || (!!P.rocks?.casters && [W.rocks.groups.far, W.rocks.groups.bould].includes(p.userData.src?.parent));
+        || (!!P.rocks?.casters && [W.rocks.groups.far, W.rocks.groups.bould].includes(p.userData.src?.parent))
+        || (!!P.animals?.casters && p.userData.src?.parent === W.animals.group && P.animals.kinds.includes('skin') && P.animals.S.animalKind(p.userData.src) === 'skin');
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
@@ -269,7 +279,9 @@
       meshes[k] = d;
       const md = S.modelOf(A, m), r = S.liveRows(md); if (r) live[md.live.tex.name] = Array.from(r);
     }
-    return { kinds: P.animals.kinds, meshes, live, sums: S.animalSums(A, keys), liveSums: S.liveSums(A, keys), selfLit: P.animals.M.SELF_LIT.value, hidden: P.animals.visible };
+    // the drawn meshes whose casters are in the held caster scene
+    const Sh = window.__shadows, casters = P.animals.casters && Sh ? keys.filter(k => (Sh.casters.get(M[k].mesh) || []).some(p => p.parent === Sh.scene)) : [];
+    return { kinds: P.animals.kinds, meshes, live, casters, sums: S.animalSums(A, keys), liveSums: S.liveSums(A, keys), selfLit: P.animals.M.SELF_LIT.value, hidden: P.animals.visible };
   };
   // the water's state: its uniforms (the base, every material's own, the falls'), season and meshes' visibility (the season's,
   // before prep hid any part), and its records: the game's water releases most arrays after their upload, so a second
@@ -329,8 +341,13 @@
     if (P.shadows) { const Sh = window.__shadows; Sh.force = true; Sh.update(c); Sh.update(c); Sh.force = false; }
     return `close to ${best.k} #${best.i} at ${best.r.toFixed(1)} m`;
   };
-  // the same held frame without the animals (they cast nothing yet)
-  P.noAnimals = () => { if (!P.animals) return P.capture(); const G = we().animals.group, v = G.visible; G.visible = false; const r = P.capture(); G.visible = v; return r; };
+  // the same held frame without the animals (their casters with them: re-rendered without, then with), and without their
+  // casters alone, and without the planar shadows alone
+  P.noAnimals = () => { if (!P.animals) return P.capture(); const G = we().animals.group, v = G.visible; G.visible = false; reshadow(); const r = P.capture(); G.visible = v; reshadow(); return r; };
+  P.noAnimalCasters = () => { const S = window.__shadows, W = we(); if (!S || !P.animals) return P.capture(); const C = S.scene.children.filter(p => p.userData.src?.parent === W.animals.group);
+    for (const p of C) S.scene.remove(p); reshadow(); const r = P.capture(); for (const p of C) S.scene.add(p); reshadow(); return r; };
+  P.noPlanar = () => { if (!P.animals) return P.capture(); const S = P.animals.S, M = Object.values(S.animalMeshes(we().animals)).map(e => e.mesh).filter(m => S.animalKind(m) === 'planar' && m.visible);
+    M.forEach(m => { m.visible = false; }); const r = P.capture(); M.forEach(m => { m.visible = true; }); return r; };
   // the same held frame without the water, and without one part of it ('ponds', 'streams', 'falls'); it casts nothing
   P.noWater = () => { const G = we().water.group; if (!P.water) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
   P.noWaterPart = part => { if (!P.water) return P.capture(); const S = P.water.S, M = Object.entries(S.waterMeshes(we().water)).filter(([k, m]) => m && S.WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);

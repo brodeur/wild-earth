@@ -119,3 +119,9 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   animals channel, `__we.anet.leave()`, or the page can be a mirror of a stale host with no animals). `animals.sh
   [pose...]`: `lamar_air`, `lamar_eye`, `lamar_jair`, `lamar_jeye` (July: run with `GLQ='&date=2026-07-15'`), `home_air`,
   `home_eye`; both page backends, the frames with and without the animals and their change (`treedelta.py`).
+  Part 2: `prep` keeps the skin path's caster proxies (`{ casters: false }` drops them; the page's `&acast=0`) and the
+  skin model's planar shadows (kind `planar`; the part rig's are `planarPart`; the page's `&aplanar=0`);
+  `P.noAnimalCasters()` / `P.noPlanar()` and the page's own give each part's change; poses `lamar_pair` and `home_pair`
+  (130 m up and 60 m off, over cascade 0, where the planar shadows draw). `prep` paints the herds' trails out of the
+  ground data (`P.clearTrails`; `{ trails: true }` keeps them): the game paints them on the GPU alone, so no state
+  carries them, and near a herd they were the fallback's 0.5 levels on the near ground.

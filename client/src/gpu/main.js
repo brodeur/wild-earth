@@ -39,7 +39,7 @@ import { rockSums, rockDiffer } from './rockSums.js';
 import { portWater } from './water.js';
 import { waterSums, waterDiffer, waterMeshes, WATER_PARTS } from './waterSums.js';
 import { Animals, SELF_LIT } from '../animals.js';
-import { portAnimals } from './animals.js';
+import { portAnimals, animalShadowMaterials } from './animals.js';
 import { animalMeshes, animalKind, animalSums, liveSums, animalDiffer, modelOf, liveRows, geoSum, INST_ATTRS } from './animalSums.js';
 
 const P = new URLSearchParams(location.search);
@@ -78,8 +78,10 @@ const ROCKS = P.get('rocks') === '1', ROCK_CASTERS = ROCKS && P.get('rkc') !== '
 // and its falls, waterfall.js) drawn on node materials (gpu/water.js); &ponds=0, &streams=0 (the ribbons and the dry beds),
 // &falls=0 leave a part out
 // the animals (module 10): the client's own Animals, its drawn meshes of the ported paths on node materials (part 1: the
-// skin path, vertex coloured); its AI never runs, the harness sets every drawn mesh to the game's state (applyState)
-const ANIMALS = P.get('animals') === '1', ANIMAL_KINDS = ['skin'];
+// skin path, vertex coloured; part 2: its casters, &acast=0 leaves them out, and the planar shadows, &aplanar=0); its AI
+// never runs, the harness sets every drawn mesh to the game's state (applyState)
+const ANIMALS = P.get('animals') === '1', ANIMAL_CASTERS = ANIMALS && P.get('acast') !== '0';
+const ANIMAL_KINDS = ['skin', ...(P.get('aplanar') === '0' ? [] : ['planar'])];
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
@@ -168,15 +170,15 @@ async function main() {
     rocks = new Rocks(tile, scene, atmosphere); rockPort = portRocks(rocks);
     if (!ROCK_CASTERS) rocks.registerCasters = () => {};
   }
-  // the animals (before the Shadows: the casters their meshes queue are forgotten once every drawn model has loaded, as
-  // the held frame's casters are the terrain's and the trees'; part 2 takes them)
+  // the animals (before the Shadows: the casters their meshes queue are taken by it once every drawn model has loaded,
+  // through the caster seam, animalShadowMaterials; with &acast=0 they are forgotten, as part 1 did)
   let animals = null, animalPort = null;
   if (ANIMALS) {
     status(`${backend}: animals…`);
     animals = new Animals({ tile, scene, flight: {}, veg: veg || STUB_VEG(), atmosphere, camera: new THREE.PerspectiveCamera() });
     await Promise.all(Object.values(animals.drawn).map(st => st.loading).filter(Boolean));   // (each resolves, a failed load too: the procedural model stays)
     await new Promise(r => setTimeout(r, 0));   // setMesh's own continuation (its casters queued) after each load
-    forgetQueuedCasters();
+    if (!ANIMAL_CASTERS) forgetQueuedCasters();
     animals.tagGroup.visible = false;
     for (const { mesh } of Object.values(animalMeshes(animals))) mesh.visible = false;   // nothing drawn until a state is applied
     animalPort = portAnimals(animals, { kinds: ANIMAL_KINDS });
@@ -185,12 +187,16 @@ async function main() {
   // with the trees or the shrubs, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's
   // nodeMaterials); the shrub field's through grass.shrubs, as the client's Shadows reaches it, and with the cards the
   // tussocks' (grass.clumps) through the same clump seam
-  const nodeMats = veg || shrubs || rocks ? { ...shadowNodeMaterials(), ...shrubShadowMaterials(), ...(rockPort ? rockShadowMaterials(rockPort) : {}) } : null;
+  // (the casters' seam is one function: the rocks' first, then the animals' for what is not a rock)
+  const rockSeam = rockPort ? rockShadowMaterials(rockPort) : null, animalSeam = animalPort && ANIMAL_CASTERS ? animalShadowMaterials(animalPort) : null;
+  const casterSeam = rockSeam || animalSeam ? { caster: (material, src) => rockSeam?.caster(material, src) || animalSeam?.caster(material, src) || null } : {};
+  const nodeMats = veg || shrubs || rocks || animalSeam ? { ...shadowNodeMaterials(), ...shrubShadowMaterials(), ...casterSeam } : null;
   const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: veg || STUB_VEG(), raven: { group: new THREE.Group(), mixer: null }, far: FAR_CASTERS ? far : null,
     grass: SHRUB_CASTERS ? { shrubs, clumps: CARDS ? grass.clumps : null } : null, nodeMaterials: nodeMats });
   // the cascade cameras in this renderer's coordinates from the start, so the first maps' matrices are made as later ones
   // (three sets a camera's coordinate system when it first renders with it, after Shadows.update has made the matrix)
   if (rockPort) rockPort.shadows = shadows;
+  if (animalPort) animalPort.shadows = ANIMAL_CASTERS ? shadows : null;
   if (shadows) for (const c of [...shadows.cascades.map(c => c.cam), shadows.ao.cam]) { c.coordinateSystem = renderer.coordinateSystem; c.updateProjectionMatrix(); }
   // the node materials, over terrain.uniforms (the GLSL ShaderMaterials' own uniform objects)
   const mats = new Map([[terrain.material, groundMaterial(terrain.uniforms, { output: OUT })]]);
@@ -607,10 +613,14 @@ async function main() {
             const rows = D.live[md.live.tex.name]; if (!rows) { liveMiss.push(md.live.tex.name); continue; } r.set(rows); md.live.tex.needsUpdate = true; }
           SELF_LIT.value = D.selfLit;
           animalPort.swap();
+          // the casters kept in the game's held caster scene (state.js prep: casters true), by mesh name, against the page's
+          const cast = ANIMAL_CASTERS && shadows ? keys.filter(k => shadows.casters.has(M[k].mesh) && animalKind(M[k].mesh) === 'skin') : [];
+          const castD = D.casters || [];
           this.animalCheck = { meshes: [keys.length, Object.keys(D.meshes).length], instances: [keys.reduce((a, k) => a + M[k].mesh.count, 0), Object.values(D.meshes).reduce((a, d) => a + d.n, 0)],
             missing: missing.length ? missing : 'none', kinds: kinds.length ? kinds : 'same', geometry: geo.length ? geo : 'same',
             records: animalDiffer(animalSums(A, keys), D.sums), live: liveMiss.length ? liveMiss : animalDiffer(liveSums(A, keys), D.liveSums),
-            ported: [...animalPort.made.values()].filter(Boolean).length };
+            ported: [...animalPort.made.values()].filter(Boolean).length,
+            casters: JSON.stringify([...cast].sort()) === JSON.stringify([...castD].sort()) ? `same (${cast.length})` : { page: cast, game: castD } };
           sync();
         }
       }
@@ -628,8 +638,13 @@ async function main() {
     // the same held frame without the rocks (their casters with them: the shadows re-rendered without, then with them)
     noRocks() { if (!rocks) return this.capture(); const v = rocks.group.visible; rocks.group.visible = false; reshadow(); const r = this.capture(); rocks.group.visible = v; reshadow(); return r; },
     // the same held frame without the water, and without one part of it (ponds, streams, falls); it casts nothing
-    // the same held frame without the animals (they cast nothing yet)
-    noAnimals() { if (!animals) return this.capture(); const v = animals.group.visible; animals.group.visible = false; const r = this.capture(); animals.group.visible = v; return r; },
+    // the same held frame without the animals (their casters with them: the shadows re-rendered without, then with them),
+    // and without their casters alone (the animals drawn)
+    noAnimals() { if (!animals) return this.capture(); const v = animals.group.visible; animals.group.visible = false; reshadow(); const r = this.capture(); animals.group.visible = v; reshadow(); return r; },
+    noAnimalCasters() { if (!animals || !shadows) return this.capture(); const C = [...shadows.casters.entries()].filter(([o]) => animalPort.casters.has(o)).flatMap(([, ps]) => ps).filter(p => p.parent === shadows.scene);
+      for (const p of C) shadows.scene.remove(p); reshadow(); const r = this.capture(); for (const p of C) shadows.scene.add(p); reshadow(); return r; },
+    // the same held frame without the planar shadows (the animals and their casters drawn)
+    noPlanar() { if (!animals) return this.capture(); const M = Object.values(animalMeshes(animals)).map(e => e.mesh).filter(m => animalKind(m) === 'planar' && m.visible); M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach(m => { m.visible = true; }); return r; },
     noWater() { if (!waterPort) return this.capture(); const v = water.group.visible; water.group.visible = false; const r = this.capture(); water.group.visible = v; return r; },
     noWaterPart(part) { if (!waterPort) return this.capture(); const M = Object.entries(waterMeshes(water)).filter(([k, m]) => m && WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);
       M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach((m, i) => { m.visible = v[i]; }); return r; },

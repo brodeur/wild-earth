@@ -11513,3 +11513,18 @@ second and third), since both are checked against a scene with animals in it; an
 date, since the last three lanes each finished a day-sized module in one to two hours. A fault of my own, recorded: my
 check hung for four hours on a headless Chrome that stopped answering, because my own readiness probe (a bare `curl`, not the harness) had no timeout; the probe is `curl -m 5` from
 now on.
+
+## 2026-12-20: the animals' part 2, their casters and planar shadows, on the WebGPU page
+
+The page's `Shadows` takes the casters the animals' meshes queue, through the caster seam (`gpu/animals.js`
+`animalShadowMaterials`, after the rocks'): the skin path's proxies get a depth-only node material with the same
+skinning; a proxy of a path not yet ported gets a material that draws nothing, so the page never casts what it does not
+draw. The skin models' planar shadows are drawn on node materials whose constants (drop, near fade, opacity, polygon
+offset) are read from the client's own compiled material, so nothing names a species and the client keeps its GLSL.
+Cascade 0's matrix on WebGPU maps depth to 0..1; the planar fade's test converts it (`csmDepth`) rather than changing
+the shared matrix. Rejected: keeping the casters forgotten (part 1's stopgap: the shadows under the herds are the
+largest part of their look at eye level), letting unported paths cast through three's default depth material (they
+would cast shadows of bodies the page does not draw), and a GLSL fallback on WebGPU. Found on the way: the fallback's
+0.5 levels at eye level were the herds' trails, which the game paints into the ground data on the GPU alone; the
+harness now paints them out before the dump (so held frames compare), and the page's lack of a trail writer is recorded
+as an item for the switch, not hidden. Time not recorded: the machine's load was 11-12.

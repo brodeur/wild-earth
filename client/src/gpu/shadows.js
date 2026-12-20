@@ -17,6 +17,8 @@ import { su, st } from './shared.js';
 // so they fall on the same texels as the GLSL's.
 let z01 = true;
 export function shadowCoordinates(renderer) { z01 = renderer.coordinateSystem === THREE.WebGPUCoordinateSystem; }
+// a csmMatrix point's z as the GLSL has it (the map's stored depth): 2 z - 1 on the WebGPU backend, z on the fallback
+export const csmDepth = z => (z01 ? z.mul(2.0).sub(1.0) : z);
 
 const BAND = 0.12;
 const M = [0, 1, 2].map(i => su({ value: atmo.csmMatrix.value[i] }, 'mat4'));   // (the array's matrices are copied into, never replaced)
