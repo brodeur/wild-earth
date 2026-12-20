@@ -6,7 +6,7 @@
 # The page (compare.sh, SKIPGL) builds the same body by the client's meshFor and draws it on WebGPU and on its fallback
 # (gl=1): the check record (__wg.animalCheck, its .player), the frames, and the body's change (noPlayer: the frame without
 # it, its caster with it) by treedelta.py and over the game's own changed pixels (own.py: the body's pixels).
-# HEAD= the look's head yaw (radians) set as the game is held (PLAYER_HEAD). KINDS as animals.sh (the hero, reptile and snake kinds held only when named). Ports: PORT, CDP_PORT; OUT the captures.
+# ACT= an expression run in the game before the settle (e.g. keys held for a crawl). HEAD= the look's head yaw (radians) set as the game is held (PLAYER_HEAD). KINDS as animals.sh (the hero, reptile and snake kinds held only when named). Ports: PORT, CDP_PORT; OUT the captures.
 HERE="$(cd "$(dirname "$0")" && pwd)"; H="$HERE/../quick-wins/harness"
 N=~/.nvm/versions/node/v24.13.0/bin/node; PORT=${PORT:-8796}; export CDP_PORT=${CDP_PORT:-9389}
 export OUT=${OUT:-/private/tmp/claude-501/s/879391654986/scratchpad/lane-body/cmp}; mkdir -p $OUT
@@ -31,6 +31,7 @@ for k in "$@"; do v=P_$k; set -- ${!v}; T=$1; AS=$2; X=$3; Z=$4; Y=$5; NAME=$6; 
   [ "$r" = true ] || { echo "  no body"; continue; }
   (cd "$H" && $N cdp.mjs evalf h.js >/dev/null)
   ev "__we.anet && __we.anet.leave && __we.anet.leave(); __we.setHour(${HOUR:-10}); __h.eye($X, $Z, $Y)" >/dev/null
+  [ -n "$ACT" ] && ev "$ACT" >/dev/null   # ACT= an expression in the game before the settle (keys held: a crawl, a turn)
   wait_s ${SETTLE:-8}
   ev "__we.flight.orbitYaw = $ORB; 'orbit'" >/dev/null; wait_s 3
   (cd "$H" && $N cdp.mjs evalf "$HERE/state.js" >/dev/null)

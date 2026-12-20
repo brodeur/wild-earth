@@ -15,6 +15,7 @@ import { instanceColumns, treeLights } from './vegetation.js';
 import { animalKind, animalMeshes, modelOf, compiledOf, INST_ATTRS } from './animalSums.js';
 import { partMaterial, partDepthMaterial, planarPartMaterial } from './animalParts.js';
 import { heroMaterial, syncShells } from './animalHero.js';
+import { syncSnPaths } from './animalReptiles.js';
 
 // The animals on the WebGPU page (docs/webgpu-port.md, module 10): the client's own Animals (animals.js: its models,
 // tiers, far herds, attributes and per-frame arrays, animalModels.js unchanged) drawn by node materials that write out
@@ -358,7 +359,7 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
     swap() { for (const { mesh } of Object.values(animalMeshes(A))) if (kinds.includes(animalKind(mesh))) port.material(mesh); },
     sync() {
       for (const [mesh, nm] of made) if (nm && mesh.visible) syncBuffers(mesh);
-      syncShells();   // (part 8: the player's fur shells, from the body's one instance)
+      syncShells(); syncSnPaths();   // (part 8: the player's fur shells, from the body's one instance; the player's snake's path)
       // a caster proxy whose source changed path since (hero.js swaps a tier's material and geometry) draws nothing
       const S = port.shadows;
       if (S) for (const [src, proxies] of S.casters) { if (!casters.has(src)) continue; for (const p of proxies) { const mat = port.caster(src, p); if (p.material !== mat) p.material = mat; } }
