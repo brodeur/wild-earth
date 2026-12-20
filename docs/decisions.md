@@ -11811,3 +11811,29 @@ The gate passes at home and not at Lamar (18 to 27 % behind). Decided: the gate 
 alone; the Lamar frame is re-timed with no lane alive and then knocked out module by module (`HIDE=`) before anything
 is tuned. Decided also how to get a quiet GPU with lanes running: ask them by message to hold drawing for twelve
 minutes (it worked: the lane's Chrome sat at 1 to 3 % CPU). Rejected: calling the gate passed on home's figure.
+
+## 2026-12-20: the games' overlays held from their draw state; the x-ray is the client's own pass
+
+The dig (with its carve, roots and trail), the acorns, the ghost roads and the first session's columns of light are
+ported as the client's own classes on the WebGPU page (`?dig=1`, `?acorns=1`, `?roads=1`, `?first=1`), each given the
+game's draw state in a held frame (`gpu/gamesState.js`), as the senses are: the page has no body, no dig channel and no
+acorn world, so running free it draws none of them. The dig's regions are made on the page by the client's own
+`Carve.rebuild` from the dumped chunk, not copied as vertices. The underground view is the client's own `Dig.xray`
+called after the page's frame: three r186.1's `clearDepth` and `autoClear = false` keep the colour and clear the depth
+as the GLSL does, so no new pass was written. Sight's highlighted bodies are a node material on the animals' body
+(`gpu/sight.js` additions, the animals' exports read only); the carcass's body needed no port (the animals' decay path),
+only a held pose. No line of the WebGL client changed. Weak calls: the dig is checked with the micro patch on (the lip
+against the drawn ground moves by millimetres otherwise); the dens' wireframes are not ported (MeshBasic lines, no pose
+draws them). Rejected: a TSL x-ray pass of our own (the client's pass already runs on both backends).
+
+## 2026-12-20: the games' overlays merged; every overlay a player meets now draws on the page
+
+Merged after my check (in `docs/webgpu-port.md`, "The orchestrator's check of the games' overlays"): the dig with its
+x-ray, the acorns, the ghost roads, the first session's beams, sight's highlighted bodies and the carcass match at
+poses of mine (the fallback 0.000 to 0.20 over each one's pixels; the dig judged by eye, since it sits on the micro
+patch's own difference). The lane's two weak calls stand: the dig checked with the micro patch on (it is how the game
+digs), the dens' wireframes left unported (no pose draws them). Its request, taken up at the next animals merge and
+not before: `export` on `SIL_ATTRS` and `STATE` in `gpu/animalSil.js` so `gpu/sight.js` need not repeat them (the file
+is with the animals' residue lane now). What is left of the census after this: `closeLife.js`, the squirrel's cut,
+the dens' wireframes, the entry page behind the seam, and the differences being traced (the eye-level ground, the
+animals' WebGPU-only residues, the micro patch).

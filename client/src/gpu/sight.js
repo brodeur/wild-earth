@@ -41,3 +41,51 @@ export function portSight(S) {
   S.spikes.material = columnMaterial(S.spikeMat); S.spikes.userData.gpuSrcMaterial = S.spikeMat;
   return sync;
 }
+
+// ---- the highlighted bodies (docs/webgpu-port.md, "The games' overlays", part 5): sight.js mesh(k) clones the species'
+// drawn tier and patches animalSilhouetteMaterial: the body as the silhouette draws it (the skin's, gpu/animals.js
+// skinBody; or the part rig's, the reptile's or the snake's, gpu/animalParts.js partConsts, by the program's defines), the
+// intensity taken from the instance matrix's element [0][3] (column 0, row 3) and that element zeroed for the position
+// only, written uSoul * (vSpot * gain), raw; its state the client's (LessEqual depth, the polygon offset (-4, -8), added).
+// highlightMaterial(mesh, model, src); portHighlights(S) wraps the client's own mesh(k), so every highlight mesh it makes
+// carries one (S.animals: the page's Animals, which the page gives the Sight when the animals are drawn).
+import { buffers as bodyBuffers, syncBuffers as bodySyncBuffers, worldOf as bodyWorldOf, skinConsts as bodySkinConsts, skinBody as bodySkin } from './animals.js';
+import { partConsts as bodyPartConsts } from './animalParts.js';
+import { positionLocal as hlPositionLocal, varyingProperty as hlVarying, cameraViewMatrix as hlView } from 'three/tsl';
+import { su as hlSu } from './shared.js';
+const HL_ATTRS = ['position', 'normal', 'color', 'skinIndex', 'skinWeight', 'aAntler', 'aTine', 'aPart', 'aPivot', 'aPartW', 'aColorB', 'aBlue'];   // (gpu/animalSil.js's)
+const HL_STATE = ['depthFunc', 'depthWrite', 'transparent', 'blending', 'side', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits',
+  'stencilWrite', 'stencilRef', 'stencilFunc', 'stencilFail', 'stencilZFail', 'stencilZPass', 'stencilFuncMask', 'stencilWriteMask'];
+export function highlightMaterial(mesh, model, src) {
+  const vs = src.vertexShader || '', fs = src.fragmentShader || '', skin = /#define ANIM_SKIN\b/.test(vs);
+  let K = null, PK = null;
+  if (skin) { if (!model?.skin || /#define ANIM_ANTLER\b/.test(vs) && !model.antler) return null; K = bodySkinConsts(model); }
+  else { PK = bodyPartConsts(vs); if (!PK.ok) return null; }
+  const gm = fs.match(/vSpot \* ([\d.]+)\)/), gain = gm ? +gm[1] : 1.0;
+  const e = bodyBuffers(mesh, HL_ATTRS), vSpot = hlVarying('float', 'vSpot');
+  const m = new NodeMaterial(); m.name = `gpu sight highlight ${mesh.name}`;
+  for (const k of HL_STATE) m[k] = src[k];
+  m.forceSinglePass = true; m.toneMapped = false; m.userData.gpuSrcMaterial = src;
+  m.setupPosition = () => hlPositionLocal;
+  m.vertexNode = Fn(() => {
+    const { t, I } = skin ? bodySkin(e, mesh, model, K) : PK.body(e, mesh, PK);
+    vSpot.assign(I[0].w);
+    return cameraProjectionMatrix.mul(hlView.mul(bodyWorldOf([vec4(I[0].xyz, 0.0), I[1], I[2], I[3]], t)));
+  })();
+  m.fragmentNode = vec4(hlSu(src.uniforms.uSoul).mul(vSpot.mul(gain)), 1.0);
+  return m;
+}
+export function portHighlights(S) {
+  const make = S.mesh.bind(S);
+  S.mesh = k => {
+    const had = S.meshes.has(k), m = make(k);
+    if (m && !had && !m.material.isNodeMaterial) {
+      const A = S.animals, st = A.drawn?.[k], model = A.meshOn(k) && st?.tiers?.[0] ? st.model : A.speciesList()[k].model;   // (mesh(k)'s own choice)
+      const n = highlightMaterial(m, model, m.material);
+      if (n) { m.userData.gpuSrcMaterial = m.material; m.material = n; } else m.userData.gpuUnported = true;
+    }
+    return m;
+  };
+  // each frame: the clones' instance attributes (Sight.draw's copies) into the body's interleaved buffer
+  return () => { for (const m of S.meshes.values()) if (m.visible && m.material.isNodeMaterial) bodySyncBuffers(m); };
+}

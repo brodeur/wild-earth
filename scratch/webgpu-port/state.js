@@ -700,5 +700,136 @@
     P.noSense = k => { const Q = Object.values(P.senseS.senseParts(k, P.senses[k])), v = Q.map(p => p.obj.visible); Q.forEach(p => { p.obj.visible = false; });
       try { return P.capture(); } finally { Q.forEach((p, i) => { p.obj.visible = v[i]; }); } };
   }
+  // the games' overlays (docs/webgpu-port.md, "The games' overlays"): prep({ games: { dig, acorns, roads, first } }), each
+  // true or its options, with the player in a body (load.sh: the coyote), each module driven by its own code to a state at
+  // the held pose, its drawn objects moved into the held scene, the hooks that would change a held frame set aside
+  // the carcass's body (P.closeToDead(d, h)): closeTo, from the dead body games.sh's carcass PRE made (the nearest dead one)
+  P.closeToDead = (d = 5, h = 1.0) => { const W = we(), A = W.animals, c = W.camera;
+    const a = A.list.filter(a => a.dead && !a.gone).sort((p, q) => Math.hypot(p.x - c.position.x, p.z - c.position.z) - Math.hypot(q.x - c.position.x, q.z - c.position.z))[0]; if (!a) return 'none dead';
+    c.position.set(a.x + 0.05, c.position.y, a.z + 0.05); return P.closeTo(A.speciesList()[a.sp].one, d, h) + ` (decay ${(a.decay || 0).toFixed(2)}, fed ${(a.fed || 0).toFixed(2)})`; };
+  P.closeToLit = (re = '', d = 8, h = 1.2) => { const W = we(), S = W.sight, A = W.animals, rx = new RegExp(re), c = W.camera;
+    const hit = [...S.meshes].find(([k, m]) => m.visible && m.count && rx.test(A.speciesList()[k].one)); if (!hit) return 'none lit';
+    const [k, m] = hit, a = m.instanceMatrix.array, i = m.count - 1;   /* a highlight instance as Sight.draw left it */
+    c.position.set(a[i * 16 + 12] + 0.05, c.position.y, a[i * 16 + 14] + 0.05); return P.closeTo(re, d, h); };
+  // (gpu/gamesState.js holdGame); the dump carries each one's draw state (gameState), which P.apply sets. P.noGame(name)
+  // the same held frame without it. Nothing of it is logged or sent:
+  // dig: a small system written into this page's world by the client's own applyEvent and drawEvent (as dispatch does,
+  // nothing sent: the shared world is untouched): a hole `d` m ahead (default 5) and `s` m to the right (1.6), a tunnel of `n` `step` m
+  // steps (12 of 0.3) across the view (12) going down to `depth` (0.25), a branch from its middle toward the eye, and a coyote's pit
+  // over its far end opening it; meshed by the client's own Carve (its workers) until nothing is pending, then held: which
+  // regions are drawn (visPass), the scent glow along the opened system and the trail over it (glowPass, with the player's
+  // vole put in the tunnel's middle: tun), the roots about the tunnel (Roots.build), a few specks thrown from the pit; with
+  // `xray` the underground view as a body in the tunnel has it (xk 1, the body's point at the tunnel's middle, the channel
+  // and the fade on, two other animals underground as glows); with `look` the eye moved to that many metres from the pit,
+  // looking down into it (for the near ground's stones, grain and roof roots, within 1.5 m of the eye; best without the
+  // sun's shadows, which prep rendered about the first eye). The x-ray pass is the client's own xray on the held scene.
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply, cap0 = P.capture, F = 1 / 30;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const of = (W, k) => ({ dig: W.dig, acorns: W.acorns, roads: W.roads, first: P.firstHeld, highlights: W.sight })[k];
+    const ahead = W => { const c = W.camera, f = c.getWorldDirection(c.position.clone()); f.y = 0; f.normalize(); return { c: c.position, f, r: { x: -f.z, z: f.x } }; };
+    // the world made before the hold (the game's loop then runs the dig's own update: the ground's cut discs, the lights)
+    const digBuild = async (W, g) => {
+      const D = W.dig, M = await import(new URL('src/dig.js', location.href).href), A = ahead(W);
+      const r = Object.values(M.DIGGERS).find(q => q.kind === 'tunnel').r, gy = (x, z) => D.groundY(x, z);
+      const at = (d, s) => ({ x: A.c.x + A.f.x * d + A.r.x * s, z: A.c.z + A.f.z * d + A.r.z * s });
+      // each event into this page's world alone (the client's own applyEvent and drawEvent, as dispatch does, nothing sent)
+      const ev = e => { if (!M.applyEvent(D.world, e)) throw new Error(`prep games dig: the ${e.type} event was refused`); D.drawEvent(e); return e; };
+      const d0 = g.d ?? 5, s0 = g.s ?? 1.6, n = g.n ?? 12, depth = g.depth ?? 0.25, step = g.step ?? 0.3;
+      const h = at(d0, s0), hid = D.newId(); ev({ type: 'hole', id: hid, x: h.x, y: gy(h.x, h.z) - r, z: h.z, r });
+      const dig = (from, p, down) => { const id = D.newId(), seg = D.newId(); ev({ type: 'dig', from, id, seg, x: p.x, y: gy(p.x, p.z) - r - down, z: p.z, r }); return { id, seg }; };
+      const main = [{ id: hid }]; let prev = hid;
+      for (let i = 1; i <= n; i++) { const p = at(d0 + 0.15 * Math.sin(i * 0.7), s0 - i * step), q = dig(prev, p, Math.min(i * 0.09, depth)); main.push(q); prev = q.id; }
+      const mid = D.node(main[n >> 1].id); let bp = mid.id;
+      for (let i = 1; i <= 4; i++) bp = dig(bp, { x: mid.x - A.f.x * i * step, z: mid.z - A.f.z * i * step }, depth).id;
+      const end = D.node(main[n].id), y0 = gy(end.x, end.z), pd = y0 - end.y + r * 0.5, pid = D.newId();
+      ev({ type: 'pit', id: pid, x: end.x, z: end.z, y0, r: 0.1 + 0.45 * pd, depth: pd, hx: end.x - A.f.x * 0.6, hz: end.z - A.f.z * 0.6 });
+      ev({ type: 'open', pit: pid, segs: [main[n].seg] }); D.carve.touchPit(pid);
+      const C = D.carve, t0 = performance.now();
+      for (;;) { C.update(); const busy = C.dirty.size || C.busy.size || C.stale.size || C.seeds.size || [...C.regions.values()].some(R => R.dirty); if (!busy) break;
+        if (performance.now() - t0 > 60000) throw new Error('prep games dig: the carve still meshing after 60 s'); await wait(30); }
+      await wait(600);   // the dig's own update (four times a second: the openings' cut discs and lights) at least twice
+      return { mid, other: [D.node(main[2].id), D.node(bp)], pit: pid, nodes: D.world.nodes.length };
+    };
+    const sunIn = W => { if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } };   // (the Lambert materials' lights)
+    const drive = {
+      // acorns: the game's own live set and marks about the held eye (refresh, layMarks; the carried acorns as the AI left
+      // them), seen as a body that eats acorns sees them; two stash holes ahead within `r` m (80) given a count by a
+      // stand-in world (one part full, one full: their labels and the full one's marker) and the granary tags the game
+      // shows, all made by the client's own label, marker and granaryLabel from inputs the dump carries
+      acorns: (W, A, g) => {
+        A.camera = W.camera; A.food.visible = true; A.revealed = true; A.applyReveal(); A.refresh(); A.layMarks();
+        const c = W.camera.position, f = ahead(W).f, R = g.r ?? 80, ins = [];
+        const live = A.liveStashes.map(s => { const dx = s.x - c.x, dz = s.z - c.z, d = Math.hypot(dx, dz); return { s, d, k: (dx * f.x + dz * f.z) / d }; })
+          .filter(q => q.d < R && q.k > 0.5).sort((a, b) => a.d - b.d);
+        const pick = s => ({ id: s.id, info: { capacity: s.info.capacity }, x: s.x, y: s.y, z: s.z, nx: s.nx, nz: s.nz, tx: s.tx, top: s.top, tz: s.tz });
+        if (live[0]) ins.push({ kind: 'label', id: live[0].s.id, count: Math.max(1, Math.floor(live[0].s.info.capacity / 3)), s: pick(live[0].s) });
+        if (live[1]) { const s = live[1].s, cap = s.info.capacity; ins.push({ kind: 'label', id: s.id, count: cap, s: pick(s) }, { kind: 'marker', id: s.id, count: cap, s: pick(s) }); }
+        for (const [id, sp] of A.granaryLabels) if (sp.visible) { const o = A.oakById(id); if (o) ins.push({ kind: 'granary', id, count: A.world.granaries[id] || 0, oak: { x: o.x, y: o.y, z: o.z, height: o.height, scale: o.scale }, at: A.granaryAt.get(id) || null, mine: id === A.family }); }
+        P.gameS.applySprites(A, ins, { camera: W.camera }); P.gameInputs.acorns = { sprites: ins };
+        P.scene.add(A.group); sunIn(W);
+        return `${A.nuts.count} acorns, ${A.holes.count} stash holes (revealed), ${A.carriedNuts.count} carried, ${A.marks.count} marks, ${ins.map(q => q.kind).join(' ') || 'no sprites'}`;
+      },
+      // roads: the ghost roads shown (G), as the client built them from the tile at load (never drawn before: their arrays
+      // still held, so the check sums them on both sides), uTime the clock's value now or `t`
+      roads: (W, R, g) => {
+        if (!R.mesh) return 'no roads on this tile';
+        R.group.visible = true; R.mesh.material.uniforms.uTime.value = g.t ?? (performance.now() / 1000) % 10000;
+        P.scene.add(R.group);
+        return `${R.vertices} vertices, ${R.group.children.filter(o => o.isSprite).length} names, uTime ${R.mesh.material.uniforms.uTime.value.toFixed(2)}`;
+      },
+      // first: the first session's three kinds of column, made by the client's own Beam (FirstSession.prototype.markTree on
+      // a stand-in) ahead of the eye: the player's oak's (26 m, gold) 25 m ahead, a body's (60 m, amber) 50 m ahead, a
+      // known place's (700 m, pale blue) 600 m ahead, each run by its own update to its want (300 steps of 1/30 s)
+      first: (W, H, g) => {
+        const X = Object.create(Object.getPrototypeOf(W.first)); Object.assign(X, { scene: P.scene, tile: W.tile, tree: { x: 0, z: 0 }, treeBeam: null });
+        X.markTree(); const Beam = X.treeBeam.constructor; X.treeBeam.dispose(P.scene);
+        const A = ahead(W), at = (d, s) => [A.c.x + A.f.x * d + A.r.x * s, A.c.z + A.f.z * d + A.r.z * s];
+        for (const [col, h, r, want, d, s] of [[0xffd27a, 26, 0.35, 0.9, 25, -6], [0xffc46a, 60, 0.7, 1.5, 50, 10], [0xdff3ff, 700, 2, 1, 600, -80]]) {
+          const b = new Beam(P.scene, col, h, r), [x, z] = at(d, s); b.set(x, W.tile.heights.atXZ(x, z), z); b.want = want; H.beams.push(b);
+        }
+        for (let i = 0; i < 300; i++) for (const b of H.beams) b.update(F, W.camera);
+        return `${H.beams.length} beams (${H.beams.map(b => b.mat.uniforms.uAmt.value.toFixed(3)).join(', ')})`;
+      },
+      // (P.closeToLit(re, d, h): closeTo, from a highlighted instance of that species as Sight.draw left it)
+      // highlights: sight's highlighted bodies as the senses' sight prep left them (prep({ animals, senses: { sight },
+      // games: { highlights } }): Sight.draw's meshes, one a species, the intensity in each matrix's [0][3])
+      highlights: (W, S) => { P.scene.add(S.group); S.update = () => {};   /* held: the game's loop would re-test and clear them */ const on = [...S.meshes].filter(([, o]) => o.visible && o.count);
+        return on.length ? on.map(([k, o]) => `${o.count} ${W.animals.speciesList()[k].one}`).join(', ') : 'none lit'; },
+      dig: (W, D, g, B) => {
+        const Q = Object.create(D); Q.tun = { a: B.mid.id, b: B.mid.id, t: 1, prev: -1 }; Q.glowPass();   // the scent glow from the player's vole in the tunnel (glowPass's own search), and the trail a canid's nose sees
+        D.roots.build({ x: B.mid.x, y: B.mid.y, z: B.mid.z }); D.roots.at = { x: B.mid.x, z: B.mid.z };
+        const p = D.world.byId.get(B.pit); D.sp.fill(0); for (let i = 0; i < 12; i++) { D.specksFrom(p.x, p.y0 - p.depth * 0.5, p.z, -1, 0, 0.012, F, 40, 0.9); D.specksStep(F); }
+        if (g.xray) {   // the underground view as update() eases it in for a body in the tunnel
+          D.xk = 1; D.xu.xrK.value = 1; D.xu.xrAt.value.set(B.mid.x, B.mid.y, B.mid.z); D.carve.setXray(true); D.fade.visible = true;
+          const X = Object.create(D); X.animals = { codeOf: () => null }; X.xrList = B.other.map(o => ({ x: o.x, y: o.y, z: o.z })); X.xrBlobs();   // (two glows where animals underground would be: the client's own sizes for one of unknown kind)
+        }
+        if (g.look) {   // the eye moved to `look` m from the pit, looking down into it (the fine mesh rebuilt about it, as prep does)
+          const c = W.camera, T = c.position.clone().set(p.x, p.y0 - p.depth * 0.6, p.z), h = T.clone().sub(c.position); h.y = 0; h.normalize();
+          c.position.copy(T).addScaledVector(h, -g.look * 0.75); c.position.y += g.look * 0.66; c.lookAt(T); c.updateMatrixWorld(true);
+          const Fm = W.terrain.fine; if (Fm) { if (Fm.cur) Fm.hole(Fm.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); Fm.cur = null; Fm.job = null; W.terrain.update(c.position.x, c.position.z); }
+        }
+        D.visPass();
+        const R = P.gameS.drawnRegions(D);
+        for (const q of R) { P.scene.add(q.mesh); P.scene.add(q.xmesh); }
+        for (const o of [D.trail, D.specks, D.fade, D.blobs, D.roots.strands, D.roots.bulbs]) P.scene.add(o);
+        sunIn(W);   // (the specks' Lambert)
+        return `${R.length} regions drawn (${R.filter(q => q.mesh.visible).length} drawn, ${R.filter(q => q.xmesh.visible).length} in the x-ray), ${D.trail.geometry.instanceCount} trail spots, ${D.roots.strands.geometry.instanceCount} strands, ${D.roots.bulbs.geometry.instanceCount} bulbs, ${D.specks.count} specks, x-ray ${D.xk}`;
+      },
+    };
+    P.prep = async (o = {}) => { P.games = null; const W = we(), G = o.games || {};
+      const built = G.dig ? await digBuild(W, G.dig === true ? {} : G.dig) : null;
+      const r = await prep0(o); if (!o.games) return r;
+      P.gameS = await import(new URL('src/gpu/gamesState.js', location.href).href); P.games = {}; P.gameNotes = {}; P.gameInputs = {}; P.firstHeld = { beams: [] }; const out = [];
+      for (const [k, g] of Object.entries(G)) { if (!g) continue; const m = of(W, k); out.push(`${k}: ${drive[k](W, m, g === true ? {} : g, built)}`);
+        P.gameS.holdGame(k, m); P.games[k] = m; P.gameNotes[k] = out[out.length - 1]; }
+      return r + ` with the games (${out.join('; ')})`; };
+    // the held frame and, while the dig's x-ray is on, the client's own xray pass after it (main.js drawWorld), on the held scene
+    P.capture = () => { const W = we(), D = P.games?.dig, R = W.renderer; if (!D || !(D.xk > 0.002)) return cap0();
+      const r0 = R.render; R.render = function (s, c) { const out = r0.call(this, s, c); if (s === P.scene) { R.render = r0; const X = Object.create(D); X.scene = P.scene; X.xray(R); } return out; };
+      try { return cap0(); } finally { R.render = r0; } };
+    P.dump = async () => { const s = await dump0(); if (P.games) { s.games = {}; for (const [k, m] of Object.entries(P.games)) s.games[k] = { ...P.gameS.gameState(k, m, P.gameInputs[k]), note: P.gameNotes[k] }; } return s; };
+    P.apply = s => { const r = apply0(s); if (s.games && P.games) for (const [k, D] of Object.entries(s.games)) if (P.games[k] && k !== 'dig') P.gameS.applyGame(k, P.games[k], D); return r; };
+    P.noGame = k => P.gameS.withoutGame(k, P.games[k], () => P.capture());
+  }
   return 'state ok';
 })()

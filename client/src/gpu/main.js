@@ -117,6 +117,8 @@ const LITTER = P.get('litter') === '1';
 const FRUIT = P.get('fruit') === '1';
 // the senses' overlays (docs/webgpu-port.md, "The senses' overlays"): ?scent=1, ?sniff=1, ?forage=1, ?quarry=1, ?sight=1, ?carrion=1 the client's own classes on node materials (gpu/scent.js, ...)
 const SENSES = ['scent', 'sniff', 'forage', 'quarry', 'sight', 'carrion'].filter(k => P.get(k) === '1');
+// the games' overlays (docs/webgpu-port.md, "The games' overlays"): ?dig=1, ?acorns=1, ?roads=1, ?first=1 the client's own classes on node materials (gpu/dig.js, ...)
+const GAMES = ['dig', 'acorns', 'roads', 'first', 'highlights'].filter(k => P.get(k) === '1');   // (highlights: sight's highlighted bodies, with ?sight=1&animals=1)
 // the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js);
 // ?release=1 static arrays released once uploaded (gpu/release.js; release=dry counts them, dropping none; release=manual on frameCheck alone)
 // ?ftimer=1 the frame's GPU time by timestamps (gpu/frameTimer.js; ftimer=scale feeds it to the client's adaptive RenderScale, &budget=);
@@ -1182,6 +1184,57 @@ async function main() {
     };
     W.noLeaves = () => { const M = veg.leafPool.filter(m => m.visible); M.forEach(m => { m.visible = false; }); hands(false);
       try { return W.capture(); } finally { M.forEach(m => { m.visible = true; }); hands(true); } };
+  }
+  // ---- the games' overlays (docs/webgpu-port.md, "The games' overlays"): ?dig=1, ?acorns=1, ?roads=1, ?first=1 build the
+  // client's own Dig (with its Carve and Roots), AcornGame, RoadsOverlay and FirstSession's beams on the page's scene and
+  // camera, each given stand-ins for the body, the animals and the game's other parts (none of which it reads when built,
+  // nor when drawn), and swap node materials onto what they draw (gpu/dig.js, ...). The page has no player body, no dig
+  // channel, no acorn world, so running free nothing of theirs is drawn; held, applyState puts the game's dumped draw state
+  // into each (gpu/gamesState.js: the dig's regions made by Carve's own rebuild) and checks it (gameCheck), and a dump
+  // without one hides it. The dig's underground view is the client's own Dig.xray after the frame, as main.js drawWorld
+  // has it. noGame(name) is the same held frame without that module
+  if (GAMES.length) {
+    const GS = await import('./gamesState.js'), W = window.__wg, built = {};
+    const flight = { pos: new THREE.Vector3(), yaw: 0 }, none = () => null;
+    const make = {
+      dig: async () => { const [{ Dig }, G] = await Promise.all([import('../dig.js'), import('./dig.js')]);
+        const gc = { on: false, mode: null, code: null, flight, S: {}, say() {} };
+        const m = new Dig({ tile, scene, camera, flight, ground: gc, animals: { heights: tile.heights, list: [] }, squirrel: null, needs: null, season: none });
+        const port = G.portDig(m, renderer, camera); return { m, sync: port.sync, after: port.draw, ctx: {} };
+      },
+      acorns: async () => { const [{ AcornGame }, G] = await Promise.all([import('../acorns.js'), import('./acorns.js')]);
+        const m = new AcornGame(tile, scene, flight, { oaks: [], version: 0 }, {}); m.camera = camera;
+        return { m, sync: G.portAcorns(m, camera).sync, ctx: { camera } };
+      },
+      roads: async () => { const [{ RoadsOverlay }, G] = await Promise.all([import('../roadsOverlay.js'), import('./roads.js')]);
+        const m = new RoadsOverlay(tile, scene); G.portRoads(m); return { m, ctx: {} };
+      },
+      // sight's highlighted bodies: the senses' Sight given the page's Animals (its own mesh(k) then clones their drawn tiers)
+      highlights: async () => { const S = W.senses?.sight?.m; if (!S || !animals) throw new Error('?highlights=1 needs ?sight=1 and ?animals=1');
+        const G = await import('./sight.js'); S.animals = animals; return { m: S, ctx: {}, sync: G.portHighlights(S) };
+      },
+      first: async () => { const G = await import('./first.js'), Beam = G.beamClass(scene, tile);
+        return { m: { beams: [] }, ctx: { beam: (h, r) => G.makeBeam(Beam, scene, h, r) } };
+      },
+    };
+    for (const k of GAMES) { built[k] = await make[k](); GS.hideGame(k, built[k].m); }
+    const render3 = renderer.render.bind(renderer);
+    renderer.render = (s, c) => {
+      if (s !== scene) return render3(s, c);
+      for (const b of Object.values(built)) b.sync?.();
+      const r = render3(s, c); for (const b of Object.values(built)) b.after?.(); return r;
+    };
+    const apply3 = W.applyState;
+    W.applyState = async function (s) {
+      const r = await apply3.call(this, s); const D = s.games || {}; this.gameCheck = {};
+      for (const [k, b] of Object.entries(built)) {
+        if (!D[k]) { GS.hideGame(k, b.m); this.gameCheck[k] = 'none in the dump'; continue; }
+        const pre = GS.gameUniformDiff(k, b.m, D[k]); GS.applyGame(k, b.m, D[k], b.ctx); this.gameCheck[k] = GS.gameCheck(k, b.m, D[k], pre);
+      }
+      sync(); return r;
+    };
+    W.noGame = k => GS.withoutGame(k, built[k].m, () => W.capture());
+    W.games = built;
   }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;

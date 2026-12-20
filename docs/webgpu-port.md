@@ -26,6 +26,7 @@ next module's plan. Update it with every commit of the port.
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
 | whole | the whole page held in one frame against the game (`scratch/webgpu-port/whole.sh`) | Done ("The whole page in one frame", 2026-12-20): every module held at once from one dump, at the two start views (20 Dec and July) and an eye-level pose on each tile; every record `same` but two informational ones; the fallback within 0.002 of the game from the air, the rest at eye level the leaf level's and grass's; two litter-check faults fixed in `gpu/main.js`; no frame time (the GPU was shared) |
+| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4); sight's highlighted bodies (`?highlights=1`, part 5); the carcass's body checked (`games.sh carcass`, part 6) |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -714,6 +715,39 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+### The orchestrator's check of the games' overlays (2026-12-20, at the merge)
+
+Three overlaps at the merge (the Status table, this document's sections, the decisions' tail) and one in `gpu/main.js`
+(the leaf level's block and this lane's before one closing brace), both sides kept. No file under `client/` outside
+`client/src/gpu/` in the diff; the five new modules, `gpu/sight.js`, the merged `gpu/main.js`, `state.js` and
+`games.sh` pass the syntax check; the 506 unit tests pass on the staged merge. `games.sh` on my own Chrome at poses the
+lane did not use, two lanes running (no times). `gameCheck` (the carcass: `animalCheck`) `same` on both backends at each:
+
+| Module, pose | Drawn | Share of the frame | Fallback (`gl=1`): over its pixels | WebGPU |
+|---|---|---|---|---|
+| dig, Lamar, eye level at (2420, -7790), yaw 0.5 (micro patch on) | 21 regions, 33 trail spots, 62 strands, 16 specks | 2.4 % | 1.28, 7.3 % over 8 (see below) | 1.32, 7.3 % |
+| dig, the same, the x-ray on | 19 regions in the x-ray, 2 glows | whole frame | 1.14 change; the frame 0.65 from the game's (1.79 without the x-ray) | 1.18; the frame 0.69 |
+| acorns, home, at (5125, -5040), yaw 0.7, 15 October | 2,595 acorns, 5 holes, 23 carried, 27 marks, the granary's sprite | 4.5 % | 0.007, max 36 | 0.10 |
+| roads, home, from 150 m over (4200, -5800), yaw 0.6 | 71,718 vertices, 10 names | 2.1 % | 0.000, max 1 | 1.6, 13 % over 8 (the far ribbons, a pixel wide) |
+| first, Lamar, at (2420, -7790) | 3 beams | 2.2 % | 0.002 | 0.04 |
+| highlights, home, 7 m from a lit deer by (5736, -6156) | 23 bodies of 5 species | 1.3 % | 0.20, 2.5 % over 8, max 27 | 0.47, 6 % over 8 |
+| carcass, home, the nearest deer killed and aged 10 h | 58 meshes, 639 instances, 52 casters | 1.0 % | 0.05, max 21 | 1.9 (the ground behind it) |
+
+By eye each is the game's: the dig's mounds, glow and trail, the x-ray's tunnel and chamber
+(`captures/games_lamar_dig_xray_orchestrator.jpg`), the lit deer, the fallen deer. Two things to carry:
+
+- **The dig cannot be read by its number.** It is held with the micro patch on, and the frame under it is 1.76 levels
+  from the game's on the fallback with or without the dig (the micro patch's known, uncaused difference: 2.04 at Lamar
+  in its own section). Over the dig's pixels the frame is nearer the game's with the dig drawn (4.5) than without (5.0).
+  The lane gave the dig no fallback figures; these are the first.
+- **The micro patch's difference on the fallback has the same shape as the WebGPU eye-level ground's.** My dig frame on
+  the fallback (`captures/games_lamar_dig_fallback_micro_orchestrator.jpg`) differs in patches shaped like Lamar's cover
+  mosaic, some matching to nothing and others not: the pattern of the WebGPU bare ground at Lamar with the patch off.
+  Two unexplained ground differences with one shape may have one cause; passed to the lane tracing the ground.
+
+Not checked by me: the acorns' ring and full marker, the roads at eye level, the highlights on other kinds of body,
+the carcass's later stages, root bulbs, the dens' wireframes (not ported).
+
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 
 **The lizard: traced, not fixed.** The orchestrator's pose (`P_z1="utm10n_680_4280 lizard 5716 -6200 0 p_o_lizard 1.6
@@ -788,6 +822,236 @@ noisy there; the port cannot match noise. By eye the reared cobra is the game's
 (`scratch/webgpu-port/captures/player_brunei_cobra_orchestrator.jpg`).
 
 Not re-run by me: the cobra from the front, the AI's reptiles, the garter snake's regression.
+
+## The games' overlays: the stock, taken first (2026-12-20)
+
+Read from `client/src/dig.js`, `digCarve.js`, `digRoots.js`, `digDen.js`, `acorns.js`, `roadsOverlay.js`,
+`firstSession.js` and their callers in `client/src/main.js` (`dig.update` and `acorns.update` in the frame loop,
+`drawWorld`: `spirit.render(renderer, scene, camera); dig.xray(renderer)` after the world's draw; `first.update`; the
+ghost roads toggled by G, the menu and the present-day peek). Each is a CPU module that writes instance arrays, a few
+geometries and `{ value }` uniforms, and draws them with objects of its own; what it draws depends on the player's body,
+the tile's shared worlds (the dig channel's tunnels, the acorn world) and the time.
+
+| Module | What it draws | When a player sees it | Objects, materials | Uniforms | Attributes | WebGL-only |
+|---|---|---|---|---|---|---|
+| `digCarve.js` `Carve` | the soil's carved surface: every tunnel, chamber, hole, pit and form as one watertight surface meshed in 16 cm chunks (a Web Worker, `digMesh.js`), drawn a region of 4^3 chunks a draw | the dig game (`dig.js`): a vole (Q, or E with nothing to eat) or a brush rabbit digging tunnels, the coyote's pit (Q / E over ground), the jackrabbit's form; seen down an opening within 3 m (`visPass`) and from inside a tunnel | per region two `Mesh`es over one `BufferGeometry`: `dirtMat` (`ShaderMaterial`, `DIRT_VERT`/`DIRT_FRAG`, 62 GLSL lines with the x-ray's: front faces, polygon offset (1, 4), opaque, renderOrder 1, tone mapped and encoded) and, on layer `XR` (5) only, `xrayMat` (`XRAY_*`: double-sided, transparent, no depth write, custom additive blend keeping the canvas's alpha, renderOrder 5, raw) | `lights[8]` (vec4: the eight nearest openings' light), `lightN`, `nose`, `soil`, `stones`, `glowCol`, `time`, `skyK`, the atmosphere's `sunDir`, `sunLight`, `ambientSky`, `ambientGround`; `glowTex` (the scent glow per node slot, a 256 x 32 R float `DataTexture`, Nearest, read by `texelFetch`); the x-ray's `xrK`, `xrAt` | `position`, `normal`, `aMix` (pit, outside, spoil, depth under), `aGRef` (two glow slots and the mix) | `texelFetch` of a float texture (WGSL `textureLoad`: no sampler); `uint` hash arithmetic; the `XR` layer |
+| `dig.js` `Dig` | the scent trail on the ground over an opened system (soft spots), the dirt thrown back (specks), and the underground view (the x-ray): the outside dimmed toward the soil, then on layer `XR` the carved surface as a glowing channel (`xrayMat`), the other animals underground as warm glows, the roots, the den plans and the player's own body | the trail while the player is a coyote or a gray fox and a system is open; the specks while anything digs near; the x-ray while the player's body is in a tunnel (mode `tunnel`), eased in (`xk`) | trail: instanced quads (up to 160), `ShaderMaterial` (additive, no depth write, renderOrder 2, raw); specks: an `InstancedMesh` (48 icosahedra) on an unpatched `MeshLambertMaterial` (the scene's sun and hemisphere lights); the x-ray's fade: a full-screen quad (`ShaderMaterial`, no depth test, renderOrder -100, alpha blended keeping the canvas's alpha, raw) and its glows (instanced quads, up to 24, additive, raw), both on layer `XR` only | trail: `glowCol`, `time`; fade: `xrK`, `scr` (the body's point on the screen), `aspect`, `soil`; glows: `xrK`, `time` | trail and glows: `aSpot` (x y z, glow or radius) | **`xray(renderer)`**: after the world's draw `renderer.autoClear = false; renderer.clearDepth(); camera.layers.set(XR); renderer.render(scene, camera)` (the lights put on `XR` once, so the body is lit as in the first draw) |
+| `digRoots.js` `Roots` | the roots hanging from tunnels' and rooms' ceilings under the plants (grass fibres, forbs' taproots, soap plant's bulb, blue dicks' corm, oaks' and shrubs' woody roots) and a pulled plant's heap | in a tunnel, and in the x-ray (on the world's layer and `XR`) | strands: instanced tapered tubes (up to 8,000, 20 vertices), `ShaderMaterial` `STRAND_VERT`/`ROOT_FRAG` (double-sided); bulbs: instanced icospheres (up to 600) on `BULB_VERT`/`ROOT_FRAG`; both opaque, renderOrder 1, tone mapped and encoded (23 lines) | `cols[5]` (vec3), `lit` | `iA`, `iB` (vec4 each, per instance) | none beyond the `ShaderMaterial`s |
+| `digDen.js` `Dens` | a den being placed (its silhouette filled and as a wire) and the plans not yet dug (wire outlines) | key 1 underground (the vole, the brush rabbit), on `XR` | `MeshBasicMaterial`s (transparent, no depth test, `wireframe` on two) | colour, opacity | `position` (dynamic) | `wireframe` (WebGPU draws a wireframe by its own line index; not checked) and the output: a converted `MeshBasicMaterial` ends in the page's linear output, not the encode the game gives it |
+| `acorns.js` `AcornGame` | the acorns on the ground and in the oaks with a warm glow each (and their Meshy model when it has loaded), the stash holes in the trunks and their blue rings (once revealed), the acorns AI collectors carry with a small glow, the dug marks of caches fading, and sprites: a stash's count, a full stash's icon, a granary's count | the acorn game, from the start of a world in the fall (oaks within `LIVE_R`), for a body that eats acorns (`food.visible`: the raven, the woodpecker, the squirrels, the jay); the carried acorns for everyone | `InstancedMesh`es: `nuts` (`MeshLambertMaterial`, vertex colours, an `onBeforeCompile` that shrinks a near nut: at today's constants, `NUT_NEAR.k = 1`, it changes nothing), `acornGlow`, `ringGlow` (`RING`), `carriedGlow` (one `glowMaterial`: additive billboards, no depth write, renderOrder 10, raw), `holes` (`MeshBasicMaterial`), `carriedNuts` (plain `MeshLambertMaterial`, vertex colours), `marks` (`markMaterial`: alpha blended, polygon offset (-4, -4), renderOrder 2, raw); `Sprite`s on `SpriteMaterial` (sRGB canvases, `toneMapped: false`) (41 lines) | glow: `uColor`, `uNear`, `uFar`, `uSizeNear`, `uSizeFar`, `uVisible`; nut: `uNutK`, `uNutR` | `instanceMatrix`; `aFull` (a full stash), `aGround` (a nut on the ground), `aFade` (a mark) | none beyond the materials; the sprites and the basic holes end linear on the page unless given the encode |
+| `roadsOverlay.js` `RoadsOverlay` | the ghost roads: today's road network as a translucent ribbon with edge hairlines and a pulse, the major roads' names as sprites | G toggles it, the menu shows it, and the present-day peek; hidden by default | one `Mesh` (`ShaderMaterial` `VERT`/`FRAG`, 25 lines: normal blending, double-sided `forceSinglePass`, no depth write, raw), its arrays released after upload (`releaseGeometry`); label `Sprite`s | `uTime` | `position`, `aRib` (across, along, major) | **`onBeforeRender`** sets `uTime` from `performance.now()` at each draw; `fwidth` |
+| `firstSession.js` `FirstSession` (`Beam`) | columns of light: over the three bodies offered (amber, 60 m), over known places (pale blue, 700 m), and over the player's own oak (gold, 26 m) | `?first=1` / `?first=centre` (the first twenty minutes); the player's oak's light for anyone who has hidden acorns in one (kept in the browser) | per beam a `Mesh` (an open cylinder) on a `ShaderMaterial` (inline, 2 lines: additive, double-sided, no depth write, renderOrder 20, raw), on layers 0 and 1 (the spirit's redraw) | `uColor`, `uAmt` | `position`, `normal`, `uv` | none beyond the material; `Beam` is not exported (the page reaches it through `FirstSession.prototype.markTree` on a stand-in) |
+
+**What r186.1 offers for the x-ray** (read in `build/three.webgpu.js`, three@0.186.1): `Renderer.clearDepth()` is
+`clear(false, true, false)`; with no render target (and no output pass: the page's `NoToneMapping` and linear output)
+`WebGPUBackend.clear` begins a render pass on the canvas's default descriptor with no colour attachment and the depth
+attachment's `depthLoadOp: 'clear'`, so the colour drawn so far stays and the depth is 1 again. `autoClear = false`
+makes the next `render` load the colour (the spirit's layer-1 redraw on the page already relies on it), and the camera's
+layers filter what `render` draws as in WebGL. So the x-ray has a direct form on `WebGPURenderer`: the client's own
+`xray(renderer)` can run as it is. What differs: the page's scene has no lights (its node materials read the
+atmosphere's uniforms), so the lights' layer does nothing there.
+
+**What a held frame needs.** All of it is the modules' draw state, as for the senses: the page has no player body, no
+dig channel, no acorn world and no AI.
+- The dig: the tunnels are made in the game by the client's own `applyEvent` and `drawEvent` from events the harness
+  writes ahead of the eye (a hole, a tunnel of a few segments, a pit opening it; nothing sent: the events go to the
+  world directly, not through `dispatch`, so the dig channel and the local server's world are untouched), and meshed by
+  the client's own `Carve` (its workers, `update` driven until no chunk is dirty or busy). Then the state at the pose is
+  driven by the client's own code where it can be: `visPass` (which regions are drawn), `glowPass` on a stand-in whose
+  ground control is a coyote with the player's vole in the tunnel (`tun`), so the trail and the glow come from the
+  client's search; the roots by `Roots.build` about the tunnel; the x-ray by setting `xk` (the ease) and `xrAt` (the
+  body's point) as `update` does for a body underground, `setXray(true)` and the fade shown. The dump carries per region
+  its geometry (the four attributes and the index) and visibility, the glow texture's slots, every uniform of `u` and
+  `xu`, the trail's, glows', specks' and roots' counts, arrays and visibility, and `xk`; the page builds the client's own
+  `Dig` (with stand-ins), gives `Carve.rebuild` each region as one chunk's result (so the region meshes are made by the
+  client's own code on the swapped materials) and puts the rest into the client's arrays and uniforms. The x-ray pass
+  runs on both sides by the client's own `xray`, after the held scene's draw (the game side on a stand-in whose `scene`
+  is the held scene).
+- The acorns: the client's own `refresh` about the held eye (the oaks are the game's near set) and `layMarks`, the
+  carried acorns by `carryAt` at points ahead of the eye; the dump carries each instanced mesh's count, instance matrix,
+  instanced attributes, visibility and the glows' uniforms, and the sprites' positions, scales and text-free state
+  (the labels' canvases are drawn by the client's own `label` on the page from the dumped stash counts).
+- The roads: the client's own `RoadsOverlay` built on both sides from the tile (the same geometry by construction; its
+  arrays summed before the upload releases them); the dump carries `uTime` (the hook set aside while held, as the
+  wisps' was) and the visibility.
+- The beams: the client's own `Beam` (reached through `markTree` on a stand-in) at three places ahead of the eye with the
+  three kinds' colour, height and radius, run by its own `update` to their `uAmt` and scale; the dump carries each beam's
+  transform, uniforms and visibility.
+
+**Plan.** `client/src/gpu/gamesState.js` (both sides) in the pattern of `gpu/sensesState.js`; one file per module under
+`client/src/gpu/` (`dig.js` with the carve's two materials, the trail, the glows, the fade, the specks and the roots;
+`acorns.js`; `roads.js`; `first.js`); the page's `?dig=1`, `?acorns=1`, `?roads=1`, `?first=1` in one block of
+`gpu/main.js`; `state.js` `prep({ games: { dig, acorns, roads, first } })` appended as one block; the harness
+`scratch/webgpu-port/games.sh <module> [pose...]`. Then sight's highlighted bodies (on the animals' silhouette body,
+`gpu/animalSil.js`'s and `gpu/animals.js`'s exports read-only) and the carcass's own body (the dead animal's instance in
+its species' mesh, already drawn by `gpu/animals.js`'s `DECAY_*`: what is left is a held pose with the carcass in the
+animals' dump). No line of the WebGL client is planned to change.
+
+## The games' overlays, part 1: the dig and its underground view (2026-12-20)
+
+`?dig=1` builds the client's own `Dig` (with its `Carve`, `Roots` and `Dens`) on the page's scene and camera, with stand-ins
+for the ground control, the animals (the tile's heights) and the season, and `gpu/dig.js portDig` swaps node materials onto
+what it draws: `Carve.dirtMat` and `Carve.xrayMat` (set before any region is made, so every region `Carve.rebuild` makes
+carries them), the trail, the underground view's glows and fade, the specks (an unpatched Lambert lit from the
+atmosphere's sun and sky, which the game's two lights carry) and the roots' strands and bulbs. Each writes out its GLSL in
+the same order with the same constants: the dirt's uint hash and value noise as `Fn`s, its loop over the lights to
+`lightN` written out eight times under `If`, the reversed `smoothstep(1.0, 0.7, d)` of the stones as its formula, the
+glow per node slot by `textureLoad` from the client's own float texture (no sampler: it is Nearest). The underground
+view's pass is the client's own `Dig.xray` called after the page's frame (`portDig`'s `draw`, guarded against its own
+render): r186.1's `clearDepth()` on the canvas runs a pass with no colour attachment and the depth cleared, and
+`autoClear = false` keeps the colour, so it is the game's pass as it is. One fix found by the check: `xray` sets the fade's
+`aspect` (a number) inside its pass, after the page's uniform sync, so that uniform is read at the draw (`live`).
+
+**The held state** (`gpu/gamesState.js`, `state.js prep({ games: { dig } })`): a small system written into the game's world
+by the client's own `applyEvent` and `drawEvent` (nothing sent; the dig channel and the server's world untouched): a hole,
+a tunnel across the view, a branch toward the eye, a coyote's pit over its far end opening it; meshed by the client's
+own `Carve` and workers until nothing is pending; then `visPass`, `glowPass` (on a stand-in with the player's vole in the
+tunnel), `Roots.build`, a few specks thrown from the pit, and with `xray` the underground view eased in as for a body in
+the tunnel. The dump carries every drawn region's geometry, the glow slots, the dig's two uniform sets and each part's
+draw state; the page gives each region to `Carve.rebuild` as one chunk's result. `gameCheck`: every part's counts, arrays,
+transforms, uniforms and material state, every region's arrays, visibility, order and layers, the glow slots, `u`, `xu`
+and `xk`: **same** on both backends at every pose. The dig is held with the micro patch on (the game's own ground: a
+mouth's patch is meshed against the drawn ground, and with the patch turned off after, the terrain under the far lip
+moves by millimetres and wins it in ragged patches on the game and not on the page; with it on, the three frames agree
+at the lip). So these frames carry the micro patch's own difference ("an unmatched micro patch", module 2).
+
+| Pose (`scratch/webgpu-port/games.sh dig home_eye`, home 4704 -5192) | Module covers | Frame, WebGPU / fallback (without it) | Its change, game / page (mean) | Over its pixels, with / without |
+|---|---|---|---|---|
+| the world, 5 m off (default) | 2.6% | 3.922 / 3.795 (3.940 / 3.814) | 1.793 / 1.783 | 6.04 / 6.75 |
+| the underground view (`OPT='{xray:true}' SUF=_xr`) | the whole frame | 1.840 / 1.714 (4.672 / 4.464) | 36.739 / 36.734 | 1.84 / 4.67 |
+| looking into the pit from 1.3 m (`PREP='{micro:true,games:{dig:{d:2,s:0.45,n:5,look:1.3}}}' SUF=_look`: the near ground's grain, stones and roof roots) | 26% | 8.123 / 8.136 (9.161 / 9.165) | 18.706 / 18.705 | 4.07 / 8.00 |
+
+Each module raises nothing over the ground's own difference: over the pixels it touches the frames differ less with it
+than without (it covers part of the micro patch), its signed difference is under 0.03 levels, and the side-by-sides agree
+by eye (the carved surface, the channel, the roots on it, the pit's red bowl and the trail). Not checked on pixels: the
+bulbs (none near home's start), the dens' outlines (`digDen.js`: `MeshBasicMaterial` wireframes on layer XR, converted by
+three and so ending linear; key 1 underground; not ported), the player's own body in the underground view (it joins layer
+XR in play; the page has no body).
+
+## The games' overlays, part 2: the acorns and stashes (2026-12-20)
+
+`?acorns=1` builds the client's own `AcornGame` (a stand-in vegetation with no oaks, no HUD box; nothing joined) and
+`gpu/acorns.js portAcorns` swaps node materials onto its instanced meshes: the three glows (`glowMaterial`, RING or not,
+the instance matrix read as columns, `smoothstep(1.0, 0.85, r)` as its formula, the RING's `pow(q, 2.0)` of a negative
+`q` written `q * q`), the acorns and the carried acorns (the plain Lambert of `gpu/dig.js`: the acorns' `onBeforeCompile`
+patch shrinks a nut near the eye by `NUT_NEAR.k`, which the client sets to 1 for every body, so it is the identity and
+needs no export), the stash holes (a `MeshBasicMaterial`, tone mapped and encoded) and the dug marks. The labels, the full
+stashes' markers and the granaries' tags are made by the client's own `label`, `marker` and `granaryLabel` when needed and
+each is given a `SpriteNodeMaterial` over the same canvas at the next render, its colour encoded (they are `toneMapped:
+false`).
+
+**The held state** (`state.js prep({ games: { acorns } })`): the game's own live set and marks about the held eye
+(`refresh`, `layMarks`; the AI's carried acorns as it left them), drawn as for a body that eats acorns, the stash holes
+revealed; two stash holes ahead given a count by a stand-in world (one a third full, one full) and the granary tags the
+game shows, all made on both sides by the client's own functions from the inputs the dump carries (`applySprites`). The
+check compares every part and every sprite's text, place, size, order, material and its canvas's pixels.
+
+| Pose (`GLQ='&date=2026-10-15' scratch/webgpu-port/games.sh acorns home_eye`) | Drawn | Covers | Its change, game / WebGPU / fallback (mean) | Change differs, WebGPU / fallback |
+|---|---|---|---|---|
+| home's start in October | 3,413 acorns and glows, 8 holes and rings, 20 carried, 129 marks; two granary tags and a label | 9.6% | 3.776 / 3.773 / 3.775 | 0.018 / 0.0016 |
+
+`gameCheck` same on both backends; on the fallback the frame with the acorns differs from the game's by 0.039 (without
+them 0.038), on WebGPU by the ground's own 5.37 (5.38 without). Not checked on pixels: a stash's ring and the full
+marker (out of this view; drawn by the same material and sprite paths as the checked glows and tags).
+
+## The games' overlays, part 3: the ghost roads (2026-12-20)
+
+`?roads=1` builds the client's own `RoadsOverlay` from the tile (the same ribbons and names as the game builds at load)
+and `gpu/roads.js portRoads` swaps a node material onto the ribbon (VERT's pull toward the eye, FRAG's `fwidth` hairline,
+pulse and colours, normal blending, double-sided in one pass) and a `SpriteNodeMaterial` onto each name (encoded, as
+`toneMapped: false`). The mesh's `onBeforeRender` (uTime from the clock) is the client's and runs on the page; held, both
+sides set it aside and draw the dumped `uTime`. `releaseGeometry` drops the arrays once drawn; the group starts hidden, so
+both sides still hold them when the state is taken and the check sums the positions, `aRib` and the index.
+
+| Pose (`OPT='{t:4321.5}' scratch/webgpu-port/games.sh roads home_air`: home from 150 m, north) | Covers | Its change, game / page (mean) | Change differs, WebGPU / fallback | Over its pixels, WebGPU gt8 |
+|---|---|---|---|---|
+| the network to the north and its names | 2.7% | 0.200 / 0.200 | 0.026 / 0.000 | 6.2% |
+
+`gameCheck` same on both backends; the fallback's frame is the game's to the level. On WebGPU what differs is the far
+ribbons' edges, a pixel or less wide (the hairline's `fwidth` and the coverage of a sub-pixel strip), not the fill. From
+home's start at eye level no road is in view (`home_eye`: nothing drawn).
+
+## The games' overlays, part 4: the first session's columns of light (2026-12-20)
+
+`?first=1` (the page's parameter: the game's own `?first=1` is its guide) takes the client's `Beam` class through
+`FirstSession.prototype.markTree` on a stand-in (the class is not exported; no line of the client changes), and
+`gpu/first.js` gives each beam the page makes a node material that writes out its shader. One fix found by the check: the
+GLSL's `normalMatrix` is the model-view one, TSL's `modelNormalMatrix` the world one, so the view normal is the latter
+turned by the view (the rim was a level off across each column before).
+
+**The held state** (`state.js prep({ games: { first } })`): the three kinds of column made by the client's own `Beam` ahead
+of the eye (the player's oak's, 26 m, gold, 25 m off; a body's, 60 m, amber, 50 m off; a known place's, 700 m, pale blue,
+600 m off), each run by its own `update` to its want (300 steps); the dump carries each one's transform, colour, amount,
+height and radius, and the page makes its own from them.
+
+| Pose (`scratch/webgpu-port/games.sh first home_eye`) | Covers | Its change, game / WebGPU / fallback (mean) | Change differs, WebGPU / fallback |
+|---|---|---|---|
+| home's start, the three columns | 1.1% | 0.556 / 0.556 / 0.556 | 0.0012 / 0.0006 |
+
+`gameCheck` same on both backends. Not checked: the beams' redraw over the spirit's view (layer 1: `spirit.js` draws it
+again; the page's spirit port draws layer 1, but no pose here has both).
+
+## The games' overlays, part 5: sight's highlighted bodies (2026-12-20)
+
+`?highlights=1` (with `?sight=1&animals=1`) gives the senses' `Sight` the page's `Animals`. `gpu/sight.js` (additions
+only) wraps its `mesh(k)`, so the clone the client makes of a species' drawn tier carries a node material,
+`highlightMaterial`. That material writes out the patched silhouette shader:
+- the body as the silhouette draws it (the skin's `skinBody` from `gpu/animals.js`, or the part rig's `partConsts` from
+  `gpu/animalParts.js`, chosen by the program's defines);
+- the intensity read from the instance matrix's element [0][3], and that element zeroed for the position;
+- the output `uSoul * (vSpot * gain)`, raw;
+- the client's material state (LessEqual depth, the polygon offset (-4, -8), additive).
+
+Each frame `syncBuffers` from `gpu/animals.js` copies the clone's instance attributes (Sight.draw's copies) into the
+body's interleaved buffer. Everything comes from the animals' exports, read only. The silhouette's attribute and state
+lists are not exported from `gpu/animalSil.js`, so they are repeated here (two lines). One export there would remove the
+repeat: `export const SIL_ATTRS = [...]` and `export const STATE = [...]` (the `const`s gain `export`). No line of the
+WebGL client changes.
+
+**The held state** (`state.js prep({ animals, senses: { sight }, games: { highlights } })`, `games.sh highlights`):
+- The animals are held as `animals.sh` holds them (the skinned and rigged kinds). The senses' sight driver runs and
+  holds every prey in view lit.
+- The game's own `Sight.update` is then held (its loop would re-test from the moved camera and clear them).
+- The dump carries each lit species' mesh: its instances, their animation attributes and the material.
+- On the page, the Sight's own `mesh(k)` makes the mesh from the page's drawn tier, and the dump fills it.
+- The camera goes 8 m (3 m for the quail) off a highlighted instance (`P.closeToLit`).
+
+| Pose (`OVRJS="__p.closeToLit('<species>',d,h)" SUF=_<s> ./games.sh highlights home_south`) | Covers | Its change, game / WebGPU / fallback (mean) | Change differs, WebGPU / fallback |
+|---|---|---|---|
+| deer (skin), `'deer',8,1.2` | 3.1% | 0.544 / 0.543 / 0.543 | 0.011 / 0.007 |
+| quail (part rig), `'quail',3,0.6` | 0.5% | 0.264 / 0.264 / 0.264 | 0.008 / 0.003 (the edges of the legs) |
+
+`gameCheck` same on both backends (five species, 52 instances: the quail, deer, buck, brush rabbit and vole). Not
+checked: a reptile's or a snake's highlight (no pose here lights one), the hero tier's highlight (`mesh(k)` clones
+tier 0).
+
+## The games' overlays, part 6: the carcass's body (2026-12-20)
+
+The carcass is the dead animal's own instance in its species' mesh. Its phase channel carries the decay and the share
+eaten as `-(1 + decay + 2 * round(fed * 15))`, and `gpu/animals.js` already reads that channel through `skinBody`
+(`DECAY_BODY`: the sag, the bloat and the colour). So nothing was ported; what was missing was a held pose with a
+carcass in the animals' dump. `games.sh carcass` is that pose:
+- Before the settle, the nearest deer is killed by the client's own `Animals.kill`, with a stand-in killer
+  `{ code: 'harness' }` (it reads `by.code`).
+- 5 s later the client's own debugging hook `Carrion.age(h)` moves the page's carrion clock 10 h on. The record is the
+  shared world's, so its own `born` and `eaten` were overwritten when set directly.
+- The settle runs the fall, and the client's Carrion sets the body's decay from the record.
+- The animals are then held as `animals.sh` holds them, and the camera goes 5 m off the body (`P.closeToDead`).
+
+The figures are the animals' change (`noAnimals`), which at this pose is mostly the two bodies on the ground (the one
+killed and a second dead deer already there).
+
+| Pose (`./games.sh carcass home_south`) | Covers | Its change, game / WebGPU / fallback (mean) | Change differs, WebGPU / fallback |
+|---|---|---|---|
+| two deer carcasses, decay 0.28 (phase -1.276, -1.279) | 1.1% | 0.563 / 0.563 / 0.563 | 0.047 / 0.0009 |
+
+`animalCheck` same on both backends (52 meshes, 549 instances, kinds, geometry, records and live rows). On WebGPU the
+change's difference is the ground behind the bodies (the reading rule in "decisions": the picture decides). The frame's
+1.4 is the ground's micro grain, the same without the animals. Not checked:
+- the share eaten (the world's record resets `eaten`; the client has no local hook for it);
+- a late stage (aged 30 h the body dried, 0.84; aged 72 h it went to bones and the body was ended: the bones are the
+  senses' carrion, checked there);
+- a carcass of a part-rig body.
 
 ## Module 10, part 8: the player's body, the held state (2026-12-20)
 
