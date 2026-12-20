@@ -710,6 +710,105 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## The switch's plumbing: the stock, taken first (2026-12-20)
+
+Every place the game's own code (not the port page, not the review and test pages, not the GLSL the census counts)
+assumes three's `WebGLRenderer` or a GL context, read at `64a7772`; beside each, what three r186.1's `WebGPURenderer`
+offers (read in `build/three.webgpu.js` from unpkg three@0.186.1; line numbers are that file's) and what is missing.
+"Fallback" is `WebGPURenderer`'s own WebGL2 backend (`forceWebGL`), the port's comparison instrument.
+
+**Construction and its options** (`client/src/main.js` 371-374).
+
+| Game | r186.1 WebGPU | Missing |
+|---|---|---|
+| `new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: true })` (371; stencil for `herdSilhouette.js`) | `new WebGPURenderer({ antialias, powerPreference, stencil, trackTimestamp })` takes all three (`Renderer` 61757: `stencil` defaults to false, `antialias` gives 4 samples); `await renderer.init()` before any `initTexture`, `resetState` or `compileAsync` (64744 and 63967 throw before it). The backend asks the adapter for `featureLevel: 'compatibility'` (87172) and drops MSAA (`_samples = 0`) on a device without `core-features-and-limits` | nothing in the options. The `await init()` has to come before `setupRenderScale` (375), which reads the pixel ratio only, and before any world is built |
+| WebGPU's own fallback: `WebGPURenderer` without `forceWebGL` builds a WebGL2 backend by itself when `navigator.gpu` has no adapter (`getFallback`, 90405) | | the decision of 2026-12-19 (`docs/decisions.md`) sends such a browser to today's WebGL client instead, so the entry must test `navigator.gpu.requestAdapter()` itself before it loads the WebGPU module graph, and never reach three's fallback |
+| `setPixelRatio(min(devicePixelRatio, 1.5))`, `setSize` (372, 424) | the same (`_canvasTarget`) | none |
+| `toneMapping = ACESFilmicToneMapping`, `outputColorSpace = SRGBColorSpace` (373): the GLSL materials tone map and encode in their own fragment | on WebGPU these settings draw into a half-float target and tone map in an output pass; the port's node materials end in `clientOutput` instead (`gpu/output.js`), so the WebGPU entry sets `NoToneMapping` and `LinearSRGBColorSpace` (the page's 121-125); `toneMappingExposure` is read by the nodes as it is | the setting differs per entry; nothing to build |
+| `window.__weRenderer` (376, debugging: `renderer.info`) | `info.memory` (32373: attributes, textures, programs as counts and sizes) | different field names: `info.memory.programs` is a count, there is no `info.programs` list |
+
+**Context loss and restore** (`main.js` 377-393; `gpuTimer.js` 41-48).
+
+| Game | r186.1 WebGPU | Missing |
+|---|---|---|
+| `webglcontextlost` on the canvas: `world.lost`, frames held, a status line; `webglcontextrestored`: the world built again where the player was (`switchWorld(..., { quiet: true })`), or the chosen card's behind the screen | the device's `lost` promise (87222) calls `renderer.onDeviceLost(info)`, whose default logs and sets `_isDeviceLost`, after which `render` and `compileAsync` return at once (62559, 63317); a loss with reason `'destroyed'` (an explicit `device.destroy()`) is not reported at all (87224). There is no restore: the renderer never asks for another device | a rebuild path: on `device.lost`, a new `WebGPURenderer` (a new device, its canvas configured again), then the world built again as on a restored context. Three's resources cannot follow, but the world already cannot be drawn again after `gpuRelease.js` (the same reason the restore rebuilds today). Part c below builds and checks the detection and a renderer rebuild on the page |
+| `GpuTimer` listens for `webglcontextrestored` (47) | | goes with the timer (below) |
+
+**The warm-up** (`main.js` 1055-1127, 1146-1170).
+
+| Game | r186.1 WebGPU | Missing |
+|---|---|---|
+| `renderer.compileAsync(o, camera, scene)` per drawable, a slice at a time (1068, 1096, 1166; `shadows.precompile` 404-436, `grass.precompileBake` 1248-1258, the post and cloud-bake scenes 1072-1074 with `setRenderTarget` around the latter) | `compileAsync(scene, camera, targetScene)` exists (62557) with the same arguments; it builds pipelines with `createRenderPipelineAsync` and resolves when they are made. It walks the object through `_projectObject` (62603), which skips an object outside the camera's frustum, where `WebGLRenderer.compile` traverses every visible object whatever the frustum | the frustum: an object off screen at the warm-up compiles on its first draw instead (a stall the game avoids today). Either compile with a camera whose frustum holds everything or set `frustumCulled = false` around the call. The page (`gpu/micro.js`, `gpu/bodyRing.js`) already uses `compileAsync` |
+| `renderer.info.programs`, `p.isReady()`, `p.getUniforms()`, `p.getAttributes()` (1085, 1156-1162: three's `onFirstUse` done ahead, in slices) | no program objects and no first-use step: a pipeline is ready when its promise resolves; `info.programs` is undefined, so `for (const p of renderer.info.programs)` throws | the `firstUse` gate (1154-1162) and its call (1085) have no meaning on WebGPU: a WebGPU entry skips them (the frame gate keeps only `compileNew`) |
+| `renderer.properties.get(x).currentProgram` (1098) | no `properties` (undefined: throws) | the same: skip on WebGPU |
+| `renderer.initTexture(t)` one per task (1080; `hero.js` 150, `title.js` 649) | `initTexture` (64744) uploads at once (`_textures.updateTexture`) | none (synchronous, as WebGL's) |
+| the upload units: each part of the scene rendered once into a 1x1 viewport and scissor with every instance and draw count 0 (1094-1123), so the first frame uploads nothing | `setViewport`, `setScissor`, `setScissorTest` exist; `_renderObjectDirect` (65514) updates the geometry's buffers (`_geometries.updateForRender`) before `backend.draw`, which then draws nothing; a pipeline still compiling is skipped, not waited for | none seen; not checked on a world |
+| `renderer.renderLists.dispose()` in `disposeGpu` (272) | `_renderLists` is private; `renderer.renderLists` is undefined: throws | a WebGPU branch (three's own `dispose` of the lists is internal) |
+
+**Raw GL calls and readbacks outside the shaders.**
+
+| Game | r186.1 WebGPU | Missing |
+|---|---|---|
+| `disposeGpu`: `gl.deleteTexture(t.sourceTexture)` for the banded textures (263-268) | `getContext()` (63796) is the `GPUCanvasContext`, not a GL context; no banded texture exists on WebGPU (below), so the branch never runs | none while banding is GL-only |
+| `animals.js` `paintTrails` (3718-3761): its own GL program drawing points into the ground data texture, `R.properties.get(tex).__webglTexture`, `R.resetState()` | `resetState` exists (the WebGL2 backend resets its cache; WebGPU's does nothing); the GPU texture three made is `renderer.backend.get(t).texture` (WebGPU, created with `RENDER_ATTACHMENT`, 79671) or `.textureGPU` (fallback) | a writer: built in part a below |
+| `gpuUpload.js` (all of it: `texStorage2D`, `texSubImage2D` bands, `texParameteri`, `EXT_texture_filter_anisotropic`, `renderer.state`, `capabilities.getMaxAnisotropy`), called by `terrain.js` `uploadSteps` (1246-1262, from `main.js` 591) and `impostors.js` `uploadSteps` (448-458, `main.js` 1076) | `canBand(renderer)` (17) is false on WebGPU (`getContext().texStorage2D` is undefined), so both `uploadSteps` return at once and the textures upload whole on first use. WebGPU's backend accepts a `THREE.ExternalTexture` over a `GPUTexture` (79611), so a banded path through `device.queue.writeTexture` into a texture of one's own is possible | measured in part d below |
+| `gpuTimer.js` (all of it): `EXT_disjoint_timer_query_webgl2` queries, fences (`fenceSync`, `getSyncParameter`), `renderer.info.render.calls`/`triangles` with `autoReset = false`, a `WebGLRenderTarget` to break the pass | timestamps: `trackTimestamp: true` writes a begin and an end per render pass into a pool (`WebGPUTimestampQueryPool`, 86491; 2048 queries), `resolveTimestampsAsync('render')` sums the latest frame's passes (the sum overstates on this tiler: README). `info.render.drawCalls` is WebGL's `info.render.calls` (WebGPU's `calls` counts `render()` calls). `device.queue.onSubmittedWorkDone()` stands for the fence. `new GpuTimer(renderer)` on WebGPU throws at `gl.getExtension` (29) | a frame time with `GpuTimer`'s meaning: part c below |
+| `weather.js` 375: `getContext().getParameter(gl.ALIASED_POINT_SIZE_RANGE)` | throws on WebGPU (not a GL context) | goes with the weather's points as quads (the weather lane) |
+| `shrubfield.js` 1720: `renderer.readRenderTargetPixels` (synchronous) after the twig pictures' bake | only `readRenderTargetPixelsAsync` (64886) | the page bakes the twigs in a WebGL context of its own (module 6), which can stay |
+| `spirit.js` 459: `copyFramebufferToTexture` outside a render | fails outside a render in r186.1 (the page copies by `viewportTexture` inside the post render: "The spirit's view, part 2") | ported on the page |
+| `impostorBake.js`, `wispLoop.js`, `lineup*.js`: their own `WebGLRenderer`s and readbacks | | none: they keep their contexts |
+
+**Render targets** (`atmosphere.js` 354, `shadows.js` 282 and 360, `grass.js` 1215-1217, `shrubfield.js` 1678,
+`terrain.js` 1830-1838). All are `WebGLRenderTarget`s, which `WebGPURenderer` takes as `RenderTarget`s: the page already
+renders the client's own `Shadows` cascades and AO map, the cloud bake (`gpu/sky.js`), grass's atlas and the micro
+patch's bakes into them. Nothing missing.
+
+**Hooks.** `onBeforeCompile` is never called by `WebGPURenderer` (the census's patched materials all need node
+materials). `Object3D.onBeforeRender` is called (65382), so `grass.js` 1161, `shrubfield.js` 1185, `impostors.js` 427,
+`hero.js` 211, `scent.js` 154, `sight.js` 126 and `roadsOverlay.js` 159 run as they are (all are on meshes or points).
+`Material.onBeforeRender` is not called: `terrain.js` 1240-1241 (the micro patch's camera and renderer) hands nothing to
+the patch on WebGPU; the page hands them in (`gpu/micro.js`). `impostors.js` 427 reads `r.getRenderTarget()` and
+`r.getDrawingBufferSize()`, both on `WebGPURenderer`.
+
+**The render scale and the timer's inputs.** `renderScale.js` uses `getPixelRatio`/`setPixelRatio` only: it works on
+WebGPU as it is (the census said so). Its adaptive mode needs `gpu.lastFrameMs` (`main.js` 1248), which today comes
+from `GpuTimer`; with no timer it holds at its setting (`adapt` returns on a null). The `?gpu=1` overlay and
+`benchFrame` (1177-1181) need the same timer.
+
+**Releasing arrays after upload** (`gpuRelease.js`, used by `terrain.js`, `vegetation.js`, `water.js`,
+`waterfall.js`, `groundDetail.js`, `shrubfield.js`, `litter.js`, `impostors.js`, `atmosphere.js`, `roadsOverlay.js`).
+`releaseGeometry` relies on `BufferAttribute.onUploadCallback`, which r186.1's backends never call (the WebGL2
+backend's call is commented out, 69741; the WebGPU backend's `createAttribute`, 84175, has none). `releaseTexture`
+relies on `Texture.onUpdate`, which `Textures` calls on both. One more difference: the WebGPU backend widens every
+non-normalized 8- and 16-bit attribute and index to 32 bits and puts the wider copy in `attribute.array` (84190-84204),
+so a kept index (the terrain chunks', `keepIndex: true`) costs twice its bytes on the CPU there. Part b below.
+
+**What stands between today's port page and the game's own loop on WebGPU**, in order:
+
+1. **The modules not yet on node materials** (the census's table): the animals' hero tier, reptiles, snakes and
+   silhouettes, the player's bodies and the self-lit redraw (the animals lane), the weather (the weather lane), the
+   start screen's ring bodies that wait on the animals (the start screen lane), the senses' overlays, the dig, the
+   carrion, the acorns, the leaf level, the squirrel's cut, the roads overlay and the first session's beacons. Until each
+   is ported it draws nothing or fails on WebGPU; the census lists which the game could switch without.
+2. **An entry that hands the game a renderer and the node materials**: a second page whose module graph builds a
+   `WebGPURenderer` (`await init()`, `NoToneMapping`, linear output), swaps each module's materials for its node forms
+   (as the page does after each build: `portVegetation`, `portRocks`, ...), and calls `syncShared` and the ports' `sync`
+   before each render. The game's `main.js` has no place to do this today: part 3 proposes the seam.
+3. **The warm-up's WebGL-only steps**: `info.programs` and first use (1085, 1154-1162), `properties` (1098),
+   `renderLists` (272) skipped on WebGPU; `compileAsync`'s frustum (above) handled so off-screen meshes still compile
+   ahead.
+4. **Device loss**: detection on `device.lost` (a `'destroyed'` loss included) and the rebuild through a new renderer
+   (part c).
+5. **The trail writer** (part a): `animals.js` `paintTrails` drawing through a writer on WebGPU.
+6. **The frame timer** (part c): a timestamp frame time with `GpuTimer`'s meaning for the adaptive render scale and
+   `?gpu=1`; until then the scale holds at its setting.
+7. **Releasing static arrays** (part b): without it a WebGPU world keeps its uploaded arrays on the JS heap.
+8. **The load's uploads** (part d): whole-texture uploads where the game bands; measured below.
+9. **The checks after the switch** the census lists: the whole frame against the WebGL client at the start view and
+   the low pass (the ship gate), the load's stalls, memory.
+
+`client/index.html` and `client/src/main.js` are not edited in this lane, and no other WebGL-client file either.
+
 ## The start screen: the stock, taken first (2026-12-20)
 
 Written before any of the start screen's porting. Read from `client/src/title.js` (1,432 lines: `TitleScreen`),
