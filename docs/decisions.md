@@ -11380,3 +11380,32 @@ that is stable across compilers (the same density and spread, other individual b
 could then be checked to the pixel on the fallback); (2) how the ship gate is timed. The orchestrator's recommendation
 on (2): on a quiet machine, the measured tab in front, nothing else drawing, both renderers in the same conditions,
 since a second browser on the GPU moved WebGPU's numbers by more than the gaps being judged.
+
+## 2026-12-20: the rocks on the WebGPU page
+
+Module 8. Chosen: the client's own `Rocks` built on the page (`?rocks=1`) after the client's own `Water` (built, never
+drawn, as the rock plans place its emergent rocks), every rock mesh on a node material that writes out the GLSL the game
+compiles (three's Phong, `patchLambert`, the rock chain), a new material when `ensure` replaces a mesh's instance arrays,
+the tint through an interleaved buffer of the page's own, the dynamic attributes made static; the casters through a new
+seam in `Shadows.addCaster` (`nodeMaterials?.caster?.(material, src)`, which the game never passes). Checked: records equal
+to the bit at six poses (slate, granite, serpentinite at home; volcanic at Lamar; air and eye) on both dates; the fallback
+0.0002-0.003 levels from the game's rocks from the air, and at eye level a pixel's shift along the patterns' hard edges
+(lichen, cleavage leaves, joints, speckle), traced to 32-bit world positions rounded apart by the two compilers (halved
+with the patterns off on both sides); WebGPU that and the recorded edge class; WebGPU 0.9-1.3 ms ahead of the game with
+the rocks at three eye-level poses. Rejected: the look values as uniforms (no change to the frame), and moving the
+patterns to camera-relative coordinates (a change to the game's rocks). Two bare exports in `rocks.js` and the inert seam
+in `shadows.js`. Left for Aaron: whether the rocks' patterns should be computed in tile-local or camera-relative
+coordinates, which would take the grain off their edges up close in the game and let the port be checked to the pixel
+there (a change to the game's look). Water was not started in this lane.
+
+## 2026-12-20: the rocks merged; water next
+
+The orchestrator's merge of module 8. Checked before it: the WebGL client's diff (two bare exports, one inert seam), the
+syntax of six modules, the 506 tests, and `rocks.sh` headless at two Lamar poses of my own (records equal on both
+backends; the fallback 0.000-0.004 levels from the game's frame; WebGPU the recorded edge and ground-speckle classes; at
+the air pose the game 9.92 ms, WebGPU 9.14). Chosen next: water (`water.js`, then `waterfall.js`), the plan's order, in a
+lane of its own, with the unexplained `bench` timestamp figure to settle on the way. Rejected for now: the animals before
+water (the game's switch of renderer follows the animals and wants water on the page first), and the rocks' patterns in
+local coordinates (a change to the game's picture: Aaron's call, with grass's hash). Three questions now wait for Aaron
+from the port's checks, none blocking: grass's per-blade hash, the rocks' pattern coordinates, and how the ship gate is
+timed.

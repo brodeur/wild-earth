@@ -68,6 +68,18 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   staged about its centre with every block made and culled at the held camera; the dump carries the centre and the
   set's count and checksum (`__wg.grassCheck.sheets`). `P.noSheets()` / `__wg.noSheets()`. `PART=sheets grass.sh
   [pose...]` (the other parts run the page at `&sheets=0`).
+- Rocks (module 8): `prep({ rocks: true, rockCasters: true })` puts the client's rock group and the sky's two lights into
+  the held scene (its own `update` once at the held camera) and keeps the far masses' and far boulders' caster proxies;
+  the dump carries the near and far fills' centres, the casters' eye and every drawn mesh's count and checksums
+  (`client/src/gpu/rockSums.js`, imported by both sides). The page (`?rocks=1`, `&rkc=0` without their casters) fills
+  its own `Rocks` about those centres and checks (`__wg.rockCheck`: meshes, instances, `differ`, eye, drawn counts).
+  `P.noRocks()` / `__wg.noRocks()` (their casters out with them), `P.noRockCasters()` / `__wg.noRockCasters()`.
+  `rocks.sh [pose...]` (`home_rair`, `home_reye` slate, `home_geye` granite, `home_seye` serpentinite, `lamar_rair`,
+  `lamar_reye`): both page backends, `compare.py` on the frames and `treedelta.py` on the rocks' and casters' change;
+  `GLQ='&date=2026-07-15'` for July. With `PREP` carrying `rocks`, `unchanged.sh` fills the client after the change
+  about the dumped centres too (`P.loadTreeMats` loads `rocks.js`'s radii).
+- Grass's `body.R` in the dump now also sets the page's `bodyFade` (as `grass.js` `updateBody` left it), so
+  `__wg.grassCheck` no longer reports it when the client's ring ran before the pose and was off at the dump.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
   WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output

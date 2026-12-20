@@ -90,7 +90,7 @@ import { emergentRocksIn } from './water.js';
 
 export const NEAR_R = 250, NEAR_W = 25, FAR_R0 = 1300, FAR_R1 = 1500;
 export const CLOSE_R = 60, CLOSE_W = 10, BCLOSE_R = 40, BCLOSE_W = 8;   // full-detail tiers (masses, boulders)
-const NEAR_SET = 310, NEAR_MOVE = 30, FAR_SET = 1700, FAR_MOVE = 150;
+export const NEAR_SET = 310, NEAR_MOVE = 30, FAR_SET = 1700, FAR_MOVE = 150;
 export { STRIKE_DEG };   // regional strike of the Mother Lode belt (tilepackage.js: N35W), shared with the vegetation openings
 const VARIANTS = 6;
 // Roles: the geometry detail of each band (icosphere subdivisions: 8 = 1620 triangles, 3 = 320,
@@ -106,7 +106,7 @@ const WIDTH_BY_ORDER = [0, 1.5, 2.5, 4, 7, 12, 20, 30], WATER_WIDTH_SCALE = { ep
 // The pebble tier: every stone under ~0.4 m (talus, small-stone groups, stream and shore gravel),
 // all classes in one instanced draw (colour per instance), 80 triangles, faded at ~3 css px (s x 220 m, 10-50 m).
 const PEB_OUT = s => `clamp(${s} * 220.0, 10.0, 50.0)`;
-const PEB_LOOK = { spec: 0.04, shin: 16, lichen: 0.35, speckle: 0.15, far: 0.9 };
+export const PEB_LOOK = { spec: 0.04, shin: 16, lichen: 0.35, speckle: 0.15, far: 0.9 };
 
 // Look per rock class (sRGB colours). spec / shin: Blinn-Phong sheen. lichen: cover 0..1.
 // speckle: dark mineral grains up close. rubble: boulder multiplier. fresh: colour of a fresh or

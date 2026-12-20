@@ -32,6 +32,10 @@ import { portGrass, shellSums } from './grass.js';
 import { portCards, cardMaterial } from './grassCards.js';
 import { portBlades, BLADE_SETS, BODY_SETS } from './grassBlades.js';
 import { portSheets } from './grassSheets.js';
+import { Rocks, NEAR_SET, NEAR_R, NEAR_W, FAR_SET, FAR_R1 } from '../rocks.js';
+import { Water } from '../water.js';
+import { portRocks, rockShadowMaterials } from './rocks.js';
+import { rockSums, rockDiffer } from './rockSums.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -62,6 +66,9 @@ const GRASS = P.get('grass') === '1';
 // &sheets=0 leaves them out)
 const SHELLS = GRASS && P.get('shells') !== '0', CARDS = GRASS && P.get('cards') !== '0', BLADES = GRASS && P.get('blades') !== '0';
 const SHEETS = GRASS && P.get('sheets') !== '0';
+// ?rocks=1 (module 8): the client's own Rocks (rocks.js: its plans, fills, seats and casters) on node materials (gpu/rocks.js),
+// with the client's Water built (never drawn) for the white water's emergent rocks it places; &rkc=0 leaves their casters out
+const ROCKS = P.get('rocks') === '1', ROCK_CASTERS = ROCKS && P.get('rkc') !== '0';
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -136,15 +143,24 @@ async function main() {
     shrubs = ShrubField(tile, terrainHeight(tile), { heightScale: { value: 1 }, heads: { value: 1 }, dry: { value: 1 } });
     scene.add(shrubs.mesh);
   }
+  // the rocks (before the Shadows, which their casters' seam reads; the water's emergent rocks are in their plans)
+  let rocks = null, rockPort = null, water = null;
+  if (ROCKS) {
+    status(`${backend}: rocks…`);
+    water = new Water(tile, new THREE.Scene()); await runSliced(water.build(), 'water');
+    rocks = new Rocks(tile, scene, atmosphere); rockPort = portRocks(rocks);
+    if (!ROCK_CASTERS) rocks.registerCasters = () => {};
+  }
   shadowCoordinates(renderer);
   // with the trees or the shrubs, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's
   // nodeMaterials); the shrub field's through grass.shrubs, as the client's Shadows reaches it, and with the cards the
   // tussocks' (grass.clumps) through the same clump seam
-  const nodeMats = veg || shrubs ? { ...shadowNodeMaterials(), ...shrubShadowMaterials() } : null;
+  const nodeMats = veg || shrubs || rocks ? { ...shadowNodeMaterials(), ...shrubShadowMaterials(), ...(rockPort ? rockShadowMaterials(rockPort) : {}) } : null;
   const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: veg || STUB_VEG(), raven: { group: new THREE.Group(), mixer: null }, far: FAR_CASTERS ? far : null,
     grass: SHRUB_CASTERS ? { shrubs, clumps: CARDS ? grass.clumps : null } : null, nodeMaterials: nodeMats });
   // the cascade cameras in this renderer's coordinates from the start, so the first maps' matrices are made as later ones
   // (three sets a camera's coordinate system when it first renders with it, after Shadows.update has made the matrix)
+  if (rockPort) rockPort.shadows = shadows;
   if (shadows) for (const c of [...shadows.cascades.map(c => c.cam), shadows.ao.cam]) { c.coordinateSystem = renderer.coordinateSystem; c.updateProjectionMatrix(); }
   // the node materials, over terrain.uniforms (the GLSL ShaderMaterials' own uniform objects)
   const mats = new Map([[terrain.material, groundMaterial(terrain.uniforms, { output: OUT })]]);
@@ -192,6 +208,7 @@ async function main() {
   camera.rotation.order = 'YXZ'; camera.rotation.set(+(P.get('pitch') || -0.15), +(P.get('yaw') || 0), 0);
   if (veg) veg.update(x, z, true);
   if (far) far.update(camera, veg.radius);
+  if (rocks) { camera.updateMatrixWorld(); rocks.update(camera); rockPort.sync(); }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
   let last = performance.now(), frames = 0;
@@ -213,13 +230,16 @@ async function main() {
     // field as the game's does; the shrub field alone without grass
     if (grass && !state.held) grass.update(camera.position.x, camera.position.z, dt, camera, look);
     else if (shrubs && !state.held) shrubs.update(camera, true, null);
+    if (rocks && !state.held) rocks.update(camera);
+    // (before the shadows: a caster whose instance arrays were replaced gets its new material)
+    if (rockPort) rockPort.sync();
     sky.update(camera);
-    if (veg) syncInstances();
+    if (veg || rocks) syncInstances();
     if (shadows && !state.held) shadows.update(camera);
     sync();
   };
   // before a render: the trees' instance buffers and lights, then every shared uniform
-  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); if (grassPort) grassPort.sync(); if (cardPort) cardPort.sync(); if (bladePort) bladePort.sync(); if (sheetPort) sheetPort.sync(); syncShared(); };
+  const sync = () => { if (veg || rocks) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (rockPort) rockPort.sync(); if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); if (grassPort) grassPort.sync(); if (cardPort) cardPort.sync(); if (bladePort) bladePort.sync(); if (sheetPort) sheetPort.sync(); syncShared(); };
   const draw = () => renderer.render(scene, camera);
   function frame(now) {
     requestAnimationFrame(frame);
@@ -253,7 +273,7 @@ async function main() {
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort, sheetPort,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort, sheetPort, rocks, rockPort, water,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -386,6 +406,9 @@ async function main() {
       if (grass && s.grass) {
         const Gs = s.grass, look0 = SEASON_LOOK[seasonOfDate(new Date(s.date || Date.now()))];
         grass.body.scale = Gs.body.scale; camera.updateMatrixWorld(true);
+        // the body ring's fade as the client's last ring left it (grass.js updateBody sets it only when a ring runs, and the
+        // client's may have run before the pose and be off now): it draws nothing while the ring is off
+        if (Gs.body.R) grass.uniforms.bodyFade.value.set(0.75 * Gs.body.R, Gs.body.R);
         grass.update(camera.position.x, camera.position.z, 0, camera, look0);
         const S = grass.shells; if (Gs.shells?.centre) { S.build(Gs.shells.centre[0], Gs.shells.centre[1]); S.update(camera, camera.position.y - grass.ground(camera.position.x, -camera.position.z), grass.uniforms.heightScale.value); }
         S.mesh.visible = S.mesh.visible && !!Gs.shells?.on;
@@ -472,6 +495,24 @@ async function main() {
           if (shadows && S.aoCentre) { const A = shadows.ao; A.centre = new THREE.Vector3().fromArray(S.aoCentre); A.version = 'held'; shadows.updateAO(camera); sync(); }
         }
       }
+      // the rocks as the WebGL client's (state.js prep({ rocks: true })): the page's own Rocks filled about the client's near and
+      // far centres (rocks.js update's two fills; the plans are the same tile's), re-seated on the page's fine square, its eye
+      // at the held camera; then every drawn mesh's records summed against the client's (rockCheck)
+      this.rockCheck = null;
+      if (rocks) {
+        rocks.group.visible = !!s.rocks;
+        if (s.rocks) {
+          const D = s.rocks, R = rocks, v3 = a => ({ x: a[0], y: a[1], z: a[2] });
+          if (D.near) { R.fill(['close', 'near', 'bclose', 'bould', 'peb'], D.near[0], D.near[1], D.near[2], NEAR_SET, NEAR_SET - NEAR_R - NEAR_W); R.nearCentre = v3(D.near); }
+          if (D.far) { R.fill(['far'], D.far[0], D.far[1], D.far[2], FAR_SET, FAR_SET - FAR_R1); R.farCentre = v3(D.far); }
+          camera.updateMatrixWorld(true); R.fine = null; R.update(camera); rockPort.sync();
+          const mine = rockSums(R), eye = R.casterMats.far.uniforms.rockEye.value.toArray();
+          this.rockCheck = { meshes: [Object.keys(mine).length, Object.keys(D.meshes).length], instances: [Object.values(mine).reduce((a, m) => a + m.n, 0), Object.values(D.meshes).reduce((a, m) => a + m.n, 0)],
+            differ: rockDiffer(mine, D.meshes), eye: JSON.stringify(eye) === JSON.stringify(D.eye) ? 'same' : [eye, D.eye], drawn: [R.drawn(camera), D.drawn],
+            casters: shadows ? [rocks.groups.far, rocks.groups.bould].map(g => (shadows.casters.get(g) || []).length) : null };
+          sync();
+        }
+      }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); }
       return 'applied';
     },
@@ -483,6 +524,11 @@ async function main() {
     // the same held frame without grass's cards (their casters with them: the shadows re-rendered without, then with them)
     noCards() { if (!cardPort) return this.capture(); const F = cardPort.fields, v = F.map(f => f.mesh.visible); F.forEach(f => { f.mesh.visible = false; }); reshadow();
       const r = this.capture(); F.forEach((f, i) => { f.mesh.visible = v[i]; }); reshadow(); return r; },
+    // the same held frame without the rocks (their casters with them: the shadows re-rendered without, then with them)
+    noRocks() { if (!rocks) return this.capture(); const v = rocks.group.visible; rocks.group.visible = false; reshadow(); const r = this.capture(); rocks.group.visible = v; reshadow(); return r; },
+    // the same held frame without the rocks' casters (the rocks drawn)
+    noRockCasters() { if (!rocks || !shadows) return this.capture(); const C = [rocks.groups.far, rocks.groups.bould].flatMap(g => shadows.casters.get(g) || []).filter(p => p.parent === shadows.scene);
+      for (const p of C) shadows.scene.remove(p); reshadow(); const r = this.capture(); for (const p of C) shadows.scene.add(p); reshadow(); return r; },
     // the same held frame without grass's sward sheets
     noSheets() { if (!sheetPort) return this.capture(); const m = sheetPort.set.mesh, v = m.visible; m.visible = false; const r = this.capture(); m.visible = v; return r; },
     // the same held frame without grass's blades (every blade set)

@@ -443,7 +443,10 @@ browser stays the renderer.
      quiet GPU WebGPU leads the game there (11.4 ms against 11.8) and at both eye poses. Merged 2026-12-20: the cast shadow per vertex
      (the fallback's last two differences closed) and the whole of grass (cards and the tussocks' casters, near blades and body tier,
      sward sheets; `&cards=0`, `&blades=0`, `&sheets=0`), WebGPU level with or ahead of the game with grass on. Open: the body tier's
-     blades a pixel aside on the fallback (the game's own hash; Aaron's call whether to change it). Next: rocks, then water, animals.
+     blades a pixel aside on the fallback (the game's own hash; Aaron's call whether to change it). Merged later on 2026-12-20: the
+     rocks (`?rocks=1`, `&rkc=0`; every role and class with their casters), records equal to the bit, the fallback 0.0002-0.03 levels
+     from the game's but for a pixel's shift along the patterns' hard edges up close (32-bit world positions; Aaron's call whether the
+     game's rock patterns move to local coordinates), WebGPU 0.8-1.3 ms ahead of the game with the rocks on. Next: water, then animals.
 
 ## The acorn game, version two
 
