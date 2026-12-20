@@ -80,6 +80,8 @@ const ROCKS = P.get('rocks') === '1', ROCK_CASTERS = ROCKS && P.get('rkc') !== '
 // the animals (module 10): the client's own Animals, its drawn meshes of the ported paths on node materials (part 1: the
 // skin path, vertex coloured); its AI never runs, the harness sets every drawn mesh to the game's state (applyState)
 const ANIMALS = P.get('animals') === '1', ANIMAL_KINDS = ['skin'];
+// ?spirit=1 (the spirit's view, spirit.js): the client's own SpiritControl drawing the frame (the block before 'ready'); &post=0 without its post pass
+const SPIRIT = P.get('spirit') === '1';
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
@@ -753,6 +755,33 @@ async function main() {
     },
     release() { state.hold = false; return 'released'; },
   };
+  // ---- the spirit's view (docs/webgpu-port.md, "The spirit's view"): ?spirit=1 builds the client's own SpiritControl on
+  // the page (gpu/spirit.js: its veil, post pass, glows, columns and wisps on node materials) and draws the page's frame
+  // through its render (the world, the post pass, the layer-1 redraw, the souls' layer 2): a renderer.render of the page's
+  // scene goes there, every other render as it was, and the client's own framebuffer copy (made outside a render) is passed
+  // over, as the post quad's viewportTexture copies the same frame inside its render. &post=0 leaves the post pass out.
+  // Running free, the look is applied after the atmosphere's update, where the client's main.js applies it (before the
+  // weather's haze), and the wisp hovers ahead of the camera; held, applyState sets the game's dumped spirit
+  // (gpu/spiritState.js) and checks it (spiritCheck); noSpirit() is the same held frame with the world's pass alone, and
+  // spiritPort.on = false times the frame without the spirit's passes
+  if (SPIRIT) {
+    const { portSpirit } = await import('./spirit.js'), SS = await import('./spiritState.js'), W = window.__wg;
+    const sp = portSpirit({ renderer, scene, camera, atmosphere, animals, post: P.get('post') !== '0' }), spirit = sp.spirit;
+    const render0 = renderer.render.bind(renderer), copy0 = renderer.copyFramebufferToTexture.bind(renderer);
+    let inner = false; sp.on = true;
+    renderer.render = (s, c) => { if (inner || s !== scene || !sp.on) return render0(s, c); inner = true; try { sp.sync(); spirit.render(renderer, s, c); } finally { inner = false; } };
+    renderer.copyFramebufferToTexture = (t, r) => t === spirit.view.post.tex ? undefined : copy0(t, r);
+    const haze0 = atmosphere.applyWeatherHaze.bind(atmosphere); let t0 = performance.now();
+    atmosphere.applyWeatherHaze = (...a) => { const now = performance.now(); sp.step(Math.min((now - t0) / 1000, 0.1)); t0 = now; return haze0(...a); };
+    const apply0 = W.applyState;
+    W.applyState = async function (s) {
+      const r = await apply0.call(this, s); this.spiritCheck = null;
+      if (s.spirit) { const pre = SS.uniformDiff(spirit, s.spirit); SS.applySpirit(spirit, s.spirit); if (!sp.post) spirit.view.post.scene.children[0].visible = false; sync(); this.spiritCheck = SS.spiritCheck(spirit, s.spirit, pre); }
+      return r;
+    };
+    W.noSpirit = () => { sp.on = false; try { return W.capture(); } finally { sp.on = true; } };
+    W.spirit = spirit; W.spiritPort = sp;
+  }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;
 }

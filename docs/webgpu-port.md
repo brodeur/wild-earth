@@ -18,7 +18,7 @@ next module's plan. Update it with every commit of the port.
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
-| spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first") |
+| spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1") |
 | 5, 11 | impostors (done with module 4's far tier) | |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -707,6 +707,51 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The spirit's view, part 1: the veil, glows, columns and wisps (2026-12-20)
+
+**What is drawn.** `?spirit=1` builds the client's own `SpiritControl` on the page (`spirit.js` unchanged: its
+`SpiritLook`, `Wisp`s, `SoulPool` and their CPU code; stand-ins for the flight, the raven and the bodies it never enters,
+the page's `Animals` with `?animals=1`, else an empty one) and swaps node materials onto its meshes (`gpu/spirit.js`):
+`veilMaterial` (the shell; the atmosphere's lobe from `gpu/atmosphere.js` `atmoLobe`, which is the shell's `lobe` and
+`lobeMie` term for term, then `clientOutput` for its `tonemapping_fragment` and `colorspace_fragment`), `glowMaterial`,
+`columnMaterial` (`soulColumnMaterial`'s), `ribbonMaterial`, `mistMaterial` (the 7 points as instanced quads over the
+client's own arrays, `gl_PointCoord` a varying), `coreMaterial` (a `SpriteNodeMaterial` ending in the sRGB encode). Each
+reads the client material's own `{ value }`s at every render call (`onRenderUpdate`), the veil's atmosphere uniforms
+through `su`. The node materials keep the client's `uniforms` object, since `SpiritLook.update` writes the veil's
+through `shell.material.uniforms`. The page draws its frame through the client's own `SpiritLook.render`: the block in
+`gpu/main.js` sends a `renderer.render` of the page's scene there (every other render as before), and passes over the
+client's `copyFramebufferToTexture` of its own texture (outside a render: see the stock). Running free, the look is
+applied after the atmosphere's update (the block wraps `applyWeatherHaze`, the call the client's `main.js` makes right
+after `spirit.look`) and the wisp hovers 5.5 m ahead of the camera.
+
+**The held frame.** `state.js` `prep({ spirit: true })` (or `{ post: false }`, the post quad hidden) moves the veil, the
+glows, the columns and the seven wisps into the held scene and draws `capture` through `SpiritLook.render`;
+`P.noSpirit()` is the frame of the world's pass alone (the look's light kept: it is the atmosphere's uniforms).
+`gpu/spiritState.js` (imported by both sides) dumps and applies `k`, `SELF_LIT`, every spirit material's uniforms, the
+veil's position, the glow and column records, each shown wisp's arrays and core, the souls' count, the post quad's
+visibility and the mist texture's bytes (the game's `Math.random` noise, written into the page's canvas); `spiritCheck`
+reads it back. `spirit.sh [pose...]` (`PART=mats` for part 1) runs both page backends.
+
+**Records, fallback and WebGPU** (the post quad hidden on both sides; the spirit's change: `treedelta.py` on the frame
+with and without the spirit's passes). `spiritCheck` at every pose and backend: uniforms `same`, records `same` (the
+glows', columns', ribbons', mist's and core's sums), the core texture (the page's own canvas) `same` as the game's;
+before the apply only the per-frame `uSpirit` (and at December poses `uGlow`) differed, so every constant the page's
+`SpiritLook` made is the game's.
+
+| Pose | Date | Souls | Spirit's pixels, mean change | Fallback: frame, change's diff, touched gt8 | WebGPU: frame, change's diff, touched, gt8 |
+|---|---|---|---|---|---|
+| Lamar over the winter herds, 40 m (2538, -7700) | 12-20 | 397 | 55 %, 21.0 levels | 0.001 (max 25), 0.0008, 0.0000 | 0.016 (max 45), 0.0041, 0.007, 0.0002 |
+| Home over the pond, 60 m (5800, -6090) | 12-20 | 431 | 52 %, 3.95 | 0.000 (max 29), 0.0002, 0.0000 | 0.003 (max 29), 0.0010, 0.002, 0.0000 |
+| Lamar over the herds, 40 m | 07-15 | 507 | 37 %, 5.12 | 0.000 (max 26), 0.0003, 0.0000 | 0.006 (max 28), 0.0016, 0.004, 0.0000 |
+
+The fallback's frame is the game's but for one pixel group at (960, 832) of 25-29 levels, there with and without the
+spirit's passes (so not this module's). WebGPU's differences are the veil's edge along the ridge line (the MSAA
+resolve of the terrain's silhouette under a blended layer, the edge class of the other modules) and single pixels on
+glow and column edges; no shift (touched signed within ±0.003). The veil is most of the spirit's pixels from the air
+(the whole sky); the glows and columns of hundreds of souls the rest.
+
+**The game unchanged**: no module of the WebGL client changed (`client/src` outside `gpu/` untouched).
 
 ## The spirit's view: the stock, taken first (2026-12-20)
 
