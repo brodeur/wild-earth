@@ -11513,3 +11513,14 @@ second and third), since both are checked against a scene with animals in it; an
 date, since the last three lanes each finished a day-sized module in one to two hours. A fault of my own, recorded: my
 check hung for four hours on a headless Chrome that stopped answering, because my own readiness probe (a bare `curl`, not the harness) had no timeout; the probe is `curl -m 5` from
 now on.
+
+## 2026-12-20: the port in three lanes at once
+
+Aaron, on the census's 190 hours: can the work run in parallel. It can: the pieces left sit in separate client modules
+and do not need each other. Chosen: two lanes beside the animals, the spirit's view (the largest unknown, its post
+pass) and the ground cover (forbs, emergents, litter, fruit), each in its own worktree with its own server, its own
+headless Chrome (`CDP_PORT` in `scratch/quick-wins/harness/chrome.sh`, 9384 by default) and its own profile. Lanes
+check pictures and records; frame times are taken by the orchestrator at each merge on a quiet machine, since lanes
+drawing at once spoil each other's timings. Merges stay one at a time (every lane adds to `gpu/main.js` and the
+docs). Rejected for now: more than three lanes (the machine had 6 of 7 GB of swap in use with one running; six lanes
+swapped 14 GB in November); a fourth, the start screen, follows if the machine holds.

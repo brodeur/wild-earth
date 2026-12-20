@@ -1,6 +1,6 @@
 # The render quick wins' harness (docs/decisions.md, 2026-12-18)
 
-A headless Chrome on the real GPU (`chrome.sh`: ANGLE/Metal, 1280x800 CSS at pixel ratio 1.5, CDP on 9384; keep its
+A headless Chrome on the real GPU (`chrome.sh`: ANGLE/Metal, 1280x800 CSS at pixel ratio 1.5, CDP on 9384, or on `CDP_PORT` when lanes run side by side, each with its own port and `PROFILE`; keep its
 profile out of the repo, `PROFILE=/some/tmp/dir`), driven by `cdp.mjs` (`nav`, `eval`, `evalf`, `shot`). A viewer on
 127.0.0.1:8784 (`server.py --port 8784 --bind 127.0.0.1`).
 
