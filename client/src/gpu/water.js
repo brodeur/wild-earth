@@ -94,6 +94,9 @@ const cliffFade = v => smoothstep(0.4, 0.65, normalize(v.normalW).y);
 function base(name) {
   const m = new NodeMaterial(); m.name = name;
   m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+  // one pass, both faces, as the game draws it: three's ShaderMaterial is forceSinglePass by default (a NodeMaterial is
+  // not, and both renderers then draw a transparent double-sided material twice, back faces then front)
+  m.forceSinglePass = true;
   return m;
 }
 

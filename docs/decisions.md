@@ -11456,3 +11456,60 @@ patches in some twenty modules beyond the plan's eleven (`spirit.js`, `weather.j
 that remainder is what Aaron needs to judge the switch. Then the animals (`animalModels.js` and what draws through it),
 then the acorns. Rejected: starting the animals without the census (the plan's last item would read as the end of the
 port when it is not).
+
+## 2026-12-20: the page's water in one pass, as the game's
+
+The extra draws the orchestrator found with the water on (54 calls and 1.41 M triangles on the page against the game's 47
+and 1.10 M at Lamar from the air) were the page drawing each water mesh twice, not anything the game culls. three's
+`ShaderMaterial` is `forceSinglePass` by default, so the game draws its transparent double-sided water in one pass; a
+`NodeMaterial` is not, so the page drew back faces, then front. Chosen: `forceSinglePass` on the page's water materials
+(`gpu/water.js`), the game's own setting: the counts are now the game's exactly on both backends and the frames are as they
+were (fallback max 1). Rejected: frustum culling or skipping meshes on the page (nothing was culled on either side).
+
+## 2026-12-20: a census of what is left before the game can switch renderer
+
+Written before the animals (`docs/webgpu-port.md`, "What is left before the game can switch"). Searched `client/src` for
+every site three's WebGPURenderer cannot run as it stands, not trusting the merge's list: 35 modules, 54 shader materials
+and chunk patches, 1,425 GLSL lines (the animals 643), six point sets (WebGPU draws points one pixel wide: they must become
+quads), and five pieces of WebGL-only plumbing (`main.js`'s renderer and warm-up, the GPU timer, the banded uploads, the
+trails' GL program, and `gpuRelease`, whose attribute hook r186.1's WebGPU backend never calls). About 190 hours. Chosen
+order: the animals, the spirit, the switch's plumbing, the start screen, the small plants and ground, the weather, the
+abilities' overlays. Recorded as switchable without (each off in a WebGPU build): the ghost roads, the first session's
+beacons, the GPU overlay, the dig, carrion, acorns, the squirrel's cut, the granaries, fruit. Rejected: counting the
+lineup and test pages (their own WebGL renderers) and the bakes that already run in WebGL contexts of their own on the page.
+
+## 2026-12-20: the animals' stock, and how a held frame carries them
+
+Module 10's stock (`docs/webgpu-port.md`, "Module 10, animals: the stock, taken first"). Chosen: the page builds the
+client's own `Animals` from the tile (its models, tiers, materials and attributes; its AI never runs) and the harness
+sets every drawn mesh to the game's dumped instance arrays by name, with the live pose rows, summed on both sides
+(`gpu/animalSums.js`); the parts in the order of what is on screen: the skinned herds first, then their casters and planar
+shadows, then the part rig and wings, the hero tier, the reptiles and snakes, the silhouettes. Each mesh's attributes
+interleaved into one per-vertex and one per-instance buffer (every drawn path but the procedural one binds 9-13 buffers
+as three would bind them, over WebGPU's 8). Rejected: the page's own AI from a seed (it depends on time, the observer and
+the network), and bare geometry fed to the page (the client's models and constants are what is under test).
+
+## 2026-12-20: the animals' part 1, the skinned herds, on the WebGPU page
+
+`?animals=1` builds the client's own `Animals` on the page and draws its skinned tiers with vertex colours (and the far
+herds) on one node material per mesh (`gpu/animals.js`), the GLSL the client compiles for that model written out with the
+model's constants read from the model as the client writes them. Chosen: each mesh's attributes interleaved into one
+per-vertex and one per-instance buffer copied from the client's (three's would bind 9-13 against WebGPU's 8), rather than
+changing the client's geometry; the held frame carried by the game's instance arrays and live rows, checked by kinds,
+program keys, geometry sums and records on both sides; the camera moved to the nearest animal after the hold
+(`P.closeTo`), as herds wander and flee between loads. Accepted: WebGPU's outline and face-seam grain (no shift in the
+mean), the fallback's single seam pixels. Casters wait for part 2: the page forgets the meshes' queued casters.
+
+## 2026-12-20: the census and the skinned herds merged; the rest of the animals next
+
+Merged after my own check (recorded in `docs/webgpu-port.md`, "The orchestrator's check of module 10, part 1"): the
+herds' records equal on both backends at two Lamar poses of my own, the fallback within single seam pixels, WebGPU
+within seam and outline grain with no shift in the mean; the water in 47 draws on all three renderers with its picture
+as before. Next, and why: the rest of the animals in the stock's order (the casters and planar shadows, then the part
+rig with wings and the procedural bodies, the hero tier, reptiles and snakes, silhouettes, the player's own body),
+because the census makes the animals the largest piece left (a fifth of about 190 hours) and nothing else can be judged
+as a game until a body can be worn. Rejected: starting the spirit's view or the switch's plumbing first (the census's
+second and third), since both are checked against a scene with animals in it; and reading the census's hours as a
+date, since the last three lanes each finished a day-sized module in one to two hours. A fault of my own, recorded: my
+check hung for four hours on a headless Chrome that stopped answering, because my own readiness probe (a bare `curl`, not the harness) had no timeout; the probe is `curl -m 5` from
+now on.

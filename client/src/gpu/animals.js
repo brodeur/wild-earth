@@ -1,0 +1,237 @@
+import * as THREE from 'three';
+import { MeshBasicNodeMaterial } from 'three/webgpu';
+import {
+  Fn, If, float, int, ivec2, ivec4, vec3, vec4, mat3, bufferAttribute, instancedBufferAttribute, varyingProperty, uniformArray, texture, textureLoad,
+  cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionLocal, normalize, dot, cross, abs, max, clamp, mix, smoothstep, step, floor, cos, sin,
+  saturate, dFdx, dFdy, select,
+} from 'three/tsl';
+import { uniforms as atmo } from '../atmosphere.js';
+import { SELF_LIT } from '../animals.js';
+import { su } from './shared.js';
+import { clientOutput } from './output.js';
+import { atmosphereApply, cloudOnly } from './atmosphere.js';
+import { csmShadow } from './shadows.js';
+import { instanceColumns, treeLights } from './vegetation.js';
+import { animalKind, animalMeshes, modelOf, INST_ATTRS } from './animalSums.js';
+
+// The animals on the WebGPU page (docs/webgpu-port.md, module 10): the client's own Animals (animals.js: its models,
+// tiers, far herds, attributes and per-frame arrays, animalModels.js unchanged) drawn by node materials that write out
+// the GLSL animalMaterial compiles for each mesh. Part 1: the skin path with vertex colours (SKIN_DECL and SKIN_BODY:
+// four joints' matrices fetched from the bone texture at two frames of a clip, a second clip blended in, a live row, the
+// antlers, the legs' stepping turn, the head's lead, the spine's bend; DECAY_BODY and DECAY_FRAG), on three's Lambert,
+// flat shaded, with patchLambert's cloud and cascaded shadow on the sun term and the aerial perspective, selfLit for the
+// playable species, then the client's output transform. The model's constants are read from the client's model (its
+// skin table, joints, antler pivots, decay box) as animalModels.js compiles them in; no species is named.
+//
+// Vertex buffers: every attribute the path reads interleaved into one per-vertex buffer (position, normal, colour,
+// skinIndex, skinWeight, and the antlers' aAntler, aTine) and one per-instance buffer (aAnim, aClip, aBend, aAnim2),
+// beside the instance matrix's columns (gpu/vegetation.js instanceColumns): three buffers where three would bind 9-13
+// (WebGPU's limit is 8). sync() copies the client's instance attributes into the interleaved one when their versions move.
+
+const RECIPROCAL_PI = 0.3183098861837907;
+const f4 = x => +(+x || 0).toFixed(4);   // the GLSL's constants are written with toFixed(4) (animalModels.js skinDecl, antlerDecl)
+const hemi = N => mix(su(atmo.ambientGround), su(atmo.ambientSky), dot(N, su(treeLights.upView)).mul(0.5).add(0.5));
+const worldNormal = N => normalize(vec4(N, 0.0).mul(cameraViewMatrix).xyz);   // transformNormalByInverseViewMatrix
+const OUTSIDE = vec4(2.0, 2.0, 2.0, 1.0);
+
+// RY(a) * v as GLSL's mat3(c, 0, -s, 0, 1, 0, s, 0, c) * v (skinRY): the columns summed, written out
+const rotY = (a, v) => { const c = cos(a), s = sin(a); return vec3(c.mul(v.x).add(s.mul(v.z)), v.y, s.negate().mul(v.x).add(c.mul(v.z))); };
+// a mat4 kept as its four vec4 columns, so blends are element by element as GLSL's matrix arithmetic
+const mScale = (M, k) => M.map(c => c.mul(k));
+const mAdd = (A, B) => A.map((c, i) => c.add(B[i]));
+const mVar = M => M.map(c => c.toVar());
+const mAssign = (A, B) => A.forEach((c, i) => c.assign(B[i]));
+const mApply = (M, p) => M[0].mul(p.x).add(M[1].mul(p.y)).add(M[2].mul(p.z)).add(M[3].mul(p.w));   // M * p
+const m3Apply = (M, v) => M[0].xyz.mul(v.x).add(M[1].xyz.mul(v.y)).add(M[2].xyz.mul(v.z));      // mat3(M) * v
+
+// the per-vertex and per-instance buffers of one mesh's geometry
+const BUF = new WeakMap();
+function buffers(mesh, names) {
+  const g = mesh.geometry;
+  let e = BUF.get(g);
+  if (!e) {
+    const A = g.attributes, cols = [], offs = {};
+    let stride = 0;
+    for (const n of names) { const a = A[n]; if (!a) continue; offs[n] = { off: stride, size: a.itemSize }; stride += a.itemSize; cols.push([n, a]); }
+    const count = A.position.count, arr = new Float32Array(count * stride);
+    for (const [n, a] of cols) { const { off, size } = offs[n]; for (let i = 0; i < count; i++) for (let c = 0; c < size; c++) arr[i * stride + off + c] = a.getComponent(i, c); }
+    const ib = new THREE.InterleavedBuffer(arr, stride);
+    // per instance: aAnim, aClip, aBend, aAnim2 (those the geometry has), 4 floats each
+    const inst = INST_ATTRS.filter(n => g.attributes[n]?.isInstancedBufferAttribute), cap = inst.length ? g.attributes[inst[0]].count : 0;
+    const iarr = new Float32Array(Math.max(1, cap) * 4 * Math.max(1, inst.length));
+    const iib = new THREE.InstancedInterleavedBuffer(iarr, 4 * Math.max(1, inst.length), 1);
+    e = { ib, offs, stride, inst, iib, cap, ver: inst.map(() => -1), nodes: {} };
+    BUF.set(g, e);
+  }
+  return e;
+}
+const vtype = n => ['', 'float', 'vec2', 'vec3', 'vec4'][n];
+const vAttr = (e, n) => e.nodes[n] ||= bufferAttribute(e.ib, vtype(e.offs[n].size), e.stride, e.offs[n].off);
+const iAttr = (e, n) => { const i = e.inst.indexOf(n); return i < 0 ? null : (e.nodes['i' + n] ||= instancedBufferAttribute(e.iib, 'vec4', 4 * e.inst.length, 4 * i)); };
+function syncBuffers(mesh) {
+  const e = BUF.get(mesh.geometry); if (!e) return;
+  const g = mesh.geometry, k = e.inst.length;
+  let moved = false;
+  e.inst.forEach((n, i) => { const a = g.attributes[n]; if (a.version !== e.ver[i]) { moved = true; e.ver[i] = a.version; } });
+  if (!moved) return;
+  const n = Math.min(e.cap, mesh.count), out = e.iib.array;
+  e.inst.forEach((name, i) => { const src = g.attributes[name].array; for (let j = 0; j < n; j++) for (let c = 0; c < 4; c++) out[(j * k + i) * 4 + c] = src[j * 4 + c]; });
+  e.iib.needsUpdate = true;
+}
+
+// ---- the skin path (animalMaterial without a map, model.skin): SKIN_BODY + DECAY_BODY, three's Lambert vertex chain
+export function skinMaterial(mesh, model, src) {
+  const sk = model.skin, live = !!model.live, antler = !!model.antler;
+  const e = buffers(mesh, ['position', 'normal', 'color', 'skinIndex', 'skinWeight', ...(antler ? ['aAntler', 'aTine'] : [])]);
+  const vColor = varyingProperty('vec3', 'vColor'), vView = varyingProperty('vec3', 'vViewPos'), vAtmo = varyingProperty('vec3', 'vAtmoPos');
+  const vDecay = varyingProperty('float', 'vDecay'), vDecayW = varyingProperty('float', 'vDecayW'), vDecayFed = varyingProperty('float', 'vDecayFed');
+  const m = new MeshBasicNodeMaterial(); m.name = `gpu animal skin ${mesh.name}`; m.side = src.side;
+  m.setupPosition = () => positionLocal;   // the instancing is this material's own (the columns)
+  const bones = texture(sk.tex), ratio = f4(sk.ratio);
+  const clips = uniformArray(sk.table.map(c => new THREE.Vector4(+c.first.toFixed(1), +c.count.toFixed(1), c.loop ? 1 : 0, 0)), 'vec4');
+  const nJ = sk.joints?.length || 0, hs = new Set(sk.head?.set || []);
+  const headArr = sk.head && nJ ? uniformArray(Array.from({ length: nJ }, (_, j) => hs.has(j) ? 1 : 0), 'float') : null;
+  const neck = sk.head && nJ ? vec3(...sk.head.pivot.map(f4)) : null;
+  const L = sk.legs, roleArr = L ? uniformArray(L.roles.map(r => +r.toFixed(1)), 'float') : null;
+  const g = model.geometry || model.tiers?.[0]; let dc = [0, 0.2, 0], dhz = 0.5, dhy = 0.2;   // decayConsts
+  if (g) { if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (b && isFinite(b.min.x) && isFinite(b.max.x)) { dc = [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]; dhz = Math.max(0.02, (b.max.z - b.min.z) / 2); dhy = Math.max(0.01, (b.max.y - b.min.y) / 2); } }
+  const decayC = vec3(...dc.map(f4)), decayHz = float(f4(dhz)), decayHy = float(f4(dhy));
+  m.vertexNode = Fn(() => {
+    const I = instanceColumns(mesh.instanceMatrix);
+    const position = vAttr(e, 'position'), normal = vAttr(e, 'normal'), skinIndex = vAttr(e, 'skinIndex'), skinWeight = vAttr(e, 'skinWeight');
+    const aAnim = iAttr(e, 'aAnim'), aClip = iAttr(e, 'aClip'), aBend = iAttr(e, 'aBend'), aAnim2 = iAttr(e, 'aAnim2') || vec4(0, 0, 0, 1);
+    const j = ivec4(skinIndex.add(0.5)).toVar();
+    const bone = (frame, jj) => {
+      const r0 = textureLoad(bones, ivec2(jj.mul(3), frame), int(0)).toVar(), r1 = textureLoad(bones, ivec2(jj.mul(3).add(1), frame), int(0)).toVar(), r2 = textureLoad(bones, ivec2(jj.mul(3).add(2), frame), int(0)).toVar();
+      return [vec4(r0.x, r1.x, r2.x, 0.0), vec4(r0.y, r1.y, r2.y, 0.0), vec4(r0.z, r1.z, r2.z, 0.0), vec4(r0.w, r1.w, r2.w, 0.0).mul(ratio).add(vec4(0.0, 0.0, 0.0, 1.0))];
+    };
+    const jx = [j.x, j.y, j.z, j.w], wx = [skinWeight.x, skinWeight.y, skinWeight.z, skinWeight.w];
+    // skinClip(c, phase)
+    const skinClip = (c, phase) => {
+      const fp = c.x.add(clamp(phase, 0.0, 0.99999).mul(c.y)).toVar();
+      const f0 = int(floor(fp)).toVar(), f1 = f0.add(1).toVar(), last = int(c.x.add(c.y)).sub(1);
+      If(f1.greaterThan(last), () => { f1.assign(select(c.z.greaterThan(0.5), int(c.x), last)); });
+      const u = fp.sub(floor(fp)).toVar();
+      const M = mVar(mScale(mAdd(mScale(bone(f0, jx[0]), u.oneMinus()), mScale(bone(f1, jx[0]), u)), wx[0]));
+      for (let q = 1; q < 4; q++) If(wx[q].greaterThan(0.0), () => { mAssign(M, mAdd(M, mScale(mAdd(mScale(bone(f0, jx[q]), u.oneMinus()), mScale(bone(f1, jx[q]), u)), wx[q]))); });
+      return M;
+    };
+    const skinFrame = frame => {
+      const M = mVar(mScale(bone(frame, jx[0]), wx[0]));
+      for (let q = 1; q < 4; q++) If(wx[q].greaterThan(0.0), () => { mAssign(M, mAdd(M, mScale(bone(frame, jx[q]), wx[q]))); });
+      return M;
+    };
+    const animPos = position.toVar();
+    if (antler) {   // ANIM_ANTLER
+      const aAntler = vAttr(e, 'aAntler'), aTine = vAttr(e, 'aTine');
+      If(aAntler.greaterThan(0.0), () => {
+        const side = select(position.x.greaterThanEqual(0.0), float(1.0), float(-1.0)).toVar(), tine = int(aTine.add(0.5)).toVar();
+        const burr = vec3(side.mul(f4(model.antler.burr[0])), f4(model.antler.burr[1]), f4(model.antler.burr[2])).toVar();
+        animPos.addAssign(normal.mul(float(0.0045).mul(float(1.0).sub(aAntler.mul(0.55))).mul(aAnim2.y)));
+        If(tine.equal(1), () => { animPos.assign(mix(animPos, vec3(side.mul(f4(model.antler.fork[0])), f4(model.antler.fork[1]), f4(model.antler.fork[2])), aAnim2.z)); });
+        If(tine.notEqual(3), () => { animPos.assign(burr.add(animPos.sub(burr).mul(aAnim2.x))); });
+      });
+    }
+    const S = [0, 1, 2, 3].map(() => vec4(0.0, 0.0, 0.0, 0.0).toVar());
+    const clipM = () => skinClip(clips.element(int(aClip.x.add(0.5))), aClip.y);
+    if (live) If(aClip.x.lessThan(-0.5), () => { mAssign(S, skinFrame(int(aClip.x.negate().sub(0.5)))); }).Else(() => { mAssign(S, clipM()); });
+    else mAssign(S, clipM());
+    If(aClip.w.greaterThan(0.001), () => {
+      const clipB = floor(aClip.z).toVar();
+      mAssign(S, mAdd(mScale(S, aClip.w.oneMinus()), mScale(skinClip(clips.element(int(clipB.add(0.5))), aClip.z.sub(clipB)), aClip.w)));
+    });
+    const R = [S[0].xyz.toVar(), S[1].xyz.toVar(), S[2].xyz.toVar()];   // animR = mat3(skinM), as columns
+    const t = mApply(S, vec4(animPos, 1.0)).xyz.toVar();
+    if (L) If(abs(aBend.z).add(abs(aBend.w)).greaterThan(0.002), () => {   // SKIN_LEGS: the stepping turn
+      const ref = skinFrame(int(L.ref | 0)), legD = t.sub(mApply(ref, vec4(animPos, 1.0)).xyz).toVar();
+      const lr = vec4(roleArr.element(j.x), roleArr.element(j.y), roleArr.element(j.z), roleArr.element(j.w)).toVar();
+      const wF = dot(step(0.5, lr).mul(step(lr, vec4(1.5))), skinWeight).toVar(), wH = dot(step(1.5, lr), skinWeight).toVar();
+      If(wF.greaterThan(0.0), () => { t.addAssign(wF.mul(rotY(aBend.z, legD).sub(legD))); });
+      If(wH.greaterThan(0.0), () => { t.addAssign(wH.mul(rotY(aBend.w, legD).sub(legD))); });
+    });
+    if (headArr) {   // SKIN_HEAD (no PLAYER_HEAD on the AI's meshes)
+      const headYaw = aBend.y;
+      If(abs(headYaw).greaterThan(0.0005), () => {
+        const headW = dot(vec4(headArr.element(j.x), headArr.element(j.y), headArr.element(j.z), headArr.element(j.w)), skinWeight).toVar();
+        If(headW.greaterThan(0.0), () => { const hp = mApply(S, vec4(neck, 1.0)).xyz.toVar(); t.assign(mix(t, rotY(headYaw, t.sub(hp)).add(hp), headW)); });
+      });
+    }
+    if (L) If(abs(aBend.x).greaterThan(0.0005), () => {   // SKIN_LEGS: the spine's bend
+      const bendT = smoothstep(f4(L.hipZ), f4(L.neckZ), animPos.z).toVar();
+      If(bendT.greaterThan(0.0), () => {
+        const a = aBend.x.mul(bendT).toVar(), bc = vec3(0.0, t.y, f4(L.hipZ)).toVar();
+        t.assign(rotY(a, t.sub(bc)).add(bc));
+        R.forEach(c => c.assign(rotY(a, c)));   // animR = bendR * animR, column by column
+      });
+    });
+    // DECAY_BODY
+    const dkV = select(aAnim.x.lessThan(-0.5), aAnim.x.negate().sub(1.0), float(0.0)).toVar(), dkK = floor(dkV.mul(0.5).add(0.0001)).toVar();
+    vDecay.assign(clamp(dkV.sub(dkK.mul(2.0)), 0.0, 1.0)); vDecayFed.assign(dkK.div(15.0)); vDecayW.assign(0.0);
+    If(vDecay.greaterThan(0.0), () => {
+      const dkTw = float(1.0).sub(smoothstep(0.45, 0.95, abs(position.z.sub(decayC.z)).div(decayHz))).toVar();
+      const dkUp = normalize(vec3(I[0].y, I[1].y, I[2].y)).toVar();
+      const dkBloat = smoothstep(0.04, 0.22, vDecay).mul(float(1.0).sub(smoothstep(0.3, 0.5, vDecay))).toVar(), dkDry = smoothstep(0.45, 0.8, vDecay).toVar();
+      const dkRel = t.sub(decayC).toVar(), dkRadial = dkRel.sub(vec3(0.0, 0.0, dkRel.z));
+      t.addAssign(dkRadial.mul(dkBloat.mul(0.22).sub(dkDry.mul(0.17))).mul(dkTw));
+      const dkH = dot(t.sub(decayC), dkUp).add(decayHy).toVar();
+      t.subAssign(dkUp.mul(dkH).mul(0.22).mul(dkDry).mul(dkTw));
+      const dkMid = float(1.0).sub(clamp(abs(position.z.sub(decayC.z)).div(decayHz), 0.0, 1.0));
+      vDecayW.assign(dkMid.mul(smoothstep(0.15, 0.6, dot(normalize(m3Apply(R, normal)), dkUp))));
+    });
+    // color_vertex (vertex colours; the antlers' velvet)
+    vColor.assign(vAttr(e, 'color').xyz);
+    if (antler) If(vAttr(e, 'aAntler').greaterThan(0.0).and(int(vAttr(e, 'aTine').add(0.5)).notEqual(3)), () => { vColor.assign(mix(vColor, vec3(0.13, 0.095, 0.07), aAnim2.y)); });
+    // project_vertex with instancing, then patchLambert's vAtmoPos (the meshes' world matrix is the identity)
+    const wp = I[0].mul(t.x).add(I[1].mul(t.y)).add(I[2].mul(t.z)).add(I[3]).toVar();
+    const mv = cameraViewMatrix.mul(wp).toVar();
+    vView.assign(mv.xyz.negate()); vAtmo.assign(wp.xyz);
+    return cameraProjectionMatrix.mul(mv);
+  })();
+  const selfLit = /\|selflit/.test(src.customProgramCacheKey?.() || '');
+  const diffuse = su({ value: src.color });   // (held by reference: three's uniform reads the Color itself)
+  m.outputNode = clientOutput(Fn(() => {
+    // diffuseColor and color_fragment, then DECAY_FRAG
+    const dcol = diffuse.mul(vColor).toVar();
+    If(vDecay.greaterThan(0.0), () => {
+      const dkReach = clamp(max(vDecayFed.mul(1.6), smoothstep(0.28, 0.5, vDecay).mul(0.18)), 0.0, 1.0).toVar();
+      const dkOpen = smoothstep(dkReach.oneMinus(), dkReach.oneMinus().add(0.1), vDecayW).mul(step(0.001, dkReach)).toVar();
+      const dkDry = smoothstep(0.5, 0.85, vDecay).toVar(), dkLum = dot(dcol, vec3(0.2126, 0.7152, 0.0722)).toVar();
+      dcol.mulAssign(float(1.0).sub(smoothstep(0.08, 0.3, vDecay).mul(0.25).mul(dkDry.oneMinus())));
+      dcol.assign(mix(dcol, vec3(0.17, 0.055, 0.04), dkOpen));
+      dcol.assign(mix(dcol, vec3(0.30, 0.25, 0.18).mul(dkLum.mul(0.8).add(0.6)).mul(float(1.0).sub(dkOpen.mul(0.4))), dkDry));
+    });
+    // normal_fragment_begin, FLAT_SHADED: the face's normal from the view position's derivatives
+    const N = normalize(cross(dFdx(vView), dFdy(vView))).toVar();
+    const brdf = dcol.mul(RECIPROCAL_PI).toVar();
+    const direct = saturate(dot(N, su(treeLights.sunView))).mul(su(atmo.sunLight)).mul(brdf).toVar(), indirect = hemi(N).mul(brdf);
+    direct.mulAssign(cloudOnly(vAtmo).mul(csmShadow(null, vAtmo, worldNormal(N), 1.5, 1.5, 1.0)));
+    let out = atmosphereApply(direct.add(indirect), vAtmo, cameraPosition);
+    if (selfLit) out = mix(out, dcol.mul(1.15), su(SELF_LIT));
+    return vec4(out, 1.0);
+  })());
+  return m;
+}
+
+// The port: a node material for every mesh of a ported path (part 1: 'skin'), made once per mesh (each mesh has its own
+// buffers); every other mesh of the group hidden by the page's applyState. sync() before each render.
+export function portAnimals(A, { kinds = ['skin'] } = {}) {
+  const made = new Map();
+  const port = {
+    kinds, made,
+    // the mesh's node material, made on first need; null for a path not ported
+    material(mesh) {
+      // (a mesh whose material the client replaced since, as hero.js heroPool does, is made again)
+      if (made.has(mesh) && (!made.get(mesh) || mesh.material === made.get(mesh))) return made.get(mesh);
+      const kind = animalKind(mesh), model = modelOf(A, mesh);
+      let nm = null;
+      const src = mesh.material.isNodeMaterial ? mesh.userData.gpuSrcMaterial : mesh.material;
+      if (kinds.includes(kind) && kind === 'skin' && model?.skin) nm = skinMaterial(mesh, model, src);
+      made.set(mesh, nm); if (nm) { mesh.userData.gpuSrcMaterial = mesh.material; mesh.material = nm; }
+      return nm;
+    },
+    // every mesh of the ported kinds on its node material (the client's own is kept in userData for the records)
+    swap() { for (const { mesh } of Object.values(animalMeshes(A))) if (kinds.includes(animalKind(mesh))) port.material(mesh); },
+    sync() { for (const [mesh, nm] of made) if (nm && mesh.visible) syncBuffers(mesh); },
+  };
+  return port;
+}

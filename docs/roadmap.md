@@ -451,7 +451,12 @@ browser stays the renderer.
      dates, the fallback exact from the air and within 0.005 levels at eye level (the ripple normal's last bit through the glint),
      WebGPU 0.02-0.30 levels over the water and 0.6-1.1 ms ahead of the game with it; no change to the WebGL client. Open: the page
      submits 7 more draw calls than the game with the water on (nothing of them shows). Next: a census of every shader the plan did
-     not list (the spirit's, the weather's, the start screen's and others), then the animals.
+     not list (the spirit's, the weather's, the start screen's and others), then the animals. Merged the same day
+     (checked by the orchestrator at two Lamar poses of its own): the page's water in one pass (its 7 extra draws were each water mesh drawn twice: `forceSinglePass`), the
+     census (35 modules, 54 shader sites, 1,425 GLSL lines, about 190 hours), the animals' stock, and the animals' part 1
+     (`?animals=1`: the skinned herds with vertex colours; records equal, the fallback within 0.007 levels, WebGPU outline and
+     face-seam grain, 0.3-0.4 ms ahead of the game with them; no change to the WebGL client). Next: their casters, then the
+     birds and small mammals.
 
 ## The acorn game, version two
 
