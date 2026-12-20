@@ -24,6 +24,7 @@ next module's plan. Update it with every commit of the port.
 | cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3"). Part 4 done: `Fruit` (`?fruit=1`, `&body=`, `gpu/fruit.js`: the fruit's Phong and seat, the additive glow); records equal at home on both dates (Lamar and the spirit draw none), both backends within a level ("The ground cover, part 4"). The ground cover is ported |
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
+| senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -848,6 +849,162 @@ two captures of the same held state. They are not the reptiles.) By eye the sala
 game's: `scratch/webgpu-port/captures/title_lamar_chosen_reptiles.jpg` (game | WebGPU | difference, cropped).
 
 **The game unchanged**: no WebGL-client line changed (`client/src/gpu/bodyRing.js` and `titleState.js` only).
+
+## The senses' overlays: the stock, taken first (2026-12-20)
+
+Read from `client/src/scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js` and their callers in
+`client/src/main.js` (built after the hunt, updated in the frame loop while the player is in a body). Each is a CPU
+module that writes a few small arrays and `{ value }` uniforms every frame and draws them with one to three objects of
+its own; what it draws depends on the player's body, what that body smells, sees, hunts or eats, and the time.
+
+| Module | What it draws | When a player sees it | Objects, materials | Uniforms | Attributes (per point or instance) | WebGL-only |
+|---|---|---|---|---|---|---|
+| `scent.js` `Scent` | the smell wisps: up to 24 strands of 20 soft motes on a ring round the head, toward each smelled source, in its rarity colour (a plant's in the forage glow's) | every body that smells (`update` from the walkers', fliers' and the squirrel's loops): a new scent fades in for 4 s; the sniff (L, its slot, the canids' and lion's E) shows every one | one `Points` (480), `ShaderMaterial` (17 GLSL lines), no depth test or write, custom blend (One, OneMinusSrcAlpha; alpha Zero, One), renderOrder 30, raw output (no tone map, no encode) | `uScale` (the drawing buffer's height over the view's at 1 m), `uOn` | `position`, `aCol` (rgb), `aSize` (m) | `gl_PointSize` (clamped 3-96 px) and `gl_PointCoord`; `onBeforeRender` turns `uOn` off when no body has updated it for 1 s (stale) |
+| `sniffWave.js` `SniffWave` | the sniff's shockwave: every edible thing in reach pulses once (a soul's core and bubble) as a ring runs out over 2.2 s; the ring itself a faint line on the ground | the moment a sniff starts, in any body that smells | instanced quads (`PlaneGeometry` 2x2, up to 384), `ShaderMaterial` (22 lines), additive, no depth test, renderOrder 10; the ring a `LineLoop` of 96 points with `LineBasicMaterial` (additive, opacity fading out, not tone mapped, sRGB encoded) | `uTime`, `uFlash`, `uBubble`, `uBubbleA`; the ring's colour and opacity | `aPos`, `aCol` (rgb, brightness), `aSz` (size, the pulse's start); the ring's `position` | WebGPU refuses `LineLoop` (three r186.1: "Objects of type THREE.LineLoop are not supported"); `LineBasicMaterial` would convert by itself but end in the page's linear output, not the encode the game gives it |
+| `forage.js` `Forage` | the forager's food: pools of warm light on the ground under each near 3D food shrub within the body's sight (R 1.5-22 m), pulsing, dimmer when fed; also the glow it writes into the forbs' and the shrub field's uniforms (`glow`, `glowSp`, `glowFh`, `glowKind`, `glowCol`) | a body whose species eats plants this season (the coyote's berries in winter, the deer's browse), above ground | instanced quads (up to 48), `ShaderMaterial` (21 lines), additive, double-sided, polygon offset (-2, -4), depth tested, renderOrder 3, tone mapped and encoded | `glow` (body x, z, radius, gain), `glowCol`, the atmosphere's `sunLight`, `ambientSky` | `iPos` (x y z, radius) | the `ShaderMaterial` only. The glow on the herbs and shrubs is already on the page: `gpu/forbs.js` and `gpu/shrubfield.js` read those uniforms, and the forbs' dump carries them |
+| `quarry.js` `Quarry` | the selected target's ring: on the ground's slope under it (level under a flier), in its species' colour (a plant's warm), bright and pulsing while the line of sight is open, dim when not | Tab or a click on a lit prey animal (a hunting body), any animal (the spirit), a food plant (a plant eater) | one `Mesh` (a 2x2 plane laid flat), `ShaderMaterial` (9 lines), additive, no depth test, renderOrder 12, raw output | `uCol`, `uK` (bright or dim), `uT` (the pulse's phase) | none (the mesh's position, slope quaternion and scale) | the `ShaderMaterial` only |
+| `sight.js` `Sight` | the predator's lit prey and the animals that see the player: each body drawn again lit in its rarity colour (the visible surface only, additive); a lit prey's far mark, a dot with a bright heart, and over it the spirit's soul column as a spike (one per group) | a body that hunts or is hunted, prey in the camera's view with the line of sight open; the marks from 18 m out | per species an `InstancedMesh` (up to 32) on the animals' silhouette twin patched by string (`animalSilhouetteMaterial`, its depth test turned to LessEqual, polygon offset (-4, -8), the intensity read from the instance matrix's element [3] and zeroed); the marks one `Points` (up to 96, 9 lines), additive, no depth test, renderOrder 12; the spikes the soul columns (`spirit.js soulColumnMaterial`, up to 96), renderOrder 11 | marks: `uPx` (16 CSS px times the pixel ratio, at most 2), `uView` (the render scale), `uHaloA`, `uHaloIn`, `uCoreR`, `uCoreA`; spikes: `uAmt`, `uSize`, `uLum`; highlights: `uSoul`, `uSilFade` and the skin uniforms | marks: `position`, `aCol` (rgba), `aSize`; spikes: `aPos`, `aColor`, `aH`; highlights: the species' mesh attributes and its `aAnim`, `aAnim2`, `aClip`, `aBend` copied per lit body | `gl_PointSize`/`gl_PointCoord` (the marks); `onBeforeRender` on the marks (the render scale); the highlight's shader made by string replacement of the animals' GLSL, which has no WebGPU form outside the animals' own node materials |
+| `carrion.js` `Carrion` | Scavenge: a pool of warm light under each carcass for a carrion eater (flat near, a beacon facing the eye from 60-300 m on), and the pale bones a carcass leaves at the end | a scavenger's body (the coyote, the bear, the raven, the vulture; the lion at its own kill) within its sight of a carcass; the bones for everyone | halos: instanced quads (up to 32), `ShaderMaterial`, additive, double-sided, polygon offset (-2, -4), renderOrder 3, tone mapped and encoded; bones: one instanced box geometry (up to 48), `ShaderMaterial`, normal blending (transparent), depth written, tone mapped and encoded (41 lines together) | halos: `glowCol`, `sunLight`, `ambientSky`; bones: `sunDir`, `sunLight`, `ambientSky` | halos: `iPos` (x y z, radius), `iGain`; bones: `iPos` (x y z, scale), `iRot` (yaw, fade) | the `ShaderMaterial`s only. The carcass itself (its stages on the dead body) is the animals' material (`DECAY_*`, already in `gpu/animals.js` skinBody): not this lane's |
+
+**What a held frame needs.** Every one of them draws from its own arrays and uniforms, which its CPU writes from the
+player's body (scent, sniff, forage, sight, quarry, carrion all need the player in a body: the game's `?as=coyote`, which
+smells, hunts, forages in winter and scavenges), from what it smells or sees (the animals' list, the wind, the near
+plants, the canopy), from the sniff's start and the wave's phase, and from time (the motes' sway, the pulses, the rings'
+throb, a carcass's stage from the clock). The WebGPU page has no player body and no AI that would produce any of that,
+and the other lane's player-body work is not on the page. So the held state is the modules' draw state, as the weather
+lane held `Precip`: in the game (`state.js`, `prep({ senses: { scent: true, ... } })`) the module's own update is run
+with the player as the coyote at the pose (the sniff started, the wave run to its phase, a target selected, the sight's
+holds kept on its lit prey, a carcass and a heap of bones made ahead of the eye by the client's own `make` and drawn by
+its own `update` and `placeHalos`), its objects moved into the held scene, and its draw state dumped: per drawn object
+its visibility, render order, transform, count (instances or draw range), every attribute array and every uniform, and
+the client material's own state (its type, blending, depth flags, side). The page builds the client's own class (each
+constructor with stand-ins for the body, the animals and the needs, none of which it reads at construction), swaps node
+materials on (the points and the line loop drawn by children of their own, the client's objects keeping their place,
+order and visibility), puts the dumped state into the class's own arrays and uniforms, and checks it (`senseCheck`).
+The `onBeforeRender` hooks that would turn the held wisps dark (no update for a second) or reset the marks' scale are
+set aside on both sides while held, and the value they would leave is carried in the dump.
+
+**Plan.** One file per module under `client/src/gpu/` (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`,
+`carrion.js`) with the materials in TSL and a `portX(instance)` that swaps them on; `gpu/sensesState.js` (imported by both
+sides) for the dump, apply and check. The page: `?scent=1`, `?sniff=1`, `?forage=1`, `?quarry=1`, `?sight=1`,
+`?carrion=1`, one block in `gpu/main.js`. Harness: `scratch/webgpu-port/senses.sh <module> [pose...]`, the pattern of
+`cover.sh`. Order: scent and the sniff's wave first, then forage, quarry, sight (its marks and spikes; the highlight on
+the animals' twin only with `?animals=1`, the animals' own body paths), carrion. No line of the WebGL client is planned to
+change.
+
+## The senses' overlays, part 1: the smell wisps and the sniff's wave (2026-12-20)
+
+**What is drawn.** `client/webgpu.html?scent=1` builds the client's own `Scent` and `?sniff=1` its own `SniffWave` on the
+page's scene and camera (the block before 'ready' in `gpu/main.js`, one for all six modules; the constructors get
+stand-ins for the body, the animals and the needs). `gpu/scent.js` `wispMaterial` is `VERT` and `FRAG` in TSL;
+`pointQuads` draws the `Points` as one instanced quad a point over the client's own `position`, `aCol` and `aSize`
+arrays (as the weather's drops and the spirit's mist), the corner moved half the GLSL's `gl_PointSize` (clamped 3-96 px)
+in drawing-buffer pixels about the clip position, `gl_PointCoord` a varying, nothing clipped by the centre; the quads are
+a child of the `Points`, which keeps its order and visibility on a material that draws nothing, and the quads' draw
+calls the `Points`' own `onBeforeRender`. The blend is the client's (One, OneMinusSrcAlpha; alpha Zero, One), copied
+from its material. `gpu/sniffWave.js` `pulseMaterial` is the pulses' `ShaderMaterial` on the client's own instanced
+quads; the ring is drawn by a child `Line` over the loop's 96 points and the first again (WebGPU will not draw a
+`LineLoop`), on `ringMaterial`: `vec4(diffuse, opacity)` with the sRGB encode, as three's `LineBasicMaterial` compiles
+in the game (its own conversion would end in the page's linear output).
+
+**The state.** `gpu/sensesState.js` (both sides): `senseParts` lists each module's drawn objects with the client's own
+material and the attributes it writes; `senseState` dumps per part the visibility, render order, transform, count,
+every attribute array, every uniform and the material's props; `applySense` puts them into the page's instance;
+`senseCheck` compares per part every sum (counts, attribute checksums, uniforms, props, and the client material's type,
+blending, depth flags, side and offset) with the game's; `holdSense` sets aside the wisps' staleness hook (no update for
+a second turns `uOn` off) on both sides while held. `state.js` `prep({ senses: { scent: true } })` holds the sniff on
+and runs `Scent.update` for 2 s at the pose (every source in reach, new strands faded in); `{ sniff: { phase } }`
+starts the sniff and runs `SniffWave.update` for `phase` s (default 1.2: the ring partway out, the near pulses lit).
+`senses.sh <module> [pose...]` (`OPT=` the module's options). The player is the coyote (`load.sh`), settled 25 s at the
+pose so its nose has its sources.
+
+**The check** (`senseCheck` `same` for every part on both backends at every pose below; the uniforms the page's own
+instance held before the apply differed in the per-frame ones only: `uScale`, `uOn`, `uTime`. The module's change by
+`treedelta.py`: its pixels, then touched_mad, touched over 8, touched_signed; the frame by `compare.py` mad):
+
+| Pose (the coyote's chase camera) | Drawn | Its pixels | Fallback (`&gl=1`): frame; its change | WebGPU: frame; its change |
+|---|---|---|---|---|
+| home start (4704, -5192), facing north, December: the wisps | 22 strands lit (all 24 slots drawn, 480 motes) | 0.71 % | 0.023; 0.18, 0.01 %, -0.01 | 3.12 (the ground's eye-level grain); 3.06, 16 %, -0.12 |
+| Lamar start (5221, -4839), facing north, December: the wisps | 22 strands lit | 0.53 % | 0.0009 over the frame; 0.16, 0, -0.01 | 1.00, 3.4 %, -0.01 |
+| home start, the wave at 1.2 s | 216 pulses (plants and prey), the ring | 38.7 % | 0.026; 0.000 (max 1) | 3.97; 0.03, 0.17 %, ~0 |
+| Lamar start, the wave at 0.5 s | no pulses (nothing the coyote eats in reach there), the ring | 0.14 % | 0.000 (max 3) | 0.51, 3.5 %, ~0 |
+
+The fallback draws the game's wisps, pulses and ring to a level or two on single pixels. On WebGPU the wisps' shape and
+colour are the game's (by eye, `scent_crop`: the same strands, the difference panel darker under them than around);
+their touched figure at home is the ground's own eye-level WebGPU grain (the "Next" item, 3.1 levels over this frame)
+showing through, since a mote dims the ground under it by its alpha: the change is `a * ground` there, and the signed
+mean stays within 0.12. The pulses are the game's to the last level (additive, no ground in them); the ring's few
+pixels differ on the line's edge (a one-pixel line under MSAA). The game unchanged: no WebGL-client line changed.
+
+## The senses' overlays, part 2: forage, quarry, sight and carrion (2026-12-20)
+
+**What is drawn.** The same block builds the client's own `Forage` (`?forage=1`), `Quarry` (`?quarry=1`), `Sight`
+(`?sight=1`) and `Carrion` (`?carrion=1`). `gpu/forage.js` writes out the halos' shader (the pool of light under each
+near 3D food shrub; its `poolLight` fragment is the carrion halo's too), tone mapped and encoded as the GLSL's includes
+do, the atmosphere's lights read through `gpu/shared.js`; the glow forage writes into the herbs' and the shrub field's
+uniforms is drawn by their own ports. `gpu/quarry.js` writes out the ring (additive, no depth test, raw). `gpu/sight.js`
+draws the far marks as quads (`pointQuads`, the GLSL's `gl_PointSize` unclamped), their two reversed smoothsteps written
+as GLSL's formula (WGSL leaves `smoothstep` with the edges reversed undefined), and the spikes on the spirit's column
+material (`gpu/spirit.js columnMaterial`). `gpu/carrion.js` writes out the halo (the pool turned to face the eye from 60
+to 300 m, right and up from the view matrix's rows) and the bones (the box geometry turned by the yaw, lit as the
+Lambert ground, faded by alpha). Not drawn here: sight's highlighted bodies (an `InstancedMesh` a species on the
+animals' silhouette material, string-patched; they wait on the animals' port) and the carcass's body itself (the
+animals' material, the animals' lane).
+
+**The state.** `state.js` drives each module's own update at the pose (`OPT=` its options): forage its update and
+`placeHalos`; quarry `select` on the most central lit prey, else the nearest animal on the screen, then `place`
+(`{t}` the pulse); sight its update with every prey in view and in range held spotted (`{s}` s, default 1); carrion
+`make` two records of the nearest animal's species ahead of the eye (a fresh one `d` m out, default 7; one with no
+meat left, bones, `d2` m out, default 10), its update and `placeHalos`. The dump carries a note of what was driven
+(counts and a distance, nothing else), which `senses.sh` prints. `senses.sh` now leaves the animals channel before the
+settle by default (`PRE=`, as `animals.sh`), so the game hosts its animals (a mirror has none); part 1's figures were
+taken before that default and had no need of it. `sensedelta.py` (new): over the pixels an overlay touches, the frame
+difference with it and without it, since an overlay that covers the ground (the wisps' dimming, the bones) carries the
+ground's own WebGPU grain into `treedelta.py`'s figures.
+
+**The check** (`senseCheck` `same` for every part on both backends at every pose; the module's change by
+`treedelta.py`: touched_mad, touched over 8, max):
+
+| Pose (the coyote) | Drawn | Its pixels | Fallback | WebGPU |
+|---|---|---|---|---|
+| forage, home, three metres south of a toyon (4520, -5279), facing it | 1 halo | 3.9 % | 0.067, 0.35 %, 46 | the same figures |
+| quarry, home start facing south (`home_south`), pulse 0 | the ring, 39 m off | 564 px | ~0, max 1 | 0.46, 1.6 % (9 px), 46 |
+| quarry, Lamar start | the ring, 228 m off | 87 px | 0.15, 0, 4 | 0.07, 0, 1 (too small to count) |
+| sight, `home_south` | 53 marks, 22 spikes | 0.68 % | 0.07, 0, 7 | 0.12, 0.31 %, 38 |
+| sight, Lamar start | 9 marks, 2 spikes | 0.11 % | 0, 0, 2 | 0.03, 0, 5 |
+| carrion, `home_south`, `OPT='{d:50,d2:8}'` | 1 halo (46 m), 1 set of bones (5 m) | 693 px | 0.017, 0.15 %, 12 | 8.3 by treedelta; by sensedelta 6.2 with, 3.9 without |
+
+By eye (each side by side looked at): the forage pool is the game's, the difference on both backends a thin line where
+the flat disc meets the rising ground (307 px: the depth test against the slope with the material's polygon offset,
+which both of the page's backends apply otherwise than WebGL; the pool's light itself matches). The quarry ring, the
+marks and the spikes are the game's but for single pixels on their edges. The bones are the game's on their solid
+pixels; their touched figure is the ground's grain showing in the gaps between the ribs and on their edges. The game
+unchanged: no WebGL-client line changed.
+
+### The orchestrator's check of the senses' overlays (2026-12-20, at the merge)
+
+Three overlaps at the merge (this document's sections, the decisions' tail, and `state.js`, where two lanes had
+appended before one closing brace), both sides kept. No file under `client/` outside `client/src/gpu/` in the diff; the
+seven new modules, the merged `gpu/main.js` and `state.js` pass the ES-module syntax check; the 506 unit tests pass on
+the staged merge (full log read). `senses.sh` headless on my own Chrome, two lanes running (no times taken); `senseCheck`
+parts `same` on both backends at each:
+
+| Module, pose (the player a coyote) | Drawn | Its share of the frame | Fallback (`gl=1`): over its pixels | WebGPU: over its pixels |
+|---|---|---|---|---|
+| scent, home, eye level at (2500, -6700), yaw 1.0 | 22 strands | 0.83 % | 0.14, none over 8, max 4 | 0.27 |
+| scent, Lamar, at (2420, -7790) | 22 strands | 0.54 % | 0.14, max 4 | 1.9 (the ground under the wisps differs by 3.0 without them) |
+| sniff, home, at (2500, -6700), `{phase:0.3}` | 358 pulses, the ring | 99.8 % | 0.000, max 1 | 0.009 |
+| quarry, Lamar, at (2420, -7790), `{t:0}`, the target 39 m off | the ring | 150 px | 1.3, 1.3 % over 8 (max 51) | 1.4 |
+| sight, home, at (4690, -5200), yaw 2.6 | 32 marks, 15 spikes | 0.76 % | 0.022, max 5 | 0.07 |
+| carrion, home, at (2500, -6700), `{d:30,d2:8}` | 1 halo, 1 set of bones | 689 px | 0.59, 2.5 % over 8 (max 55) | 4.7, 22 % over 8 (the ground in the rib gaps, as the lane wrote) |
+| forage, the lane's own `home_shrub` | 1 halo | 5.7 % | 0.09, 0.4 % over 8 (max 78: the line where the pool meets the slope) | 0.012 |
+
+By eye the wisps and the wave are the game's (captures `scratch/webgpu-port/captures/senses_home_scent_orchestrator.jpg`,
+`senses_home_sniff_orchestrator.jpg`). Forage is the one module not checked at a pose of my own: two poses of mine
+(home (4650, -5250) and (4530, -5270)) drew no halo, so I reproduced the lane's pose on main. A first sight pose at
+Lamar's herd drew no mark (the harness leaves the animals' channel) and is not counted.
+
+Not re-run by me: the lane's other poses, `sensedelta.py`'s split for the bones, anything at Lamar but scent and quarry.
 
 ## The weather: rain and snow on the page (2026-12-20)
 

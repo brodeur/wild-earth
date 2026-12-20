@@ -11741,3 +11741,23 @@ everything else in the lane stands, and sent back to the lane that has the conte
 A reading rule recorded with it: on WebGPU a body's "change" figure carries the difference of the ground behind the
 body, so the picture decides, not the number. Rejected: holding the merge for the lizard (the next lanes build on the
 player's held state), and calling the WebGPU raven's 7.8 a fault of the raven (its pixels are black in the difference).
+
+## 2026-12-20: the senses' overlays held from their draw state, not their inputs
+
+The six overlays (scent, the sniff's wave, forage, quarry, sight, carrion) are ported as the client's own classes on the
+WebGPU page, and a held frame gives each the game's draw state (its arrays, uniforms, transforms and counts:
+`gpu/sensesState.js`), not the body, the AI and the near plants that produce it. The page has no player body, so
+running free it draws none of them; that is stated rather than faked. Points are drawn as instanced quads under their
+own `Points` object; the sniff's `LineLoop`, which three's WebGPU renderer refuses, as a closed `Line`; sight's
+reversed smoothsteps written as GLSL's formula. Not ported here: sight's highlighted bodies and the carcass's body (the
+animals' materials, the animals' lane). No line of the WebGL client changed. Weak call: the forage pool's edge against
+the slope differs on both of the page's backends by the polygon offset (a thin line); left as it is.
+
+## 2026-12-20: the senses' overlays merged; the games' overlays next
+
+Merged after my own check (in `docs/webgpu-port.md`, "The orchestrator's check of the senses' overlays"): scent, the
+sniff's wave, quarry, sight and carrion match at poses of my own, forage at the lane's. Left by the lane for the
+animals' materials: sight's highlighted bodies and the carcass's own body. Next in the freed lane: what a player meets
+in the games, the dig (`dig.js`, `digCarve.js`, `digRoots.js`), the acorns, the ghost roads and the first-session
+beacons, then those two bodies. The squirrel's cut waits for the leaf level's lane to leave the trees' files. Rejected:
+taking the lane's forage edge line as a fault to fix now (it is on both backends, 307 pixels, logged as a weak call).
