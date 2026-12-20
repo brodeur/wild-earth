@@ -708,6 +708,102 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## The start screen: the stock, taken first (2026-12-20)
+
+Written before any of the start screen's porting. Read from `client/src/title.js` (1,432 lines: `TitleScreen`),
+`mapGlobe.js` (`MapGlobe`, `TileOutline`, the lat/lon helpers), `relief.js` (`Relief`), `bodyRing.js` (`BodyRing`,
+`bodiesOf`), the callers in `client/src/main.js` (`openTitle`: the screen made with the page's shared `WebGLRenderer`,
+`ownsCanvas` keeping the world's loop off the canvas while it is up) and `client/index.html` (`#opening`, `#boot`,
+`title.css`), and a probe of the running screen (`client/?hub=stub`, 1280 x 800 CSS at pixel ratio 1.5): 19 places, 32
+map tiles drawn at rest from space, 118 once Lamar (`utm12n_557_4964`) is chosen; Lamar's rings 74 bodies (15 on the
+skin path, 56 on the part rig, 3 procedural part bodies: `animalSums.js` `animalKind`), its relief with its winter herd
+dots, no skeins in December.
+
+**What the screen draws, and with what.** Two scenes through one camera each, both on the page's renderer:
+
+| Object | Kind | Inputs | State | Draws |
+|---|---|---|---|---|
+| the stars (`TitleScreen.stars`) | `ShaderMaterial` on `THREE.Points`, 1,500 points on a sphere of 40 about the camera | `position`, `aSize`, `aPhase`, `aDelay` (from `Math.random` at construction: each load's differ); `uT`, `uDpr`, `uIn`, `uGlint`, `uFade` | additive, transparent, no depth write, `toneMapped` false (the sRGB encode only), renderOrder -1; `gl_PointSize` max(1.5, 2.4 aSize uDpr (1 + glint/2)) px, `gl_PointCoord`; turned and moved to the camera each frame | the stars twinkling in, each at its own delay |
+| the globe (`TitleScreen.globe`) | `ShaderMaterial` on a sphere of 0.996 (128 x 80) in the earth group | `map` (`assets/earth/bmng_MM.jpg` for the month, sRGB, anisotropy 8, mipmapped), `sunDir` (a Vector3 the screen moves), `exposure`, `fade` | opaque, `toneMapped` (ACES at the renderer's exposure, then sRGB, by `#include`) | the earth in the spirit view's palette (the post pass's hue pull and contrast written into the shader), the night side faint blue |
+| the dots (`TitleScreen.dots`) | `ShaderMaterial` on `THREE.Points`, one per built place | `position` (the places' unit vectors), `aSize`, `aGlow` (the players' count), `aHot` (the hovered place); `uDpr`, `uFade`, `uLift`, `uCenter` (the earth's position, by reference) | additive, no depth test or write, renderOrder 4, `frustumCulled` false; a dot past the earth's horizon is put outside the clip volume (`gl_Position.z` 2, size 0); size by distance, `discard` outside the disc | the warm dots, larger and whiter with players, the hovered one larger still |
+| the map (`MapGlobe`, `mapGlobe.js`) | a `ShaderMaterial` per drawn Web Mercator tile (a 16 x 16 or 32 x 32 grid on the sphere, positioned at its centre), made lazily in `update` | `map` (the tile's picture or an ancestor's: an `ImageBitmap` from `mapTiles.worker.js`, which draws OpenFreeMap's vector tiles on an OffscreenCanvas of 512 px; sRGB, mipmapped, anisotropy 8, `flipY` false), `rect` (the part of the picture), `mixA`, `sunDir` | transparent (normal blending of the encoded colour), depth write on, renderOrder 1; the sRGB encode, no tone map | OpenStreetMap's map over the earth, half over it from space, all of it near |
+| the tiles' outlines (`TileOutline`) | `ShaderMaterial` per place (a ribbon of 96 x 2 vertices) | `position`, `side`; `width`, `lift`, `color`, `opacity` | transparent, no depth test or write, `DoubleSide`, renderOrder 3, `frustumCulled` false; `gl_FragColor` raw (no encode) | the chosen tile's square on the ground, the others' up close |
+| the relief (`Relief`) | `ShaderMaterial` on a 192 x 192 grid with walls, built from the tile's `heights.png`, `canopy*.png`, `water.png` when a place is chosen | `position`, `color` (vertex colours), `normal` (computed); `sunDir`, `lightNW`, `opacity` | `DoubleSide`, depth write, transparent while it fades in (0.8 s) and out, opaque at 1; renderOrder 2; the sRGB encode | the chosen place as an exaggerated relief model; its child the winter herds' dark boxes (one geometry, the same material) |
+| the skeins (`Relief.skeins`) | `MeshBasicMaterial` on an `InstancedMesh` of boxes (up to 800) | instance matrices from `skeinPlan.js` at `Date.now()` each frame; `opacity` | transparent, `toneMapped` (ACES and sRGB), renderOrder 3 | spring and fall migration V's over the relief (none in December) |
+| the rings' tracks (`BodyRing`) | `MeshBasicMaterial` on a `RingGeometry`, four | `color`, `opacity` | additive, no depth write, `toneMapped` false, renderOrder -2 | each ring's faint track |
+| the halo | `ShaderMaterial` (`HALO_FRAG`) on a plane | `uCol`, `uA` | additive, renderOrder 1; raw output | the ring under the chosen body |
+| the beams | `ShaderMaterial` (`BEAM_FRAG`) per body on an open cylinder | `uCol` (the soul's colour, `animals.js` `rarityColor`), `uA` | additive, `DoubleSide`, renderOrder 2; raw | the beam each body arrives and leaves in |
+| the contact shadows | `ShaderMaterial` (`SHADOW_FRAG`) per body on a plane | `uA` | transparent, no depth write, renderOrder -1; raw | a soft dark ellipse under each body |
+| the bodies | `animalMaterial` (`MeshLambertMaterial`, vertex colours, flat shaded, the animals' chain on `onBeforeCompile`) with `bodyRing.js`'s own `patchLambert` (`PLAIN`: no atmosphere, no fog) and `ringPatch` (`uFlash`, `uFlashCol`, `uAlpha` after the dithering chunk), on an `InstancedMesh` of one | the model's attributes (the skin path: `skinIndex`, `skinWeight`, the bone texture; the part rig: `aPart`, `aPartW`, `aPivot`; `aAnim`, `aAnim2`), the ring scene's `HemisphereLight` and `DirectionalLight` | `toneMapped` false; transparent with no depth write while fading (reduced motion) | each animal the spirit can take there, standing or on the wing |
+| the spirit (`Wisp`, `spirit.js`) | the wisp's ribbons, mist (`Points`, 7) and core sprite | as the spirit's view's (above) | as there | the spirit in the rings' middle |
+
+So the four modules hold 9 `ShaderMaterial` kinds (stars, globe, dots, map tile, outline, relief, halo, beam, shadow),
+two chunk patches (`bodyRing.js`'s `PLAIN.patchLambert` and `ringPatch`, on the animals' `animalMaterial` chain), three
+built-in materials that need a node material of their own for the client's output transform (the tracks' and skeins'
+`MeshBasicMaterial`; three would convert them, but onto the renderer's linear output), two point sets (stars and dots;
+the wisp's mist is the spirit's, already quads on the page) and the wisp's three materials (ported with the spirit's
+view: `gpu/spirit.js` `portWisp`).
+
+**Render state.** No render target, no readback, no stencil. `TitleScreen.frame` draws with the shared renderer and
+leaves it as it was: `setRenderTarget(null)`, `setScissorTest(false)`, `setViewport(0, 0, W, H)`, `autoClear` true and
+the clear colour black, `render(scene, cam)`; then `BodyRing.render` (when a place is chosen and its tile is on screen)
+turns `autoClear` off, `clearDepth()`, and renders its own scene through its own camera (the earth camera expressed in
+the tile's frame, `frameCam`, with the earth camera's view offset); both are on `WebGPURenderer` (read in r186.1:
+`setScissorTest`, `setViewport`, `clearDepth`, `getClearColor(target)`, `getClearAlpha`). The camera's view offset
+(`setViewOffset`) centres the looked-at point in the space the side panels leave. Other renderer calls:
+`renderer.capabilities.getMaxAnisotropy()` (the globe's and the map's anisotropy: `WebGPURenderer` has no
+`capabilities`; its `getMaxAnisotropy()` is the same number), `renderer.initTexture(t)` (exists), `getPixelRatio`,
+`getSize`, and `BodyRing.load`'s `compileAsync(holder, cam, scene)` before each body pops in (exists, the same
+arguments). `wispLoop.js` is the card screen's (`arrival.js`, `?cards=1`), not this screen's: it keeps its own WebGL
+context.
+
+**The CPU per frame** (none of it touches a shader; it stays as it is, and the page runs it): the tweens (the landing,
+the sun's swing, the map's fade, the flights), the camera from yaw, pitch, alt, tilt and lens with the view offset from
+the DOM's panels, the stars' turn and `uT`, `uIn`, the map's quadtree (`update`: tiles chosen, pictures asked of the
+worker, meshes made and dropped), the relief's fade and the skeins' matrices, the dots' fade and lift, the outlines'
+widths, and the rings' turns, levels, each body's place, scale, facing, beat, beam and shadow, the halo, and
+`Wisp.update`.
+
+**The states and how to hold them.** (1) The title over the stars (loading), (2) the landing (the earth rising and the
+title moving up), (3) the globe at rest, turning, the map half over it and the dots lit, (4) a place hovered (its dot's
+`aHot` 1, its label shown in the DOM), (5) a place chosen: the flight (5-8 s), then the relief fading in and the rings'
+bodies popping in as their models load, the rings turning, (6) the flight in (Start: the camera sinking toward the place
+while the screen fades to black in CSS). Every frame is `TitleScreen.frame`: the CPU update, then the two renders.
+Held: the screen's loop stopped (`frame` replaced by a no-op on the instance, so its `requestAnimationFrame` is not
+taken again), the draw alone (the two renders as `frame` makes them) repeated at will. Reproduced on another page: the
+page builds the client's own `TitleScreen` (with the stub hub, as the game's `?hub=stub`), holds it the same way, and
+sets every drawn value from a dump of the game's: the camera (position, quaternion, lens, view offset), the earth
+group, the stars' arrays (random per load) and transform, every uniform, the dots' arrays, the outlines', the map's
+drawn tiles (each tile's key, its picture's key, `rect`, `mixA`; the pictures themselves made by the page's own worker
+from the same vector tiles and checked by checksum), the relief (built by the page's own `Relief` from the same files,
+checked by checksum; its opacity and the skeins' matrices dumped), the rings (each body's transforms, uniforms and
+animation arrays, the ring camera, the halo and tracks, the wisp's arrays and its mist texture's bytes). The page's
+time is never run for a held frame. The screen fetches place data (`features.json`, the territories, the relief's
+rasters, the bodies' lists and models: the repo's own files) and the map's vector tiles from OpenFreeMap (as the game
+does); it needs no hub: `?hub=stub` answers as one, and nothing signs in.
+
+**Where the WebGPU form lives.** `client/webgpu.html` is a world page (a tile's terrain and sky with the modules
+ported so far): the start screen draws none of that. Its own page, `client/webgpu-title.html` with
+`client/src/gpu/titleMain.js`, builds the client's own `TitleScreen` (stub hub) on a `WebGPURenderer` (`?gl=1` its
+WebGL2 backend), set to the convention's output (no tone mapping, linear output, each material its own transform),
+with a `capabilities` stand-in for `getMaxAnisotropy`, and swaps node materials onto the screen's objects as they are
+made: the stars, globe and dots at once (`gpu/title.js`), the map's tiles after each `update` and the outlines at once
+(`gpu/mapGlobe.js`), the relief after each `build` (`gpu/relief.js`), the rings when a place is first chosen and each
+body before its `compileAsync` (`gpu/bodyRing.js`, through the page's renderer). Each swap is the page's: an instance's
+method wrapped, never the client's class. The points become instanced quads over the client's own arrays (WebGPU draws
+a point one pixel wide), drawn as children of the hidden-material `Points` so they keep its transform, order and
+visibility. The bodies: the skin path through `gpu/animals.js`'s exported `skinMaterial` (its vertex stage: the skin
+body and the varyings) with the rings' own Lambert under the ring scene's two lights, `ringPatch`'s flash and fade, and
+the sRGB encode; the part rig, the procedural part bodies and anything else wait on the animals lane and are hidden on
+both sides of a comparison.
+
+**The order of parts.** (1) The globe with the stars and dots. (2) The map (its tiles and the outlines). (3) The
+relief (with the herd boxes and skeins). (4) The rings (tracks, halo, beams, shadows, the wisp, the skin path's
+bodies). Each is checked as the other modules were: a page-side record of the screen's state against the game's from
+one dump (`titleCheck`), held frames game | WebGPU | `gl=1` in each state (at rest, a place hovered, a place chosen with
+its relief and rings), each module's change (the frame with it against without it, on both sides), and the globe at
+rest's frame time on the game, WebGPU and the fallback by wall time.
+
 ## The spirit's view, part 2: the post pass (2026-12-20)
 
 **What is drawn.** The post quad on `postMaterial` (`gpu/spirit.js`): the frame read by
