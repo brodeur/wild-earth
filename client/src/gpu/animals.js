@@ -306,13 +306,15 @@ export function planarMaterial(mesh, model, src) {
 // applyState. sync() before each render. The casters (part 2) come through shadows.js's `caster` seam (animalShadowMaterials).
 export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
   const made = new Map(), casters = new Map();   // casters: proxy source mesh -> { kind, mat } as last made
+  // (part 8: the player's body, outside the animals' group: its model by mesh in models, its group in roots)
+  const models = new Map(), roots = new Set(), modelFor = mesh => models.get(mesh) || modelOf(A, mesh);
   const port = {
-    A, kinds, made, casters,
+    A, kinds, made, casters, models, roots,
     // the mesh's node material, made on first need; null for a path not ported
     material(mesh) {
       // (a mesh whose material the client replaced since, as hero.js heroPool does, is made again)
       if (made.has(mesh) && (!made.get(mesh) || mesh.material === made.get(mesh))) return made.get(mesh);
-      const kind = animalKind(mesh), model = modelOf(A, mesh);
+      const kind = animalKind(mesh), model = modelFor(mesh);
       let nm = null;
       const src = mesh.material.isNodeMaterial ? mesh.userData.gpuSrcMaterial : mesh.material;
       if (kinds.includes(kind) && kind === 'skin' && model?.skin) nm = skinMaterial(mesh, model, src);
@@ -328,9 +330,9 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
     // a caster proxy's material for an animal mesh: its depth twin on a ported path, else nothing drawn; null for a
     // mesh not the animals'
     caster(src, proxy = null) {
-      let o = src; while (o && o !== A.group) o = o.parent;
+      let o = src; while (o && o !== A.group && !roots.has(o)) o = o.parent;
       if (!o) return null;
-      const kind = animalKind(src), model = modelOf(A, src), c = casters.get(src), geo = proxy ? proxy.geometry : src.geometry;
+      const kind = animalKind(src), model = modelFor(src), c = casters.get(src), geo = proxy ? proxy.geometry : src.geometry;
       if (c && c.kind === kind && c.geo === src.geometry && c.pgeo === geo) return c.mat;
       let mat = null;
       if (kinds.includes('skin') && kind === 'skin' && model?.skin) mat = skinDepthMaterial(src, model);

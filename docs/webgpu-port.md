@@ -712,6 +712,25 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## Module 10, part 8: the player's body, the held state (2026-12-20)
+
+**The state.** `client/src/gpu/playerState.js` (imported by both sides): `playerBody(W)` (the ground control's body when
+it is on), `playerState(body, head)` (the model's name, the instance matrix, `aAnim`, `aAnim2`, `aClip`, `aBend`, the
+look's `uHeadYaw`, a snake's 82-float path, the leg engine's live row, the hero's shells, and their sums),
+`buildPlayer` (the page's body made by the client's own `GroundControl.prototype.meshFor`, called on a stand-in holding
+the fields it reads: the animals, the atmosphere, the look's `{ value }`, the scene; for a hero species it waits for
+`heroPlayer`'s swap), `applyPlayer`, `playerSums`, `playerCheck`. `state.js` `prep({ animals, player: true })`
+(additive) moves the body into the held scene and keeps its caster (cascade 0); the dump's `animals.player`;
+`P.noPlayer()`. On the page (`gpu/player.js` `holdPlayer`, called from the animals' block of `applyState`), the body sits
+in a group of its own; `portAnimals` gained `models` (the body's model by mesh: the body is no tier) and `roots` (its
+group, for the caster seam). `__wg.animalCheck.player` is `{ kind, ported, shells, records }`; `__wg.noPlayer()`.
+
+**The harness.** `scratch/webgpu-port/player.sh <pose...>`: the game in a body by `?as=<short>` (if that gives up,
+`playable.js` `playAs` again with a 5 minute timeout), placed by `__h.eye`, left to run with its own chase camera, the
+camera then turned round the body (`flight.orbitYaw`, a pose behind and beside it), held and dumped; the page by
+`compare.sh` with `SKIPGL=1` on both backends; the body's change by `treedelta.py` and by `own.py` (the two changes over
+the pixels the game's own change touches: the body's pixels).
+
 ## The start screen, part 6: the rings' reptiles and snakes (2026-12-20)
 
 **The port.** `gpu/bodyRing.js` now hands the rings' bodies of kinds `reptile` and `snake` to `portAnimals` as it does

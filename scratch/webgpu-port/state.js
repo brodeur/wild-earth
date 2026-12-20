@@ -635,5 +635,20 @@
         red: ks.map(k => red[Math.floor((Math.floor(k / F.N) + 0.5) * per) * w + Math.floor((k % F.N + 0.5) * per)]) };
       return s; };
   }
+  // module 10, part 8 (docs/webgpu-port.md, "the player's body"): prep({ animals, player: true }) puts the ground control's body
+  // (groundControl.js meshFor's mesh, with the hero's shells under it) into the held scene and keeps its caster (cascade 0);
+  // the dump's animals.player is gpu/playerState.js playerState (the model's name, the instance arrays, the look's yaw, the
+  // snake's path, the live row, the shells), which the page builds and checks (__wg.animalCheck.player). P.noPlayer() the same
+  // held frame without the body (its caster with it). Put the game in a body first (?as=, or playable.js playAs) and let it run.
+  { const prep0 = P.prep, dump0 = P.dump;
+    P.prep = async (o = {}) => { P.player = null; const r = await prep0(o); if (!o.player) return r;
+      const W = we(); P.plS = await import(new URL('src/gpu/playerState.js', location.href).href);
+      const b = P.plS.playerBody(W); if (!b) throw new Error('prep player: the game is in no ground body');
+      P.scene.add(b.mesh); P.player = b;
+      const S = window.__shadows; if (P.shadows && S) { for (const p of S.casters.get(b.mesh) || []) if (p.parent !== S.scene) S.scene.add(p); reshadow(); }
+      return r + ` with the player's body (${b.mesh.name}${b.hero ? ', the hero tier' : ''})`; };
+    P.dump = async () => { const s = await dump0(); if (P.player && s.animals) s.animals.player = P.plS.playerState(P.player, we().flight.headYaw); return s; };
+    P.noPlayer = () => { const m = P.player?.mesh; if (!m) return P.capture(); const v = m.visible; m.visible = false; reshadow(); const r = P.capture(); m.visible = v; reshadow(); return r; };
+  }
   return 'state ok';
 })()
