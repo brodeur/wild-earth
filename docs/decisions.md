@@ -11159,3 +11159,19 @@ Chosen order: the far and near impostor programs first, then the twig shrubs (th
 baked for the far program), then the shrub casters and AO proxy. Rejected: porting the twig shrubs with the impostor in
 one step (the twig pictures need their own bake on the page; the impostor can be compared without them by setting
 them aside in both). Nothing for Aaron.
+
+## 2026-12-19: the shrub field's far and near programs on the WebGPU page
+
+Ported `shrubfield.js`'s `VERT` / `FRAG` (far, and near with `NEAR`) as node materials over the client's own
+`ShrubField` built on the page from the tile and the client's ground function, without grass (two bare exports:
+`grass.js` `terrainHeight`, `shrubfield.js` `fhLook` and `FH_TWIG`; the game's frame proved unchanged). Chosen: varyings
+packed by hand into vec4s (WebGPU's 16 outputs; the GLSL has 21); the cast shadow's two taps per fragment at the
+vertices' interpolated shadow positions (a depth compare is fragment-only), rather than a shadow value baked per instance
+on the CPU or a second pass; the GLSL's quirks (a read of `lres` before it is set, an invariant loop break) kept as
+written. Twig pictures refused at build until step 2 brings their bake; until then the page draws twig shrubs as domes
+and the harness sets them aside in the game. Found in the harness, not the game: `prep` rebuilt the fine mesh about the held
+camera without letting the field re-seat its plants on it, so the held frame drew plants on the old mesh (the
+fallback 0.7-1.8 levels off over the field). `prep` now runs the field's own update once. Result: records equal to
+the bit and the fallback matched at seven poses on both dates; WebGPU in the recorded edge and alpha-to-coverage class.
+Left for Aaron: nothing new. The page's free-run season values (`dry`, `heightScale`, `heads` at 1) wait for grass,
+module 7.

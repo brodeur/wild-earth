@@ -993,7 +993,7 @@ const EMPTY = new Float32Array(0);
 // On a tile with the lidar residual the terrain near the player is the 2 m fine mesh of
 // Heightfield.at (terrain.js FineTerrain), out past where any blade is drawn, so roots stand on that;
 // the cards beyond it are moved onto the 10 m mesh where that is drawn (shrubfield.js ClumpField).
-function terrainHeight(tile) {
+export function terrainHeight(tile) {
   const size = tile.size, cs = size / 10, sp = cs / Math.round(cs / 10), H = tile.heights;
   if (H.detail) return (x, north) => H.at(x, north);
   return (x, north) => {
