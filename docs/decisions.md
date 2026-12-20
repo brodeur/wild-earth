@@ -11654,3 +11654,31 @@ pieces that have no home yet built on the port page, and the seam in the game's 
 proposal for Aaron to approve: the lane does not edit `main.js` or `index.html` at all. Rejected: flipping the
 default (Aaron's decision), and leaving the plumbing until every module is in (it is the piece that tells us whether a
 whole frame holds its rate, which no page has shown yet).
+
+## 2026-12-20: the rings' part-rig bodies on WebGPU, the reptiles left with the animals lane
+
+The rings' part-rig and procedural bodies take `gpu/animalParts.js`'s `partMaterial` through the same `portAnimals`
+stand-in as the skin path, with the rings' own fragment (the underwing light added where the program has it). The
+reptiles and snakes on the rings (7 at home, 4 at Lamar) stay hidden on the page until the animals lane ports their
+paths; `hide('unported')` now follows the page's own rule (`portedOnRings`), so a comparison hides exactly what the page
+cannot draw, and the page reports its waiting list against that rule. Rejected: porting the reptile body here (it is
+the animals lane's file and work).
+
+## 2026-12-20: the weather's drops on WebGPU, the Weather itself left in the game
+
+Rain and snow are on the world page as the client's own `Precip` drawn as instanced quads; the page builds `Precip`
+and not `Weather`, so it fetches no forecast, and the harness forces rain or snow through `Precip.update` with the
+day's wind and light, because the live weather may have neither. `Precip`'s one GL read (the point-size range) is met
+by a renderer stand-in on the page, so no WebGL-client line changed; at the switch that read needs a seam or the
+stand-in in the game. Measured, not assumed: the game's ANGLE on Metal draws a point whose centre has left the screen,
+so the quads are not clipped by the centre (doing so lost 2 % of the rain's pixels at the frame's edges). Rejected:
+building `Weather` on the page (a second forecast request, and its result would differ from the game's dump anyway).
+
+## 2026-12-20: the rings' bodies and the weather merged
+
+Merged after my own check (in `docs/webgpu-port.md`, "The orchestrator's check of the rings' bodies and the weather"):
+home's rings draw 76 of 83 bodies (the seven left are on the reptile rigs, which the animals lane has just finished and
+which merge next), rain and snow match at two poses of my own, and the whole page still loads with the weather on.
+Taken from the lane: ANGLE on Metal draws a point whose centre is off the screen, so quads that copy the GL ES rule and
+drop it lose pixels at the frame's edge; plain quads match. The same may hold for the stars, the dots and the mist,
+which earlier sections list as an open edge case: to be re-read when those pages are next touched, not assumed.

@@ -20,8 +20,9 @@ next module's plan. Update it with every commit of the port.
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them ("Module 10, part 1"). Part 2 done: their casters through the caster seam (cascade 0, `&acast=0`) and the skin models' planar shadows (`&aplanar=0`); casters equal at seven poses, the fallback within 0.15 levels over their shadows, WebGPU within 0.9; the fallback's eye-level 0.5 levels traced to the herds' trails, which the game paints on the GPU alone (the harness paints them out; the page cannot paint them yet); time not measured (load 11). Part 3 done: the part rig, the wings and the procedural bodies with their casters and planar shadows (`&arig=0`); records equal at seven poses (a hawk in flight, from below, a rodent close), the fallback within 0.7 levels over the animals, WebGPU the outline grain; the planar shadows' WebGPU tone traced to the depth test against the ground ("Module 10, part 3"). Part 4: the hero pool's caster proxies found keeping the disposed pre-hero geometry (a game bug, recorded, not fixed); the hero tier not ported. Next: the hero tier, the reptiles and snakes, the silhouettes, the player's body ("Module 10, part 4") |
 | spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1"). Part 2 done: the post pass (`postMaterial`: the copy by `viewportTexture` inside the post render, `&post=0`): the fallback the game's to two levels, WebGPU adding nothing of its own; its copy about 0.5 ms on WebGPU (indicative, other lanes running) ("The spirit's view, part 2"). Waits on the animals lane: the playable species' layer-1 redraw beyond the skin path |
 | 5, 11 | impostors (done with module 4's far tier) | |
-| title | the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) | Stock taken ("The start screen: the stock, taken first"). Parts 1-4 done on a page of its own (`client/webgpu-title.html`, the client's `TitleScreen` with the stub hub): the globe, stars and dots (points as quads), the map and outlines, the relief, the rings (tracks, halo, beams, shadows, the wisp, the skin path's bodies through `gpu/animals.js`) on node materials; records, state and map pictures `same` on both backends at rest, hovered and chosen; the fallback the game's to 0.000-0.001 levels on average over the frame, WebGPU the edge and facet class; no WebGL-client line changed. Waits on the animals lane: the part rig, the procedural part bodies and the hero tier on the rings ("The start screen, parts 1-4") |
+| title | the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) | Stock taken ("The start screen: the stock, taken first"). Parts 1-4 done on a page of its own (`client/webgpu-title.html`, the client's `TitleScreen` with the stub hub): the globe, stars and dots (points as quads), the map and outlines, the relief, the rings (tracks, halo, beams, shadows, the wisp, the skin path's bodies through `gpu/animals.js`) on node materials; records, state and map pictures `same` on both backends at rest, hovered and chosen; the fallback the game's to 0.000-0.001 levels on average over the frame, WebGPU the edge and facet class; no WebGL-client line changed. Part 5 done: the rings' part-rig and procedural bodies through `gpu/animalParts.js` with the rings' fragment and the underwing light; home 76 of 83 bodies drawn, Lamar 70 of 74; the fallback the game's to 0.001 with the reptiles hidden, WebGPU the edge and facet class. Waits on the animals lane: the reptiles and snakes on the rings (7 at home, 4 at Lamar); no hero model draws on the rings ("The start screen, parts 1-5") |
 | cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3"). Part 4 done: `Fruit` (`?fruit=1`, `&body=`, `gpu/fruit.js`: the fruit's Phong and seat, the additive glow); records equal at home on both dates (Lamar and the spirit draw none), both backends within a level ("The ground cover, part 4"). The ground cover is ported |
+| weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -709,6 +710,179 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The weather: rain and snow on the page (2026-12-20)
+
+**What is drawn.** `client/webgpu.html?weather=1` builds the client's own `Precip` (weather.js unchanged: its seeds,
+its `update`, its uniforms) on the page's scene and camera through `gpu/weather.js` `portWeather`, whose renderer
+stand-in answers the constructor's two reads: on WebGPU the point range ANGLE on Metal gives here, (1, 511), so `uMaxPt`
+is the game's 256; on the fallback the real GL context. `precipMaterial` is `PRECIP_VERT` and `PRECIP_FRAG` in TSL;
+`precipQuads` draws the `Points` as one instanced quad a drop (`iSeed` over the client's own `aSeed` array, instance
+count the draw range's), the `Points` keeping a material that draws nothing so the quads keep its order and visibility.
+Each quad is the GLSL's `gl_PointSize` square about the point's centre; `gl_PointCoord`'s pixel offset is a varying
+(the corner times the half size). The page runs no `Weather` and fetches nothing; running free, `&wx=rain` or `&wx=snow`
+feeds `Precip.update` a fixed rain (3 mm/h) or snow (1 cm/h). The `gpu/main.js` block (one, before 'ready') wraps the
+page's `renderer.render` for the quads' sync and `applyState` for the dumped Precip, and adds `noWeather()`.
+
+**A point whose centre leaves the screen.** The first version put such a drop outside the clip volume, as GL ES's rule
+drops a point. The fallback then missed 2 % of the rain's pixels, all along the frame's edges (the weather's change
+-0.3 levels signed over its touched pixels, on both backends alike). Drawn as a plain quad, the fallback matched to 3
+levels: the game's renderer (ANGLE on Metal) draws the inside part of a point whose centre is off the screen. So the
+quads clip nothing by the centre. The open point noted for the stars, dots and mist sprites (a quad drawing what GL
+would drop) probably does not hold on this machine either; not re-checked there.
+
+**The state.** `gpu/weatherState.js` (imported by both sides): `precipState` (every uniform, the draw range, visibility,
+the 28,000 seeds), `applyPrecip`, `precipSums` (seed count and checksum, draw range, the client's material's type,
+blending flags, render order), `precipCheck`; `forcePrecip(weather, 'rain' | 'snow', rate)` runs the client's own
+`Precip.update` with the day's `fx` but its rain or snow replaced (dt 0), the harness's way to hold rain or snow on any
+day. `state.js` `prep({ weather: true | { force, rate } })` (additive) puts the Precip's points in the held scene,
+`dump` carries `weather`, `P.apply` sets it, `P.noWeather()`. `weather.sh [pose...]` (`WX=rain|snow|day`, `RATE=`).
+The air's own haze, wind and ground stay the day's (the dump's uniforms): only the drops are forced.
+
+**The check** (`weatherCheck` at every pose and backend: uniforms `same`, records `same`; 5,180 drops of rain, 5,600 of
+snow; before the apply the page's own Precip differed in the per-frame uniforms only. Frame `compare.py` mad (max); the
+weather's change `treedelta.py`: its pixels, diff_mad, touched_gt8, touched_signed):
+
+| Pose | | Its pixels, mean change | Fallback: frame; change | WebGPU: frame; change |
+|---|---|---|---|---|
+| home, eye (5800, -6090) | rain | 0.28 %, 0.068 | 0.009 (max 23); 0.0010, 0, ~0 (max 3) | 0.692 (the ground's eye-level speckle, 0.688 without); 0.0047, 0.048, -0.03 |
+| | snow | 0.44 %, 0.204 | 0.010 (max 94: one pixel); 0.0019, 0.0003, +0.02 | 0.692; 0.0049, 0.021, +0.02 |
+| home, air 40 m | rain | 1.04 %, 0.107 | 0.002 (max 5); 0.0022, 0, ~0 | 0.010 (max 17); 0.0051, 0, ~0 |
+| | snow | 0.56 %, 0.169 | 0.002 (max 7); 0.0018, 0, ~0 | 0.009 (max 17); 0.0037, 0.0017, ~0 |
+| Lamar, eye (2468, -7822) | rain | 0.29 %, 0.016 | 0.000 (max 1); 0.0002, 0, ~0 | 0.038 (max 15); 0.0003, 0, ~0 |
+| | snow | 0.48 %, 0.062 | 0.001 (max 2); 0.0005, 0, ~0 | 0.039 (max 18); 0.0006, 0.0005, +0.01 |
+| Lamar, air 40 m | rain | 1.16 %, 0.155 | 0.002 (max 2); 0.0020, 0, ~0 | 0.017 (max 43, the ridge's edge); 0.0020, 0, ~0 |
+| | snow | 0.82 %, 0.387 | 0.002 (max 5); 0.0024, 0, ~0 | 0.018 (max 43); 0.0025, 0.0001, ~0 |
+
+The fallback draws the game's rain and snow to a few levels on single pixels; WebGPU does the same, with a few percent
+of the drops' touched pixels at home's eye level over 8 levels (the streaks' sub-pixel edges under MSAA; signed about
+0). Capture: `scratch/webgpu-port/captures/weather_lamar_air_snow.jpg` (game | WebGPU | difference).
+
+**The game unchanged.** No line of the WebGL client changed (`git diff main` lists only `client/src/gpu/`, `docs/` and
+`scratch/`). `unchanged.sh` with `PREP="{shadows:true,weather:{force:'rain'}}"` at home from the air (the load-to-load
+control, the rain carried by the dump): 0 levels, max 0. (It was run from a copy pointed at this lane's port.)
+
+**Not done, not checked.** Drizzle (its own fall, streak and opacity: only the branch's constants differ) and the
+day's own precipitation unforced (`WX=day`) were not held; nor lightning (`fx.flash` is the atmosphere's, a uniform the
+page already carries); nor the box's wrap in motion; no frame times. The page shows the weather's drops only: the
+weather's CPU (the forecast, the day, `fx`) runs in the game alone, and the switch will need `Weather` itself built on
+the WebGPU renderer, where its constructor's `getContext().getParameter` must get the stand-in (or the one GL read
+moved behind a seam): that is the one WebGL-client change this module will need at the switch.
+
+## The weather: the stock, taken first (2026-12-20)
+
+Read from `client/src/weather.js` (410 lines: `Weather`, `Precip`, the words) and its callers in `client/src/main.js`.
+What it draws is one object; the rest of it is CPU work on shared `{ value }` uniforms that the page already carries.
+
+- **`Weather`** (CPU only): loads the tile's `client/weather.json` and asks the dev server for today
+  (`/api/weather/<tile id>`, only the tile id sent), picks the day, and each frame (`update(dt, hour)`, called by the
+  game's loop before `atmosphere.update`) interpolates the hours into `fx` and writes the wind (`windUniforms`), the
+  ground's wetness and snow (`groundUniforms.wxGround`) and the bark's (`barkUniforms.barkWx`); the atmosphere takes `fx`
+  for its slab, haze and lightning. None of it is a shader: every held frame so far has carried its results in the
+  dump (the terrain's, wind's and atmosphere's uniforms), which is why the live weather moved the numbers between loads.
+- **`Precip`** (the one drawn thing): a `THREE.Points` of up to 7,000 drops (`aSeed`, 4 floats from `Math.random` at
+  construction: each load's differ; `position` unused), draw range from the rate, renderOrder 5, not frustum culled, in
+  the game's scene; one `ShaderMaterial` (`PRECIP_VERT`, `PRECIP_FRAG`: 37 GLSL lines), transparent, no depth write,
+  normal blending, tone mapped and encoded (`tonemapping_fragment`, `colorspace_fragment`). Uniforms: `uCam`, `uBox`,
+  `uTime`, `uVel`, `uStreak`, `uSnow`, `uCloudY` (the atmosphere's cloud height), `uRes` (the drawing buffer),
+  `uPx`, `uSize`, `uMaxPt`, `uColor` (from the atmosphere's sky light and sun), `uOpacity`. Each drop wraps in a box
+  round the camera, and its vertex shader projects its head and tail and makes one point sprite covering the streak
+  (`gl_PointSize` up to `uMaxPt`, 256 here); the fragment shader draws the segment by its distance in `gl_PointCoord`
+  pixels. Culled drops are `gl_Position` outside with size 0.
+- **Raw GL**: `Precip`'s constructor reads `renderer.getContext().getParameter(ALIASED_POINT_SIZE_RANGE)` for
+  `uMaxPt`; on WebGPU `getContext()` is a `GPUCanvasContext` with no `getParameter`, so the class cannot be built on
+  the page's renderer as it is.
+- **What WebGPU cannot run as is**: the `ShaderMaterial` and the point size (WebGPU draws a point one pixel wide). A GL
+  point whose centre leaves the screen is, by GL ES's rule, dropped; a quad would draw its inside part. (Measured below:
+  the game's ANGLE on Metal does not drop it.)
+
+**Plan.** `client/src/gpu/weather.js`: `precipMaterial` writes out both shaders in TSL in the same order with the same
+constants, reading the client's `{ value }` uniforms at each render; the `Points` drawn as instanced quads over the
+client's own seed array (one instance a drawn drop, the draw range's count), `gl_PointCoord`'s pixel offset a varying;
+`portWeather` builds the client's own `Precip` (not `Weather`: the page must not fetch the forecast) with a renderer
+stand-in for its two reads (the point range, the drawing buffer's size). No line of the WebGL client changes.
+`client/src/gpu/weatherState.js` (both sides): the Precip's uniforms, draw range, visibility and seeds dumped, applied
+and checked (`weatherCheck`); rain and snow forced on the game's side through the client's own `Precip.update` with the
+day's wind and light, since the day's live weather may have neither. The page: `client/webgpu.html?weather=1`
+(`&wx=rain|snow` running free). Harness `scratch/webgpu-port/weather.sh`: held frames game | WebGPU | fallback, with and
+without the weather, at eye level and from the air, at home and Lamar, rain and snow; then `unchanged.sh`.
+
+## The start screen, part 5: the rings' part-rig and procedural bodies (2026-12-20)
+
+**The port** (`client/src/gpu/bodyRing.js`): the rings' bodies on the part rig (`rig`) and the procedural part bodies
+(`part`) now go through the same `portAnimals` stand-in as the skin path, with `kinds: ['skin', 'rig', 'part']`, so
+each gets `gpu/animalParts.js`'s `partMaterial` (read-only): ANIM_BODY with the wing rig, the colour variant and the
+underwing's vertex term, its constants read from what the ring's own material compiles (`compiledOf` runs its chain:
+`ringPatch`, `animalMaterial`, `PLAIN`). The page then replaces the material's `outputNode` with the rings' fragment,
+as for the skin path, and adds the underwing light where the program defines `ANIM_UNDERWING`: `RE_Direct_Underwing`
+for the ring scene's one directional light, onto the indirect term, times `underwingLight` (PLAIN's `cloudOnly` is 1).
+The skin path's three gaps, on the part path: (1) a missing `aAnim2` (a model without it) is the port's `(0, 0, 0, 1)`,
+GL's value for a missing attribute, and the part body reads no `aClip` or `aBend`; (2) the world matrix into the one
+instance and (3) the fade's `transparent` and `depthWrite` mirrored are the same `sync`, now for every ported body.
+
+**What still cannot be drawn on the rings**: the bodies whose path the animals' port has not reached, the reptiles and
+snakes (`RIG_REPTILE`, `RIG_SNAKE`; the amphibians stand in on the reptile rig). Home: 7 of 83 (western fence lizard,
+ensatina, western toad, Pacific chorus frog, southern alligator lizard, bullfrog, foothill yellow-legged frog); Lamar:
+4 of 74 (western toad, Columbia spotted frog, barred tiger salamander, the garter snake). No hero model is on the rings:
+`BodyRing.load` makes `animalMaterial(PLAIN, model)` without a map, so the hero tier never draws there. No antlered or
+player-head program came up. The page hides what it has no node material for and reports it (`check.ringPort`);
+`titleState.js` `hide('unported')` now hides by the same rule (`portedOnRings`: the skin path, or the part path's body
+without a define `animalParts.js` leaves out), and `kindOf` is `animalSums.js`'s `animalKind`, so the records tell
+`reptile` and `snake` from `rig`. `ringPort.rule` is `same` on both tiles and backends: the page's waiting list is the
+rule's. New parts for `PARTS=`: `skinbodies`, `rigbodies`, `partbodies` (one kind of the rings' bodies).
+
+**The check** (`title.sh chosen`, the bodies all in; `titleCheck` uniforms, records, state `same` and pictures `same
+(118)` on both backends, both tiles; frame figures `compare.py` mad (max), each kind's change `treedelta.py` diff_mad,
+touched_gt8, touched_signed):
+
+| Tile | Drawn on the page | Fallback, as the page is (nothing hidden) | Fallback, the reptiles hidden on both sides | WebGPU, the reptiles hidden |
+|---|---|---|---|---|
+| home `utm10n_680_4280` | 76 of 83 (60 rig, 10 skin, 6 part) | 0.069 (max 187: the 7 reptiles, nothing else) | 0.001 (max 14) | 0.197 (max 122; edges and facet seams) |
+| Lamar `utm12n_557_4964` | 70 of 74 (52 rig, 15 skin, 3 part) | 0.034 (max 186: the 4) | 0.001 (max 32) | 0.197 (max 152) |
+
+| Each kind's change | home fallback | home WebGPU | Lamar fallback | Lamar WebGPU |
+|---|---|---|---|---|
+| the skin bodies (1.6 %, 2.1 % of the frame) | 0.0001, 0, ~0 | 0.033, 0.10, +0.03 | 0.0001, 0, ~0 | 0.055, 0.13, +0.07 / +0.01 |
+| the rig bodies (2.7 %, 2.5 %) | 0.0002, 0, ~0 | 0.079, 0.15, +0.03 | 0.0002, 0.0001, ~0 | 0.083, 0.16, -0.03 |
+| the part bodies (0.5 %, 0.4 %) | 0.0000, 0, ~0 | 0.0055, 0.06, +0.05 | 0.0000, 0.0001, ~0 | 0.0052, 0.06, +0.02 |
+
+On the fallback the rig and part bodies are the game's (diff 0.0002 or less, single pixels); on WebGPU they show the
+skin bodies' facet-seam and edge class (part 4) with no shift. Run without `HIDE=unported`, a kind's change picks up the
+reptiles it uncovers in the game (Lamar's skin bodies read +0.58 signed on the fallback that way), so the kinds are
+isolated with the reptiles hidden. Capture: `scratch/webgpu-port/captures/title_home_chosen_rig.jpg` (game | WebGPU |
+difference, nothing hidden: the reptiles are the bright marks).
+
+**The game unchanged**: no WebGL-client line changed (`git diff` touches only `client/src/gpu/`).
+
+**Not done or not checked**: the reptiles and snakes (with the animals lane); the underwing light was not isolated
+(the rings' sun is above and the camera above, so it hardly lights a face; the fallback's match covers the term as drawn);
+`rest`, `hover` and `flight` not re-run (no body draws in the first two); no frame times.
+
+### The orchestrator's check of the rings' bodies and the weather (2026-12-20, at the merge)
+
+Two overlaps at the merge (the Status table, the decisions' tail), both sides kept; `gpu/main.js` and `state.js` merged
+by themselves. No file under `client/` outside `client/src/gpu/` in the diff; the six changed or new modules and
+`state.js` pass the ES-module syntax check; the 506 unit tests pass on the staged merge (full log read). On my own
+Chrome, the plumbing lane running (no times taken):
+
+**The rings**, `title.sh chosen`, home tile: `titleCheck` `same` on both backends (uniforms, records, state, 118 of 118
+map pictures), 83 bodies on the rings (60 rig, 10 skin, 7 reptile, 6 part), 76 drawn, the page's waiting list the 7 on
+the reptile rigs. Nothing hidden: the fallback 0.069 (max 179), WebGPU 0.265. The unported hidden on both sides: the
+fallback 0.001 (max 30), WebGPU 0.195 (edges and facet seams). Capture
+`scratch/webgpu-port/captures/title_home_chosen_76_orchestrator.jpg` (nothing hidden).
+
+**The weather**, `weather.sh` at poses of my own:
+
+| Pose | `weatherCheck` | Fallback (`gl=1`): the weather's change | WebGPU: the weather's change |
+|---|---|---|---|
+| rain, Lamar, July, eye level at (4910, -2177) | uniforms, records `same`; 5,180 drops, both backends | 0.0008 over the frame (max 21), 0.22 over its pixels (0.33 % of the frame) | 0.0033, 0.95 over its pixels, 2.3 % of them over 8, mean -0.05 |
+| snow, home, December, 30 m over (2500, -6700) | the same; 5,600 flakes | 0.002 (max 6), 0.31 (0.62 %) | 0.0043, 0.65, 0.2 % over 8 |
+
+Every ported module together again, now with the weather, at Lamar (`trees=all`, shrubs, grass, rocks, water, animals,
+forbs, emergents, litter, fruit, the spirit's view, `weather=1&wx=snow`): the page reaches `ready` on WebGPU with no
+error. No frame of it compared or timed.
+
+Not re-run by me: the rings at Lamar, each kind isolated, the weather's other six poses, `unchanged.sh`.
 
 ## The start screen: the stock, taken first (2026-12-20)
 

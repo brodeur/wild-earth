@@ -3,7 +3,9 @@ import { NodeMaterial } from 'three/webgpu';
 import { Fn, vec3, vec4, float, uniform, varyingProperty, positionGeometry, uv, cameraProjectionMatrix, highpModelViewMatrix, normalize, cross,
   dFdx, dFdy, dot, saturate, mix, pow, sin, smoothstep, length, sRGBTransferOETF } from 'three/tsl';
 import { portAnimals } from './animals.js';
-import { animalKind } from './animalSums.js';
+import { animalKind, compiledOf } from './animalSums.js';
+import { partConsts } from './animalParts.js';
+import { underwingLight } from '../animalModels.js';
 import { portWisp } from './spirit.js';
 import { live, keep, encode, smoothstepF } from './title.js';
 
@@ -11,8 +13,11 @@ import { live, keep, encode, smoothstepF } from './title.js';
 // body's beam and contact shadow (BEAM_*, HALO_FRAG, SHADOW_FRAG and the tracks' MeshBasicMaterial written out), the wisp
 // (gpu/spirit.js portWisp, the spirit view's own port), and the bodies on the skin path: gpu/animals.js's skinMaterial
 // (used read-only through portAnimals: its body, its varyings and its per-instance buffers) with the rings' own fragment
-// in place of the world's. The part rig, the procedural part bodies and anything else wait on the animals lane: their
-// meshes are hidden on the page (and on the game's side of a comparison: titleState.js hide 'unported').
+// in place of the world's; the part rig and the procedural part bodies the same way through gpu/animalParts.js's
+// partMaterial (ANIM_BODY with the wing rig, the colour variant and the underwing's vertex term), the rings' fragment
+// with the underwing light where the program has it. Whatever has no node material yet (a body on a path the animals'
+// port does not draw: the reptiles, the snakes, antlers or a player's head on the part path) is hidden on the page (and
+// on the game's side of a comparison: titleState.js hide 'unported', the same rule).
 //
 // The rings' fragment is what the GL program does with animalMaterial under bodyRing's PLAIN patch and ringPatch: three's
 // Lambert (vertex colours, flat shaded from the view position's derivatives, BRDF diffuse / PI) under the ring scene's
@@ -81,7 +86,7 @@ function ringLights(R) {
   const ground = uniform(new THREE.Color()).onRenderUpdate(() => cg.copy(hemi.groundColor).multiplyScalar(hemi.intensity));
   return { sunDir, hemiUp, sunCol, sky, ground };
 }
-function ringBodyOutput(L, it, src) {
+function ringBodyOutput(L, it, src, { underwing = false } = {}) {
   const vColor = varyingProperty('vec3', 'vColor'), vView = varyingProperty('vec3', 'vViewPos');
   const diffuse = uniform(src.color).onRenderUpdate(() => src.color);
   return Fn(() => {
@@ -89,7 +94,12 @@ function ringBodyOutput(L, it, src) {
     const N = normalize(cross(dFdx(vView), dFdy(vView))).toVar();   // normal_fragment_begin, FLAT_SHADED
     const brdf = dcol.mul(RECIPROCAL_PI).toVar();
     const direct = saturate(dot(N, L.sunDir)).mul(L.sunCol).mul(brdf);
-    const indirect = mix(L.ground, L.sky, dot(N, L.hemiUp).mul(0.5).add(0.5)).mul(brdf);
+    const indirect = mix(L.ground, L.sky, dot(N, L.hemiUp).mul(0.5).add(0.5)).mul(brdf).toVar();
+    if (underwing) {   // RE_Direct_Underwing (the one directional light) onto the indirect term; PLAIN's cloudOnly is 1
+      const vUw = varyingProperty('float', 'vUnderwing');
+      const through = saturate(dot(N, L.sunDir).negate()), fwd = saturate(dot(normalize(vView), L.sunDir).negate()).toVar();
+      indirect.addAssign(L.sunCol.mul(brdf).mul(vUw.mul(through).mul(float(0.8).add(float(1.2).mul(fwd).mul(fwd)))).mul(live(underwingLight)));
+    }
     const enc = sRGBTransferOETF(direct.add(indirect)).toVar();   // toneMapped false: colorspace_fragment alone
     const flash = live(it.u.uFlash);
     return vec4(mix(enc, live(it.u.uFlashCol), flash), float(1.0).mul(live(it.u.uAlpha)));   // ringPatch, after dithering_fragment
@@ -103,7 +113,7 @@ export function portRing(R) {
   for (const r of R.rings) r.track.material = trackMaterial(r.track.material);
   R.halo.mesh.material = haloMaterial(R.halo.mesh.material);
   const wispSync = portWisp(R.wisp);
-  const fakeA = { drawn: {} }, port = portAnimals(fakeA, { kinds: ['skin'] }), L = ringLights(R);
+  const fakeA = { drawn: {} }, port = portAnimals(fakeA, { kinds: ['skin', 'rig', 'part'] }), L = ringLights(R);
   const done = new WeakSet();
   const swapItems = () => {
     for (const it of R.items.values()) {
@@ -112,15 +122,24 @@ export function portRing(R) {
       it.beam.material = beamMaterial(it.beam.material);
       it.shadow.material = shadowMaterial(it.shadow.material);
       it.gpuKind = animalKind(it.mesh);
+      let nm = null;
       if (it.gpuKind === 'skin' && it.model?.skin) {
         // the attributes the skin path's body reads that the rings' geometry has not got: GL's value for a missing
         // attribute, (0, 0, 0, 1)
         for (const n of ['aClip', 'aBend']) if (!it.geo.attributes[n]) it.geo.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array([0, 0, 0, 1]), 4));
         fakeA.drawn[it.code] = { tiers: [it.mesh], model: it.model };
-        const nm = port.material(it.mesh);
-        nm.outputNode = ringBodyOutput(L, it, it.mat);
-        nm.transparent = it.mat.transparent; nm.depthWrite = it.mat.depthWrite;
-      } else { it.mesh.visible = false; it.mesh.userData.gpuWaiting = true; }   // waiting on the animals lane
+        nm = port.material(it.mesh);
+        if (nm) nm.outputNode = ringBodyOutput(L, it, it.mat);
+      } else if (it.gpuKind === 'rig' || it.gpuKind === 'part') {
+        // the part rig and the procedural part bodies: partMaterial's vertex stage (null for a program it does not draw),
+        // the rings' fragment with the underwing light where the program defines it. (A missing aAnim2 is the port's
+        // (0, 0, 0, 1), GL's value for a missing attribute.)
+        fakeA.drawn[it.code] = { tiers: [it.mesh], model: it.model };
+        nm = port.material(it.mesh);
+        if (nm) nm.outputNode = ringBodyOutput(L, it, it.mat, { underwing: partConsts(compiledOf(it.mat)?.vs || '').defs.has('ANIM_UNDERWING') });
+      }
+      if (nm) { nm.transparent = it.mat.transparent; nm.depthWrite = it.mat.depthWrite; }
+      else { it.mesh.visible = false; it.mesh.userData.gpuWaiting = true; }   // no node material for its path yet
     }
   };
   const sync = () => {
