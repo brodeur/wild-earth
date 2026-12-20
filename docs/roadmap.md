@@ -466,6 +466,8 @@ browser stays the renderer.
      shadows) merged the same day; left of the animals: the hero tier, reptiles and snakes, silhouettes, the player's own body.
      The start screen (the globe, map, relief and rings) merged the same day on a page of its own (`client/webgpu-title.html`),
      with the rings' skin-path bodies; their part-rig and procedural bodies (73 of home's 83) are next, then the weather.
+     The ground cover (forbs, emergents, litter, fruit; `?forbs=1`, `?emergents=1`, `?litter=1`, `?fruit=1`)
+     ported 2026-12-20 with no change to the WebGL client: records equal at every pose, the fallback within a level, WebGPU unbiased grain; a client bug in the acorns' size recorded for Aaron.
 
 ## The acorn game, version two
 

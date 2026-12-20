@@ -476,6 +476,82 @@
     const med = a => +[...a].sort((x, y) => x - y)[a.length >> 1].toFixed(3);
     return { ms: med(out), min: +Math.min(...out).toFixed(3), slope: med(slope) };
   };
+  // ---- the ground cover (docs/webgpu-port.md, "The ground cover"), wrapping prep, dump and apply. prep({ forbs: true }): the
+  // client's Forbs into the held scene, staged again about the held camera by its own update (with the fine square and the
+  // micro patch as prep left them); dump's cover.forbs: its own uniforms (not the terrain's), season and month, its records'
+  // count and checksum; apply stages it the same way; noForbs the same held frame without it
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    // (from an empty cell cache: the game's cached cells can be older than its inputs now, 4613 forbs cached against 4610 made
+    // again at home's meadow; the page makes every cell at the held state)
+    const stage = M => { we().camera.updateMatrixWorld(true); M.cache.clear(); M.mixCache.clear(); M.last = null; M.update(we().camera, null); };
+    const own = (W, U) => { const u = {}; for (const [k, o] of Object.entries(U)) { if (k in W.terrain.uniforms || o.value?.isTexture) continue; const v = ArrayBuffer.isView(o.value) ? Array.from(o.value) : ser(o.value); if (v !== undefined) u[k] = v; } return u; };
+    // a picture atlas's canvas summed (its bytes as drawn: the canvas 2D raster can differ between page loads)
+    const atlasSum = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 0; i < d.length; i++) t += d[i] * (1 + (i % 251)); return t; };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(); P.cover = {};
+      if (o.forbs) { P.scene.add(W.forbs.group); stage(W.forbs); P.cover.forbs = true; }
+      return r + (o.forbs ? ` with the forbs (${W.forbs.n})` : ''); };
+    P.dump = async () => { const s = await dump0(), W = we(), F = W.forbs;
+      s.cover = { forbs: P.cover?.forbs ? { u: own(W, F.uniforms), season: F.season, month: F.month, atlas: atlasSum(F.canvas), n: F.n, sum: sum(F.buf.array, F.n * 10), last: F.last, visible: F.mesh.visible } : null };
+      return s; };
+    P.apply = s => { const r = apply0(s); if (s.cover?.forbs && P.cover?.forbs) stage(we().forbs); return r; };
+    P.noForbs = () => { const G = we().forbs.group; if (!P.cover?.forbs) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
+  }
+  // the ground cover, part 2: prep({ emergents: true }) the client's Emergents the same way (staged again about the held
+  // camera from an empty cell cache); dump's cover.emergents; noEmergents
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    const stage = M => { we().camera.updateMatrixWorld(true); M.cache.clear(); M.mixCache.clear(); M.last = null; M.update(we().camera, null); };
+    const atlasSum = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 0; i < d.length; i++) t += d[i] * (1 + (i % 251)); return t; };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(); if (o.emergents) { P.scene.add(W.emergents.group); stage(W.emergents); P.cover.emergents = true; }
+      return r + (o.emergents ? ` with the emergents (${W.emergents.n})` : ''); };
+    P.dump = async () => { const s = await dump0(), W = we(), E = W.emergents, u = {};
+      if (P.cover?.emergents) for (const [k, o] of Object.entries(E.uniforms)) { if (k in W.terrain.uniforms || o.value?.isTexture) continue; const v = ser(o.value); if (v !== undefined) u[k] = v; }
+      s.cover.emergents = P.cover?.emergents ? { u, season: E.season, month: E.month, atlas: atlasSum(E.canvas), n: E.n, sum: sum(E.buf.array, E.n * 8), last: E.last, visible: E.mesh.visible, enabled: E.enabled } : null;
+      return s; };
+    P.apply = s => { const r = apply0(s); if (s.cover?.emergents && P.cover?.emergents) stage(we().emergents); return r; };
+    P.noEmergents = () => { const G = we().emergents.group; if (!P.cover?.emergents) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
+  }
+  // the ground cover, part 3: prep({ litter: true }) the client's Litter (litter.js: the ring round a small body; set the body
+  // scale under 0.6 first) into the held scene with the sky's two lights (its Lambert materials' own), its cells made again
+  // from none about the body by its own update (the fine square and micro patch as prep left them); dump's cover.litter:
+  // the scale, ring and body position, the near plants its crowns are built from (vegetation.js nearPlants: the fields
+  // buildCrowns reads), and per kind the count and checksums of its instance arrays; noLitter
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    const lit = W => P.litterL || (P.litterL = W.scene.getObjectByName('litter')?.userData.litter);   // (held: prep moves its group into the held scene)
+    const stage = (W, L) => { L.cells.clear(); L.fillAt = null; L.dirty = true;
+      for (let n = 0; n < 3000 && L.maskGen; n++) L.update(0, W.camera, W.flight.pos);
+      let k = -1; for (let n = 0; n < 3000; n++) { L.update(0, W.camera, W.flight.pos); const c = L.stats.planned + L.stats.reseats; if (c === k && !L.dirty) break; k = c; } };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(), L = lit(W);
+      if (o.litter) { if (!L?.enabled) throw new Error('prep litter: no litter'); P.scene.add(L.group); if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } stage(W, L); P.cover.litter = true; }
+      return r + (o.litter ? ` with the litter (${L.meshes ? Object.values(L.meshes).reduce((a, m) => a + m.count, 0) : 0}, scale ${L.scale})` : ''); };
+    P.litterSums = L => Object.fromEntries(Object.entries(L.meshes).map(([k, m]) => [k, { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.geometry.attributes.aLitC.array, m.count * 3), r: sum(m.geometry.attributes.aLitR.array, m.count * 3), visible: m.visible }]));
+    P.dump = async () => { const s = await dump0(), W = we(), L = lit(W);
+      s.cover.litter = P.cover?.litter ? { scale: L.scale, R: L.R, ring: L.ring.value.toArray(), pos: [W.flight.pos.x, W.flight.pos.y, W.flight.pos.z], visible: L.group.visible,
+        plants: (W.veg?.nearPlants || []).map(p => ({ id: p.id, species: p.species, x: p.x, z: p.z, crownR: p.crownR, trunkR: p.trunkR, old: p.old, snag: p.snag })),
+        kinds: P.litterSums(L), cells: L.cells.size, sv: L._sv ? L._sv.toArray() : null } : null;   // sv: the acorns' one size (litter.js seat: the first acorn's, kept)
+      return s; };
+    P.apply = s => { const r = apply0(s), W = we(); if (s.cover?.litter && P.cover?.litter) stage(W, lit(W)); return r; };
+    P.noLitter = () => { const G = lit(we())?.group; if (!P.cover?.litter) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
+  }
+  // the ground cover, part 4: prep({ fruit: true }) the client's Fruit (fruit.js, for the body the game is in) into the held
+  // scene with the sky's two lights, its arrays rebuilt by its own rebuild about the body; dump's cover.fruit: the body,
+  // season, key and uniforms, the plants its gather() finds there, and per mesh the count, checksums and whether its model
+  // is drawn; noFruit
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    const fr = W => P.fruitF || (P.fruitF = W.fruit);
+    const sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    const stage = (W, F) => { const p = W.flight.pos; F.update(0); F.U.body.value.set(p.x, p.z, F.U.body.value.z, F.U.body.value.w); F.rebuild(p.x, p.z); F.last = [p.x, p.z]; };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(), F = fr(W);
+      if (o.fruit) { if (!F) throw new Error('prep fruit: no fruit'); P.scene.add(F.group); if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } stage(W, F); P.cover.fruit = true; }
+      return r + (o.fruit ? ` with the fruit (${JSON.stringify(F.counts())})` : ''); };
+    P.dump = async () => { const s = await dump0(), W = we(), F = fr(W);
+      if (P.cover?.fruit) { const p = W.flight.pos, o = {};
+        for (const [id, m] of F.meshes) if (m.count) o[id] = { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.instanceColor.array, m.count * 3), p: sum(m.geometry.attributes.aPlant.array, m.count * 4), model: F.models.has(id) };
+        const G = F.glow, n = G.count; o.glow = { n, m: sum(G.instanceMatrix.array, n * 16), c: sum(G.instanceColor.array, n * 3), s: sum(F.aSize.array, n), p: sum(F.gPlant.array, n * 4) };
+        s.cover.fruit = { code: F.code, season: F.season(), key: F.key, all: F.all, k: F.k, active: F.active.size, pos: [p.x, p.z], plants: F.gather(p.x, p.z), u: { body: F.U.body.value.toArray(), self: F.U.self.value, gain: F.U.gain.value }, meshes: o, visible: F.group.visible }; }
+      return s; };
+    P.apply = s => { const r = apply0(s), W = we(); if (s.cover?.fruit && P.cover?.fruit) stage(W, fr(W)); return r; };
+    P.noFruit = () => { const F = fr(we()); if (!P.cover?.fruit) return P.capture(); const v = F.group.visible; F.group.visible = false; const r = P.capture(); F.group.visible = v; return r; };
+  }
   // the spirit's view (o.spirit: true, or { post: false } with the post quad hidden; docs/webgpu-port.md, "The spirit's
   // view"): the veil, the glows, the columns and every wisp (the player's and the six souls') into the held scene, and the
   // held frame drawn through the client's own SpiritLook.render (the world's pass, the post pass, the layer-1 redraw, the

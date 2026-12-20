@@ -41,6 +41,14 @@ import { waterSums, waterDiffer, waterMeshes, WATER_PARTS } from './waterSums.js
 import { Animals, SELF_LIT } from '../animals.js';
 import { portAnimals, animalShadowMaterials } from './animals.js';
 import { animalMeshes, animalKind, animalSums, liveSums, animalDiffer, modelOf, liveRows, geoSum, INST_ATTRS } from './animalSums.js';
+import { Forbs } from '../forbs.js';
+import { portForbs } from './forbs.js';
+import { Emergents } from '../emergents.js';
+import { portEmergents } from './emergents.js';
+import { Litter } from '../litter.js';
+import { portLitter } from './litter.js';
+import { Fruit } from '../fruit.js';
+import { portFruit } from './fruit.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -89,6 +97,14 @@ const ANIMAL_CASTING = ['skin', 'rig', 'part'];
 // ?spirit=1 (the spirit's view, spirit.js): the client's own SpiritControl drawing the frame (the block before 'ready'); &post=0 without its post pass
 const SPIRIT = P.get('spirit') === '1';
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
+// the ground cover (docs/webgpu-port.md, "The ground cover"): ?forbs=1 the client's own Forbs on node materials (gpu/forbs.js)
+const FORBS = P.get('forbs') === '1';
+// ?emergents=1 the client's own Emergents on node materials (gpu/emergents.js)
+const EMERGENTS = P.get('emergents') === '1';
+// ?litter=1 the client's own Litter on node materials (gpu/litter.js); &scale= its body scale (default 0.39: it draws under 0.6)
+const LITTER = P.get('litter') === '1';
+// ?fruit=1 the client's own Fruit on node materials (gpu/fruit.js); &body=<species code> the body it is in fruit for
+const FRUIT = P.get('fruit') === '1';
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -254,6 +270,8 @@ async function main() {
   if (rocks) { camera.updateMatrixWorld(); rocks.update(camera); rockPort.sync(); }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
+  // the ground cover's frame updates (each module's block below, after the harness, pushes its own)
+  const cover = [];
   let last = performance.now(), frames = 0;
   const update = dt => {
     if (!state.held) {
@@ -275,6 +293,7 @@ async function main() {
     else if (shrubs && !state.held) shrubs.update(camera, true, null);
     if (rocks && !state.held) rocks.update(camera);
     if (waterPort && !state.held) water.update(dt, look);
+    if (!state.held) for (const c of cover) c.update(dt);
     // (before the shadows: a caster whose instance arrays were replaced gets its new material)
     if (rockPort) rockPort.sync();
     sky.update(camera);
@@ -774,6 +793,123 @@ async function main() {
     },
     release() { state.hold = false; return 'released'; },
   };
+  // ---- the ground cover, part 1: the forbs (?forbs=1). The client's own Forbs (forbs.js: its species set, cells, staging and
+  // season bake) built on the page with grass's ground function (grass.ground with ?grass=1, else terrainHeight: the same
+  // function), its mesh drawn by gpu/forbs.js, its own update run each frame (cover). The harness's held state (state.js
+  // prep({ forbs: true })): the season baked as the client's, its own uniforms (not the terrain's) set as the client's, its
+  // records staged about the held camera by its own update and checked against the client's (forbCheck); noForbs
+  if (FORBS) {
+    const forbs = new Forbs(tile, scene, grass || { ground: terrainHeight(tile) }); forbs.setLook(look);
+    const forbPort = portForbs(forbs), sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    cover.push({ update: () => forbs.update(camera, look) });
+    const applyForbs = (D, s) => {
+      forbs.setLook(SEASON_LOOK[seasonOfDate(new Date(s.date || Date.now()))]); const own = [forbs.season, forbs.month];
+      if (forbs.season !== D.season || forbs.month !== D.month) { forbs.season = D.season; forbs.bake(D.month); }
+      camera.updateMatrixWorld(true); forbs.cache.clear(); forbs.mixCache.clear(); forbs.last = null; forbs.update(camera, null);
+      const du = [];
+      for (const [k, v] of Object.entries(D.u)) { const o = forbs.uniforms[k]; if (!o || o.value?.isTexture) continue; const cur = ArrayBuffer.isView(o.value) ? Array.from(o.value) : ser(o.value);
+        if (JSON.stringify(cur) !== JSON.stringify(v)) du.push([k, cur, v]); if (ArrayBuffer.isView(o.value)) o.value.set(v); else setValue(o, v); }
+      forbPort.sync();
+      const mine = sum(forbs.buf.array, forbs.n * 10), d = forbs.canvas.getContext('2d').getImageData(0, 0, forbs.canvas.width, forbs.canvas.height).data;
+      let atlas = 0; for (let i = 0; i < d.length; i++) atlas += d[i] * (1 + (i % 251));   // (state.js atlasSum)
+      return { season: [own, [D.season, D.month]], atlas: atlas === D.atlas ? 'same' : (atlas - D.atlas).toPrecision(4), n: [forbs.n, D.n], sum: mine === D.sum ? 'same' : (mine - D.sum).toPrecision(4), last: [forbs.last, D.last], u: du.length ? du : 'same', visible: [forbs.mesh.visible, D.visible] };
+    };
+    const W = window.__wg, apply0 = W.applyState;
+    Object.assign(W, { forbs, forbPort,
+      async applyState(s) { const r = await apply0.call(this, s); this.forbCheck = null; forbs.group.visible = !!s.cover?.forbs; if (s.cover?.forbs) { this.forbCheck = applyForbs(s.cover.forbs, s); sync(); } return r; },
+      noForbs() { const v = forbs.group.visible; forbs.group.visible = false; const r = this.capture(); forbs.group.visible = v; return r; } });
+  }
+  // ---- the ground cover, part 2: the emergents (?emergents=1). The client's own Emergents (emergents.js: its cells on the
+  // water system's margins, staging and season bake), its mesh drawn by gpu/emergents.js, its own update run each frame
+  // (cover); the held state as the forbs' (emergentCheck); noEmergents
+  if (EMERGENTS) {
+    const em = new Emergents(tile, scene); em.setLook(look);
+    const emPort = portEmergents(em), sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    cover.push({ update: () => em.update(camera, look) });
+    const applyEm = (D, s) => {
+      em.setLook(SEASON_LOOK[seasonOfDate(new Date(s.date || Date.now()))]); const own = [em.season, em.month];
+      if (em.season !== D.season || em.month !== D.month) { em.season = D.season; em.bake(D.month, D.season); }
+      camera.updateMatrixWorld(true); em.cache.clear(); em.mixCache.clear(); em.last = null; em.update(camera, null);
+      const du = [];
+      for (const [k, v] of Object.entries(D.u)) { const o = em.uniforms[k]; if (!o || o.value?.isTexture) continue; const cur = ser(o.value);
+        if (JSON.stringify(cur) !== JSON.stringify(v)) du.push([k, cur, v]); setValue(o, v); }
+      emPort.sync();
+      let atlas = null; if (em.canvas) { const d = em.canvas.getContext('2d').getImageData(0, 0, em.canvas.width, em.canvas.height).data; atlas = 0; for (let i = 0; i < d.length; i++) atlas += d[i] * (1 + (i % 251)); }
+      const mine = sum(em.buf.array, em.n * 8);
+      return { enabled: [em.enabled, D.enabled], season: [own, [D.season, D.month]], atlas: atlas === D.atlas ? 'same' : atlas === null ? 'none' : (atlas - D.atlas).toPrecision(4), n: [em.n, D.n], sum: mine === D.sum ? 'same' : (mine - D.sum).toPrecision(4),
+        last: [em.last, D.last], u: du.length ? du : 'same', visible: [em.mesh.visible, D.visible] };
+    };
+    const W = window.__wg, apply0 = W.applyState;
+    Object.assign(W, { emergents: em, emPort,
+      async applyState(s) { const r = await apply0.call(this, s); this.emergentCheck = null; em.group.visible = !!s.cover?.emergents; if (s.cover?.emergents) { this.emergentCheck = applyEm(s.cover.emergents, s); sync(); } return r; },
+      noEmergents() { const v = em.group.visible; em.group.visible = false; const r = this.capture(); em.group.visible = v; return r; } });
+  }
+  // ---- the ground cover, part 3: the litter (?litter=1). The client's own Litter (litter.js: its plans, seats, fills and
+  // ring) at a small body's scale (&scale=, default 0.39: it draws only under 0.6), its near trees' crowns from the
+  // page's trees when planted (?trees=...), else from none; its meshes drawn by gpu/litter.js, its update run each frame
+  // about the camera's ground point (cover). The harness's held state (state.js prep({ litter: true })): the scale, the
+  // client's near plants (its crowns' input), the cells made from none about the client's body, then every kind's records
+  // against the client's (litterCheck); noLitter
+  if (LITTER) {
+    const nearV = { nearPlants: [], nearVersion: 0 };
+    const L = new Litter(tile, scene, { terrain, atmosphere, veg: veg || nearV }), litPort = portLitter(L);
+    const sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    L.setScale(+(P.get('scale') || 0.39));
+    const at = new THREE.Vector3(), light = () => { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); };
+    cover.push({ update: dt => { at.set(camera.position.x, tile.heights.at(camera.position.x, -camera.position.z), camera.position.z); L.update(dt, camera, at); litPort.sync(); light(); } });
+    const sums = () => Object.fromEntries(Object.entries(L.meshes).map(([k, m]) => [k, { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.geometry.attributes.aLitC.array, m.count * 3), r: sum(m.geometry.attributes.aLitR.array, m.count * 3), visible: m.visible }]));
+    const applyLitter = D => {
+      if (veg) return { skipped: 'the page plants its own trees (?trees=0 for the check: the crowns come from the client\'s near plants)' };
+      L.setScale(D.scale); nearV.nearPlants = D.plants.map(p => ({ ...p })); nearV.nearVersion++;
+      if (D.sv) L._sv = new THREE.Vector3().fromArray(D.sv);   // the acorns' size as the client's seat keeps it (the first acorn it seated; docs/webgpu-port.md, part 3)
+      const pos = new THREE.Vector3().fromArray(D.pos);
+      L.cells.clear(); L.fillAt = null; L.dirty = true;
+      for (let n = 0; n < 3000 && L.maskGen; n++) L.update(0, camera, pos);
+      let k = -1; for (let n = 0; n < 3000; n++) { L.update(0, camera, pos); const c = L.stats.planned + L.stats.reseats; if (c === k && !L.dirty) break; k = c; }
+      litPort.sync(); light();
+      const mine = sums(), differ = Object.keys(D.kinds).filter(q => JSON.stringify(mine[q]) !== JSON.stringify(D.kinds[q])).map(q => [q, mine[q], D.kinds[q]]);
+      return { scale: [L.scale, D.scale], ring: JSON.stringify(L.ring.value.toArray()) === JSON.stringify(D.ring) ? 'same' : [L.ring.value.toArray(), D.ring], plants: D.plants.length, crowns: L.stats.crowns,
+        instances: [Object.values(mine).reduce((a, m) => a + m.n, 0), Object.values(D.kinds).reduce((a, m) => a + m.n, 0)], kinds: differ.length ? differ : 'same', n: Object.fromEntries(Object.entries(mine).map(([q, m]) => [q, m.n])), visible: [L.group.visible, D.visible], cells: [L.cells.size, D.cells] };
+    };
+    const W = window.__wg, apply0 = W.applyState;
+    Object.assign(W, { litter: L, litPort,
+      async applyState(s) { const r = await apply0.call(this, s); this.litterCheck = null; L.group.visible = !!s.cover?.litter; if (s.cover?.litter) { this.litterCheck = applyLitter(s.cover.litter); sync(); } return r; },
+      noLitter() { const v = L.group.visible; L.group.visible = false; const r = this.capture(); L.group.visible = v; return r; } });
+  }
+  // ---- the ground cover, part 4: the fruit (?fruit=1). The client's own Fruit (fruit.js: its kinds, diet rows, season,
+  // models and instance arrays) for the body &body= names (none: nothing in fruit), its plants gathered from the page's
+  // trees when planted and its update run each frame about the camera's ground point (cover); its meshes and glow drawn
+  // by gpu/fruit.js. The harness's held state (state.js prep({ fruit: true })): the body, season, uniforms, the plants the
+  // client gathered (gather() reads the near trees and the shrub field's cells, which the page does not hold) and its
+  // models, the arrays rebuilt by the client's own rebuild, then every mesh's records against the client's (fruitCheck)
+  if (FRUIT) {
+    const near = { nearPlants: [], nearVersion: 0 }, at = new THREE.Vector3();
+    const F = new Fruit({ tile, scene, flight: { pos: at }, veg: veg || near, shrubs: null, season: () => season });
+    if (P.get('body')) F.setBody(P.get('body'));
+    const frPort = portFruit(F);
+    const sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    const light = () => { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); };
+    cover.push({ update: dt => { at.set(camera.position.x, tile.heights.at(camera.position.x, -camera.position.z), camera.position.z); F.update(dt); frPort.sync(); light(); } });
+    const sums = () => { const o = {}; for (const [id, m] of F.meshes) if (m.count) o[id] = { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.instanceColor.array, m.count * 3), p: sum(m.geometry.attributes.aPlant.array, m.count * 4), model: F.models.has(id) };
+      const G = F.glow, n = G.count; o.glow = { n, m: sum(G.instanceMatrix.array, n * 16), c: sum(G.instanceColor.array, n * 3), s: sum(F.aSize.array, n), p: sum(F.gPlant.array, n * 4) }; return o; };
+    const applyFruit = async D => {
+      F.setBody(D.code); F.all = D.all; F.k = D.k; F.setKey(D.code, D.season);
+      const ids = Object.keys(D.meshes).filter(k => k !== 'glow' && D.meshes[k].model);   // the models the client drew, loaded here too
+      for (let i = 0; i < 200 && ids.some(id => !F.models.has(id)); i++) await new Promise(r => setTimeout(r, 50));
+      const gather0 = F.gather; F.gather = () => D.plants.map(p => ({ ...p }));
+      F.U.body.value.fromArray(D.u.body); F.U.self.value = D.u.self; F.U.gain.value = D.u.gain;
+      F.rebuild(D.pos[0], D.pos[1]); F.gather = gather0; F.last = null; F.group.visible = true;
+      frPort.sync(); light();
+      const mine = sums(), keys = new Set([...Object.keys(mine), ...Object.keys(D.meshes)]);
+      const differ = [...keys].filter(k => JSON.stringify(mine[k]) !== JSON.stringify(D.meshes[k])).map(k => [k, mine[k], D.meshes[k]]);
+      return { body: [F.code, D.code], season: D.season, key: [F.key, D.key], active: [[...F.active.keys()].length, D.active], plants: D.plants.length,
+        meshes: differ.length ? differ : 'same', n: Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, v.n])), models: ids };
+    };
+    const W = window.__wg, apply0 = W.applyState;
+    Object.assign(W, { fruit: F, frPort,
+      async applyState(s) { const r = await apply0.call(this, s); this.fruitCheck = null; F.group.visible = false; if (s.cover?.fruit) { this.fruitCheck = await applyFruit(s.cover.fruit); sync(); } return r; },
+      noFruit() { const v = F.group.visible; F.group.visible = false; const r = this.capture(); F.group.visible = v; return r; } });
+  }
   // ---- the spirit's view (docs/webgpu-port.md, "The spirit's view"): ?spirit=1 builds the client's own SpiritControl on
   // the page (gpu/spirit.js: its veil, post pass, glows, columns and wisps on node materials) and draws the page's frame
   // through its render (the world, the post pass, the layer-1 redraw, the souls' layer 2): a renderer.render of the page's

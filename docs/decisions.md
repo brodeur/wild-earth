@@ -11625,3 +11625,31 @@ page really is, home's rings show 10 of 83 bodies, because the part rig reached 
 Next in the freed lane: the rings' part-rig and procedural bodies from `gpu/animalParts.js`, then the weather (rain
 and snow as instanced quads), which shares no file with the two lanes running. Rejected: handing the ring bodies to
 the animals lane (it is inside the hero tier and the reptiles; the rings only reuse what part 3 already exports).
+
+## 2026-12-20: the ground cover on the port, and the acorns' size left as the game has it
+
+The ground cover lane ported its four modules (forbs, emergents, litter, fruit) as the earlier lanes did: the client's
+own classes built on the page, their materials written out in TSL beside them, each checked record by record against
+the game from one held state. No line of the WebGL client changed. Two findings are left for Aaron rather than fixed:
+
+- the alpha-to-coverage edges of the forbs and the emergents differ between WebGPU and ANGLE/Metal. With coverage off on
+  both, the emergents' whole difference went. It is a property of the two backends, kept, and judged at the ship gate
+  with the trees' close grain;
+- `litter.js` `seat` gives every acorn the first seated acorn's size (`this._sv || (...).set(s, s, s)` binds the `.set`
+  to the new vector only). Fixing it changes the game's acorns by a few per cent each, so it waits for his call; the
+  check carries the kept size in the held state.
+
+Rejected: a default body naming a species on the port's page (`&scale=` and `&body=` instead), and changing
+`unchanged.sh`'s port for this lane (a temporary copy ran on 8793).
+
+## 2026-12-20: the ground cover merged; the switch's plumbing takes a lane of its own
+
+Merged after my own check at four poses (in `docs/webgpu-port.md`, "The orchestrator's check of the ground cover"),
+and after loading every ported module on one page for the first time (it reaches `ready`). Two bugs of the game now
+wait for Aaron, both one line, both changing the game's picture: the hero pool's stale shadow casters, and the acorns'
+size (every acorn takes the first one's). The port copies the game in both until he decides. Next in the freed lane:
+the switch's plumbing as a stock-taking and a flag, not a switch: what `client/src/main.js` needs to run on
+`WebGPURenderer` (`await init()`, `compileAsync`, device loss, `gpuRelease`, `gpuTimer`, the trail writer), behind a
+query flag that is off by default, so the game's picture and default renderer do not change. Rejected: flipping the
+default (Aaron's decision), and leaving the plumbing until every module is in (it is the piece that tells us whether a
+whole frame holds its rate, which no page has shown yet).
