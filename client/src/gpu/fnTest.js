@@ -6,7 +6,7 @@
 // case and channel. ?n= the grid size (default 64), ?only=name,name.
 import * as THREE from 'three';
 import * as W from 'three/webgpu';
-import { Fn, vec2, vec3, vec4, float, uv, floor, exp, mix, cos, sin, dFdx, dFdy, fwidth } from 'three/tsl';
+import { Fn, vec2, vec3, vec4, float, uv, floor, fract, exp, mix, cos, sin, dFdx, dFdy, fwidth } from 'three/tsl';
 import { Atmosphere, uniforms as atmo, ATMOSPHERE_GLSL } from '../atmosphere.js';
 import { windUniforms, WIND_GLSL } from '../wind.js';
 import { sunDirection, SEASON_LOOK } from '../season.js';
@@ -30,6 +30,9 @@ const DIR_GLSL = 'vec3 dirOf(vec2 g) { float az = g.x * 6.2831853, el = (g.y - 0
 const dirOf = g => { const az = g.x.mul(6.2831853), el = g.y.sub(0.5).mul(2.967); return vec3(cos(el).mul(cos(az)), sin(el), cos(el).mul(sin(az))); };
 
 const CASES = [
+  // grass.js's per-blade hash (h11: fract(sin(n) x 43758.5453123)) over the card bake's arguments (0..150), and sin alone
+  { name: 'grass.h11', glsl: 'float n = g.x * 150.0 + g.y * 0.37; o = vec4(fract(sin(n) * 43758.5453123), sin(n), fract(sin(n * 0.5 + 3.0) * 43758.5453123), 0.0);',
+    tsl: g => { const n = g.x.mul(150.0).add(g.y.mul(0.37)).toVar(); return vec4(fract(sin(n).mul(43758.5453123)), sin(n), fract(sin(n.mul(0.5).add(3.0)).mul(43758.5453123)), 0.0); } },
   { name: 'wind.gust', glsl: 'vec2 p = (g - 0.5) * 400.0; o = vec4(gust(p), wNoise(p * 0.1), wHash(floor(p)), 0.0);',
     tsl: g => { const p = g.sub(0.5).mul(400.0); return vec4(TW.gust(p), TW.wNoise(p.mul(0.1)), TW.wHash(floor(p)), 0.0); } },
   { name: 'diag.derivatives', glsl: 'vec2 p = g.yx * g * 1000.0 + sin(g * 37.0 + g.yx * 11.0) * 5.0; o = vec4(dFdx(p.x), dFdy(p.y), fwidth(p.x), dFdy(p.x));',

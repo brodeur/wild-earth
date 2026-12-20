@@ -11,6 +11,7 @@ import { atmosphereApply, cloudOnly } from './atmosphere.js';
 import { csmShadow } from './shadows.js';
 import { gust, wNoise, windDir, windStrength } from './wind.js';
 import { groundLib } from './terrain.js';
+import { portBake } from './grassBake.js';
 
 // grass.js on the WebGPU page (docs/webgpu-port.md, module 7): the client's own Grass (its placement, pools, culls, season
 // and uniform objects, built by the page with ?grass=1) run each frame by its own update, and its meshes drawn by node
@@ -18,8 +19,8 @@ import { groundLib } from './terrain.js';
 //
 // Part 1, the update: Grass.update runs on the page as in the game (its per-frame fades, the pools' refill and cull, the
 // body ring, the sheets, the shrub field's update, the cards' and shells' updates). Two things of the client's are the
-// renderer's: tuftPx reads grass.renderer's canvas (the page hands it its own), and the card atlas's bake draws GLSL
-// materials with it, so grass.bake is the page's (part 3: none yet, the atlas left unbaked; nothing reads it until the cards).
+// renderer's: tuftPx reads grass.renderer's canvas (the page hands it its own), and the card atlas's bake draws with it, its
+// programs ported (part 3, gpu/grassBake.js), its loop the client's own.
 //
 // Part 2, the sward shells (grassShells.js VERT / FRAG): shellMaterial. One change of place, not of value: the GLSL's
 // per-vertex cloudShadow (cloudOnly x one csmShadow compare tap) keeps its cloud factor per vertex and takes the compare in
@@ -110,12 +111,12 @@ export function shellMaterial(shells) {
 }
 
 // The client's Grass on the page: its update run each frame by the page (part 1), its shells on shellMaterial (part 2).
-// grass.renderer is the page's renderer (Grass.update reads its canvas for tuftPx); grass.bake is the page's (part 3: none
-// yet). The shells' attributes static (GrassShells.build sets needsUpdate when it refills them; r186.1's WebGPU path
-// re-uploads a DynamicDrawUsage attribute on every render). shells: false leaves them on their GLSL material, never drawn.
+// grass.renderer is the page's renderer (Grass.update reads its canvas for tuftPx and bakes the card atlas with it, part
+// 3). The shells' attributes static (GrassShells.build sets needsUpdate when it refills them; r186.1's WebGPU path re-uploads
+// a DynamicDrawUsage attribute on every render). shells: false leaves them on their GLSL material, never drawn.
 export function portGrass(grass, { renderer, shells = true } = {}) {
   grass.renderer = renderer;
-  grass.bake = () => {};
+  const bake = portBake(grass, renderer);   // part 3: the client's own bake on node materials (gpu/grassBake.js)
   const S = grass.shells, shellMat = shells ? shellMaterial(S) : null;
   const sync = () => {
     if (!shellMat) { S.mesh.visible = false; return; }
@@ -123,7 +124,7 @@ export function portGrass(grass, { renderer, shells = true } = {}) {
     for (const a of Object.values(S.mesh.geometry.attributes)) if (a.usage !== THREE.StaticDrawUsage) a.setUsage(THREE.StaticDrawUsage);
   };
   sync();
-  return { sync, shellMat };
+  return { sync, shellMat, atlas: bake.atlas };
 }
 
 // a checksum of a float array's first n values (as the shrub field's)

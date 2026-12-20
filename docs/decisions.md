@@ -11287,3 +11287,15 @@ equal at six poses on both dates; the fallback exact but under shrub shadows at 
 pixels, traced: 0.000 with the shrub casters out); WebGPU the alpha-to-coverage grain. Left for Aaron: nothing new; the
 sagebrush figure bears on the ship gate (WebGPU behind the game at the field's densest).
 
+## 2026-12-19: grass's card atlas baked on the WebGPU page by the client's own bake
+
+Module 7, part 3. Chosen, as the stock planned: the bake's four programs ported to TSL and swapped onto the client's own
+bake meshes, copy quad and sheets' plot, and the client's own `Grass.bake` loop run with the page's renderer (rejected
+again: a second GL context, which would need a readback of every mip level each season change). Found and fixed on the
+way: WebGPU's 0..1 depth clip (the depth mapped as GL's viewport maps it), a texture's mip count fixed at its creation
+(the atlas made once with mips before the first bake), and ANGLE rasterizing the GL client's strip the other way up in
+Metal (the strip drawn upside down on WebGPU, which halved the texels that differ). Checked by reading both atlases back
+level by level: the fallback's equal to the game's to the bit at home and Lamar on both dates (two texels by 1 at Lamar);
+WebGPU's level 0 off on 1.7-2.3 % of texels, all at blades' edges, the blades' hash exact (a new function-grid case), the
+rest not traced. Two bare exports in `grass.js` (`unchanged.sh`: max 1). Left for Aaron: nothing.
+
