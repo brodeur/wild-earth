@@ -51,6 +51,13 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   into the Cache API ('wg-atlas', deleted after), `atlas_wg.js` reads the page's (`gpu/grassBake.js` `readAtlas`) and
   compares level by level in either orientation (bytes and texels that differ, and where). `fntest.sh only=grass.h11`
   checks the blades' hash.
+- Grass, part 4 (the cards): `prep({ grass: { shells: true, cards: true } })` puts the three card fields into the held
+  scene, every cell in range generated, and keeps the tussocks' casters; the dump carries each field's records' count
+  and checksum, its cells and its own uniforms, which the page checks (`__wg.grassCheck.cards`). `P.noCards()` /
+  `__wg.noCards()` (their casters out with them). `PART=cards grass.sh [pose...]` (the shells part runs the page at
+  `&cards=0`); `home_geye` and `lamar_geye` are the eye-level grassland poses.
+  `__wg.cardAtlas(tex)` draws the cards from another atlas (`null`: their own), for the game's atlas read back by
+  `atlas_gl.js`: what the atlas's own differences do to a frame.
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
   WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output

@@ -60,7 +60,7 @@ export function st(obj, kind = '2d') {
 }
 // Many small `{ value: [...] }` arrays packed into one uniform array of vec4 (WebGPU allows 12 uniform buffers a shader
 // stage, and each uniformArray node is a buffer of its own): add(obj, type) gives an accessor with element(i) as the
-// GLSL's obj[i] reads ('vec4', 'vec2' or 'float' elements); sync copies every source array in each frame.
+// GLSL's obj[i] reads ('vec4', 'vec2' or 'float' elements; a Color's r, g, b as a vec3's); sync copies every source array in each frame.
 const TABLES = new Set();
 export class Table {
   constructor() { this.arr = []; this.ents = []; this.node = null; TABLES.add(this); }
@@ -80,7 +80,7 @@ export class Table {
   }
   copy(e) {
     const src = e.obj.value;
-    for (let i = 0; i < e.n; i++) { const v = src[i], d = this.arr[e.off + i]; if (typeof v === 'number') d.set(v, 0, 0, 0); else if (v.isVector4) d.copy(v); else d.set(v.x, v.y, v.z ?? 0, 0); }
+    for (let i = 0; i < e.n; i++) { const v = src[i], d = this.arr[e.off + i]; if (typeof v === 'number') d.set(v, 0, 0, 0); else if (v.isVector4) d.copy(v); else if (v.isColor) d.set(v.r, v.g, v.b, 0); else d.set(v.x, v.y, v.z ?? 0, 0); }
   }
   sync() { for (const e of this.ents) this.copy(e); }
 }

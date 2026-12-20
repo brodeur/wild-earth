@@ -14,7 +14,7 @@ next module's plan. Update it with every commit of the port.
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
 | 6 | shrubfield | Done: the far and near programs, the twig shrubs (close meshes on `twigMaterial`, their pictures baked by the client's own `TwigShrubs.bake` in a WebGL context of the page's own, `twigPicture` in the far program), and the field's casters and contact AO through `Shadows`' `nodeMaterials` seam (`gpu/shrubfield.js`, `?shrubs=1`). Records, twig sets and the pictures' atlas equal to the bit at seven poses on both dates; the fallback matched at every pose on both dates since the cast shadow went per vertex, as the GLSL's ("Task 1": `lamar_eye` in July 0.006-0.026 before, 0.000 after); WebGPU level with or ahead of the game at the sagebrush pose, `lamar_eye` and `home_eye` on a quiet GPU; WebGPU the edge and alpha-to-coverage class, densest on the twigs ("Module 6, step 1", "steps 2 and 3") |
-| 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"); nothing reads it yet |
+| 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"). Part 4 done: the cards and the tussocks' casters (`gpu/grassCards.js`, `&cards=0`): records equal at four poses on both dates, the fallback matched, WebGPU the alpha-to-coverage class; the atlas's own differences a sixth of WebGPU's over the cards ("Module 7, part 4") |
 | 5, 8-11 | impostors (done with module 4's far tier), rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -696,10 +696,65 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Next, in order: (1) grass (module 7, parts 4-6 in the order of "Module 7, grass: the stock, taken first"; parts 1-3 are in); (2) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Next, in order: (1) grass (module 7, parts 5-6 in the order of "Module 7, grass: the stock, taken first"; parts 1-4 are in); (2) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## Module 7, part 4: the cards and the tussocks' casters (2026-12-19)
+
+**What was ported.** `IMP_VERT` / `IMP_FRAG` as a node material (`gpu/grassCards.js` `cardMaterial`), swapped onto the
+client's own three card fields (`grass.tufts`, `grass.clumps`, `grass.stalks`: ClumpFields with grass's shader; their
+placement, density LOD, hand-overs and uniform objects the client's, their buffers made static). The functions the cards
+call from `COMMON_VERT` and `SHADE_VERT` are ported once there for the blade tiers to share (`h11`, `vnoise`,
+`offscreen`, `tiltCS` / `tilt`, `yawRot`, `groundMatch`, `skyOcc`, `plantCure`, `tuftDead`, `tuftLight`; grass's
+per-species arrays in one `Table`). The cards read part 3's atlas directly at the GLSL's uv. The GLSL's early return for
+a culled or faded plant is an `If` about the rest, so the shading work is skipped as there. The cast shadow is
+`cloudShadow` per vertex, as the GLSL's (Task 1's tap). Its 18 varyings (41 floats) are packed by hand into ten vec4s and
+a float; every value but the quad's corner is constant over a plant's quad, so the packing changes nothing. The
+tussocks' casters come through `Shadows`' `clump` seam (the page passes `grass.clumps` with the shrub field; the seam's
+node material already took grass, kind > 1.5). `&cards=0` leaves the cards and those casters out.
+
+Changes to the WebGL client: bare `export`s of four constants in `client/src/grass.js` (`TUFT_MIN`, `DEAD_SIZE_EXP`,
+`CARD_RK` / `CARD_HK`, `GS_MAX`); `unchanged.sh` with the file swapped for HEAD's at the sagebrush pose (twig shrubs off)
+and at `home_grass` (shells): 0.000 (largest 4 and 0). `gpu/shared.js` `Table` takes a `Color` (grass's palettes).
+
+**Checks** (`PART=cards grass.sh`: shells and cards in both, the shrub field and its casters in, no trees; the page's
+`grassCheck.cards` sums each card field's records about the held camera against the client's). Records equal at every
+pose on both dates: home 1,865-1,900 tufts, 4,795-5,126 tussocks and 1,181-1,217 oats; Lamar 75,488-83,655 tufts on the
+tussock field (it draws its tufts there) and none of the other two; cells and the fields' own uniforms the same.
+
+| Pose (Dec; Jul) | Cards' pixels | Fallback: the cards' change, touched | WebGPU: touched, signed, 8x8 block |
+|---|---|---|---|
+| `home_geye` (eye level) | 5.5 %; 6.4 % | 0.002; 0.004 | 5.09, within 0.09, 0.44; 11.68, within 0.08, 0.93 |
+| `lamar_geye` (eye level) | 25.6 %; 28.6 % | 0.000; 0.001 | 4.25, within 0.12, 0.35; 5.82, within 0.16, 0.48 |
+| `home_grass` (12 m) | 8.4 %; 13.7 % | 0.000; 0.001 | 3.11, within 0.09, 0.24; 4.68, within 0.11, 0.34 |
+| `lamar_grass` (12 m) | 25.6 %; 27.5 % | 0.000; 0.000 | 2.98, within 0.20, 0.21; 2.43, within 0.12, 0.17 |
+
+The fallback draws the game's cards. WebGPU's are the alpha-to-coverage class: at `home_geye` in July, the largest, 99.9 %
+of the pixels more than 8 levels off sit on an edge of the game's own frame, the signed mean is within 0.08, and side by
+side the tufts and tussocks read the same (`captures/module7_cards_home_geye_jul_crop.jpg`: game | WebGPU |
+difference x8). Whole frames at the eye-level poses differ more than the cards do (`home_geye` 8.5 levels): the camera stands
+inside a twig shrub and over the eye-level ground's speckle, both classes already recorded. The fallback's `home_geye`
+frame is 0.029 levels off with and without the cards alike, so the cards are not in it.
+
+**What WebGPU's atlas texels do to a frame.** At `lamar_geye` in December the page's cards were drawn once from their own
+atlas and once from the game's (its 12 levels read back from the game by `atlas_gl.js` into a `DataTexture`,
+`__wg.cardAtlas`): the two frames differ by 0.66 levels over the cards' pixels (25.7 % of the frame, signed -0.05, block
+0.15, largest 49). WebGPU's cards differ from the game's by 4.25 there, so the 1.7-2.3 % of atlas texels that differ (all at
+blades' edges) are about a sixth of it, without a shift of tone; the rest is the cards' own coverage on WebGPU.
+
+**Time** (main-pass wall, ms, four frames each, the tab in front; the game's held scene and the page's with the shells and
+cards, the shrub field and its casters; load 6.2-7.9):
+
+| Pose | Game: cards, none | WebGPU: cards, none |
+|---|---|---|
+| `home_geye` | 8.00 / 7.69 | 7.43 / 7.02 |
+| `lamar_geye` (75,000 tufts) | 10.69 / 9.82 | 10.62 / 10.22 |
+
+The cards cost the game 0.3 and 0.9 ms and WebGPU 0.4 and 0.4; with them WebGPU is level with or ahead of the game at
+both. Without them WebGPU is 0.4 ms behind at Lamar's grassland: the frame below the cards (the eye-level ground,
+recorded under "The CPU side").
 
 ## Task 1: the shrub field's speed on WebGPU, and the cast shadow per vertex (2026-12-19)
 

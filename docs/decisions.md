@@ -11329,3 +11329,14 @@ sorts by depth alone) for 0.15 ms. What is left under contention (about 2 ms, mo
 pulling on Metal and the two backends' share of a busy GPU, not the page's. No WebGL client file changed. Left for
 Aaron: whether the ship gate is measured on a quiet machine (the lanes have measured with other sessions drawing, which
 moved WebGPU's numbers by more than the gaps being judged).
+
+## 2026-12-19: grass's cards on the WebGPU page
+
+Module 7, part 4. Chosen: `IMP_VERT` / `IMP_FRAG` ported to one node material swapped onto the client's own three card
+fields, the cast shadow per vertex as the GLSL's, the GLSL's early return kept as a branch, the varyings packed by hand
+into eleven; the tussocks' casters through the existing `clump` seam in `Shadows`. Checked: records equal at four poses on
+both dates, the fallback's cards the game's (0.000-0.004 over their pixels), WebGPU's the alpha-to-coverage class (2.4-11.7
+over their pixels, no shift of tone). The atlas's own WebGPU differences, measured by drawing the page's cards from the
+game's atlas, are about a sixth of that. With the cards WebGPU is level with or ahead of the game at both eye-level
+grassland poses (7.43 against 8.00 ms at home, 10.62 against 10.69 at Lamar). Four bare exports in `grass.js`
+(`unchanged.sh`: 0.000). Left for Aaron: nothing.
