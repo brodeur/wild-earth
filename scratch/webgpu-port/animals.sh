@@ -58,6 +58,8 @@ P_home_rep="utm10n_680_4280 eye 5712 -6205 0.8 a_home_rep"; C_home_rep="'lizard 
 # part 6: the garter snake at Lamar in July (GLQ='&date=2026-07-15'), 1.5 m off at 0.6 m
 # part 7: the bison's herd silhouettes (SIL=bison_bison) from among the herd at eye level
 P_lamar_sil="utm12n_557_4964 eye 2468 -7822 0 a_lamar_sil"; C_lamar_sil="'bison_bison mesh lod',12,1.4"
+# part 9: the planar shadows from 130 m over (6700, -4700) at Lamar in December (no animal sought: the start's camera)
+P_lamar_far="utm12n_557_4964 air 6700 -4700 0 a_lamar_far 130"; C_lamar_far="'^none$'"
 P_lamar_snake="utm12n_557_4964 eye 5134 -4912 0.8 a_lamar_snake"; C_lamar_snake="'thamnophis',1.5,0.6"
 EYEPRE="__we.anet && __we.anet.leave && __we.anet.leave(); __we.animals.setObserver('corvus_corax')"
 for k in ${@:-lamar_air lamar_eye}; do v=P_$k; c=C_$k; ca=A_$k; set -- ${!v}; echo "== $k"
