@@ -15,7 +15,8 @@ next module's plan. Update it with every commit of the port.
 | 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
 | 6 | shrubfield | Done: the far and near programs, the twig shrubs (close meshes on `twigMaterial`, their pictures baked by the client's own `TwigShrubs.bake` in a WebGL context of the page's own, `twigPicture` in the far program), and the field's casters and contact AO through `Shadows`' `nodeMaterials` seam (`gpu/shrubfield.js`, `?shrubs=1`). Records, twig sets and the pictures' atlas equal to the bit at seven poses on both dates; the fallback matched at every pose on both dates since the cast shadow went per vertex, as the GLSL's ("Task 1": `lamar_eye` in July 0.006-0.026 before, 0.000 after); WebGPU level with or ahead of the game at the sagebrush pose, `lamar_eye` and `home_eye` on a quiet GPU; WebGPU the edge and alpha-to-coverage class, densest on the twigs ("Module 6, step 1", "steps 2 and 3") |
 | 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"). Part 4 done: the cards and the tussocks' casters (`gpu/grassCards.js`, `&cards=0`): records equal at four poses on both dates, the fallback matched, WebGPU the alpha-to-coverage class; the atlas's own differences a sixth of WebGPU's over the cards ("Module 7, part 4"). Part 6 done: the sward sheets (`gpu/grassSheets.js`, `&sheets=0`): records equal at both home eye-level poses on both dates, the fallback the game's (exact where no body blade stands in front), WebGPU the alpha-to-coverage class, the sheets free on both renderers ("Module 7, part 6"). Module 7 is in whole. Part 5 done: the near blades and the body tier (`gpu/grassBlades.js`, `&blades=0`): records equal at four poses on both dates; the fallback's near tiers matched, its body ring off by a pixel on a share of blades, traced to grass's `sin` hash rounding apart under the two compilers (a smooth stand-in in both matches the silhouettes); WebGPU the edge class, ahead of the game with the blades at both eye-level grassland poses ("Module 7, part 5") |
-| 5, 8-11 | impostors (done with module 4's far tier), rocks, water, animals | Not started |
+| 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
+| 5, 9-11 | impostors (done with module 4's far tier), water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -696,10 +697,209 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. Next: rocks (`rocks.js`), then water, then animals (the orchestrator's call at the merge of 2026-12-20, the plan's order); the close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. The rocks (module 8) are in, every role and class with their casters. Next: water (`water.js`), then animals (the orchestrator's call at the merge of 2026-12-20, the plan's order); the close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## Module 8: the rocks on the page (2026-12-20)
+
+**What was ported.** The client's own `Rocks` built on the page (`?rocks=1`; `&rkc=0` leaves their casters out), after
+the client's own `Water` is built into a scene that is never drawn, since the rock plans place `water.js`'s emergent rocks
+in the white water. Its plans, fills, seats, bands' registration and `{ value }` uniforms are the client's; `gpu/rocks.js`
+swaps a node material onto every rock mesh (`portRocks(rocks).sync()`, each frame before the shadows): the GLSL the WebGL
+client compiles for a rock, written out (three's Phong with one directional and one hemisphere light, Blinn-Phong as
+three's `BRDF_BlinnPhong`; `patchLambert`'s cloud and cascaded shadow on the sun's diffuse and, as the rock's own regex
+adds, its specular; the aerial perspective; the chain's band and collapse, normals by the inverse transpose of the sheared
+instance matrix (cofactors over the determinant), the pebbles' sphere blend, the screen-space dither, the roughness bent
+by screen derivatives, joints, cleavage leaves, slickensides, lichen, the far albedo, speckle, the pebbles' sky sheen),
+then the client's output transform. The per-look values are constants of the material (the GLSL's uniforms are constants
+per material too; as uniforms on the page the fallback's frame is the same to the pixel, tried and dropped). The
+cleavage leaves are computed everywhere rather than only where `fadeF > 0` (a derivative inside a non-uniform branch is
+not allowed in WGSL; where `fadeF` is 0 the term multiplies by exactly 1). The instance matrix comes in through
+`gpu/vegetation.js` `instanceColumns` and the tint through an interleaved instanced buffer of the page's own over the
+attribute's array (three's path for a plain attribute wraps the array in a buffer of its own that never sees the
+client's `needsUpdate`); the tint and the pebbles' `aRound` are made static (r186.1 re-uploads a dynamic attribute on
+every render). A mesh whose instance arrays `ensure` replaces gets a new material (three keys its pipeline on the mesh,
+but does not see a replaced `instanceMatrix`). The pebbles bind six vertex attributes of their eight (`aFace` and `aJoint`
+unread), so with the matrix and the tint they are at WebGPU's eight buffers.
+
+The casters: `Shadows.addCaster` asks a new seam, `nodeMaterials?.caster?.(material, src)`, before taking the material
+it is given; `gpu/rocks.js` `rockShadowMaterials` answers for the client's three rock caster materials with a depth node
+material of the same band limits about the same `rockEye` object (a render-group uniform), back faces, no colour; a proxy
+whose source's arrays were replaced gets a new one in `sync`.
+
+**Changed in the WebGL client** (each inert: the game passes no `nodeMaterials`, and the exports change no value):
+
+- `client/src/rocks.js`: `export const NEAR_SET = 310, NEAR_MOVE = 30, FAR_SET = 1700, FAR_MOVE = 150;` and
+  `export const PEB_LOOK = { ... };` (the `export` keyword added to two existing lines).
+- `client/src/shadows.js`: `this.nodeMaterials = nodeMaterials;` in the constructor (stored, read only by `addCaster`),
+  and in `addCaster`: `const m = simple ? this.simpleDepth : this.nodeMaterials?.caster?.(material, src) || material ||
+  src.customDepthMaterial || this.simpleDepth;` (the seam before the existing chain), with the comment above the
+  constructor naming it.
+
+**The harness.** `state.js` `prep({ rocks: true, rockCasters: true })`, `noRocks`, `noRockCasters`, the rocks' dump and
+`apply` (for `unchanged.sh`); the page's `applyState` fills its own `Rocks` about the client's dumped near and far centres
+(the two fills of `update`, by the exported radii), re-seats them and sums every drawn mesh against the client's
+(`client/src/gpu/rockSums.js`, imported by both). `rocks.sh` runs it all at six poses.
+
+### Checks
+
+**Records**: at every pose and both dates the page's drawn rock meshes and instances equal the client's to the bit
+(count and checksums of every mesh's instance matrices, tints and round flags), the casters' eye the same, the client's
+own drawn counts the same; the page's caster proxies per group listed:
+
+| Pose | Meshes | Instances (Dec; Jul) | Casters (far, bould proxies) |
+|---|---|---|---|
+| `home_rair` (8934, -976; 30 m up; slate) | 59 | 9,462; 9,462 | 21, 14 |
+| `home_reye` (the same at the coyote's eye) | 59 | 10,393; 10,401 | 21, 14 |
+| `home_geye` (5210, -6095; granite, the eye against a mass) | 74 | 6,033; 5,816 | 21, 14 |
+| `home_seye` (526, -9790; serpentinite) | 37 | 10,389; 10,349 | 24, 14 |
+| `lamar_rair` (4910, -2177; 40 m up; volcanic) | 31 | 9,818; 9,818 | 10, 12 |
+| `lamar_reye` | 31 | 10,629; 10,149 | 10, 12 |
+
+(The eye-level fills differ by date on both sides alike; not traced, as both sides agree.)
+
+**Pictures** (`rocks.sh`, `treedelta.py` on the rocks' change: game with and without the rocks against the page with and
+without; mean levels over the frame, mean over the pixels the rocks touch, share of those over 8 levels; the casters'
+change the same way):
+
+| Pose | Rocks' pixels (Dec; Jul) | Fallback, Dec | Fallback, Jul | WebGPU, Dec | WebGPU, Jul |
+|---|---|---|---|---|---|
+| `home_rair` | 0.5 %; 0.6 % | 0.0002; 0.03, 0.08 % | 0.0002; 0.03, 0.05 % | 0.008; 1.46, 5.3 % | 0.009; 1.47, 5.0 % |
+| `home_reye` | 2.3 %; 2.4 % | 0.017; 0.74, 2.4 % | 0.030; 1.22, 3.1 % | 0.035; 1.50, 4.5 % | 0.073; 2.96, 8.7 % |
+| `home_geye` | 80 %; 85 % | 1.53; 1.92, 3.6 % | 3.52; 4.16, 15.5 % | 1.63; 2.03, 4.2 % | 3.96; 4.67, 17.5 % |
+| `home_seye` | 2.4 %; 2.3 % | 0.003; 0.13, 0.1 % | 0.007; 0.30, 0.3 % | 0.025; 1.06, 2.8 % | 0.040; 1.75, 5.7 % |
+| `lamar_rair` | 6.7 %; 6.6 % | 0.003; 0.05, 0.05 % | 0.002; 0.03, 0.02 % | 0.048; 0.72, 2.8 % | 0.024; 0.36, 0.9 % |
+| `lamar_reye` | 13.1 %; 13.3 % | 0.015; 0.12, 0.07 % | 0.030; 0.23, 0.06 % | 0.061; 0.47, 1.1 % | 0.186; 1.39, 3.7 % |
+
+The casters' change on the fallback: 0.0000-0.0001 levels over the frame at every pose and date but `home_geye` (0.16
+Dec, 0.20 Jul, where the shadows fall on the rocks of the class below); on WebGPU 0.0000-0.0025 (`home_geye` 0.16, 0.28).
+At home in December the masses' shadows barely show (the game's own casters' change is 0.000-0.001 levels: the sun is low
+and the cloud shadow covers most of it); Lamar in July has the most (0.055 levels, matched).
+
+**The fallback is the game's but for one class, at the patterns' hard edges, growing as the eye comes close**
+(`captures/module8_home_reye_dec_fallback_zoom.png`, `module8_home_geye_jul_fallback_zoom.png`: game | fallback | the
+difference x 6-8). From the air the rocks' change is 0.0002-0.003 levels. At eye level the differences are single pixels
+along the edges of lichen patches, cleavage-leaf lines, joint cracks and speckle grains, and nowhere inside a patch; with
+lichen, leaves, joints and speckle turned off on both sides (the GLSL's uniforms set to 0 in the game, the same constants
+on the page) the difference at `home_reye` halves (0.018 to 0.009 levels over the frame, pixels over 8 from 0.06 % to
+0.01 %) and what is left lies along the creases (the roughness bend's screen derivatives). The cause: the patterns are
+value noise of the world position `vAtmoPos` cut by narrow `smoothstep`s, `step`s and `floor`s, and 5-9 km from the tile's
+origin a 32-bit world position is quantised to 0.5-1 mm, about a pixel at a metre's range. The two compiled forms of the
+same expression (ANGLE's GLSL from three's chunks and from the node builder) round the last bit apart, and at a hard edge
+that moves the edge by a pixel; the grain along a lichen patch's edge at `home_geye` is that quantisation itself, the same
+in both frames but for which pixel carries it. The signed difference is within 0.02 levels at every pose: no shift in
+tone. `home_geye` is the worst case on purpose (the eye a metre from a granite mass, 80 % of the frame rock). Rejected:
+rewriting the rock patterns in camera-relative coordinates, which would change the game's rocks (a cleaner edge, no
+grain). Left for Aaron, as grass's hash was.
+
+**WebGPU** is that class plus its own derivatives and rasterisation (the recorded edge class), the same signed balance
+but at `lamar_reye` in July (-0.13 levels over the rocks' pixels, not traced: the rocks' change there also carries the
+ground they hide, where WebGPU's micro-patch speckle is, and the fallback at the same pose is within 0.001).
+`captures/module8_home_geye_dec_webgpu_side.jpg`, `module8_lamar_reye_jul_webgpu_side.jpg`.
+
+**Free run.** The page left running at Lamar with the camera moved across four rock windows 2-4 km apart: the client's
+`update` refilled five times, its meshes' instance arrays grew (10,198 to 15,765 slots, so `ensure` replaced them and the
+page built new materials and casters), no shader or WebGPU error, and the rocks drawn whole afterwards.
+
+**Grass's check, the harness fix.** The page's `applyState` now sets grass's `bodyFade` from the dumped body ring's radius
+(as `grass.js` `updateBody` last left it), so `__wg.grassCheck` no longer reports `bodyFade` when the client's ring ran
+earlier and is off at the dump: `PART=sheets grass.sh home_grass home_geye` reads `differ: none` at both.
+
+### The WebGL client unchanged
+
+`unchanged.sh` at `home_reye` with the rocks and their casters in the held frame (`PREP='{shadows:true,rocks:true,
+rockCasters:true}'`): the game before the two changed modules and after, the same dumped state, 0 levels at every pixel.
+
+### Time
+
+Main-pass wall, ms (four frames each, the tab in front; the held scene with the terrain, sky, shadows and the rocks with
+their casters, against the same without the rocks; trees, grass and shrubs out of both), two runs per pose, rocks before
+none in each. WebGPU's own timestamps (`bench`) read 19-23 ms on both scenes this session, with and without the rocks,
+which no wall time bears out; they are left out until understood.
+
+| Pose | Game: rocks / none | WebGPU: rocks / none | Load (1 min) |
+|---|---|---|---|
+| `home_reye` (59 meshes; 129 calls in the game) | 8.41, 8.48 / 7.36, 7.88 | 7.41, 7.61 / 6.94, 7.55 | 5.3-7.2; 16-36 on run 2 |
+| `home_seye` (37) | 7.28, 7.55 / 5.64, 5.78 | 6.31, 6.28 / 5.29, 5.71 | 7.0-11.4 |
+| `lamar_reye` (31) | 8.68, 8.83 / 8.35, 8.41 | 7.59, 7.59 / 7.84, 7.75 | 5.5-5.7 |
+
+With the rocks WebGPU is ahead of the game at every pose, by 0.9-1.3 ms, and the rocks cost it less than they cost the
+game (-0.3 to 1.0 ms against 0.3 to 1.8; at Lamar WebGPU's frame is a little faster with the rocks, which hide terrain). The second run at `home_reye` ran under a load spike (36) from another process and
+moved both renderers by up to 0.5 ms; the first run's gap (1.0 ms) is the cleaner. The machine was not quiet (load 5-7
+throughout from other lanes); the gaps judged are larger than the runs' spread.
+
+### Open
+
+- The patterns' hard edges at close range (above): the game's own rocks carry a pixel of grain there from 32-bit world
+  positions; the port reproduces the game but for which pixel. Aaron's call whether the rocks' patterns should move to
+  camera-relative or tile-local coordinates (a change to the game's look up close).
+- The masses' shadows at home in December are faint in both renderers (the casters' change 0.000-0.001 levels over the
+  frame), so the casters are checked there mostly by records; Lamar in July and `home_geye` carry them.
+- WebGPU's timestamps (above).
+- Not checked: the far masses' hand-over to the terrain's far detail beyond 1.5 km at a high air pose, and the white
+  water's emergent rocks at a pose of their own (they are in the records wherever the plans place them, as the client's
+  `Water` is built on the page, but no pose was chosen at a cascade).
+
+## Module 8, rocks: the stock, taken first (2026-12-20)
+
+Written before any of module 8's porting. Read from `client/src/rocks.js` (1,580 lines), the parts of `shadows.js`,
+`atmosphere.js` (`patchLambert`), `treegen.js` (`chainShader`) and `water.js` (`emergentRocksIn`) it uses, three r186.1's
+Phong chunks (read from the running client's `ShaderChunk`), and the running WebGL client (a probe of `__we.rocks`, not
+kept) on both tiles. Home (`utm10n_680_4280`) and Lamar (`utm12n_557_4964`) both have rocks; neither lacks the rasters.
+
+**What it is and who builds it.** `new Rocks(tile, scene, atmosphere)`: per 30 m outcrop cell a plan (`plan(i, j)`:
+masses from the outcrop and geology rasters, boulders from the soils' rock fragments, pebbles from talus, small-stone
+groups and the stream and shore gravel, with `water.js`'s emergent rocks in the white water), made lazily and cached
+(`warm` makes those about the bird in slices before the first frame). `update(camera)` re-seats the rocks on the 2 m fine
+mesh when it moves, refills the near set (roles close, near, bclose, bould, peb; 310 m about the camera) when the camera
+has moved 30 m and the far set (role far, 1,700 m) when it has moved 150 m, and registers new meshes' casters. Every
+rock is an instance of one of six icosphere variants per class (`VARIANTS`), squashed and sheared by its instance matrix;
+the mesh per role and class and variant is an `InstancedMesh` (`rock role class|variant`, the pebbles one `rock peb peb`
+for every class, tinted per instance), capacity grown by replacing its instance arrays (`ensure`).
+
+| Role (`ROLE`) | Geometry | Band it owns (`OWN`, dithered hand-overs) | Draws |
+|---|---|---|---|
+| close | outcrop masses, icosphere detail 8 (1,620 triangles) | from 50-70 m in | masses near the eye |
+| near | masses, detail 2 (180) | 50-70 m to 225-275 m | |
+| far | masses, detail 1 (80) | from 225-275 m out to `clamp(s x 400, 300, 1500)` | casts in cascades 0-2 (`casterMats.far`) |
+| bclose | boulders, detail 3 (320) | in to 32-48 m, out at `clamp(s x 160, 40, 250)` | |
+| bould | boulders, detail 1 | 32-48 m out to that | casts in cascades 0-1 (`casterMats.bould`) |
+| peb | pebbles, detail 1, all classes in one mesh | out at `clamp(s x 220, 10, 50)` | the angular / water-worn blend (`aRound`) |
+
+**The material** (`rockMaterial`; the evaluation's "MeshStandardMaterial" is wrong): a `MeshPhongMaterial` (vertex
+colours, specular grey `spec`, `shin`) with `atmosphere.patchLambert` (the cloud and cascaded shadow on the direct
+diffuse, the aerial perspective; fog off) and a chain of its own: the band in the vertex shader (a rock outside it is sent
+off screen), normals by the inverse transpose of the sheared instance matrix, the pebbles' sphere blend; in the fragment
+shader the screen-space dither, the roughness bent into the normal by screen derivatives, then per class granite's
+joints and sheet edges (`joint`), slate's and schist's cleavage leaves (`flake`, along the regional strike),
+serpentinite's slickensides (`slick`, which also raises the shininess), lichen (orange on tops, grey-green, black
+crust), the far albedo, mineral speckle, the pebbles' sky sheen, and the rock's shadow on the specular term too. Its
+uniforms (`rockLichen` and the rest) are constants per material. Two lights: the sky's sun (directional) and hemisphere.
+The casters: a `ShaderMaterial` per band (`near`, `far`, `bould`), back faces, no colour, the band's distance limits about
+`rockEye` (the camera, set by `update`).
+
+**On the GPU**: no textures; uniforms only (the atmosphere's and the cascades'); the instance matrix and the tint per
+instance, `aFace` and `aJoint` per vertex (the pebbles also `aSph`, `aSN`, `aRound`): seven vertex buffers for a rock,
+eight for the pebbles if the two unread attributes are left unbound, at WebGPU's limit of eight.
+
+**At the poses** (drawn by `drawn(camera)`, the client's own count; 1920 x 1200, the client's date):
+
+| Pose | Census (masses, boulders, pebbles) | Meshes | close / near / far / bclose / bould / peb drawn | Casters (far, bould proxies) |
+|---|---|---|---|---|
+| home air (8934, -976; 30 m up, slate) | 18,578 / 476,377 / 3,095,517 over the tile | 59 | 67 / 678 / 2,468 / 209 / 1,707 / 577 | 21, 14 |
+| home eye (the same, the coyote's eye) | | 59 | 85 / 707 / 2,436 / 368 / 1,678 / 1,090 | 21, 14 |
+| Lamar air (4910, -2177; 40 m up, volcanic) | 32,343 / 518,774 / 4,559,301 | 31 | 57 / 614 / 2,588 / 131 / 1,571 / 370 | 10, 12 |
+| Lamar eye | | 31 | 66 / 607 / 2,582 / 295 / 1,516 / 1,201 | 10, 12 |
+
+Home's classes: schist, serpentinite, slate and phyllite, granitic, greenstone, other; Lamar's: volcanic knobs,
+alluvium, limestone and marble, sandstone. The poses are the densest 300 m windows of masses on each tile.
+
+**What it suggests.** One part: the client's own `Rocks` on the page (`?rocks=1`), node materials swapped onto its meshes,
+its casters through `Shadows`' `nodeMaterials` seam. The client's `Water` must be built (not drawn) on the page first, as
+the plans read its emergent rocks. Records: per drawn mesh its count and checksums of its instance arrays, the page
+filling about the client's dumped near and far centres.
 
 ## Module 7, part 6: the sward sheets (2026-12-20)
 

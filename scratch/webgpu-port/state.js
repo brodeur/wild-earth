@@ -101,10 +101,18 @@
       if (P.grass.cards) for (const f of [G.tufts, G.clumps, G.stalks]) { P.scene.add(f.mesh); if (!f.mesh.visible) continue;
         const H = f.tile.habitat.img.width, todo = () => f.cells.some(([, i, j]) => !f.cache.has(j * H + i));
         for (let n = 0; n < 4000; n++) { f.update(W.camera, true, null); if (!todo()) break; } } }
+    // the rocks (o.rocks, module 8): their group into the held scene with the sky's two lights (the Phong materials' own), their
+    // own update once at the held camera (re-seated on the fine square rebuilt above, the casters' eye at the camera, any new
+    // mesh's casters registered); their casters (the far masses' and far boulders' proxies) kept with o.rockCasters
+    P.rocks = null;
+    if (o.rocks) { const R = W.rocks; if (!R?.enabled) throw new Error('prep rocks: the tile has no rocks');
+      P.scene.add(R.group); if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); }
+      W.camera.updateMatrixWorld(true); R.update(W.camera); P.rocks = { casters: !!o.rockCasters }; }
     P.shadows = !!o.shadows;
     if (P.shadows) {
       const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh)
-        || (P.shrubCasters && p.userData.src === P.shrubs.mesh) || (P.shrubCasters && !!P.grass?.cards && p.userData.src === W.grass.clumps.mesh);
+        || (P.shrubCasters && p.userData.src === P.shrubs.mesh) || (P.shrubCasters && !!P.grass?.cards && p.userData.src === W.grass.clumps.mesh)
+        || (!!P.rocks?.casters && [W.rocks.groups.far, W.rocks.groups.bould].includes(p.userData.src?.parent));
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
@@ -160,8 +168,8 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null, shrubs: P.shrubs ? shrubState(W) : null, grass: P.grass ? grassState(W) : null,
-      lights: P.trees ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
+      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null, rocks: P.rocks ? await rockState(W) : null, shrubs: P.shrubs ? shrubState(W) : null, grass: P.grass ? grassState(W) : null,
+      lights: P.trees || P.rocks ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
   // the trees' state: the vegetation's LOD and drape uniforms, the wind, the bark's weather, each species' material
@@ -224,6 +232,12 @@
       shells: { on: P.grass.shells, centre: S.centre, u: { aglFade: S.uniforms.aglFade.value, shellH: S.uniforms.shellH.value },
         sums: { centre: S.centre, pos: sum(A.position.array, A.position.array.length), nrm: sum(A.normal.array, A.normal.array.length), dens: sum(A.aDens.array, A.aDens.array.length), visible: S.mesh.visible } } };
   };
+  // the rocks' state: the centres of their near and far fills (they lag the camera by up to NEAR_MOVE, FAR_MOVE), the casters'
+  // eye, and each drawn mesh's records (gpu/rockSums.js: the page fills about the same centres and sums its own)
+  const rockState = async W => {
+    const R = W.rocks, { rockSums } = await import(new URL('src/gpu/rockSums.js', location.href).href), c = o => o && [o.x, o.y, o.z];
+    return { near: c(R.nearCentre), far: c(R.farCentre), eye: R.casterMats.far.uniforms.rockEye.value.toArray(), meshes: rockSums(R), drawn: R.drawn(W.camera), casters: P.rocks.casters };
+  };
   // the far tier's state: its rebuild's centre, radius and eye, the season's colours, the uniforms the page builds itself
   // (checked there), and what the rebuild put in each mesh (gpu/farOnly.js farSums, the page sums its own)
   const farState = async W => {
@@ -238,6 +252,10 @@
   // the same held frame without the shrub field (it casts nothing in the held scene: no re-render), shown again after
   // (with o.shrubCasters its casters and AO proxy go with it: the shadows and the AO map re-rendered without, then with it)
   const reshadow = () => { const S = window.__shadows; if (!S || !P.shadows) return; S.force = true; S.update(we().camera); S.update(we().camera); S.force = false; };
+  // the same held frame without the rocks (their casters with them: re-rendered without, then with), and without their casters alone
+  P.noRocks = () => { const G = we().rocks?.group; if (!P.rocks) return P.capture(); G.visible = false; reshadow(); const r = P.capture(); G.visible = true; reshadow(); return r; };
+  P.noRockCasters = () => { const S = window.__shadows, W = we(); if (!S || !P.rocks) return P.capture(); const C = [W.rocks.groups.far, W.rocks.groups.bould].flatMap(g => S.casters.get(g) || []).filter(p => p.parent === S.scene);
+    for (const p of C) S.scene.remove(p); reshadow(); const r = P.capture(); for (const p of C) S.scene.add(p); reshadow(); return r; };
   P.noShrubs = () => { const F = P.shrubs; if (!F) return P.capture(); F.mesh.visible = false; reshadow(); const r = P.capture(); F.mesh.visible = true; reshadow(); return r; };
   // the same held frame without grass's cards (the tussocks' casters with them: the shadows re-rendered without, then with)
   P.noCards = () => { const G = we().grass; if (!P.grass?.cards) return P.capture(); const F = [G.tufts, G.clumps, G.stalks], v = F.map(f => f.mesh.visible);
@@ -276,11 +294,12 @@
     for (const [k, v] of Object.entries(s.sky)) { const o = W.sky.sky.material.uniforms[k]; if (o) set(o, v); }
     W.renderer.toneMappingExposure = s.exposure;
     for (let i = 0; i < 8; i++) W.atmosphere.bakeClouds(W.renderer, c);
-    if (s.lights && P.trees) {   // the sky's two lights (the trees' Lambert reads them; the dump's uniforms do not carry them)
+    if (s.lights && (P.trees || P.rocks)) {   // the sky's two lights (the trees' Lambert reads them; the dump's uniforms do not carry them)
       const { sun, hemi } = W.sky, L = s.lights; sun.color.fromArray(L.sun[0]); sun.intensity = L.sun[1]; sun.position.fromArray(L.sun[2]); sun.target.position.fromArray(L.sun[3]);
       sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); hemi.color.fromArray(L.hemi[0]); hemi.groundColor.fromArray(L.hemi[1]); hemi.intensity = L.hemi[2];
     }
     if (s.trees && P.trees) applyTrees(W, s.trees, set);
+    if (s.rocks && P.rocks) applyRocks(W, s.rocks);
     if (s.shadows && P.shadows) { const S = window.__shadows; S.force = true; S.update(c); S.update(c); S.force = false; }
     return 'applied';
   };
@@ -300,7 +319,16 @@
     }
     const S = window.__shadows, A = S.ao; A.centre = null; A.version = 'apply'; S.updateAO(W.camera);
   };
-  P.loadTreeMats = async () => { P.treeMats = { windUniforms: (await import(new URL('src/wind.js', location.href).href)).windUniforms, barkUniforms: (await import(new URL('src/treegen.js', location.href).href)).barkUniforms }; return 'ok'; };
+  // the rocks' dumped state into this client (unchanged.sh with PREP rocks): filled about the dumped centres, re-seated, the
+  // casters' eye at the camera (P.rockConsts must be loaded: P.loadTreeMats does it)
+  const applyRocks = (W, r) => {
+    const R = W.rocks, K = { ...P.rockConsts, NEAR_SET: P.rockConsts.NEAR_SET ?? 310, FAR_SET: P.rockConsts.FAR_SET ?? 1700 }, v3 = a => ({ x: a[0], y: a[1], z: a[2] });   // (the two sets' radii were exported with module 8: a client before it has them unexported)
+    if (r.near) { R.fill(['close', 'near', 'bclose', 'bould', 'peb'], r.near[0], r.near[1], r.near[2], K.NEAR_SET, K.NEAR_SET - K.NEAR_R - K.NEAR_W); R.nearCentre = v3(r.near); }
+    if (r.far) { R.fill(['far'], r.far[0], r.far[1], r.far[2], K.FAR_SET, K.FAR_SET - K.FAR_R1); R.farCentre = v3(r.far); }
+    R.fine = null; R.update(W.camera);
+  };
+  P.loadTreeMats = async () => { P.treeMats = { windUniforms: (await import(new URL('src/wind.js', location.href).href)).windUniforms, barkUniforms: (await import(new URL('src/treegen.js', location.href).href)).barkUniforms };
+    P.rockConsts = await import(new URL('src/rocks.js', location.href).href); return 'ok'; };
   // the same wall-time cross-check as the WebGPU page's __wg.wall
   // sh: 'c0' the shadows' own update each frame first (cascade 0 re-rendered), 'all' every cascade (as __wg.wall)
   P.wall = async ({ k = 16, rounds = 9, sh = null } = {}) => {

@@ -11380,3 +11380,20 @@ that is stable across compilers (the same density and spread, other individual b
 could then be checked to the pixel on the fallback); (2) how the ship gate is timed. The orchestrator's recommendation
 on (2): on a quiet machine, the measured tab in front, nothing else drawing, both renderers in the same conditions,
 since a second browser on the GPU moved WebGPU's numbers by more than the gaps being judged.
+
+## 2026-12-20: the rocks on the WebGPU page
+
+Module 8. Chosen: the client's own `Rocks` built on the page (`?rocks=1`) after the client's own `Water` (built, never
+drawn, as the rock plans place its emergent rocks), every rock mesh on a node material that writes out the GLSL the game
+compiles (three's Phong, `patchLambert`, the rock chain), a new material when `ensure` replaces a mesh's instance arrays,
+the tint through an interleaved buffer of the page's own, the dynamic attributes made static; the casters through a new
+seam in `Shadows.addCaster` (`nodeMaterials?.caster?.(material, src)`, which the game never passes). Checked: records equal
+to the bit at six poses (slate, granite, serpentinite at home; volcanic at Lamar; air and eye) on both dates; the fallback
+0.0002-0.003 levels from the game's rocks from the air, and at eye level a pixel's shift along the patterns' hard edges
+(lichen, cleavage leaves, joints, speckle), traced to 32-bit world positions rounded apart by the two compilers (halved
+with the patterns off on both sides); WebGPU that and the recorded edge class; WebGPU 0.9-1.3 ms ahead of the game with
+the rocks at three eye-level poses. Rejected: the look values as uniforms (no change to the frame), and moving the
+patterns to camera-relative coordinates (a change to the game's rocks). Two bare exports in `rocks.js` and the inert seam
+in `shadows.js`. Left for Aaron: whether the rocks' patterns should be computed in tile-local or camera-relative
+coordinates, which would take the grain off their edges up close in the game and let the port be checked to the pixel
+there (a change to the game's look). Water was not started in this lane.

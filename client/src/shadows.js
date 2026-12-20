@@ -267,9 +267,11 @@ const OUTSIDE = new THREE.Matrix4().set(0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0, 10, 0
 
 export class Shadows {
   // nodeMaterials: the WebGPU page's casters and AO discs (gpu/vegetation.js shadowNodeMaterials, gpu/shrubfield.js shrubShadowMaterials:
-  // clump(field, viewEye) and shrubAO(field, viewEye)); the WebGL client passes none
+  // clump(field, viewEye) and shrubAO(field, viewEye); gpu/rocks.js rockShadowMaterials: caster(material, src), for addCaster's);
+  // the WebGL client passes none
   constructor({ renderer, scene, tile, terrain, veg, raven, grass = null, far = null, nodeMaterials = null }) {
     this.renderer = renderer; this.mainScene = scene; this.tile = tile; this.veg = veg; this.raven = raven;
+    this.nodeMaterials = nodeMaterials;
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false;
     this.U = { lodEye: { value: new THREE.Vector3() }, lodR: { value: NEAR_R }, farR: handover.r };   // near / ellipsoid / far hand-overs (vegetation.js)
     this.enabled = true; this.force = false;   // force: re-render every cascade every frame (worst-case timing)
@@ -441,7 +443,7 @@ export class Shadows {
     const proxies = [];
     object3d.traverse(src => {
       if (!src.isMesh) return;
-      const m = simple ? this.simpleDepth : material || src.customDepthMaterial || this.simpleDepth;
+      const m = simple ? this.simpleDepth : this.nodeMaterials?.caster?.(material, src) || material || src.customDepthMaterial || this.simpleDepth;
       let p;
       if (src.isInstancedMesh) { p = new THREE.InstancedMesh(src.geometry, m, 1); p.instanceMatrix = src.instanceMatrix; p.count = 0; }
       else if (src.isSkinnedMesh) { p = new THREE.SkinnedMesh(src.geometry, m); p.bind(src.skeleton, src.bindMatrix); p.bindMode = src.bindMode; }
