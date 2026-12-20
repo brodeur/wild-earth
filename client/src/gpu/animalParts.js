@@ -49,7 +49,7 @@ const PART_ATTRS = ['position', 'normal', 'color', 'aPart', 'aPivot', 'aPartW', 
 // the defines this port does not draw on the part path (the mesh then gets no node material)
 // (part 6: the reptile and the snake are drawn, by their own bodies, gpu/animalReptiles.js; the hooded snake's display and the
 // player's path are not)
-const NOT_PORTED = ['ANIM_SKIN', 'ANIM_ANTLER', 'SN_HOOD', 'HERO'];   // (part 8: PLAYER_HEAD drawn, K.head; SN_PATH, K.path)
+const NOT_PORTED = ['ANIM_SKIN', 'ANIM_ANTLER', 'HERO'];   // (part 8: PLAYER_HEAD drawn, K.head; SN_PATH, K.path; SN_HOOD in snakeBody)
 
 // A program's constants and defines (glslConsts) with what the body needs from its text: is the wing's bow aAnim2.x
 export function partConsts(src) {

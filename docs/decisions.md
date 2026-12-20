@@ -11761,3 +11761,14 @@ animals' materials: sight's highlighted bodies and the carcass's own body. Next 
 in the games, the dig (`dig.js`, `digCarve.js`, `digRoots.js`), the acorns, the ghost roads and the first-session
 beacons, then those two bodies. The squirrel's cut waits for the leaf level's lane to leave the trees' files. Rejected:
 taking the lane's forage edge line as a fault to fix now (it is on both backends, 307 pixels, logged as a weak call).
+
+## 2026-12-20: the hooded display merged; the lizard's difference is the game's own float noise, left as it is
+
+The follow-up merged after my check (in `docs/webgpu-port.md`, "The orchestrator's check of the follow-up"): the
+player's king cobra with its display raised is exact on the fallback. The player's lizard is not fixed and will not be
+by the port: its difference grows with the distance from the tile's origin (0.5 levels at 0.3 km, 5.0 at 5.7 km, 8.7 at
+9.5 km, my own three poses), which is float32 position rounding under facet normals taken from derivatives. Decided:
+small flat-shaded bodies far from the origin are judged by eye and by a pose near the origin, not held to single
+pixels. A question for Aaron, not taken: drawing animals relative to the camera would remove the noise in both
+clients, and in the game it changes the picture (it would steady it). Rejected: making the page copy the game's
+rounding (the lane tried three forms of the transform and none reproduced it; it is the driver's arithmetic).
