@@ -12,6 +12,13 @@ export PORT=${PORT:-8798} CDP_PORT=${CDP_PORT:-9392} OUT=${OUT:-/private/tmp/cla
 mkdir -p "$OUT"
 N=~/.nvm/versions/node/v24.13.0/bin/node; C="$HERE/../quick-wins/harness/cdp.mjs"; PY="arch -arm64 ../../.venv/bin/python"
 wait_s() { perl -e "select(undef,undef,undef,$1)"; }
+# a forced collection in the page (CDP HeapProfiler.collectGarbage), then the JS heap's used and total bytes
+GC="const t = (await (await fetch('http://127.0.0.1:$CDP_PORT/json/list')).json()).filter(t => t.type === 'page')[0], ws = new WebSocket(t.webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r)); let id = 0; const pend = new Map();
+ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } });
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+await send('HeapProfiler.enable'); await send('HeapProfiler.collectGarbage'); const h = await send('Runtime.getHeapUsage');
+console.log(JSON.stringify({ usedMB: +(h.result.usedSize / 1048576).toFixed(1), totalMB: +(h.result.totalSize / 1048576).toFixed(1) })); ws.close(); process.exit(0);"
 piece=$1; shift
 case "$piece" in
 trails)
@@ -33,6 +40,18 @@ trails)
     for r in _trails1 _trails0 _gl1trails1 _gl1trails0; do echo "page$r: frame | without the animals:"
       $PY compare.py $OUT/${n}_gl.txt $OUT/${n}_wg$r.txt $OUT/${n}$r 2>&1 | tail -1; $PY compare.py $OUT/${n}_glx.txt $OUT/${n}_wgx$r.txt $OUT/${n}${r}_na 2>&1 | tail -1; done
   done ;;
+release)
+  # part b: the same world loaded with release=dry (every array the sweep would drop counted and registered, none dropped)
+  # and release=1 (dropped); each settles SETTLE s (frames drawn, sweeps run), then a forced collection (CDP
+  # HeapProfiler.collectGarbage), an idle wait, another; the registry's finalized count and bytes, the sweep's totals and
+  # the JS heap (Runtime.getHeapUsage) after. Q= the page's world (default Lamar with every tree, rocks and water)
+  Q=${Q:-"tile=utm12n_557_4964&trees=all&far=all&rocks=1&water=1&date=2026-07-15"}
+  for m in ${MODES:-dry 1}; do $0 page "$Q&release=$m" >/dev/null; wait_s ${SETTLE:-20}
+    for i in 1 2 3; do $N --input-type=module -e "$GC" >/dev/null; wait_s 4; done
+    echo "release=$m: $($N "$C" eval 'JSON.stringify(__wg.release.stats())') heap $($N --input-type=module -e "$GC")"
+    [ -n "$NULLTEST" ] && echo "  nullTest: $($N "$C" eval 'JSON.stringify(__wg.release.nullTest())')"; done
+  # the frame held, captured before and after one sweep and after the shadow passes run again (release=manual)
+  [ -n "$FRAMECHECK" ] && { $0 page "$Q&release=manual" >/dev/null; wait_s ${SETTLE:-20}; echo "frameCheck: $($N "$C" eval 'JSON.stringify(__wg.release.frameCheck())')"; } ;;
 page)
   Q=$1; $N "$C" nav "http://127.0.0.1:$PORT/client/webgpu.html?$Q" >/dev/null
   for i in $(seq 1 120); do r=$($N "$C" eval "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 1; done

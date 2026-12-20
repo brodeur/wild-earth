@@ -861,6 +861,53 @@ indicative only.
 `backend.get(t).texture` is always there once the texture is uploaded (`initTexture` otherwise). No WebGL-client line is
 changed by part a.
 
+## The switch's plumbing, part b: releasing static arrays after upload (2026-12-20)
+
+**What it does.** `gpu/release.js` `releaseUploaded(renderer, roots)` does the job three's missing
+`onUploadCallback` call did for `gpuRelease.js`: it walks the roots' geometries, and for every attribute
+`releaseGeometry` registered (its `onUploadCallback` is not three's no-op) whose GPU buffer the backend holds
+(`backend.get(a).buffer` on WebGPU, `.bufferGPU` on the fallback), drops the array and clears the callback. On the page,
+`?release=1` sweeps the scene, the shadow scene and the AO scene once a second; `release=dry` sweeps without dropping
+(the control); `release=manual` sweeps only on `frameCheck()`.
+
+**Not gpuRelease's own drop.** `gpuRelease.js` sets `array = null`. Three's WebGPU path reads `attribute.array` again
+whenever it builds nodes or a pipeline for the geometry (`WGSLNodeBuilder.getTypeFromArray`: `array.constructor`;
+`createShaderVertexBuffers`: `array.BYTES_PER_ELEMENT`; `_getVertexFormat`), and every indexed draw reads the index's
+(`setIndexBuffer`: `index.array instanceof Uint16Array`). So a null array breaks the next pipeline made on that geometry
+(a shadow proxy, a material swap, a variant), on both of `WebGPURenderer`'s backends. The sweep leaves an empty array of
+the same type instead, which answers all three the same as the full one (an index on WebGPU is already 32-bit: the
+backend widens 8- and 16-bit indices and attributes and puts the copy in `attribute.array`, which the sweep then frees
+too). `count` is a property set at construction and `releaseGeometry` computed the bounds first, so nothing else reads
+the array. `nullTest()` shows it: a fresh kind of material on a released geometry drew with the empty stand-in and threw
+with the null (`Cannot read properties of null (reading 'constructor')`, in the node build) on WebGPU and on the fallback.
+
+**The measure** (`plumbing.sh release`, `NULLTEST=1`, `FRAMECHECK=1`): Lamar in July with every tree at all four tiers,
+the rocks and the water (`trees=all&far=all&rocks=1&water=1`), 20 s of frames and sweeps, then three forced collections
+(CDP `HeapProfiler.collectGarbage`) 4 s apart; every array a sweep took is registered with a `FinalizationRegistry`
+(its byte length the held value), so what was freed is counted, not read off the heap.
+
+| Page | Arrays swept | Bytes | Finalized after the collections | JS heap used after (CDP `getHeapUsage`) |
+|---|---|---|---|---|
+| WebGPU, `release=dry` | 156 | 27.7 MB | 0 (0 bytes) | 494 MB |
+| WebGPU, `release=1` | 156 | 27.7 MB | 156 (27,683,264 bytes) | 575 MB |
+| fallback, `release=1` | 156 | 27.7 MB | 156 (27,677,030 bytes) | 389 MB |
+
+Every array the sweep dropped was collected, and none of the control's: the release frees them, and nothing else on the
+page holds them (the ports' interleaved copies and the harness's sums were made before). The heap numbers say nothing
+(the dropping load read 81 MB *more* than the control's: load-to-load scatter, as the memory notes warned); the
+registry is the measure. The fallback's 6,234 bytes fewer are an index the WebGPU backend had widened to 32 bits. 1,065
+registered attributes were never uploaded (tiers and species not drawn at this pose): they keep their arrays, as in the
+game ("a geometry never drawn keeps its arrays"). A sweep costs 1.0-1.3 ms on the page's scene (indicative: load
+11-17). `frameCheck` (the frame held): the frame after a sweep and after every cascade and the AO map rendered again is
+the frame before it to the byte (`same`, `same`).
+
+**For the switch.** This page's world is smaller than the game's (no grass, shrubs or ground cover here: 27.7 MB, where
+the game's own measure of 2026-10-27 found 200 MB of uploaded copies), so the game's number on WebGPU is not measured.
+Two ways in: `gpuRelease.js`'s `drop` leaves an empty array of the same type in place of `null` (a WebGL-client change,
+harmless on WebGL: nothing reads a released array there), and the WebGPU entry runs a sweep after the frames that upload
+(the warm-up's upload units, then every few seconds), since no backend calls the callback. No WebGL-client line is
+changed by part b.
+
 ## The start screen: the stock, taken first (2026-12-20)
 
 Written before any of the start screen's porting. Read from `client/src/title.js` (1,432 lines: `TitleScreen`),

@@ -105,8 +105,9 @@ const EMERGENTS = P.get('emergents') === '1';
 const LITTER = P.get('litter') === '1';
 // ?fruit=1 the client's own Fruit on node materials (gpu/fruit.js); &body=<species code> the body it is in fruit for
 const FRUIT = P.get('fruit') === '1';
-// the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js)
-const PLUMB = { trails: P.get('trails') === '1' };
+// the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js);
+// ?release=1 static arrays released once uploaded (gpu/release.js; release=dry counts them, dropping none; release=manual on frameCheck alone)
+const PLUMB = { trails: P.get('trails') === '1', release: P.get('release') };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -934,6 +935,35 @@ async function main() {
       this.trailCheck = { cells: [n, D.k.length], size: [[Wt, Ht], D.size], level0: sum === D.rsum ? 'same' : (sum - D.rsum).toPrecision(4), cellsDiffer: differ, worst, paintMs: +ms.toFixed(2) };
       sync(); return r;
     };
+  }
+  // b. ?release=1: gpuRelease.js's job done from outside (gpu/release.js releaseUploaded: every attribute releaseGeometry
+  // registered and the backend has uploaded, its array dropped), a sweep a second over the page's scene and the shadow and
+  // AO scenes; release=dry the same sweep dropping nothing. Each array swept is registered with a FinalizationRegistry, so
+  // the harness can tell what was freed (an idle wait after a forced collection), not guess it from heap numbers
+  if (PLUMB.release) {
+    const R = await import('./release.js'), { MeshNormalNodeMaterial, MeshLambertNodeMaterial } = await import('three/webgpu'), drop = PLUMB.release === '1' || PLUMB.release === 'manual', W = window.__wg;
+    const fin = { n: 0, bytes: 0 }, registry = new FinalizationRegistry(b => { fin.n++; fin.bytes += b; });
+    const tot = { n: 0, bytes: 0, sweeps: 0, waiting: 0, ms: 0 }, seen = new WeakSet();
+    const sweep = () => { const t0 = performance.now(), r = R.releaseUploaded(renderer, [scene, shadows?.scene, shadows?.ao?.scene], { drop, registry, seen });
+      tot.n += r.n; tot.bytes += r.bytes; tot.waiting = r.waiting; tot.sweeps++; tot.ms = Math.max(tot.ms, performance.now() - t0); return r; };
+    const timer = PLUMB.release === 'manual' ? null : setInterval(sweep, 1000);
+    W.release = { sweep, stop: () => clearInterval(timer), stats: () => ({ mode: drop ? 'drop' : 'dry', ...tot, ms: +tot.ms.toFixed(2), finalized: { ...fin } }),
+      // a new pipeline on a released geometry (a material of a kind the page draws nothing with, so its nodes and pipeline
+      // are built afresh, rendered once), with the empty stand-in, then with gpuRelease's own null on the same attribute
+      // (another fresh kind): whether each builds and draws (the disposal apart: a half-built render object can throw there)
+      nullTest() {
+        let g = null; scene.traverse(o => { if (!g && o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position?.array?.length === 0) g = o.geometry; });
+        if (!g) return 'no released geometry';
+        const try1 = Mat => { const s = new THREE.Scene(), m = new THREE.Mesh(g, new Mat()); m.frustumCulled = false; s.add(m); let r;
+          try { renderer.render(s, camera); r = 'drew'; } catch (e) { r = 'threw: ' + String(e.message || e).slice(0, 160); }
+          try { m.material.dispose(); } catch (e) { r += ' (its disposal threw)'; } return r; };
+        const a = g.attributes.position, empty = a.array, out = { standIn: try1(MeshNormalNodeMaterial) };
+        R.dropNull(a); try { out.null = try1(MeshLambertNodeMaterial); } finally { a.array = empty; } return out;
+      },
+      // release=manual (no sweeps of its own): the frame held, captured, one sweep, captured again, then every cascade and
+      // the AO map rendered again (the shadow passes after the release) and captured: whether the frames are the same
+      frameCheck() { state.hold = true; const a = W.capture(), r = sweep(), b = W.capture(); reshadow(); const c = W.capture();
+        return { released: r.n, bytes: r.bytes, afterSweep: a === b ? 'same' : 'differs', afterShadows: a === c ? 'same' : 'differs' }; } };
   }
   // ---- the spirit's view (docs/webgpu-port.md, "The spirit's view"): ?spirit=1 builds the client's own SpiritControl on
   // the page (gpu/spirit.js: its veil, post pass, glows, columns and wisps on node materials) and draws the page's frame
