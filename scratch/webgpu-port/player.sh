@@ -22,15 +22,22 @@ P_home_deer="utm10n_680_4280 deer 5736.3 -6156.6 0.805 p_home_deer 0.9"
 P_home_rodent="utm10n_680_4280 groundsquirrel 5736.3 -6156.6 0.805 p_home_rodent 0.9"
 P_home_lizard="utm10n_680_4280 lizard 5712 -6205 0.8 p_home_lizard 0.9 &date=2026-07-15"
 P_lamar_snake="utm12n_557_4964 thamnophis_elegans 5134 -4912 0.8 p_lamar_snake 0.9 &date=2026-07-15"
+# the raven (gpu/ravenState.js): ?as=raven, then perched where it stands (flight.settleOn) or flying from 30 m up (RAVEN=)
+P_home_raven="utm10n_680_4280 raven 5736.3 -6156.6 0.805 p_home_raven 0.9"
+P_home_ravenfly="utm10n_680_4280 raven 5736.3 -6156.6 0.805 p_home_ravenfly 2.6"
 for k in "$@"; do v=P_$k; set -- ${!v}; T=$1; AS=$2; X=$3; Z=$4; Y=$5; NAME=$6; ORB=${7:-0}; GQ=$8; echo "== $k ($AS)"
   (cd "$H" && $N cdp.mjs nav "http://127.0.0.1:$PORT/client/?skip=1&tile=$T&gpu=1&as=$AS$GQ" >/dev/null)
-  for i in $(seq 1 90); do r=$(ev "!!(window.__we && __we.ground && __we.ground.on && __we.ground.body)"); [ "$r" = true ] && break; wait_s 2; done
-  if [ "$r" != true ]; then echo "  ?as= gave up: playAs again, 5 min"
+  READY="!!(window.__we && __we.ground && __we.ground.on && __we.ground.body)"
+  [ "$AS" = raven ] && READY="!!(window.__we && __we.raven && __we.raven.model && __we.raven.ground && !__we.ground.on && !(__we.spirit && __we.spirit.on))"
+  for i in $(seq 1 90); do r=$(ev "$READY"); [ "$r" = true ] && break; wait_s 2; done
+  if [ "$r" != true ] && [ "$AS" != raven ]; then echo "  ?as= gave up: playAs again, 5 min"
     ev "import(new URL('src/playable.js', location.href).href).then(m => m.playAs('$AS', { animals: __we.animals, spirit: __we.spirit, x: __we.flight.pos.x, z: __we.flight.pos.z, timeout: 300000 })).then(String)" >/dev/null
     for i in $(seq 1 150); do r=$(ev "!!(__we.ground.on && __we.ground.body)"); [ "$r" = true ] && break; wait_s 2; done; fi
   [ "$r" = true ] || { echo "  no body"; continue; }
   (cd "$H" && $N cdp.mjs evalf h.js >/dev/null)
-  ev "__we.anet && __we.anet.leave && __we.anet.leave(); __we.setHour(${HOUR:-10}); __h.eye($X, $Z, $Y)" >/dev/null
+  EYE="__h.eye($X, $Z, $Y)"
+  case $NAME in *ravenfly) EYE="(__we.flight.reset($X, $Z, 30), __we.flight.yaw = $Y, 'fly')";; *raven) EYE="(() => { const f = __we.flight; f.pos.x = $X; f.pos.z = $Z; f.yaw = $Y; f.settleOn(null, f.heights.atXZ($X, $Z)); return 'perched'; })()";; esac
+  ev "__we.anet && __we.anet.leave && __we.anet.leave(); __we.setHour(${HOUR:-10}); $EYE" >/dev/null
   [ -n "$ACT" ] && ev "$ACT" >/dev/null   # ACT= an expression in the game before the settle (keys held: a crawl, a turn)
   wait_s ${SETTLE:-8}
   ev "__we.flight.orbitYaw = $ORB; 'orbit'" >/dev/null; wait_s 3

@@ -643,12 +643,20 @@
   { const prep0 = P.prep, dump0 = P.dump;
     P.prep = async (o = {}) => { P.player = null; const r = await prep0(o); if (!o.player) return r;
       const W = we(); P.plS = await import(new URL('src/gpu/playerState.js', location.href).href);
-      const b = P.plS.playerBody(W); if (!b) throw new Error('prep player: the game is in no ground body');
+      const b = P.plS.playerBody(W);
+      if (!b) {   // the raven (gpu/ravenState.js): its flight body (the flying model) and the ground raven into the held scene
+        P.rvS = await import(new URL('src/gpu/ravenState.js', location.href).href);
+        const R = P.rvS.ravenBody(W); if (!R) throw new Error('prep player: the game is in no ground body and not the raven');
+        const parts = [R.parent, R.ground].filter(Boolean); for (const o of parts) P.scene.add(o);
+        P.player = { raven: R, parts };
+        const S = window.__shadows; if (P.shadows && S) { for (const o of [R.group, R.ground]) for (const p of S.casters.get(o) || []) if (p.parent !== S.scene) S.scene.add(p); reshadow(); }
+        return r + ` with the player's raven (${R.kind}${R.ground?.visible ? ', on the ground' : ''})`;
+      }
       P.scene.add(b.mesh); P.player = b;
       const S = window.__shadows; if (P.shadows && S) { for (const p of S.casters.get(b.mesh) || []) if (p.parent !== S.scene) S.scene.add(p); reshadow(); }
       return r + ` with the player's body (${b.mesh.name}${b.hero ? ', the hero tier' : ''})`; };
-    P.dump = async () => { const s = await dump0(); if (P.player && s.animals) s.animals.player = P.plS.playerState(P.player, we().flight.headYaw); return s; };
-    P.noPlayer = () => { const m = P.player?.mesh; if (!m) return P.capture(); const v = m.visible; m.visible = false; reshadow(); const r = P.capture(); m.visible = v; reshadow(); return r; };
+    P.dump = async () => { const s = await dump0(); if (P.player && s.animals) s.animals.player = P.player.raven ? P.rvS.ravenState(P.player.raven, we().flight.headYaw) : P.plS.playerState(P.player, we().flight.headYaw); return s; };
+    P.noPlayer = () => { const ms = P.player?.parts || (P.player?.mesh ? [P.player.mesh] : []); if (!ms.length) return P.capture(); const v = ms.map(m => m.visible); for (const m of ms) m.visible = false; reshadow(); const r = P.capture(); ms.forEach((m, i) => { m.visible = v[i]; }); reshadow(); return r; };
   }
   return 'state ok';
 })()
