@@ -11271,3 +11271,19 @@ touches, signed -0.02). Not settled: WebGPU took 17.7 ms at that pose on a busy 
 there; the lane had WebGPU 1.1 ms behind the game at `lamar_eye` inside the noise. The ship gate is the start view at
 home, where WebGPU leads, but a dense twig-shrub pose is to be timed against the game before the gate is called.
 Rejected: timing the game in the pane (not to be trusted there). Left for Aaron: nothing new.
+
+## 2026-12-19: the sagebrush pose timed; grass's frame update and sward shells on the WebGPU page
+
+Timed the orchestrator's dense-sagebrush pose at Lamar in the lane's headless harness: main pass game 15.1-15.6 ms,
+WebGPU 18.0-19.4, fallback 14.6; with every cascade re-rendered game 20.5, WebGPU 18.9. WebGPU is behind on the main pass
+by more than the noise there; the field costs it 9.8 ms to the game's 6.1, 0.8 of it the twig meshes' per-fragment shadow
+compare (the remedy already written for their fallback difference would take it back), the rest unsplit (alpha to
+coverage over the overlapping domes is the candidate). Module 7, parts 1 and 2: the page runs the client's own
+`Grass.update` each frame (chosen over porting its fades: it is CPU code, and it also drives the pools and the cards
+later parts draw); its bake stays the page's until part 3. The sward shells on a node material, the cast shadow's
+compare moved to the fragment as for every vertex-shaded part before (rejected for now: a per-vertex `textureLoad`
+compare, untried on the fallback, whose compare sampler cannot be fetched). Checked: 41 uniforms and the shell grids
+equal at six poses on both dates; the fallback exact but under shrub shadows at home (0.09-1.0 levels over the shells'
+pixels, traced: 0.000 with the shrub casters out); WebGPU the alpha-to-coverage grain. Left for Aaron: nothing new; the
+sagebrush figure bears on the ship gate (WebGPU behind the game at the field's densest).
+

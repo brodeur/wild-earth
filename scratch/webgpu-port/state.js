@@ -83,6 +83,11 @@
           kinds: [...T.kinds.entries()].map(([fk, K]) => [fk, K.variants.map(v => [v.name, v.mesh ? v.scRef : null])]),
           samples: [...T.samples.entries()].map(([fk, Q]) => [fk, Q.H, Q.R]) };
       } }
+    // grass (o.grass, module 7: { shells: true } and later parts): its uniforms and body scale dumped (the page runs grass's
+    // own update once at the held camera and checks every uniform); with shells its shell grid into the held scene (the
+    // client's loop keeps it updated about the held camera) and its centre and attributes' sums dumped
+    P.grass = null;
+    if (o.grass) { const G = W.grass, g = o.grass === true ? {} : o.grass; P.grass = { shells: !!g.shells }; if (P.grass.shells) P.scene.add(G.shells.mesh); }
     P.shadows = !!o.shadows;
     if (P.shadows) {
       const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh)
@@ -142,7 +147,7 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null, shrubs: P.shrubs ? shrubState(W) : null,
+      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null, shrubs: P.shrubs ? shrubState(W) : null, grass: P.grass ? grassState(W) : null,
       lights: P.trees ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
@@ -178,6 +183,15 @@
     const a = F.buf.array, n = F.n * 8; let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97));
     return { u, last: F.last, n: F.n, sum: t, cells: F.cells.length, twigs: P.twigs, aoCentre: P.shrubCasters ? P.aoCentre : null };
   };
+  // grass's state: its own uniforms (those not in terrain.uniforms), the body scale, and the shells' grid
+  const grassState = W => {
+    const G = W.grass, u = {}, sv = v => ArrayBuffer.isView(v) ? Array.from(v) : ser(v);
+    for (const [k, o] of Object.entries(G.uniforms)) { if (k in W.terrain.uniforms) continue; const v = sv(o.value); if (v !== undefined) u[k] = v; }
+    const S = G.shells, A = S.mesh.geometry.attributes;
+    return { u, body: { scale: G.body.scale, R: G.body.R, active: G.body.active },
+      shells: { on: P.grass.shells, centre: S.centre, u: { aglFade: S.uniforms.aglFade.value, shellH: S.uniforms.shellH.value },
+        sums: { centre: S.centre, pos: sum(A.position.array, A.position.array.length), nrm: sum(A.normal.array, A.normal.array.length), dens: sum(A.aDens.array, A.aDens.array.length), visible: S.mesh.visible } } };
+  };
   // the far tier's state: its rebuild's centre, radius and eye, the season's colours, the uniforms the page builds itself
   // (checked there), and what the rebuild put in each mesh (gpu/farOnly.js farSums, the page sums its own)
   const farState = async W => {
@@ -193,6 +207,8 @@
   // (with o.shrubCasters its casters and AO proxy go with it: the shadows and the AO map re-rendered without, then with it)
   const reshadow = () => { const S = window.__shadows; if (!S || !P.shadows) return; S.force = true; S.update(we().camera); S.update(we().camera); S.force = false; };
   P.noShrubs = () => { const F = P.shrubs; if (!F) return P.capture(); F.mesh.visible = false; reshadow(); const r = P.capture(); F.mesh.visible = true; reshadow(); return r; };
+  // the same held frame without grass's shells
+  P.noShells = () => { const m = we().grass.shells.mesh; if (!P.grass?.shells) return P.capture(); const v = m.visible; m.visible = false; const r = P.capture(); m.visible = v; return r; };
   // the same held frame with the twig shrubs as domes (their close meshes hidden, twBase -1: module 6 step 1's frame)
   P.noTwigs = () => { const F = P.shrubs, T = F?.twigs; if (!T) return P.capture(); const b = Float32Array.from(F.uniforms.twBase.value), v = T.group.visible;
     T.group.visible = false; F.uniforms.twBase.value.fill(-1); const r = P.capture(); T.group.visible = v; F.uniforms.twBase.value.set(b); return r; };

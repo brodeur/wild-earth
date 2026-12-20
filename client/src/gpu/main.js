@@ -28,6 +28,7 @@ import { ShrubField, ClumpField } from '../shrubfield.js';
 import { terrainHeight, Grass } from '../grass.js';
 import { portShrubs, shrubSum, shrubShadowMaterials } from './shrubfield.js';
 import { twigSums, atlasSum, buildAt, resetTwigs } from './shrubSums.js';
+import { portGrass, shellSums } from './grass.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -51,6 +52,9 @@ const FAR = P.get('far') || null; const FAR_CASTERS = FAR && P.get('farc') !== '
 // ?grass=1 (module 7, part 1): the client's own Grass built on the page (grass.js: its placement, its uniforms and its
 // season, applyLook), none of its meshes drawn yet; the shrub field is then grass's own (grass.shrubs), its season grass's
 const GRASS = P.get('grass') === '1';
+// with ?grass=1 the client's Grass.update runs each frame (module 7, part 1) and its parts are drawn as they are ported
+// (gpu/grass.js): the sward shells (part 2; &shells=0 leaves them out)
+const SHELLS = GRASS && P.get('shells') !== '0';
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -116,6 +120,7 @@ async function main() {
     status(`${backend}: grass…`);
     grass = new Grass(tile, new THREE.Scene()); await runSliced(grass.build(), 'grass');
     shrubs = grass.shrubs; scene.add(shrubs.mesh);
+    if (SHELLS) scene.add(grass.shells.mesh);
   } else if (SHRUBS) {
     status(`${backend}: the shrub field…`);
     shrubs = ShrubField(tile, terrainHeight(tile), { heightScale: { value: 1 }, heads: { value: 1 }, dry: { value: 1 } });
@@ -150,6 +155,7 @@ async function main() {
     if (TWIGS && shrubs.twigs) twigGL = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true, powerPreference: 'high-performance' });
     shrubPort = portShrubs(shrubs, { bakeRenderer: twigGL });
   }
+  const grassPort = grass ? portGrass(grass, { renderer, shells: SHELLS }) : null;
 
   const photo = tile.groundTextureImage || tile.imageryTextureImage;
   const imagery = P.get('base') !== 'rewilded' && photo;
@@ -189,14 +195,17 @@ async function main() {
     if (veg && CLOSE && !state.held) { const e = camera.position; veg.lodU.closeEye.value.copy(e);
       if (!veg.lastClose || veg.closeVersion !== veg.nearVersion || veg.lastClose.distanceToSquared(e) >= CLOSE_MOVE * CLOSE_MOVE) veg.copyClose(e); }
     if (far && !state.held) far.update(camera, veg.radius);
-    if (shrubs && !state.held) shrubs.update(camera, true, null);
+    // grass's own frame update (its fades, pools, culls, body ring, sheets, cards and shells), which updates the shrub
+    // field as the game's does; the shrub field alone without grass
+    if (grass && !state.held) grass.update(camera.position.x, camera.position.z, dt, camera, look);
+    else if (shrubs && !state.held) shrubs.update(camera, true, null);
     sky.update(camera);
     if (veg) syncInstances();
     if (shadows && !state.held) shadows.update(camera);
     sync();
   };
   // before a render: the trees' instance buffers and lights, then every shared uniform
-  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); syncShared(); };
+  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); if (grassPort) grassPort.sync(); syncShared(); };
   const draw = () => renderer.render(scene, camera);
   function frame(now) {
     requestAnimationFrame(frame);
@@ -221,7 +230,7 @@ async function main() {
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -346,6 +355,24 @@ async function main() {
       // cell in range generated at once, then its instance records about the held camera checked against the client's
       // (shrubCheck: the count and a checksum). The ClumpField's own update, not the ShrubField's wrapper, whose season
       // (fhSeason) would overwrite the dumped colours
+      // grass as the WebGL client's (state.js prep({ grass })): its body scale, then its own frame update once at the held
+      // camera (dt 0) before the shrub field's state goes in (the update runs the field's own, which the dump overrides
+      // below); then every grass uniform not the terrain's against the client's (grassCheck: the per-frame fades among
+      // them), and the shells' grid rebuilt about the client's centre and checked (its attributes' sums)
+      this.grassCheck = null;
+      if (grass && s.grass) {
+        const Gs = s.grass, look0 = SEASON_LOOK[seasonOfDate(new Date(s.date || Date.now()))];
+        grass.body.scale = Gs.body.scale; camera.updateMatrixWorld(true);
+        grass.update(camera.position.x, camera.position.z, 0, camera, look0);
+        const S = grass.shells; if (Gs.shells?.centre) { S.build(Gs.shells.centre[0], Gs.shells.centre[1]); S.update(camera, camera.position.y - grass.ground(camera.position.x, -camera.position.z), grass.uniforms.heightScale.value); }
+        S.mesh.visible = S.mesh.visible && !!Gs.shells?.on;
+        const sv = v => ArrayBuffer.isView(v) ? Array.from(v) : ser(v), differ = [];
+        for (const [k, v] of Object.entries(Gs.u)) if (JSON.stringify(sv(grass.uniforms[k]?.value)) !== JSON.stringify(v)) differ.push(k);
+        const mine = shellSums(S), su2 = {}; for (const k of ['aglFade', 'shellH']) su2[k] = [S.uniforms[k].value, Gs.shells?.u?.[k]];
+        this.grassCheck = { keys: Object.keys(Gs.u).length, differ: differ.length ? differ.map(k => [k, sv(grass.uniforms[k]?.value), Gs.u[k]]) : 'none',
+          shells: Gs.shells ? { same: ['pos', 'nrm', 'dens', 'visible'].every(k => mine[k] === Gs.shells.sums[k]) && JSON.stringify(mine.centre) === JSON.stringify(Gs.shells.sums.centre), mine, theirs: Gs.shells.sums, u: su2 } : null };
+        grassPort.sync(); sync();
+      }
       this.shrubCheck = null;
       if (shrubs) {
         shrubs.mesh.visible = !!s.shrubs;
@@ -389,6 +416,8 @@ async function main() {
     // the same held frame without the shrub field (its casters and AO proxy with it: the shadows and the AO map re-rendered
     // without, then with it again)
     noShrubs() { if (!shrubs) return this.capture(); const v = shrubs.mesh.visible; shrubs.mesh.visible = false; reshadow(); const r = this.capture(); shrubs.mesh.visible = v; reshadow(); return r; },
+    // the same held frame without grass's shells
+    noShells() { const m = grass?.shells.mesh; if (!m) return this.capture(); const v = m.visible; m.visible = false; const r = this.capture(); m.visible = v; return r; },
     // the same held frame with the twig shrubs as domes (their close meshes hidden, twBase -1: module 6 step 1's frame)
     noTwigs() { const T = shrubs?.twigs; if (!T) return this.capture(); const b = Float32Array.from(shrubs.uniforms.twBase.value), v = T.group.visible;
       T.group.visible = false; shrubs.uniforms.twBase.value.fill(-1); const r = this.capture(); T.group.visible = v; shrubs.uniforms.twBase.value.set(b); return r; },
