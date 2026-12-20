@@ -11811,3 +11811,15 @@ The gate passes at home and not at Lamar (18 to 27 % behind). Decided: the gate 
 alone; the Lamar frame is re-timed with no lane alive and then knocked out module by module (`HIDE=`) before anything
 is tuned. Decided also how to get a quiet GPU with lanes running: ask them by message to hold drawing for twelve
 minutes (it worked: the lane's Chrome sat at 1 to 3 % CPU). Rejected: calling the gate passed on home's figure.
+
+## 2026-12-20: the animals' WebGPU-only residues traced (planar shadows, far herds, successive captures)
+
+The planar shadows' darker tone on WebGPU was the depth arithmetic of their clip position, not the depth format, the
+blend or a stencil: `(P * V) * w` in world coordinates carries several depth steps of rounding per vertex in the game
+itself, and WebGPU's 0..1 projection rounded otherwise, letting 9 % more fragments through the ground's depth at
+`home_pair`. Decided: on the WebGPU backend the planar shadows take three's GL projection matrix and ANGLE's
+`(z + w) / 2`, as the game's program runs (`gpu/shadows.js` `planarClip`); the mean shift goes (-4 to -0.6 at home,
+-0.9 to 0 at Lamar), the fallback unchanged. Rejected: a larger offset or a shader depth bias (they move the mean,
+not the fringe, and the game's offset is the target); computing the position camera-relative (it would be more exact
+than the game and so no nearer it). Left: the fringe at twice the fallback's figure (two compilers' fast-math
+arithmetic), and the terrain's one step deeper on WebGPU, which is the eye-level ground lane's file.

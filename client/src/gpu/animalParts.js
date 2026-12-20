@@ -10,7 +10,7 @@ import { underwingLight } from '../animalModels.js';
 import { su } from './shared.js';
 import { clientOutput } from './output.js';
 import { atmosphereApply, cloudOnly } from './atmosphere.js';
-import { csmShadow, csmDepth } from './shadows.js';
+import { csmShadow, csmDepth, planarClip } from './shadows.js';
 import { instanceColumns, treeLights } from './vegetation.js';
 import { RECIPROCAL_PI, hemi, worldNormal, buffers, vAttr, iAttr, worldOf, playerHead } from './animals.js';
 import { compiledOf, glslConsts } from './animalSums.js';
@@ -348,7 +348,7 @@ export function planarPartMaterial(mesh, src) {
       fade.mulAssign(float(1.0).sub(smoothstep(0.02, 0.08, edge)));
     }
     vFade.assign(fade);
-    return cameraProjectionMatrix.mul(cameraViewMatrix).mul(w);
+    return planarClip(w);   // (projectionMatrix * viewMatrix * w, rounded as the game's: gpu/shadows.js)
   })();
   m.fragmentNode = vec4(0.02, 0.025, 0.02, su(opacity).mul(vFade));
   return m;

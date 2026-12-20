@@ -714,6 +714,82 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## The animals' WebGPU-only residues, traced (2026-12-20)
+
+Three differences of module 10 that the page's WebGL2 fallback did not show: the planar shadows' tone, the far herds'
+few pixels at the start views, and successive WebGPU captures of one held frame. Each traced on held states of my own
+(lane ports 8796 and 9389), the game, the page on WebGPU and the page on the fallback open in three tabs holding the
+same dump, so a change could be tried on the page and measured against the same game frame.
+
+### 1. The planar shadows' tone: the depth arithmetic of their clip position (fixed in the mean; the fringe left)
+
+**Cause.** The planar shadow's clip position is `projectionMatrix * viewMatrix * w` with `w` in world coordinates
+kilometres from the origin; GLSL evaluates `(P * V) * w`, so clip z is kilometres cancelled down to the eye distance in
+float32, and each vertex's depth carries several depth steps of rounding. Which fringe fragments pass the ground's depth
+(the plane is 8 cm over the feet and the ground crosses it) is decided by that rounding and by the polygon offset's
+slope term, which over the squashed body's sliver triangles multiplies it. The game's rounding is that of three's WebGL
+projection matrix followed by ANGLE's `(z + w) / 2` into Metal's 0..1 depth; on WebGPU three's camera holds a 0..1
+projection whose z row rounds otherwise, so more of the shadow passed and the shadows came out darker.
+
+**Evidence** (home, `home_pair`'s pose: 130 m up, 60 m from the deer; one held state in three tabs). The tools are
+the page's and the game's own materials changed live in the tab (nothing committed for them):
+- *Fragments, not tone.* With the shadow's colour replaced by an additive 16 levels per fragment, the shadows draw 316.5
+  fragment-pixels in the game, 311.0 on the fallback and **344.8 on WebGPU** (+9 %). With the depth test off the raster
+  is the same within 1 % (801.4, 801.5, 808.3); with the depth write off as well, the same 801. So WebGPU let more of
+  each shadow through the depth test; the blend was not it.
+- *The blend.* The fragment is the raw `vec4(0.02, 0.025, 0.02, a)`, normal blending, not premultiplied, into the 8-bit
+  canvas holding the materials' own encoded colour on both backends (the page renders with `NoToneMapping` and a linear
+  output, so three draws straight to the canvas with no target and no output pass on either backend).
+- *No double draw.* The game's overlap trick is the depth write (`LessDepth` on the flat plane), not a stencil: with the
+  depth write off the fragments rise from 316.5 to 439.4 in the game and from 344.8 to 476.5 on WebGPU, the same share
+  (0.72) on both, so overlapping parts draw once on both. The planar material has no stencil state on either renderer.
+- *The depth format is not it.* With `&asil=1` (three asks for `depth24plus-stencil8` instead of `depth24plus`) every
+  WebGPU figure below is the same to the last digit. Apple GPUs have no 24-bit depth, so both are likely 32-bit float
+  on Metal, as the game's default framebuffer under ANGLE; I did not read Dawn's or ANGLE's mapping.
+- *The depths themselves*, read back as `gl_FragCoord.z` into a float target (400 x 400 px about the shadows), in steps
+  of float32 at the shadows' depth (one step is 2.3 mm at 139 m): the bare terrain on WebGPU is one step deeper than the
+  game's (mean +0.94; 65 % one step deeper, 5 % shallower), the fallback exact on 89 %. The planar shadows with their
+  polygon offset zeroed: WebGPU median -3 steps, mean -4.1, mean |d| 6.1, max 24; the fallback -1, -1.4, 2.2, max 8.
+  The polygon offset's own push: the game median -52 steps (10th percentile -80), the fallback -50 (-74), WebGPU -59
+  (-133). The plane fitted to each shadow's depth leaves 6.6 steps rms in the game itself (a flat plane in exact
+  arithmetic): the noise is the game's own, and WebGPU's is another draw of it.
+- *A test with no animal in it.* Two big planes 57 m under the camera, one flat and one tilted by 0.03 and 0.02 rad, drawn with
+  `MeshBasicMaterial` in each: their crossing line sits 0.35 px off the game's on WebGPU, 0.09 px on the fallback; a flat
+  plane at the deer's foot height against the ground shows 700 to 800 more pixels on WebGPU than in the game at every
+  height tried (-4 to +10 cm), 100 to 300 on the fallback. The depth arithmetic, not the planar shadow's code.
+
+**The change** (`gpu/shadows.js` `planarClip`, used by `gpu/animals.js` `planarMaterial` and `gpu/animalParts.js`
+`planarPartMaterial`, so the skin models', part models', reptiles' and snakes' planar shadows): on the WebGPU backend
+the clip position is `(P_gl * V) * w` with `P_gl` three's own `makePerspective` z row for `WebGLCoordinateSystem`
+(`-(f + n) / (f - n)`, `-2 f n / (f - n)`; every other element the camera's), then `z = (z + w) * 0.5`, as the game's
+program runs on ANGLE. A `renderGroup` uniform set per render. The fallback's expression is unchanged (the helper
+returns it when three's coordinate system is GL's). `?aplz=0` keeps three's own matrix, for comparison. No frame time
+taken; the cost is one mat4 uniform and an add.
+
+| Pose (one held state each) | | Planar shadows' change against the game's: touched, signed | Fragments (game 316.5 / 20 736) |
+|---|---|---|---|
+| home, `home_pair` (0.01 % of the frame) | fallback | 1.05, -0.08 / -0.02 / -0.01 (unchanged) | 311.0 |
+| | WebGPU before (`&aplz=0`) | 12.4, **-3.9 / -4.3 / -4.0** | 344.8 |
+| | WebGPU after | 10.5, **-0.61 / -0.68 / -0.60** | 315.8 |
+| Lamar, 130 m over a marmot 45 m off (0.7 % of the frame) | fallback | 8.5, -0.01 (unchanged) | 20 619 |
+| | WebGPU before | 17.2, -0.91 / -0.83 / -0.73 | 20 952 |
+| | WebGPU after | 16.4, +0.03 / +0.03 / +0.05 | 20 618 |
+
+The `home_pair` rows are `animals.sh home_pair` (deterministic across loads: the same deer, the same figures on two
+loads before and after); the planar depth after the change: median -2 steps, mean -1.3, mean |d| 3.0 against the game
+(the fallback's -1, -1.4, 2.2). **What is left** is the fringe: which pixels at the plane's crossing with the ground
+pass, at twice the fallback's figure, with no mean shift. It is the remaining difference in the depth arithmetic
+(Tint's MSL against ANGLE's from the same expression, both compiled with fast math: an add of 8700 and 0.0123 then a
+subtract of 8700 returns 0.0123 exactly on both backends, and `p * p + q` comes out fused), and the terrain's one step
+(the ground is `terrain.js`, the eye-level ground lane's file: on WebGPU its `P * (V * x)` with the 0..1 matrix sits one
+step deeper; the same GL matrix and conversion there would likely take the rest of the shadows' mean, not tried by
+me). Not adopted: a larger polygon offset or a depth bias in the shader (part 9 showed a bias moves the mean, not the
+fringe, and the game's own offset is the target).
+
+Command lines (lane ports): `CDP_PORT=9389 PORT=8796 OUT=<scratch>/cmp ./animals.sh lamar_pair home_pair`; the
+three-tab held state and the live material swaps were scratch scripts (not kept): the counts by an additive
+`vec4(16/255)` fragment, the depths by a `fragCoord.z` output into a `FloatType` target read back.
+
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 
 **The lizard: traced, not fixed.** The orchestrator's pose (`P_z1="utm10n_680_4280 lizard 5716 -6200 0 p_o_lizard 1.6
