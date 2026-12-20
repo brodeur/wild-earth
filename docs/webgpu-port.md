@@ -17,7 +17,7 @@ next module's plan. Update it with every commit of the port.
 | 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"). Part 4 done: the cards and the tussocks' casters (`gpu/grassCards.js`, `&cards=0`): records equal at four poses on both dates, the fallback matched, WebGPU the alpha-to-coverage class; the atlas's own differences a sixth of WebGPU's over the cards ("Module 7, part 4"). Part 6 done: the sward sheets (`gpu/grassSheets.js`, `&sheets=0`): records equal at both home eye-level poses on both dates, the fallback the game's (exact where no body blade stands in front), WebGPU the alpha-to-coverage class, the sheets free on both renderers ("Module 7, part 6"). Module 7 is in whole. Part 5 done: the near blades and the body tier (`gpu/grassBlades.js`, `&blades=0`): records equal at four poses on both dates; the fallback's near tiers matched, its body ring off by a pixel on a share of blades, traced to grass's `sin` hash rounding apart under the two compilers (a smooth stand-in in both matches the silhouettes); WebGPU the edge class, ahead of the game with the blades at both eye-level grassland poses ("Module 7, part 5") |
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
-| 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
+| 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them ("Module 10, part 1"). Part 2 done: their casters through the caster seam (cascade 0, `&acast=0`) and the skin models' planar shadows (`&aplanar=0`); casters equal at seven poses, the fallback within 0.15 levels over their shadows, WebGPU within 0.9; the fallback's eye-level 0.5 levels traced to the herds' trails, which the game paints on the GPU alone (the harness paints them out; the page cannot paint them yet); time not measured (load 11). Next: the part rig and wings ("Module 10, part 2") |
 | 5, 11 | impostors (done with module 4's far tier) | |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -702,7 +702,7 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. The rocks (module 8) are in, every role and class with their casters. The water (module 9) is in whole: the ponds and pans, the streams and dry beds with their white water, and the falls (`?water=1`). The animals (module 10) are begun: the stock is taken and part 1 (the skinned herds with vertex colours, `?animals=1`) is in. Next: their casters (`animalDepthMaterial` through the `Shadows` seam) and the planar shadows, then the part rig and wings (the birds and small mammals), the procedural bodies, the hero tier, the reptiles and snakes, the silhouettes; the census's order after that. The close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. The rocks (module 8) are in, every role and class with their casters. The water (module 9) is in whole: the ponds and pans, the streams and dry beds with their white water, and the falls (`?water=1`). The animals (module 10) are begun: the stock is taken, part 1 (the skinned herds with vertex colours, `?animals=1`) and part 2 (their casters and planar shadows) are in. The herds' trails need a WebGPU writer before the switch (part 2). Next: the part rig and wings (the birds and small mammals), the procedural bodies, the hero tier, the reptiles and snakes, the silhouettes; the census's order after that. The close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
@@ -789,6 +789,106 @@ the start view and the low pass (the ship gate), the load's stalls, and memory w
 note measured that kind of copy at 3.5-7 ms on ANGLE; WebGPU's cost here is not measured); the start screen's frame rate
 on WebGPU (never timed); Safari's WebGPU (not tested on this machine); and how much of the ability overlays' look depends
 on WebGL-only blending or point sprites, which only porting each shows.
+
+## Module 10, part 2: the herds' casters and planar shadows (2026-12-20)
+
+**What is drawn.** With `?animals=1` the page's `Shadows` now takes the casters the animals' meshes queue (part 1 forgot
+them; `&acast=0` still does). Each tier mesh queues itself for cascade 0 (`addCaster(m, { cascades: [0] })`, a proxy
+`InstancedMesh` over the mesh's geometry and instance matrix); the page's caster seam (`gpu/animals.js`
+`animalShadowMaterials`, chained after the rocks' in `gpu/main.js`) picks each proxy's material: the skin path's
+`skinDepthMaterial` (the same skinning as `skinMaterial`, `skinBody` shared, written depth only), and for a path not yet
+ported a material whose vertex leaves clip space (`noCasterMaterial`), so it casts nothing on the page while it draws
+nothing. The planar shadows (`planarShadowMaterial`: a mesh `"<name> shadow lod<t>"` beside each tier, sharing its
+geometry and instances, every vertex dropped down the sun onto a plane at the animal's feet, faded out where cascade 0
+holds the real shadow) are drawn for the skin models (`animalKind` `planar`; the part rig's twins are `planarPart`, for
+part 3); `&aplanar=0` leaves them out. Their constants are read from the client's own material, as compiled: the drop
+from its vertex shader's ground line, the near fade from its `smoothstep(0.02, 0.08, edge)`, the opacity and polygon
+offset from the material; the sun, `csmStrength` and cascade 0's matrix through `su`. One fix to the port's shared
+code: cascade 0's matrix on WebGPU maps depth to 0..1, so the fade's inside-the-cascade test reads `csmDepth(z)`
+(`gpu/shadows.js`, z to 2z-1 under WebGPU); before it, WebGPU drew the planar shadows unfaded inside cascade 0.
+
+**The held frame.** `prep({ animals: true })` keeps the skin path's caster proxies in the held caster scene (`{ casters:
+false }` drops them) and the planar meshes of the skin models; the dump lists the drawn keys with a proxy there, and
+`animalCheck` reads `casters: same (n)` when the page holds the same. `P.noAnimalCasters()` / `P.noPlanar()` and the
+page's own give each part's change; `noAnimals` now renders the shadows again without the animals. New poses
+`lamar_pair` and `home_pair`: 130 m up and 60 m off, where cascade 0 is off and the planar shadows draw.
+
+**Records, fallback and WebGPU** (`animalCheck` `same` for kinds, keys, geometry, records, live rows and casters at
+every pose, both backends; figures as part 1's: `diff_mad` over the frame, `touched_mad` over the pixels the part
+changes, signed the mean over them)
+
+| Pose | Date | Meshes, instances, casters | The part | Its pixels | Fallback: frame, touched | WebGPU: frame, touched, signed |
+|---|---|---|---|---|---|---|
+| Lamar, air, 25 m up, 35 m from the nearest | 12-20 | 20, 888, 8 | the animals | not kept | 0.0003, 0.028 | 0.056, 5.1, ~0 |
+| | | | their casters | under 0.01 % | ~0 | ~0 |
+| | | | the planar shadows | 0 (faded under cascade 0) | 0 | 0 |
+| Lamar, eye, 7 m from an elk | 12-20 | 24, 807, 10 | the animals | 3.9 % | 0.0041, 0.10 | 0.13, 3.3, +0.05 |
+| | | | their casters | 0.54 % | 0.0003, 0.010 | 0.002, 0.088, ~0 |
+| | | | the planar shadows | 0 | 0 | 0 |
+| Lamar, pair, 130 m up, 60 m off | 12-20 | | the planar shadows | 1.1 % | 0.044, 3.8 (16 % over 8), ~0 | 0.10, 8.5, -0.6 / -0.8 |
+| Home, eye, 7 m from a deer | 12-20 | 12, 43, 7 | the animals | 1.5 % | 0.0004, 0.020 | 0.037, 2.5, -0.1 |
+| | | | their casters | under 0.01 % | 0.0001 | 0.0016 |
+| Home, pair | 12-20 | 12, 35, 7 | the planar shadows | 0.01 % | 0.0002, 1.05, ~0 | 0.0022, 12.4, -4.0 |
+| Lamar, eye | 07-15 | 14, 886, 5 | the animals | under 0.01 % | 0.0000, 0.083 | 0.0004, 6.7 |
+| | | | casters and planar | a few pixels | single pixels | single pixels |
+| Home, eye | 07-15 | 12, 49, 7 | the animals | 1.8 % | 0.0013, 0.071 | 0.075, 4.1, -0.1 |
+| | | | their casters | 0.51 % | 0.0008, 0.15 | 0.0047, 0.85, -0.05 |
+| | | | the planar shadows | 0 | 0 | 0 |
+
+The casters match on the fallback within 0.01-0.15 levels over the ground they shade, and on WebGPU within 0.1-0.9,
+the cascade-edge grain of every other caster's (no shift). The planar shadows draw only where cascade 0 is off (from 110
+m up), as in the game; where they draw, the fallback's difference sits inside the shadows where an animal's parts
+overlap: the GLSL's own trick (depth write and `LessDepth` on a flat plane, so the overlapping parts darken once) depends
+on the last bit of the plane's depth, which the two compilers round differently; the mean is unchanged. WebGPU's is the
+same with the outlines, a little darker in the mean (-0.6 at Lamar over 1.1 % of the frame; -4 at home over 0.01 %,
+some 200 pixels): not traced. The Lamar eye row is the re-run after the trails fix below (part 1's was before it).
+
+**The fallback's 0.5 levels at eye level, traced.** Part 1's open point (the near ground about 0.5 levels off on the
+fallback once `P.closeTo` moves the camera) is not the renderer. The game paints its herds' trails into the ground
+data texture's red channel (`animals.js` `paintTrails`: 10 m cells, level 0 only, by a raw WebGL draw onto the texture,
+which lives on the GPU alone), and no dumped state carries them, so the page's ground has none. Near a herd the trail
+weight reached 50 (of 125), a worn-ground tint of 1.6 % over the near ground; the boundary is where the ground's sampling
+leaves level 0, which is why it curved. Found by bisection: with the fine mesh hidden, and then with the ground data
+texture unbound on both sides, the difference was 0; zeroing the trail field and repainting it in the game made the
+frame match (0.000, max 1). It shows only where `closeTo` puts the camera into a herd, and only on dry ground (snow
+covers it: why it came and went between loads, the weather being live). `prep` now paints the trails out
+(`P.clearTrails`; `{ trails: true }` keeps them); Lamar eye without the animals reads 0.000 (max 1) on the fallback, from
+0.71. For the port, not the harness: the page cannot paint trails (`paintTrails` is WebGL calls); the trails need a
+WebGPU writer before the switch (an open item for the census's ground module).
+
+**Time: not measured.** The machine's load stood at 11-12 through this part (other lanes and the user's own Chrome);
+one attempt at Lamar eye read WebGPU slower without the casters than with them (35.7 against 15.8 ms), an inversion that
+is the load, so no figure is recorded. To re-run on a quiet machine: `SHT=1` at `lamar_eye` with `PREP={shadows:true,
+animals:true}` against `PREP={shadows:true,animals:{casters:false}}` and `WQ=trees=0&animals=1&acast=0`.
+
+**The game unchanged**: no WebGL-client module is changed by part 2 (`client/src` outside `gpu/` untouched).
+`unchanged.sh` with `PREP={shadows:true,animals:true}` at Lamar (the `lamar_pair` air pose) reads 0 levels (max 0).
+
+**Not done in part 2**: the part rig's casters and planar shadows (kind `planarPart`; part 3, with the rig), the hero
+tier's, the reptiles' and snakes'. Not checked: the hero tier swaps tiers 0 and 1 to its own geometry after their
+caster proxies are made (`hero.js`), so in the game those proxies may keep the geometry the swap disposed; part 4 should
+check whether a hero casts in the game at all.
+
+### The orchestrator's check of module 10, part 2 (2026-12-20, at the merge)
+
+Before merging: the diff holds no file under `client/` outside `client/src/gpu/`; the four changed modules and
+`state.js` pass the ES-module syntax check; the 506 unit tests pass on the staged merge in the main checkout (the lane's
+one failure was the pronghorn acceptance test, which needs job files only main has). Then `animals.sh` headless at two
+Lamar poses of my own, on my own Chrome (`CDP_PORT=9390`) with the two other lanes running, so no times were taken:
+
+| Pose | Held | `animalCheck` | Fallback (`gl=1`) | WebGPU |
+|---|---|---|---|---|
+| eye, July, at (4910, -2177), to the nearest skinned animal at 5 m | 15 meshes, 877 animals, 6 casters, both backends | kinds, geometry, records, live rows and casters `same` | frame 0.001 (max 41), 0.000 (max 12) without the animals; the casters' change (0.07 % of pixels) 0.0000 over the frame, 0.055 over its pixels | frame 0.85 / 0.84 (the ground's speckle); the casters' change 0.0003 over the frame, 0.27 over its pixels, 0.25 % of them over 8 |
+| 130 m over the nearest skinned animal from (6700, -4700), December | 11 meshes, 638 animals, 4 casters, both backends | the same | frame 0.000 (max 24), 0.000 (max 1) without; the planar shadows' change (0.01 % of pixels, a few hundred) 2.4 over its pixels, mean +0.05 / +0.15 / +0.16 | frame 0.030 / 0.029; the planar shadows' change 6.8 over its pixels, mean +0.10 / +1.2 / +1.5 |
+
+The eye pose's trails are out of both frames (the harness's `P.clearTrails`): the fallback's frame without the animals
+reads 0.000 there, which agrees with the lane's finding that the 0.5 levels were the trails. The planar shadows are a
+few hundred pixels at the height where they draw at all, so their figures are weak; on WebGPU their tone is off by one
+to two levels in green and blue at my pose and by under one the other way at the lane's Lamar pose (4 at its home
+pose): not a steady shift, and not traced. It goes to the next lane. By eye the frames match at both poses.
+
+Not re-run by me: any timing (the machine's load was 13 to 15 with three lanes), the home tile, `unchanged.sh`, the
+proof by repainting that the trails were the cause.
 
 ## Module 10, part 1: the skinned herds (2026-12-20)
 

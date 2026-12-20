@@ -11524,3 +11524,30 @@ check pictures and records; frame times are taken by the orchestrator at each me
 drawing at once spoil each other's timings. Merges stay one at a time (every lane adds to `gpu/main.js` and the
 docs). Rejected for now: more than three lanes (the machine had 6 of 7 GB of swap in use with one running; six lanes
 swapped 14 GB in November); a fourth, the start screen, follows if the machine holds.
+
+## 2026-12-20: the animals' part 2, their casters and planar shadows, on the WebGPU page
+
+The page's `Shadows` takes the casters the animals' meshes queue, through the caster seam (`gpu/animals.js`
+`animalShadowMaterials`, after the rocks'): the skin path's proxies get a depth-only node material with the same
+skinning; a proxy of a path not yet ported gets a material that draws nothing, so the page never casts what it does not
+draw. The skin models' planar shadows are drawn on node materials whose constants (drop, near fade, opacity, polygon
+offset) are read from the client's own compiled material, so nothing names a species and the client keeps its GLSL.
+Cascade 0's matrix on WebGPU maps depth to 0..1; the planar fade's test converts it (`csmDepth`) rather than changing
+the shared matrix. Rejected: keeping the casters forgotten (part 1's stopgap: the shadows under the herds are the
+largest part of their look at eye level), letting unported paths cast through three's default depth material (they
+would cast shadows of bodies the page does not draw), and a GLSL fallback on WebGPU. Found on the way: the fallback's
+0.5 levels at eye level were the herds' trails, which the game paints into the ground data on the GPU alone; the
+harness now paints them out before the dump (so held frames compare), and the page's lack of a trail writer is recorded
+as an item for the switch, not hidden. Time not recorded: the machine's load was 11-12.
+
+## 2026-12-20: the animals' part 2 merged; the part rig next; a trail writer added to the switch's list
+
+Merged after my own check (in `docs/webgpu-port.md`, "The orchestrator's check of module 10, part 2"): the casters
+equal on both backends at an eye pose of my own, the planar shadows within a few hundred pixels' grain on the fallback
+and one to two levels of tone on WebGPU, untraced and passed on. No time was taken: three lanes were drawing. Next for
+the animals: the part rig (birds with wings, small mammals, the procedural bodies), then the hero tier, reptiles and
+snakes, silhouettes, the player's own body. Recorded for the switch, from the lane's tracing: the game paints its
+herds' trails into the ground data with raw WebGL, so the WebGPU client needs its own trail writer before the game can
+change renderer; until then the harness paints the trails out of held frames. Rejected: holding the merge for a
+timing on a quiet machine (it would stop two running lanes; the timing is owed and will be taken when the lanes are
+between runs).
