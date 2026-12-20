@@ -481,7 +481,8 @@ browser stays the renderer.
      carcass's body. The hooded snake, the whole page in one frame (`whole.sh`) and the trees' leaf level (`?close=1&leaves=1`) merged
      the same afternoon. Found at that merge: the bare ground at eye level is 8 levels from the game's on WebGPU (0.06 on the fallback),
      the largest difference left. Running: the games' overlays; the eye-level ground; the animals' WebGPU-only residues. The ship gate's
-     frame is still untimed (no quiet GPU).
+     frame, timed at last (a lane holding its drawing): home 16.2 ms on WebGPU against the game's 17.4, Lamar 14.5 to 15.6 against 12.3:
+     the gate passes at home and not yet at Lamar.
 
 ## The acorn game, version two
 

@@ -1253,6 +1253,22 @@ twice, load 13 to 79: home_start game 21.4 and 17.4 ms, WebGPU 16.3 and 24.9, fa
 say only that the two renderers are of one order and the fallback about twice; the gate needs a run with nothing else
 drawing.
 
+**The ship gate's frame, timed with the running lane holding its drawing (14:20 to 14:34, load 8 to 18).** The same
+command three times; the lane's Chrome at 1 to 3 % CPU throughout. Wall time of the whole frame in ms, every module on,
+the spirit's view from 150 m:
+
+| Start view, December | Game (WebGL client) | Page on WebGPU | Page on the fallback |
+|---|---|---|---|
+| home_start | 17.2, 23.4, 17.4 | 16.0, 16.2, 16.3 | 43.6, 47.4, 46.0 |
+| lamar_start | 12.3, 12.3, 12.2 | 14.5, 15.6, 22.2 | 29.0, 23.6, 20.8 |
+
+At home WebGPU is ahead by about 7 % (16.2 against 17.4, medians) and steadier. At Lamar it is behind: 14.5 at its best
+against a game that held 12.2 to 12.3 three times, 18 % slower, 27 % by the medians. So the gate as written (WebGPU at
+least as fast as the game on the start view) passes at home and does not pass at Lamar. The machine was quieter, not
+idle, and an earlier Lamar gap (the sagebrush) turned out to be contention, so the Lamar figure wants one more run with
+nothing else alive before work is spent on it; the game's own steadiness there argues it is real. The fallback is two
+to two and a half times the game's time; it left the gate on 2026-12-19.
+
 Not re-run by me: the lane's own six poses in July, the frames without each module from the air, the lane's four trees.
 
 ## The weather: rain and snow on the page (2026-12-20)

@@ -11802,3 +11802,12 @@ WebGPU figure at eye level carries it. Rejected: accepting it as the old anisotr
 by half. Two questions of the lane's for Aaron, not taken: whether the game should shade leaves by the crown normal its
 builder writes (it draws face normals today; changing it changes the game's picture), and whether the forbs' glow
 record should stay informational.
+
+## 2026-12-20: the ship gate's frame timed for the first time: ahead at home, behind at Lamar
+
+With the one running lane asked to hold its drawing, the start view with every module on (`NOTIME= NOMODS= ./whole.sh
+home_start lamar_start`, three times): home 16.2 ms on WebGPU against the game's 17.4; Lamar 14.5 to 15.6 against 12.3.
+The gate passes at home and not at Lamar (18 to 27 % behind). Decided: the gate is read on both tiles, not on home
+alone; the Lamar frame is re-timed with no lane alive and then knocked out module by module (`HIDE=`) before anything
+is tuned. Decided also how to get a quiet GPU with lanes running: ask them by message to hold drawing for twelve
+minutes (it worked: the lane's Chrome sat at 1 to 3 % CPU). Rejected: calling the gate passed on home's figure.
