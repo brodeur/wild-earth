@@ -44,6 +44,9 @@ import { fruitModel } from './fruit.js';
 
 const STASH_EMPTY_S = 30 * 86400;   // a tree hole empty this long is gone (server.py STASH_EMPTY_S; the shared world only)
 const LIVE_R = 300;            // m: oaks within this get acorn and stash objects
+// the screen-sized sprites (granary labels, markers) were sized for a 70 degree lens; the default is 50 (main.js
+// LENS_DEFAULT), so their scale takes tan 25 / tan 35 to stay the same size on screen
+const LENS_K = 0.666;
 const REFRESH_S = 0.5;         // s between live-set checks
 const REFRESH_MOVE = 10;       // m the raven must move (or the forest rebuild) before the live set is rebuilt
 const ACORN_CAP = 6000, STASH_CAP = 1000;
@@ -857,7 +860,7 @@ export class AcornGame {
       const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 56;
       const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace;
       sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, sizeAttenuation: false }));
-      sp.scale.set(0.1, 0.022, 1); sp.renderOrder = 20; sp.userData = { canvas, text: null };
+      sp.scale.set(0.1 * LENS_K, 0.022 * LENS_K, 1); sp.renderOrder = 20; sp.userData = { canvas, text: null };
       this.granaryLabels.set(id, sp); this.food.add(sp);
     }
     const at = this.granaryAt.get(id);
@@ -889,7 +892,7 @@ export class AcornGame {
       if (!AcornGame.markerTexture) AcornGame.markerTexture = makeAcornIcon();
       sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: AcornGame.markerTexture, transparent: true, depthTest: false, depthWrite: false,
         toneMapped: false, sizeAttenuation: false }));
-      sp.scale.set(0.095, 0.095, 1); sp.renderOrder = 21;
+      sp.scale.set(0.095 * LENS_K, 0.095 * LENS_K, 1); sp.renderOrder = 21;
       this.markers.set(s.id, sp); this.food.add(sp);
     }
     sp.position.set(s.tx, s.top + 4.5, s.tz); sp.visible = true;

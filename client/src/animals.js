@@ -7246,7 +7246,7 @@ export class Animals {
   }
   placeTags() {   // per frame: follow the tagged animals (at most TAG_MAX sprites)
     const on = this.tagsOn; this.tagGroup.visible = on;
-    const H = 0.028; let used = 0;
+    const H = 0.028 * Math.tan(((this.camera && this.camera.fov) || 50) * Math.PI / 360) / 0.7002; let used = 0;   // the same height on screen at any lens (0.028 at the 70 degrees it was sized for; 0.7002 = tan 35)
     if (on) for (const a of this.tagged) {
       if (!this.byId.has(a.id)) continue;
       let sp = this.tagPool[used];

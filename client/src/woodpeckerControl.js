@@ -667,7 +667,7 @@ export class WoodpeckerControl {
   // climb partly, through a longer lens (FLY_FOV); perched, low behind.
   updateCamera(dt) {
     const f = this.flight, P = f.pos, cam = this.camera, off = this._v, aim = this._w;
-    let k = 6, fov = this.fovWas || 70;
+    let k = 6, fov = this.fovWas || 50;
     const onBark = (this.mode === 'cling' || this.work?.back === 'cling') && this.tree;
     if (onBark) {
       const tr = this.tree, ang = this.face + this.camOrbit, t = trunkAt(tr, Math.max(0, this.h), this._t);

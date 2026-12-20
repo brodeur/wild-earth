@@ -277,7 +277,7 @@ let renderer = null, camera = null, goto = null;
 let gpu = null, rscale = null;   // the GPU timer (?gpu=1, gpuTimer.js; also kept unshown for the adaptive scale) and the render scale (renderScale.js)
 let mp = null;   // the multiplayer hookup (multiplayer.js) when the title screen is up: the hub's room follows the world entered
 let world = null, gen = 0;   // the world the page builds, holds or plays, and the choice it answers to
-const LENS_DEFAULT = 70, LENS_RANGE = [30, 110];
+const LENS_DEFAULT = 50, LENS_RANGE = [30, 110];
 // Build the tile's world in place of the one the page has (building, ready behind the screen, or played), which is
 // abandoned and torn down first. Resolves to the world when it is ready, to null when another choice overtook it.
 async function replaceWorld(id, opts) {
@@ -414,7 +414,7 @@ async function main() {
   $('settings').querySelector('.st-close').onclick = () => setSettings(false);
   $('exitBtn').onclick = () => { setMenu(false); exitToTitle(); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) { e.stopImmediatePropagation(); setSettings(false); } }, true);
-  // The lens: ?fov=<degrees, vertical> (30..110, default LENS_DEFAULT). 70 shows about 103 degrees across a widescreen,
+  // The lens: ?fov=<degrees, vertical> (30..110, default LENS_DEFAULT, 50 since 2026-12-19; it was 70). 70 shows about 103 degrees across a widescreen,
   // a wide-angle lens; the view is undistorted only when it matches the angle the screen fills in the eye, about
   // 45-50 degrees across at a desk (under 30 vertical), so a narrower lens makes the hills loom as they do in life
   // at the cost of peripheral view and the feeling of speed. __we.setFov(deg) changes it live for comparisons.

@@ -165,7 +165,7 @@ export class Identify {
   }
   placeTags(tags) {
     tags.sort((a, b) => a[0] - b[0]);
-    const n = Math.min(TAG_MAX, tags.length), H = 0.032;   // about 16 CSS px tall at a 70 degree fov
+    const n = Math.min(TAG_MAX, tags.length), H = 0.032 * Math.tan((this.camera.fov || 50) * Math.PI / 360) / 0.7002;   // about 16 CSS px tall at any lens (0.032 at the 70 degrees it was sized for; 0.7002 = tan 35)
     let used = 0;
     for (let i = 0; i < n; i++) {
       const q = tags[i][1];

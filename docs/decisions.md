@@ -11136,3 +11136,21 @@ Recorded, not decided:
 
 Next lane: the shrub field (`shrubfield.js`), module 6 in the plan's order; the leaf level stays open with the
 squirrel's cut.
+
+## 2026-12-19: the default lens is 50 degrees (it was 70)
+
+Aaron's call: a 50 degree vertical field of view by default, for the sense of being there (the 2026-10-26 entry left
+the lens as `?fov=` so it could be judged by eye first). `LENS_DEFAULT` in `client/src/main.js` is 50; `?fov=` and
+`__we.setFov` still take 30-110. What follows from it:
+
+- The screen-sized labels (the animals' and plants' name tags, the granary labels and markers) were sized for 70 and
+  would have drawn 1.5 times larger; the name tags now scale by the live lens, the acorn game's by the default's ratio
+  (tan 25 / tan 35), so they are the size they were.
+- The woodpecker's flight lens (52, "longer than the raven's") is now no longer than the default: `min(lens, 52)`
+  leaves it at 50. Left as is.
+- Everything is drawn 1.5 times larger at the same distance, so the tree tiers' hand-overs, the far impostors and the
+  grass's fade, all set by distance, show 1.5 times larger than they did. Not re-tuned; to judge by eye.
+- The work per frame barely changes: at home at eye level 753 draws and 13.95 M triangles at 50 against 763 and
+  14.24 M at 70 (instanced meshes are not culled per instance, so a narrower lens drops only whole chunks and meshes).
+
+The WebGPU port's page already defaulted to 50 and its held frames take the lens from the client's dump.
