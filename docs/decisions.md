@@ -11354,3 +11354,13 @@ WebGPU's blades are the edge class (signed within 0.46). With the blades WebGPU 
 grassland poses (8.99 against 9.83 ms at home, 12.52 against 12.72 at Lamar). One bare export in `grass.js`. Left for
 Aaron: whether grass's hash should become one that is stable across compilers (a change to the game's look: the same
 density and spread, other blades), so that the port and later engine changes can be checked to the pixel.
+
+## 2026-12-20: grass's sward sheets on the WebGPU page; module 7 in whole
+
+Module 7, part 6. Chosen: `SHEET_VERT` / `SHEET_FRAG` ported to one node material swapped onto the client's own sheet
+set, reading the card atlas's last row at the GLSL's explicit level with alpha to coverage, the cast shadow per vertex,
+the varyings packed into seven. Checked: records equal at both home eye-level poses on both dates (none drawn from 12 m
+or at Lamar, whose grassland is tufts); the fallback the game's (0.000-0.002 over the sheets' pixels where no body blade
+stands in front, 0.17-0.44 at the grassland pose, part 5's hash); WebGPU the alpha-to-coverage class. The sheets cost
+nothing on either renderer, and WebGPU stays 0.5-1.4 ms ahead. No WebGL client file changed. Grass is now drawn on the
+page as the game draws it, every tier. Left for Aaron: nothing new.

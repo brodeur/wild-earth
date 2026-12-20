@@ -64,6 +64,10 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   held camera; the dump carries each set's count and checksum and the pools' and ring's centres, which the page fills
   about and checks (`__wg.grassCheck.blades`). `P.noBlades()` / `__wg.noBlades()`. `PART=blades grass.sh [pose...]`
   (the shells and cards parts run the page at `&blades=0`).
+- Grass, part 6 (the sward sheets): `prep({ grass: { ..., sheets: true } })` puts the sheet set into the held scene,
+  staged about its centre with every block made and culled at the held camera; the dump carries the centre and the
+  set's count and checksum (`__wg.grassCheck.sheets`). `P.noSheets()` / `__wg.noSheets()`. `PART=sheets grass.sh
+  [pose...]` (the other parts run the page at `&sheets=0`).
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
   WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output

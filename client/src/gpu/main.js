@@ -31,6 +31,7 @@ import { twigSums, atlasSum, buildAt, resetTwigs } from './shrubSums.js';
 import { portGrass, shellSums } from './grass.js';
 import { portCards, cardMaterial } from './grassCards.js';
 import { portBlades, BLADE_SETS, BODY_SETS } from './grassBlades.js';
+import { portSheets } from './grassSheets.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -57,8 +58,10 @@ const GRASS = P.get('grass') === '1';
 // with ?grass=1 the client's Grass.update runs each frame (module 7, part 1) and its parts are drawn as they are ported
 // (gpu/grass.js): the sward shells (part 2; &shells=0 leaves them out), the cards (part 4, gpu/grassCards.js: the three card
 // fields and the tussocks' shadow casters; &cards=0 leaves them out), the blades (part 5, gpu/grassBlades.js: the near, close
-// and ground tiers' seven sets and the body tier's two; &blades=0 leaves them out)
+// and ground tiers' seven sets and the body tier's two; &blades=0 leaves them out), the sward sheets (part 6, gpu/grassSheets.js;
+// &sheets=0 leaves them out)
 const SHELLS = GRASS && P.get('shells') !== '0', CARDS = GRASS && P.get('cards') !== '0', BLADES = GRASS && P.get('blades') !== '0';
+const SHEETS = GRASS && P.get('sheets') !== '0';
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -127,6 +130,7 @@ async function main() {
     if (SHELLS) scene.add(grass.shells.mesh);
     if (CARDS) for (const f of [grass.tufts, grass.clumps, grass.stalks]) scene.add(f.mesh);
     if (BLADES) for (const k of [...BLADE_SETS, ...BODY_SETS]) scene.add(grass.sets[k].mesh);
+    if (SHEETS) scene.add(grass.sets.sheets.mesh);
   } else if (SHRUBS) {
     status(`${backend}: the shrub field…`);
     shrubs = ShrubField(tile, terrainHeight(tile), { heightScale: { value: 1 }, heads: { value: 1 }, dry: { value: 1 } });
@@ -165,6 +169,7 @@ async function main() {
   const grassPort = grass ? portGrass(grass, { renderer, shells: SHELLS }) : null;
   const cardPort = grass && CARDS ? portCards(grass) : null;   // (after portGrass: the atlas made)
   const bladePort = grass && BLADES ? portBlades(grass) : null;
+  const sheetPort = grass && SHEETS ? portSheets(grass) : null;   // (after portGrass: the atlas made)
 
   const photo = tile.groundTextureImage || tile.imageryTextureImage;
   const imagery = P.get('base') !== 'rewilded' && photo;
@@ -214,7 +219,7 @@ async function main() {
     sync();
   };
   // before a render: the trees' instance buffers and lights, then every shared uniform
-  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); if (grassPort) grassPort.sync(); if (cardPort) cardPort.sync(); if (bladePort) bladePort.sync(); syncShared(); };
+  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); if (grassPort) grassPort.sync(); if (cardPort) cardPort.sync(); if (bladePort) bladePort.sync(); if (sheetPort) sheetPort.sync(); syncShared(); };
   const draw = () => renderer.render(scene, camera);
   function frame(now) {
     requestAnimationFrame(frame);
@@ -248,7 +253,7 @@ async function main() {
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort, sheetPort,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -420,6 +425,16 @@ async function main() {
           this.grassCheck.blades = { sets: Object.keys(D).length, differ: Object.keys(out).length ? out : 'none', n: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v.n])) };
           bladePort.sync();
         }
+        // the sward sheets (part 6): staged about the client's centre with every block made, culled at the held camera, and
+        // their records summed against the client's (state.js: the same steps)
+        if (Gs.sheets && sheetPort) {
+          grass.update(camera.position.x, camera.position.z, 0, camera, look0);
+          if (Gs.sheets.last) { grass.sheetLast = Gs.sheets.last.slice(); grass.sheetFill(grass.sheetLast[0], grass.sheetLast[1], 1e9); }
+          const S = grass.sets.sheets; S.sig = NaN; grass.cull(camera);
+          const m = setSum(S), D = Gs.sheets.set;
+          this.grassCheck.sheets = ((!S.mesh.visible && !D.visible) || (m.n === D.n && m.sum === D.sum && S.mesh.visible === D.visible)) ? { same: true, n: m.n, visible: S.mesh.visible } : { mine: [m.n, m.sum, S.mesh.visible], theirs: [D.n, D.sum, D.visible] };
+          sheetPort.sync();
+        }
         grassPort.sync(); sync();
       }
       this.shrubCheck = null;
@@ -468,6 +483,8 @@ async function main() {
     // the same held frame without grass's cards (their casters with them: the shadows re-rendered without, then with them)
     noCards() { if (!cardPort) return this.capture(); const F = cardPort.fields, v = F.map(f => f.mesh.visible); F.forEach(f => { f.mesh.visible = false; }); reshadow();
       const r = this.capture(); F.forEach((f, i) => { f.mesh.visible = v[i]; }); reshadow(); return r; },
+    // the same held frame without grass's sward sheets
+    noSheets() { if (!sheetPort) return this.capture(); const m = sheetPort.set.mesh, v = m.visible; m.visible = false; const r = this.capture(); m.visible = v; return r; },
     // the same held frame without grass's blades (every blade set)
     noBlades() { if (!bladePort) return this.capture(); const S = bladePort.sets, v = S.map(s => s.mesh.visible); S.forEach(s => { s.mesh.visible = false; });
       const r = this.capture(); S.forEach((s, i) => { s.mesh.visible = v[i]; }); return r; },
