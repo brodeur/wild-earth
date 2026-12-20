@@ -24,7 +24,7 @@ next module's plan. Update it with every commit of the port.
 | cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3"). Part 4 done: `Fruit` (`?fruit=1`, `&body=`, `gpu/fruit.js`: the fruit's Phong and seat, the additive glow); records equal at home on both dates (Lamar and the spirit draw none), both backends within a level ("The ground cover, part 4"). The ground cover is ported |
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
-| senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1") |
+| senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -798,6 +798,51 @@ their touched figure at home is the ground's own eye-level WebGPU grain (the "Ne
 showing through, since a mote dims the ground under it by its alpha: the change is `a * ground` there, and the signed
 mean stays within 0.12. The pulses are the game's to the last level (additive, no ground in them); the ring's few
 pixels differ on the line's edge (a one-pixel line under MSAA). The game unchanged: no WebGL-client line changed.
+
+## The senses' overlays, part 2: forage, quarry, sight and carrion (2026-12-20)
+
+**What is drawn.** The same block builds the client's own `Forage` (`?forage=1`), `Quarry` (`?quarry=1`), `Sight`
+(`?sight=1`) and `Carrion` (`?carrion=1`). `gpu/forage.js` writes out the halos' shader (the pool of light under each
+near 3D food shrub; its `poolLight` fragment is the carrion halo's too), tone mapped and encoded as the GLSL's includes
+do, the atmosphere's lights read through `gpu/shared.js`; the glow forage writes into the herbs' and the shrub field's
+uniforms is drawn by their own ports. `gpu/quarry.js` writes out the ring (additive, no depth test, raw). `gpu/sight.js`
+draws the far marks as quads (`pointQuads`, the GLSL's `gl_PointSize` unclamped), their two reversed smoothsteps written
+as GLSL's formula (WGSL leaves `smoothstep` with the edges reversed undefined), and the spikes on the spirit's column
+material (`gpu/spirit.js columnMaterial`). `gpu/carrion.js` writes out the halo (the pool turned to face the eye from 60
+to 300 m, right and up from the view matrix's rows) and the bones (the box geometry turned by the yaw, lit as the
+Lambert ground, faded by alpha). Not drawn here: sight's highlighted bodies (an `InstancedMesh` a species on the
+animals' silhouette material, string-patched; they wait on the animals' port) and the carcass's body itself (the
+animals' material, the animals' lane).
+
+**The state.** `state.js` drives each module's own update at the pose (`OPT=` its options): forage its update and
+`placeHalos`; quarry `select` on the most central lit prey, else the nearest animal on the screen, then `place`
+(`{t}` the pulse); sight its update with every prey in view and in range held spotted (`{s}` s, default 1); carrion
+`make` two records of the nearest animal's species ahead of the eye (a fresh one `d` m out, default 7; one with no
+meat left, bones, `d2` m out, default 10), its update and `placeHalos`. The dump carries a note of what was driven
+(counts and a distance, nothing else), which `senses.sh` prints. `senses.sh` now leaves the animals channel before the
+settle by default (`PRE=`, as `animals.sh`), so the game hosts its animals (a mirror has none); part 1's figures were
+taken before that default and had no need of it. `sensedelta.py` (new): over the pixels an overlay touches, the frame
+difference with it and without it, since an overlay that covers the ground (the wisps' dimming, the bones) carries the
+ground's own WebGPU grain into `treedelta.py`'s figures.
+
+**The check** (`senseCheck` `same` for every part on both backends at every pose; the module's change by
+`treedelta.py`: touched_mad, touched over 8, max):
+
+| Pose (the coyote) | Drawn | Its pixels | Fallback | WebGPU |
+|---|---|---|---|---|
+| forage, home, three metres south of a toyon (4520, -5279), facing it | 1 halo | 3.9 % | 0.067, 0.35 %, 46 | the same figures |
+| quarry, home start facing south (`home_south`), pulse 0 | the ring, 39 m off | 564 px | ~0, max 1 | 0.46, 1.6 % (9 px), 46 |
+| quarry, Lamar start | the ring, 228 m off | 87 px | 0.15, 0, 4 | 0.07, 0, 1 (too small to count) |
+| sight, `home_south` | 53 marks, 22 spikes | 0.68 % | 0.07, 0, 7 | 0.12, 0.31 %, 38 |
+| sight, Lamar start | 9 marks, 2 spikes | 0.11 % | 0, 0, 2 | 0.03, 0, 5 |
+| carrion, `home_south`, `OPT='{d:50,d2:8}'` | 1 halo (46 m), 1 set of bones (5 m) | 693 px | 0.017, 0.15 %, 12 | 8.3 by treedelta; by sensedelta 6.2 with, 3.9 without |
+
+By eye (each side by side looked at): the forage pool is the game's, the difference on both backends a thin line where
+the flat disc meets the rising ground (307 px: the depth test against the slope with the material's polygon offset,
+which both of the page's backends apply otherwise than WebGL; the pool's light itself matches). The quarry ring, the
+marks and the spikes are the game's but for single pixels on their edges. The bones are the game's on their solid
+pixels; their touched figure is the ground's grain showing in the gaps between the ribs and on their edges. The game
+unchanged: no WebGL-client line changed.
 
 ## The weather: rain and snow on the page (2026-12-20)
 

@@ -657,8 +657,8 @@
         let a = lit.sort((p, q) => c(p) - c(q))[0]?.a; if (!a) { Q.mode = 'hunt'; a = Q.onScreen(-1, false).sort((p, q) => p.d - q.d)[0]?.a; }
         if (!a) return 'no target'; Q.select(a); Q.mode = 'hunt'; if (g.t !== undefined) Q.t = g.t; Q.place(); return `a target ${Math.hypot(a.x - E.x, a.z - E.z).toFixed(0)} m off`; },
       sight: (W, S, g) => { steps(0.5, dt => S.update(dt)); const P0 = W.flight.pos;
-        for (const e of S.track.values()) if (S.prey.has(e.a.sp) && e.inView && !e.a.dead && Math.hypot(e.a.x - P0.x, e.a.z - P0.z) < S.range[e.a.sp]) e.spotUntil = S.t + 5;
-        steps(g.s ?? 1, dt => { S.t += dt; S.draw(dt); }); S.marks.points.onBeforeRender(); return `${S.marks.geo.drawRange.count} marks, ${S.spikeGeo.instanceCount} spikes`; },
+        const lit = () => { for (const e of S.track.values()) if (S.prey.has(e.a.sp) && e.inView && !e.a.dead && Math.hypot(e.a.x - P0.x, e.a.z - P0.z) < S.range[e.a.sp]) e.spotUntil = S.t + 5; };
+        steps(g.s ?? 1, dt => { lit(); S.update(dt); }); S.marks.points.onBeforeRender(); return `${S.marks.geo.drawRange.count} marks, ${S.spikeGeo.instanceCount} spikes`; },
       carrion: (W, C, g) => { const A = W.animals, c = W.camera, f = c.getWorldDirection(new P.THREE.Vector3()); f.y = 0; f.normalize();
         const near = A.list.filter(a => !a.dead && !a.gone && a.sp !== undefined).sort((p, q) => Math.hypot(p.x - c.position.x, p.z - c.position.z) - Math.hypot(q.x - c.position.x, q.z - c.position.z))[0];
         if (!near) return 'no species'; const sp = A.speciesList()[near.sp], H = W.tile.heights, at = d => { const x = c.position.x + f.x * d, z = c.position.z + f.z * d; return { x, y: H.atXZ(x, z), z }; };
@@ -668,11 +668,11 @@
         C.stageT = 0; steps(0.2, dt => C.update(dt)); C.placeHalos(W.flight.pos); C.placeBones(); return `${C.nHalo} halos, ${C.nBones} bones`; },
     };
     P.prep = async (o = {}) => { P.senses = null; const r = await prep0(o); if (!o.senses) return r;
-      const W = we(); P.senseS = await import(new URL('src/gpu/sensesState.js', location.href).href); P.senses = {}; const out = [];
+      const W = we(); P.senseS = await import(new URL('src/gpu/sensesState.js', location.href).href); P.senses = {}; P.senseNotes = {}; const out = [];
       for (const [k, g] of Object.entries(o.senses)) { if (!g) continue; const m = of(W, k); out.push(`${k}: ${drive[k](W, m, g === true ? {} : g)}`);
-        for (const p of Object.values(P.senseS.senseParts(k, m))) P.scene.add(p.obj); P.senseS.holdSense(k, m); P.senses[k] = m; }
+        for (const p of Object.values(P.senseS.senseParts(k, m))) P.scene.add(p.obj); P.senseS.holdSense(k, m); P.senses[k] = m; P.senseNotes[k] = out[out.length - 1]; }
       return r + ` with the senses (${out.join('; ')})`; };
-    P.dump = async () => { const s = await dump0(); if (P.senses) { s.senses = {}; for (const [k, m] of Object.entries(P.senses)) s.senses[k] = P.senseS.senseState(k, m); } return s; };
+    P.dump = async () => { const s = await dump0(); if (P.senses) { s.senses = {}; for (const [k, m] of Object.entries(P.senses)) s.senses[k] = { ...P.senseS.senseState(k, m), note: P.senseNotes[k] }; } return s; };
     P.apply = s => { const r = apply0(s); if (s.senses && P.senses) for (const [k, D] of Object.entries(s.senses)) if (P.senses[k]) P.senseS.applySense(k, P.senses[k], D); return r; };
     P.noSense = k => { const Q = Object.values(P.senseS.senseParts(k, P.senses[k])), v = Q.map(p => p.obj.visible); Q.forEach(p => { p.obj.visible = false; });
       try { return P.capture(); } finally { Q.forEach((p, i) => { p.obj.visible = v[i]; }); } };

@@ -11730,3 +11730,14 @@ state for the whole page; per-module times cannot stand in for it. Next lanes, t
 the rings' seven reptiles; the senses' overlays (`forage`, `scent`, `sight`, `sniffWave`, `quarry`) with `carrion`; and
 the whole page held and timed against the game with the leaf level. Rejected: adding the seam on my own reading that it
 is inert (it is the switch's first line in the game, and that is his decision).
+
+## 2026-12-20: the senses' overlays held from their draw state, not their inputs
+
+The six overlays (scent, the sniff's wave, forage, quarry, sight, carrion) are ported as the client's own classes on the
+WebGPU page, and a held frame gives each the game's draw state (its arrays, uniforms, transforms and counts:
+`gpu/sensesState.js`), not the body, the AI and the near plants that produce it. The page has no player body, so
+running free it draws none of them; that is stated rather than faked. Points are drawn as instanced quads under their
+own `Points` object; the sniff's `LineLoop`, which three's WebGPU renderer refuses, as a closed `Line`; sight's
+reversed smoothsteps written as GLSL's formula. Not ported here: sight's highlighted bodies and the carcass's body (the
+animals' materials, the animals' lane). No line of the WebGL client changed. Weak call: the forage pool's edge against
+the slope differs on both of the page's backends by the polygon offset (a thin line); left as it is.
