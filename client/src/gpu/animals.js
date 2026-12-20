@@ -12,9 +12,9 @@ import { clientOutput } from './output.js';
 import { atmosphereApply, cloudOnly } from './atmosphere.js';
 import { csmShadow, csmDepth } from './shadows.js';
 import { instanceColumns, treeLights } from './vegetation.js';
-import { animalKind, animalMeshes, modelOf, INST_ATTRS } from './animalSums.js';
+import { animalKind, animalMeshes, modelOf, compiledOf, INST_ATTRS } from './animalSums.js';
 import { partMaterial, partDepthMaterial, planarPartMaterial } from './animalParts.js';
-import { heroMaterial } from './animalHero.js';
+import { heroMaterial, syncShells } from './animalHero.js';
 
 // The animals on the WebGPU page (docs/webgpu-port.md, module 10): the client's own Animals (animals.js: its models,
 // tiers, far herds, attributes and per-frame arrays, animalModels.js unchanged) drawn by node materials that write out
@@ -108,6 +108,13 @@ export function skinConsts(model) {
     decayC: vec3(...dc.map(f4)), decayHz: float(f4(dhz)), decayHy: float(f4(dhy)),
   };
 }
+// PLAYER_HEAD (part 8: the player's body, animalMaterial's head): the look's uHeadYaw, the client's own { value } (its
+// compiled uniforms), into a body's constants as K.head; nothing on a program without it (the AI's meshes, the depth twins)
+export function playerHead(K, src) {
+  const cp = compiledOf(src);
+  if (cp && /#define PLAYER_HEAD\b/.test(cp.vs) && cp.uniforms.uHeadYaw) K.head = su(cp.uniforms.uHeadYaw);
+  return K;
+}
 export function skinBody(e, mesh, model, K, { lit = false } = {}) {
   const live = !!model.live, antler = !!model.antler, { bones, ratio, clips, headArr, neck, L, roleArr, decayC, decayHz, decayHy } = K;
   const I = instanceColumns(mesh.instanceMatrix);
@@ -163,8 +170,8 @@ export function skinBody(e, mesh, model, K, { lit = false } = {}) {
     If(wF.greaterThan(0.0), () => { t.addAssign(wF.mul(rotY(aBend.z, legD).sub(legD))); });
     If(wH.greaterThan(0.0), () => { t.addAssign(wH.mul(rotY(aBend.w, legD).sub(legD))); });
   });
-  if (headArr) {   // SKIN_HEAD (no PLAYER_HEAD on the AI's meshes)
-    const headYaw = aBend.y;
+  if (headArr) {   // SKIN_HEAD (PLAYER_HEAD, the player's body: the look's uHeadYaw added, K.head; part 8)
+    const headYaw = K.head ? aBend.y.add(K.head).toVar() : aBend.y;
     If(abs(headYaw).greaterThan(0.0005), () => {
       const headW = dot(vec4(headArr.element(j.x), headArr.element(j.y), headArr.element(j.z), headArr.element(j.w)), skinWeight).toVar();
       If(headW.greaterThan(0.0), () => { const hp = mApply(S, vec4(neck, 1.0)).xyz.toVar(); t.assign(mix(t, rotY(headYaw, t.sub(hp)).add(hp), headW)); });
@@ -202,7 +209,7 @@ export const worldOf = (I, t) => I[0].mul(t.x).add(I[1].mul(t.y)).add(I[2].mul(t
 // ---- the skin path (animalMaterial without a map, model.skin): SKIN_BODY + DECAY_BODY, three's Lambert vertex chain
 export function skinMaterial(mesh, model, src) {
   const antler = !!model.antler;
-  const e = buffers(mesh, BODY_ATTRS(model)), K = skinConsts(model);
+  const e = buffers(mesh, BODY_ATTRS(model)), K = playerHead(skinConsts(model), src);
   const vColor = varyingProperty('vec3', 'vColor'), vView = varyingProperty('vec3', 'vViewPos'), vAtmo = varyingProperty('vec3', 'vAtmoPos');
   const vDecay = varyingProperty('float', 'vDecay'), vDecayW = varyingProperty('float', 'vDecayW'), vDecayFed = varyingProperty('float', 'vDecayFed');
   const m = new MeshBasicNodeMaterial(); m.name = `gpu animal skin ${mesh.name}`; m.side = src.side;
@@ -351,6 +358,7 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
     swap() { for (const { mesh } of Object.values(animalMeshes(A))) if (kinds.includes(animalKind(mesh))) port.material(mesh); },
     sync() {
       for (const [mesh, nm] of made) if (nm && mesh.visible) syncBuffers(mesh);
+      syncShells();   // (part 8: the player's fur shells, from the body's one instance)
       // a caster proxy whose source changed path since (hero.js swaps a tier's material and geometry) draws nothing
       const S = port.shadows;
       if (S) for (const [src, proxies] of S.casters) { if (!casters.has(src)) continue; for (const p of proxies) { const mat = port.caster(src, p); if (p.material !== mat) p.material = mat; } }

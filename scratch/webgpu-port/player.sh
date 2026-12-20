@@ -6,7 +6,7 @@
 # The page (compare.sh, SKIPGL) builds the same body by the client's meshFor and draws it on WebGPU and on its fallback
 # (gl=1): the check record (__wg.animalCheck, its .player), the frames, and the body's change (noPlayer: the frame without
 # it, its caster with it) by treedelta.py and over the game's own changed pixels (own.py: the body's pixels).
-# KINDS as animals.sh (the hero, reptile and snake kinds held only when named). Ports: PORT, CDP_PORT; OUT the captures.
+# HEAD= the look's head yaw (radians) set as the game is held (PLAYER_HEAD). KINDS as animals.sh (the hero, reptile and snake kinds held only when named). Ports: PORT, CDP_PORT; OUT the captures.
 HERE="$(cd "$(dirname "$0")" && pwd)"; H="$HERE/../quick-wins/harness"
 N=~/.nvm/versions/node/v24.13.0/bin/node; PORT=${PORT:-8796}; export CDP_PORT=${CDP_PORT:-9389}
 export OUT=${OUT:-/private/tmp/claude-501/s/879391654986/scratchpad/lane-body/cmp}; mkdir -p $OUT
@@ -34,7 +34,7 @@ for k in "$@"; do v=P_$k; set -- ${!v}; T=$1; AS=$2; X=$3; Z=$4; Y=$5; NAME=$6; 
   wait_s ${SETTLE:-8}
   ev "__we.flight.orbitYaw = $ORB; 'orbit'" >/dev/null; wait_s 3
   (cd "$H" && $N cdp.mjs evalf "$HERE/state.js" >/dev/null)
-  PX="__p.prep({ shadows: true, animals: { kinds: $KINDS }, player: true })"; r=$(ev "$PX"); echo "  game: $r"   # (bash 3.2 brace-expands such a literal inside \$( ))
+  PX="${HEAD:+__we.flight.headYaw.value = $HEAD; }__p.prep({ shadows: true, animals: { kinds: $KINDS }, player: true })"; r=$(ev "$PX"); echo "  game: $r"   # (bash 3.2 brace-expands such a literal inside \$( ))
   (cd "$H" && $N cdp.mjs evalo $OUT/${NAME}_state.json "__p.dump().then(JSON.stringify)" >/dev/null
     $N cdp.mjs evalo $OUT/${NAME}_gl.txt "__p.capture()" >/dev/null; $N cdp.mjs evalo $OUT/${NAME}_glx.txt "__p.noPlayer()" >/dev/null)
   for Q in "" gl=1; do sfx=$( [ -n "$Q" ] && echo _gl1 )
