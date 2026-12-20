@@ -18,6 +18,9 @@ export OVRJS
 export GLX='__p.noAnimals()' WGX='__wg.noAnimals()' WGX2='JSON.stringify(__wg.animalCheck)'
 # part 2: the frames without the animals' casters (GLX3) and without the planar shadows (GLX4), and those parts' change
 export GLX3='__p.noAnimalCasters()' WGX3='__wg.noAnimalCasters()' GLX4='__p.noPlanars()' WGX4='__wg.noPlanar()'
+# part 7: SIL=<species regex> holds the herd silhouettes of that species' nearest group (state.js P.silhouettes, after the
+# pose) on the page's &asil=1 (its stencil); "the casters' change" is then the silhouettes' change (noSil)
+if [ -n "$SIL" ]; then export GLX3='__p.noSil()' WGX3='__wg.noSil()' WQ="$WQ&asil=1"; fi
 PY="arch -arm64 ../../.venv/bin/python"
 run() { n=$6; AGL=$7 ./compare.sh $1 $2 $3 $4 $5 $n 2>&1 | grep -v "^applied"; head -c 1500 $OUT/${n}_wgx2.txt; echo
   SKIPGL=1 AGL=$7 ./compare.sh $1 $2 $3 $4 $5 $n gl=1 2>&1 | grep -v "^applied"; head -c 300 $OUT/${n}_wgx2_gl1.txt; echo
@@ -53,8 +56,11 @@ P_lamar_hair="utm12n_557_4964 air 2538 -7700 0 a_lamar_hair 40"; C_lamar_hair="'
 # part 6: a fence lizard at home in July (GLQ='&date=2026-07-15'), 1.2 m off at 0.4 m; KINDS with 'reptile','snake'
 P_home_rep="utm10n_680_4280 eye 5712 -6205 0.8 a_home_rep"; C_home_rep="'lizard mesh|salamander mesh|ensatina mesh|toad mesh|frog mesh',1.2,0.4"
 # part 6: the garter snake at Lamar in July (GLQ='&date=2026-07-15'), 1.5 m off at 0.6 m
+# part 7: the bison's herd silhouettes (SIL=bison_bison) from among the herd at eye level
+P_lamar_sil="utm12n_557_4964 eye 2468 -7822 0 a_lamar_sil"; C_lamar_sil="'bison_bison mesh lod',12,1.4"
 P_lamar_snake="utm12n_557_4964 eye 5134 -4912 0.8 a_lamar_snake"; C_lamar_snake="'thamnophis',1.5,0.6"
 EYEPRE="__we.anet && __we.anet.leave && __we.anet.leave(); __we.animals.setObserver('corvus_corax')"
 for k in ${@:-lamar_air lamar_eye}; do v=P_$k; c=C_$k; ca=A_$k; set -- ${!v}; echo "== $k"
   if [ -n "${!ca}" ]; then OVRJS="__p.closeToAir(${!ca})" run ${!v}; continue; fi
-  if [ "$2" = eye ]; then PRE="$EYEPRE" SETTLE=6 OVRJS="__p.closeTo(${!c})" run ${!v}; else OVRJS="__p.closeTo(${!c})" run ${!v}; fi; done
+  SJ=${SIL:+"; __p.silhouettes('$SIL')"}
+  if [ "$2" = eye ]; then PRE="$EYEPRE" SETTLE=6 OVRJS="__p.closeTo(${!c})$SJ" run ${!v}; else OVRJS="__p.closeTo(${!c})$SJ" run ${!v}; fi; done

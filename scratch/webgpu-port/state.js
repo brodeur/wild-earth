@@ -289,7 +289,10 @@
     const Sh = window.__shadows, casters = P.animals.casters && Sh ? keys.filter(k => (Sh.casters.get(M[k].mesh) || []).some(p => p.parent === Sh.scene)) : [];
     // part 5: the held casters whose proxy keeps another geometry than its mesh's (the hero pool's swap), with that geometry's sums
     const staleCasters = {}; for (const k of casters) { const p = Sh.casters.get(M[k].mesh)[0]; if (p.geometry !== M[k].mesh.geometry) staleCasters[k] = S.geoSum(p.geometry); }
-    return { kinds: P.animals.kinds, meshes, live, casters, staleCasters, sums: S.animalSums(A, keys), liveSums: S.liveSums(A, keys), selfLit: P.animals.M.SELF_LIT.value, hidden: P.animals.visible };
+    // part 7: the silhouettes' state (P.silhouettes): the marked species, each silhouette mesh's count and instance arrays
+    const SL = P.animals.sil, sil = SL ? { marked: [...SL.sil.marked], meshes: [...SL.sil.meshes].map(([k, m]) => { const d = { k: +k, n: m.count, visible: m.visible, m: Array.from(m.instanceMatrix.array.subarray(0, m.count * 16)) };
+      for (const a of S.INST_ATTRS) { const at = m.geometry.attributes[a]; if (at) d[a] = Array.from(at.array.subarray(0, m.count * 4)); } return d; }) } : null;
+    return { sil, kinds: P.animals.kinds, meshes, live, casters, staleCasters, sums: S.animalSums(A, keys), liveSums: S.liveSums(A, keys), selfLit: P.animals.M.SELF_LIT.value, hidden: P.animals.visible };
   };
   // the water's state: its uniforms (the base, every material's own, the falls'), season and meshes' visibility (the season's,
   // before prep hid any part), and its records: the game's water releases most arrays after their upload, so a second
@@ -376,6 +379,19 @@
     if (P.shadows) { const Sh = window.__shadows; Sh.force = true; Sh.update(c); Sh.update(c); Sh.force = false; }
     return `close to ${best.k} #${best.i} at ${best.r.toFixed(1)} m, ${(best.y - H.atXZ(best.x, best.z)).toFixed(1)} m up`;
   };
+  // part 7: the herd silhouettes (herdSilhouette.js) of the group of the nearest animal whose mesh name matches re (after
+  // prep({ animals }), before the dump): the client's own HerdSilhouette (the ground control's) updated as if that animal were
+  // the player (sil.update(group, me): the group's species mark the stencil, the other members drawn as silhouettes), its group
+  // into the held scene; the dump carries the marked species and each silhouette mesh's count and arrays (P.animals.sil)
+  P.silhouettes = (re = '') => {
+    const W = we(), A = W.animals, sil = W.ground?.sil, rx = new RegExp(re), c = W.camera.position, L = A.speciesList();
+    if (!sil) return 'no silhouettes (no ground control)';
+    let best = null; for (const a of A.list) { if (!a.group || a.culled || a.slot < 0 || !rx.test(L[a.sp]?.code || '') && !rx.test(A.meshes[a.sp]?.name || '')) continue; const d = Math.hypot(a.x - c.x, a.z - c.z); if (!best || d < best[0]) best = [d, a]; }
+    if (!best) return 'no animal in a group';
+    const me = best[1]; sil.update(me.group, me, null); P.scene.add(sil.group); P.animals.sil = { sil, me };
+    return `silhouettes of ${L[me.sp].code}'s group (${A.list.filter(a => a.group === me.group).length}), marked ${[...sil.marked].join(',')}, drawn ${[...sil.meshes.values()].map(m => m.count).join(',')}`;
+  };
+  P.noSil = () => { const g = P.animals?.sil?.sil.group; if (!g) return P.capture(); g.visible = false; const r = P.capture(); g.visible = true; return r; };
   // the same held frame without the water, and without one part of it ('ponds', 'streams', 'falls'); it casts nothing
   P.noWater = () => { const G = we().water.group; if (!P.water) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
   P.noWaterPart = part => { if (!P.water) return P.capture(); const S = P.water.S, M = Object.entries(S.waterMeshes(we().water)).filter(([k, m]) => m && S.WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);

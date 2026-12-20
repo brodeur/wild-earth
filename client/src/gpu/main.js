@@ -105,7 +105,7 @@ const STUB_VEG = () => ({ meshes: {}, canopyMat: {}, slots: {}, trunkMat: { near
 async function main() {
   // alpha: an opaque canvas on WebGPU (the far impostors' alpha to coverage writes partial alpha, which toDataURL would
   // un-premultiply in a capture; the screen shows the stored RGB over the page's black either way). ?alpha=1 three's default
-  const renderer = new WebGPURenderer({ antialias: true, alpha: P.get('alpha') === '1', powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: P.get('ts') !== '0' });
+  const renderer = new WebGPURenderer({ antialias: true, alpha: P.get('alpha') === '1', powerPreference: 'high-performance', forceWebGL: P.get('gl') === '1', trackTimestamp: P.get('ts') !== '0', stencil: P.get('asil') === '1' });   // (stencil: the animals' herd silhouettes, module 10 part 7, &asil=1)
   renderer.setPixelRatio(+(P.get('pr') || Math.min(devicePixelRatio, 1.5))); renderer.setSize(innerWidth, innerHeight);
   if (OUT === 'material') {
     // tone mapping and the sRGB encode in each material, straight onto the 4x multisampled canvas, as the WebGL client
@@ -633,6 +633,20 @@ async function main() {
             ported: [...animalPort.made.values()].filter(Boolean).length,
             casters: JSON.stringify([...cast].sort()) === JSON.stringify([...castD].sort()) ? `same (${cast.length})` : { page: cast, game: castD } };
           // part 5: the caster proxies that keep another geometry than their mesh's (the hero pool's swap), by key, with that geometry's sums
+          // part 7: the herd silhouettes (state.js P.silhouettes): the client's own HerdSilhouette on the page, the dumped marks
+          // set after the swap (on the herd's node materials), each silhouette mesh's count and arrays, on gpu/animalSil.js's materials
+          if (D.sil) {
+            const { HerdSilhouette } = await import('../herdSilhouette.js'), { silhouetteMaterial } = await import('./animalSil.js'), { syncBuffers } = await import('./animals.js');
+            const sil = this.sil ||= new HerdSilhouette({ scene, animals: A, atmosphere }), silMiss = [];
+            for (const k of D.sil.marked) { for (const m of [A.meshes[+k], ...(A.drawn?.[+k]?.tiers || [])]) if (m) animalPort.material(m); sil.mark(+k, true); }   // (swapped first: the marks go on the node materials)
+            for (const d of D.sil.meshes) { const m = sil.mesh(d.k); if (!m) { silMiss.push(d.k); continue; }
+              m.count = d.n; m.visible = d.visible; m.instanceMatrix.array.set(d.m); m.instanceMatrix.needsUpdate = true;
+              for (const a of INST_ATTRS) if (d[a] && m.geometry.attributes[a]) { m.geometry.attributes[a].array.set(d[a]); m.geometry.attributes[a].needsUpdate = true; }
+              if (!m.userData.gpuSrcMaterial) { const st = A.drawn?.[d.k], model = A.meshOn(d.k) && st?.tiers?.[0] ? st.model : A.speciesList()[d.k].model, nm = silhouetteMaterial(m, model, m.material);
+                if (nm) { m.userData.gpuSrcMaterial = m.material; m.material = nm; } else { silMiss.push(`${d.k} not ported`); m.visible = false; } }
+              syncBuffers(m); }
+            this.animalCheck.sil = { meshes: D.sil.meshes.length, drawn: D.sil.meshes.reduce((a, d) => a + d.n, 0), marked: D.sil.marked.length, missing: silMiss.length ? silMiss : 'none', stencil: !!renderer.stencil };
+          }
           if (D.staleCasters) { const st = {}; for (const k of cast) { const p = (shadows.casters.get(M[k].mesh) || [])[0]; if (p && p.geometry !== M[k].mesh.geometry) st[k] = geoSum(p.geometry); }
             this.animalCheck.staleCasters = animalDiffer(st, D.staleCasters) === 'same' ? `same (${Object.keys(st).length})` : { page: st, game: D.staleCasters }; }
           sync();
@@ -657,6 +671,8 @@ async function main() {
     noAnimals() { if (!animals) return this.capture(); const v = animals.group.visible; animals.group.visible = false; reshadow(); const r = this.capture(); animals.group.visible = v; reshadow(); return r; },
     noAnimalCasters() { if (!animals || !shadows) return this.capture(); const C = [...shadows.casters.entries()].filter(([o]) => animalPort.casters.has(o)).flatMap(([, ps]) => ps).filter(p => p.parent === shadows.scene);
       for (const p of C) shadows.scene.remove(p); reshadow(); const r = this.capture(); for (const p of C) shadows.scene.add(p); reshadow(); return r; },
+    // part 7: the same held frame without the herd silhouettes
+    noSil() { const g = this.sil?.group; if (!g) return this.capture(); g.visible = false; const r = this.capture(); g.visible = true; return r; },
     // the same held frame without the planar shadows (the animals and their casters drawn)
     noPlanar() { if (!animals) return this.capture(); const M = Object.values(animalMeshes(animals)).map(e => e.mesh).filter(m => ['planar', 'planarPart'].includes(animalKind(m)) && m.visible); M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach(m => { m.visible = true; }); return r; },
     noWater() { if (!waterPort) return this.capture(); const v = water.group.visible; water.group.visible = false; const r = this.capture(); water.group.visible = v; return r; },
