@@ -11149,3 +11149,13 @@ matches at `lamar_eye` in July to the level (5.87 before); WebGPU's remainder is
 had hidden it: its maps are overcast at these poses. Nothing for Aaron; the game is untouched. Every later port of a
 pass that draws a full-screen quad into a target must take the same care (the micro patch's bakes already do: they address texels by
 `screenCoordinate`, which three flips alike).
+
+## 2026-12-19: the shrub field's port is ordered by its parts, and built without grass
+
+Took stock of `shrubfield.js` before porting (docs/webgpu-port.md, "Module 6, the shrub field: the stock"). The field is
+built by grass.js but needs only the tile, a ground function and three of grass's uniforms, so the page builds the
+client's own `ShrubField` alone and leaves grass (its blades, shells and the KIND 2-4 card fields) to module 7.
+Chosen order: the far and near impostor programs first, then the twig shrubs (their close meshes and the pictures
+baked for the far program), then the shrub casters and AO proxy. Rejected: porting the twig shrubs with the impostor in
+one step (the twig pictures need their own bake on the page; the impostor can be compared without them by setting
+them aside in both). Nothing for Aaron.

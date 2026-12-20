@@ -13,7 +13,8 @@ next module's plan. Update it with every commit of the port.
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the cloud shadow map's v mirror fixed (2026-12-19, "The cloud shadow at Lamar in July"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
-| 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
+| 6 | shrubfield | The stock taken ("Module 6, the shrub field: the stock, taken first") |
+| 5, 7-11 | impostors (done with module 4's far tier), grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -689,10 +690,45 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). Next, in order: (1) the shrub field (module 6, below); (2) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). Next, in order: (1) the shrub field (module 6: the stock is taken, the far and near programs next); (2) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## Module 6, the shrub field: the stock, taken first (2026-12-19)
+
+Written before any of module 6's porting. Read from `client/src/shrubfield.js` (1955 lines), `grass.js` (its
+construction and update of the field), `shadows.js` (the field's casters and AO proxy) and from the running WebGL client
+at both tiles (`scratch` inventory script, not kept: the field's meshes, materials, instance kinds, twig meshes,
+shadow proxies), at `lamar_eye` and `home_eye`.
+
+**What it is and who builds it.** `ShrubField(tile, ground, uniforms)` returns a `ClumpField` (one camera-facing quad
+per plant, an instanced quad with an interleaved 8-float record: root x y z, R | H, seed, kind, rank) of the chaparral
+(chamise kind 0, manzanita kind 1) and every library shrub but those two (the foothill shrubs `FH`, kind -1 - index, up
+to 24). `grass.js` builds it in `Grass.build` (after baking the three leaf pictures, `shrubLeaves`) with its own
+`ground` (`terrainHeight(tile)`) and its `uniforms`, of which the field reads three: `heightScale`, `heads`, `dry` (the
+season's palette value, from which the field also sets the foothill shrubs' season, `fhSeason`). It is reached as
+`grass.shrubs`, updated each frame by `grass.update` (`shrubs.update(camera, true, null)`), and added to the grass
+group. Nothing else of grass's construction is needed: the field can be built on the page from the tile, a ground
+function and those three uniform objects, without building grass. The `KIND` values 2-4 (grass.js's tuft, tussock and
+oat impostors) are other `ClumpField`s with grass's own shader (`cfg.shader`): they belong to module 7, not here.
+
+| Part (where in the client) | Meshes and materials | Tiers / hand-overs | Reads | On the GPU | At Lamar / home |
+|---|---|---|---|---|---|
+| The far impostor (`VERT` / `FRAG`) | `shrubfield`: one `Mesh` on an `InstancedBufferGeometry` (4 vertices, `iPos`, `iVar` interleaved, `DynamicDrawUsage`), a `ShaderMaterial` with alpha to coverage, front side | past the near hand-over (a radius per plant hashed in `nearBand`, 14-26 m), out to `band` (370-430 m, a dithered fade per plant); the density LOD (`kParams`: D0, KMIN) a rank cut; whole at the camera (`sIn`); a twig shrub hidden inside `twigBand` (9-13 m) | `groundUniforms` (`groundAlbedo`, `canopyMap`, `contactAO` .g: the trees' contact AO), `atmo` (sun, sky, haze, `cloudOnly`, `csmShadow` per vertex, two taps), `windUniforms` (`gust`), its own: `kParams`, `band`, `nearBand`, `heightScale`, `dry`, `fhCol`/`fhBark`/`fhLeaf`/`fhDeco` (24 each), `glow`, `glowFh`, `glowKind`, `glowCol`, `twigBand`, `twBase`, `twEl`, `twSize`, `twA`, `twB`, `twBark`, `twDead` | nothing baked | Lamar: 3,563 plants (sagebrush -13, snowberry -24, both twig shrubs); home: 5,063 (chamise, manzanita and 17 foothill kinds) |
+| The near program (`VERT` / `FRAG` with `NEAR`) | `shrubfield-near`: a child `Mesh` on the same geometry, its own `ShaderMaterial` (`defines: { NEAR }`), alpha to coverage, `renderOrder` -1 | inside the near hand-over (whole plants, by the root's hash) | the same, and the leaf pictures `leafM`, `leafC`, `leafF` (`textureGrad`), `leafGain`, `leafGainF`, `leafMean` | the three leaf pictures are CPU canvas bakes (`bakeLeaves`, 512 px, mipmapped, `DataTexture`) | both |
+| The twig shrubs' pictures (`FRAG` `twigPicture`, the far program only) | (the far mesh) | a twig shrub past `twigBand` and within `twEl` (8-12 degrees) of the horizontal, once its pictures are baked (`twBase` >= 0) | `twA`, `twB` (two atlases), `twSize`, `twEl`, `twBase` | `TwigShrubs.bake`: the skeletons drawn into two `WebGLRenderTarget`s (32 x 14 tiles of 64 px at both tiles) by `BAKE_VERT` / `BAKE_FRAG` with the main renderer, mipmapped on the CPU (`twigMips`) | Lamar: sagebrush and snowberry baked; home: two twig species (`ribes_roezlii`, `symphoricarpos_albus`) |
+| The twig shrubs up close (`TwigShrubs`, `TWIG_VERT` / `TWIG_FRAG`, `TUFT_GLSL`) | `twigshrubs`: a `Group` under the far mesh, an instanced `Mesh` per species, age class and copy (36 at both tiles, each with a `-lite` copy past `TWIG_LITE`), one shared `ShaderMaterial` (double sided, alpha to coverage) with a baked tuft picture (`bakeTuft`, a `DataTexture`) | inside `twigBand` (the complement of the impostor's test) | the field's uniforms and `tuftMap` | the tuft picture (CPU); the renderer caught in the far mesh's `onBeforeRender` | both |
+| Shadow casters (`shadows.js` `CLUMP_VERT` / `CLUMP_FRAG`, `clumpProxies`) | a proxy `Mesh` per clump field on the field's geometry (`grass.shrubs` and `grass.clumps`), cascades 1 and 2 (layers 6), double sided, no colour | the impostor's density LOD and band from the eye (`viewEye`), the quad facing the sun; an open crown dappled by its porosity (`clumpPor`) | `kParams`, `band`, `heightScale`, `viewEye`, `sunDir`, the wind | drawn into the cascades | both |
+| Contact AO (`shadows.js` `SHRUB_AO_VERT` / `FRAG`, `ao.shrubs`) | one proxy on the field's geometry in the AO scene, after the trees' discs | the density LOD's rank cut | `kParams`, `viewEye` | into the AO map's r (half float: the ring goes below zero) | both |
+
+So the port is, in this order: (1) the far and near programs as node materials over the client's own `ShrubField` built
+on the page (`?shrubs=1`), with the per-vertex cast shadow moved to the fragment (a depth compare is fragment-only,
+as the far trees found); (2) the twig shrubs (the close tier, the pictures' bake and their use in the far program);
+(3) the shrub casters and the AO proxy through `Shadows` (the page's `nodeMaterials` seam). The harness compares (1)
+with the client's twig shrubs set aside (their close meshes hidden, `twBase` -1, so the far program draws their domes
+on both sides) and the shrub casters and AO out of both, as `prep` already leaves every caster but the terrain's and
+the trees' out.
 
 ## Module 4, step 1
 
