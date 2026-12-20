@@ -11730,3 +11730,20 @@ state for the whole page; per-module times cannot stand in for it. Next lanes, t
 the rings' seven reptiles; the senses' overlays (`forage`, `scent`, `sight`, `sniffWave`, `quarry`) with `carrion`; and
 the whole page held and timed against the game with the leaf level. Rejected: adding the seam on my own reading that it
 is inert (it is the switch's first line in the game, and that is his decision).
+
+## 2026-12-20: the whole page held in one frame, and the leaf level ported with the game's flat normal
+
+The page was held against the game with every module at once (docs/webgpu-port.md, "The whole page in one frame"):
+one dump, both backends, the two start views in December and July and an eye-level pose on each tile. Every record
+agrees but two informational ones (the forbs' glow, written by the senses lane's `forage.js` in the game; the fruit's
+key from the air). Two faults in the page's own litter block were fixed (its check skipped whenever trees were planted;
+stale meshes compared when both sides hide the litter). From the air the fallback is within 0.002 of the game; at eye
+level the rest is the leaf level's needle speckle and grass's thin blades, and WebGPU adds the cards' alpha-to-coverage
+edges, as each module's own check found. The leaf level is on the page (`?close=1&leaves=1`, `gpu/leaves.js`), its
+choice, geometry and hand flags equal to the game's at four close poses. Decided: port the leaf normal as the game
+compiles it, the flat face normal from screen derivatives (the leaf geometry has no `normal` attribute, so three sets
+`FLAT_SHADED` on the Lambert material and the crown normal `lM` is never read). Rejected: porting the crown normal the
+code appears to intend, which would make the page's leaves differ from the game's (6.7 on their pixels at an oak).
+Whether the game should read `lM` is Aaron's call, as it changes the game's picture. Not decided here: the frame time of
+the whole page (the ship gate's frame) — the other two lanes drew throughout, so no time was taken; the harness's
+`NOTIME=` is ready for a quiet GPU.
