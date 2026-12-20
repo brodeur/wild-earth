@@ -714,6 +714,118 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## The eye-level ground on WebGPU, traced (2026-12-20)
+
+**The cause.** ANGLE on Metal rasterises every WebGL draw upside down (GL's bottom-up rows in Metal's top-down
+framebuffer; its vertex stage ends `gl_Position.y *= flipXY.w`), and Dawn draws upright. The hardware's interpolation of a
+varying at a given pixel then rounds differently in the last bit, so the world position the ground's fragment shader
+receives (`vPosW`, about 4650 m at home: one float32 step is 0.5 mm) differs by one or two steps in some component on
+about three quarters of the ground's pixels, per triangle (the "blocks a few pixels high and tens wide" are the fine mesh's 2 m triangles seen edge on). At
+eye level a pixel spans a few millimetres, so `dFdx(vPosW)` and the footprint `foot` it gives move by 10 to 20 %, and the
+sward's strokes (`swardPaint`, their fade and antialiasing width are `foot / W`) and at Lamar the gap ground (`gapBlades`,
+the 1.5 cm clods' cells and their fade) magnify that to 8 levels. Where neither is painted the frame matches: the
+cover-mosaic patches at Lamar are the gap ground's and the sward's extent. Not the detail arrays, not anisotropy, not a
+texture, sampler, mip chain or colour space, and not a fault in the port's shader code.
+
+**The same mechanism made the micro patch's difference on the fallback, and that one was the port's fault (fixed).** The
+game's `MICRO_VERT` ends `gl_Position = projectionMatrix * viewMatrix * wp` (the two matrices multiplied first); the
+chunks' `VERT`, and the port's material for both, `projectionMatrix * (viewMatrix * wp)`. The clip position's last bits
+move the interpolated `vPosW` exactly as the flip does. `gpu/terrain.js` `groundMaterial` now builds the patch's clip
+position in the game's order (`cameraProjectionMatrix.mul(cameraViewMatrix).mul(wp)`), the chunks' as before.
+
+### What was tried, in order (home, eye level at (4650, -5250), yaw 1.0, July, every module hidden)
+
+The reference frame: `GLQ='&date=2026-07-15' TAG=bare NOMODS= HIDE='trees,shrubs,grass,rocks,water,animals,forbs,emergents,litter,fruit,weather' P_oe1="utm10n_680_4280 eye 4650 -5250 1.0 w_o_home_eye" ./whole.sh oe1`:
+WebGPU 8.0 levels from the game's frame, 29 % of pixels over 8; the fallback 0.06. Then the page alone, one dumped state,
+WebGPU against its own fallback with the same knock-out on both (a script in the lane's scratchpad: load, apply, set
+the uniform, capture; the fallback stayed 0.12 to 0.15 from the game throughout):
+
+| Knock-out (both backends) | WebGPU against the fallback |
+|---|---|
+| none | 7.99, 29 % over 8 |
+| the near-detail arrays off (`detailOn` 0) | 7.87 |
+| `?daniso=1` / `?daniso=16` | 7.92 / 7.99 |
+| the cascades' strength 0 (`csmStrength`) | 7.99 |
+| the sward off (`swardOn` 0) | **0.59** |
+| `groundFx` 0 (the sward and the grain) | 0.59 |
+
+The sward carries it. Its intermediates written as colour (`?gdiag=pos|dpx|dir|pp|q0`, each float's low 8 bits, the
+output transform skipped; new in `gpu/terrain.js`, a diagnostic): the world position differs on 57 % of the frame
+(78 % of the ground's pixels), by 1 step on 28 % of the frame, 2 on 4 %; its screen derivative and everything after it
+differ wherever it does. The chunks' and the fine mesh's model matrix is the identity, so the vertex's world position is
+exact on both: the difference is made between the vertex and the fragment.
+
+- Arithmetic is not it: `P * (V * wp)` over 4096 points at the eye's camera, in a WGSL compute shader and a GLSL
+  fragment shader, is bit-identical (and so is the strokes' lattice coordinate, `dot(p, dir) / W`: both contract it to a
+  fused multiply-add and divide by a reciprocal).
+- The clip position's last bits are: building it as `(P * V) * wp` on WebGPU (`?gvert=pv`) changes `vPosW`'s bits on
+  70 % of the frame.
+- The orientation is it: the ground alone drawn upside down on WebGPU (`?gvert=flip`: clip y negated, the capture read
+  flipped) gives the fallback's `vPosW` bit for bit except along triangle edges (the multisample resolve) and the
+  colour 0.015 levels from the fallback over the ground drawn in both (max 4), against 10.9 upright.
+- The smallest case, standalone (one 100 m quad at (4600-4700, -5300..-5150), 400 m up, an eye 1.5 m over it, the
+  fragment writing the interpolated position's low bits; no multisampling): WebGPU upright differs from WebGL2 on 98.8 %
+  of 160 494 pixels, WebGPU with clip y negated on **0**. WebGL2 into a framebuffer object gives the same bits as into
+  the canvas: ANGLE draws every target this way.
+
+### The remedy, and the options
+
+Nothing in the port's code differs, and the page can match only by rasterising as ANGLE does. A prototype is on the
+page: `?flipy=1` (`gpu/flipy.js`; one line in `gpu/main.js`): for each render to the canvas the camera's projection has
+its y row negated and the canvas pipelines' front face reversed; the canvas is shown with CSS `scaleY(-1)` (the
+compositor's own transform: no pass is added) and `toDataURL` returns the picture the right way up. Render targets are
+drawn as before. No frame time was taken (two other lanes drew throughout); it adds no draw or pass.
+
+| Frame (July unless stated) | WebGPU upright | WebGPU `flipy=1` | Fallback |
+|---|---|---|---|
+| home eye (4650, -5250), bare ground | 8.06 | **0.13** | 0.12 |
+| Lamar (4054, -4028), bare ground | 1.89 | **0.044** | 0.001 |
+| Lamar (2420, -7790), bare, micro patch on, before the order fix | 2.89 | - | 2.86 |
+| the same, after the order fix | 2.34 | **0.027** | **0.000** |
+| home eye, every module | 7.92 | 2.53 (0.22 without grass; the fallback 0.06) | 0.18 |
+| Lamar (4054, -4028), every module | 3.38 | 1.82 | 0.016 |
+| home_start, December, every module | 0.051 | **5.12** | 0.001 |
+| lamar_start, December, every module | 0.086 | **3.58** | 0.001 |
+
+`flipy` as it stands breaks what reads the screen's y: the start views lose the spirit's veil and glows (5.1 and 3.6),
+and at eye level grass's change differs as much as before (11.8 on its pixels, the fallback's 0.9). Those modules were
+written for the upright convention: `vegetation.js` `ditherN` (`screenSize.y - screenCoordinate.y` as GL's
+`gl_FragCoord.y`; flipped, `screenCoordinate.y` already is), the post pass and glows in `spirit.js`
+(`viewportTexture(screenUV)`), the derivative-sign uses (`dFdy` in `leaves.js`, `rocks.js`, `vegetation.js`,
+`animalParts.js`, `grassCards.js`, `grassSheets.js`, `shrubfield.js`, `litter.js`, `impostors.js`, `treegen.js`:
+flipped, WGSL's `dpdy` points as GL's), `micro.js`'s bakes (render targets: unaffected) and every `frontFacing`. So the
+options, none adopted (a convention of the whole page, across the other lanes' files):
+
+1. **Leave the page upright.** The eye-level ground stays about 8 levels from the game's at home and 2-3 at Lamar on
+   WebGPU, where the game's own picture is the noisier one (its footprint at eye level is float32 noise of a 4-5 km
+   coordinate). Costs nothing.
+2. **Flip the main pass on WebGPU** (`flipy` made the default), with every screen-y and derivative-sign convention
+   above audited and inverted under it. The bare ground then matches to 0.01-0.13 at both poses and the micro patch to
+   0.03; no added pass. A change touching every lane's module; each module's own check to be re-run.
+3. **Take the ground's derivatives from a position near the origin, in the game too** (`vPosW - cameraPosition` or
+   less the tile's or detail origin, as the micro patch's hunt already proposed): the footprint then no longer carries
+   float32 noise on either renderer and the two backends agree whatever the raster order. Changes the game's picture
+   (less grain shimmer at eye level): Aaron's call.
+
+The micro patch's fix (order) is adopted: it is the port's own mismatch, it brings the fallback with the patch from
+2.86 to 0.000 at Lamar, and costs nothing. The earlier records that put the WebGPU-only eye-level residue down to "the
+near-detail arrays' anisotropic sampling" (step 2's 0.51-0.63, "The 1.50 at Lamar's eye explained") are this
+mechanism: `?daniso=` from 1 to 16 does not move it, and the flip removes it. The micro patch's "derivatives" question
+for Aaron ("The micro patch's difference, hunted") is answered for the port: the cause was the clip position's order.
+
+Command lines (`PORT=8798 CDP_PORT=9392`, the lane's own `OUT`):
+
+    GLQ='&date=2026-07-15' TAG=bare NOMODS= HIDE='trees,shrubs,grass,rocks,water,animals,forbs,emergents,litter,fruit,weather' P_oe1="utm10n_680_4280 eye 4650 -5250 1.0 w_o_home_eye" ./whole.sh oe1
+    (the same with P_le1="utm12n_557_4964 eye 4054 -4028 0 w_lamar_eye_bare" ./whole.sh le1)
+    MICRO=1 GLQ='&date=2026-07-15' NOMODS= HIDE=<the eleven> P_m="utm12n_557_4964 eye 2420 -7790 0.5 w_lamar_micro" ./whole.sh m   (and WQ=flipy=1)
+    WQ=flipy=1 GLQ='&date=2026-07-15' NOMODS= P_oe1=... P_le1="utm12n_557_4964 eye 4054 -4028 0 w_lamar_eye" ./whole.sh oe1 le1
+    WQ=flipy=1 NOMODS= ./whole.sh home_start lamar_start
+
+No file of the WebGL client changed. Not checked: the flip with the other modules' conventions reconciled (not this
+lane's files); frame time of `flipy` (no draw is added; not measured with lanes drawing); the micro patch's order fix at
+home (Lamar only); a deployed browser other than this headless Chrome 159 on Apple silicon (Dawn and ANGLE on another
+GPU or OS may rasterise alike or not).
+
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 
 **The lizard: traced, not fixed.** The orchestrator's pose (`P_z1="utm10n_680_4280 lizard 5716 -6200 0 p_o_lizard 1.6

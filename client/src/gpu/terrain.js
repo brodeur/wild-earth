@@ -4,7 +4,7 @@ import {
   Fn, If, Loop, Break, Continue, Discard, select, vec2, vec3, vec4, float, int, uint, ivec2, uvec4,
   abs, max, min, clamp, mix, smoothstep, step, floor, fract, sqrt, pow, exp, sin, cos, dot, cross, length, normalize, distance,
   degrees, acos, dFdx, dFdy, fwidth, texture, textureLoad, textureSize, varying, attribute, uv, modelWorldMatrix,
-  cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionGeometry, mod, vertexIndex,
+  cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionGeometry, mod, vertexIndex, floatBitsToUint,
 } from 'three/tsl';
 import { clientOutput } from './output.js';
 import { su, st, Table } from './shared.js';
@@ -422,6 +422,12 @@ function cliffLib(U, G, D, tab) {
 const MCDIAG = new URLSearchParams(location.search).get('mcdiag');   // a diagnostic (docs/webgpu-port.md, "The micro patch")
 const MCDBG = { pos: v => fract(v.vPosW.mul(2.0)), ngeo: v => v.nGeo.mul(0.5).add(0.5), nmac: v => v.nMac.mul(0.5).add(0.5),
   uv: v => vec3(fract(v.vUv.mul(500.0)), 0.0), rel: v => fract(v.vRel.mul(2.0)), dpx: v => v.dpx.mul(50.0).add(0.5) };
+// ?gdiag=pos|dpx|dir|pp|q0: a ground intermediate as the colour, each float's low 8 bits (the world position, its screen
+// derivative and footprint, the sward's stroke direction, its leaned point, its first octave's lattice coordinate), and
+// ?gvert=flip (the ground alone rasterised upside down: read the capture flipped) or pv (the clip position by P x V first):
+// diagnostics (docs/webgpu-port.md, "The eye-level ground on WebGPU, traced"), never set by the page itself
+const GDIAG = new URLSearchParams(location.search).get('gdiag'), GVERT = new URLSearchParams(location.search).get('gvert');
+const lowBits = v => vec3(floatBitsToUint(v).bitAnd(uint(255))).div(255.0);
 const microCell = M => { const n = M.cells + 1, vi = int(vertexIndex); return ivec2(vi.mod(n), vi.div(n)); };
 const microPosition = M => {
   const m = textureLoad(texture(M.disp), microCell(M), int(0)).r;
@@ -476,6 +482,13 @@ export function groundFragment(U, { noCliff = false, micro = null } = {}) {
     // ?mcdiag=pos|ngeo|nmac|uv|rel|dpx on the micro patch: that intermediate as the colour (a diagnostic, docs/webgpu-port.md)
     if (micro && MCDBG[MCDIAG]) return vec4(MCDBG[MCDIAG]({ vPosW, nGeo, nMac, vUv, vRel, dpx }), 1.0);
     const foot = sqrt(length(dpx).mul(length(dpy))).toVar();
+    if (GDIAG) {
+      const P0 = vPosW.xz, dir0 = swardDir(P0, su(U.windDir)), pp = P0.sub(dir0.mul(gust(P0).sub(0.7)).mul(su(U.windStrength)).mul(0.05));
+      const q0 = vec2(dot(pp, dir0), dot(pp, vec2(dir0.y.negate(), dir0.x))).div(vec2(0.75, 0.12));
+      const G = { pos: () => lowBits(vPosW), dpx: () => lowBits(vec3(dpx.x, dpx.z, foot)), dir: () => lowBits(vec3(dir0, 0.0)),
+        pp: () => lowBits(vec3(pp, 0.0)), q0: () => lowBits(vec3(q0, 0.0)) };
+      if (G[GDIAG]) return vec4(G[GDIAG](), 1.0);
+    }
     const fade = su(U.detailReady).mul(su(U.detailOn)).mul(smoothstep(40.0, 250.0, dist).oneMinus()).mul(smoothstep(2.5 / 40.0, 2.5 / 12.0, foot).oneMinus()).toVar();
     const mk = texture(st(U.detailMask), vUv).level(0.0).toVar();
     const slopeDeg = max(mk.r.mul(90.0), u('geoSlope').mul(degrees(acos(clamp(nMac.y, 0.0, 1.0))))).toVar();
@@ -736,10 +749,17 @@ export function groundMaterial(U, { noCliff = false, output = 'material', micro 
   const m = new MeshBasicNodeMaterial();
   m.name = micro ? 'groundMicro' : noCliff ? 'groundNoCliff' : 'ground';
   const col = groundFragment(U, { noCliff, micro });
-  m.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix.mul(modelWorldMatrix.mul(vec4(micro ? microPosition(micro) : positionGeometry, 1.0))));
+  // the chunks' VERT: projectionMatrix * (viewMatrix * wp); the patch's MICRO_VERT: projectionMatrix * viewMatrix * wp, the
+  // two matrices multiplied first. Each order kept: the clip position's last bits move the interpolated world position by
+  // a float32 step, which the near ground's footprint terms magnify (docs/webgpu-port.md, "The eye-level ground on WebGPU,
+  // traced")
+  const wp = modelWorldMatrix.mul(vec4(micro ? microPosition(micro) : positionGeometry, 1.0));
+  m.vertexNode = micro ? cameraProjectionMatrix.mul(cameraViewMatrix).mul(wp) : cameraProjectionMatrix.mul(cameraViewMatrix.mul(wp));
+  if (GVERT === 'flip') { m.vertexNode = m.vertexNode.mul(vec4(1.0, -1.0, 1.0, 1.0)); m.side = THREE.BackSide; }
+  if (GVERT === 'pv') m.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix).mul(wp);
   // the patch's constant pull towards the camera (MicroPatch's material: polygonOffset 0, -2)
   if (micro) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -2; }
-  m.outputNode = output === 'material' && !(micro && MCDBG[MCDIAG]) ? clientOutput(col) : col;
+  m.outputNode = output === 'material' && !(micro && MCDBG[MCDIAG]) && !GDIAG ? clientOutput(col) : col;
   m.depthFunc = GROUND_DEPTH;
   return m;
 }

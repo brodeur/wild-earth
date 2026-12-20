@@ -11811,3 +11811,18 @@ The gate passes at home and not at Lamar (18 to 27 % behind). Decided: the gate 
 alone; the Lamar frame is re-timed with no lane alive and then knocked out module by module (`HIDE=`) before anything
 is tuned. Decided also how to get a quiet GPU with lanes running: ask them by message to hold drawing for twelve
 minutes (it worked: the lane's Chrome sat at 1 to 3 % CPU). Rejected: calling the gate passed on home's figure.
+
+## 2026-12-20: the eye-level ground on WebGPU traced to the raster's orientation; the micro patch's clip order fixed
+
+Traced in `docs/webgpu-port.md`, "The eye-level ground on WebGPU, traced". ANGLE on Metal draws every WebGL target
+upside down and Dawn upright, so the interpolated world position at a pixel differs by a float32 step or two; at eye
+level the ground's footprint terms (the sward's strokes, the gap ground) are screen derivatives of that 4-5 km
+coordinate and magnify it to 8 levels at home. A one-quad standalone case shows it (98.8 % of pixels differ upright, 0
+with WebGPU's clip y negated). Decided: the micro patch's clip position is built in the game's order
+(`projectionMatrix * viewMatrix * wp`), a mismatch of the port's own, which by the same mechanism made the fallback's
+unexplained micro-patch difference (Lamar 2.86 to 0.000). Not decided, left to the orchestrator and Aaron: whether the
+page draws its main pass upside down on WebGPU (`?flipy=1`, a prototype: bare ground 8.06 to 0.13 at home, no pass
+added, but every module that reads the screen's y or a derivative's sign must be inverted under it: the start views go
+to 5.1 and 3.6 as it stands), or the game takes its derivatives from a position near the origin (changes the game's
+picture), or the residue is accepted. Rejected: the earlier reading as the detail arrays' anisotropic sampling
+(`?daniso=` 1 to 16 does not move it) and any change of anisotropy or explicit gradients (they would not touch it).

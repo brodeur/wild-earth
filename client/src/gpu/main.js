@@ -143,6 +143,7 @@ async function main() {
   } else { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; }
   document.body.appendChild(renderer.domElement);
   await renderer.init();
+  if (P.get('flipy') === '1') (await import('./flipy.js')).flipMainPass(renderer);   // a prototype (docs/webgpu-port.md, "The eye-level ground on WebGPU, traced")
   const backend = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
   status(`${backend}: loading tile…`);
 
