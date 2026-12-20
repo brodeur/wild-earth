@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" class="opening">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wild Earth's start screen on WebGPU (the port, in progress)</title>
+<!-- The WebGPU port's start-screen page (docs/webgpu-port.md, "The start screen"): the client's own TitleScreen
+     (title.js, with the stub hub: nothing signs in) drawn by three's WebGPURenderer with the node materials of
+     client/src/gpu/ (title.js, mapGlobe.js, relief.js, bodyRing.js). ?tile=<id> the place it faces, ?gl=1
+     WebGPURenderer's WebGL2 backend. The harness's handle is window.__wgt (src/gpu/titleMain.js). -->
+<link rel="stylesheet" href="opening.css?v=2026-11-08b">
+<link rel="stylesheet" href="title.css?v=2026-11-08b">
+<link rel="stylesheet" href="social.css?v=2026-11-08b">
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.186.1/build/three.module.js",
+               "three/webgpu": "https://unpkg.com/three@0.186.1/build/three.webgpu.js",
+               "three/tsl": "https://unpkg.com/three@0.186.1/build/three.tsl.js",
+               "three/addons/": "https://unpkg.com/three@0.186.1/examples/jsm/" } }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; position: fixed; inset: 0; }
+  #wgtStatus { position: fixed; left: 8px; bottom: 8px; z-index: 99; color: #ddd; font: 12px/1.4 monospace; background: rgba(0,0,0,0.5); padding: 4px 6px; white-space: pre; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="opening"></div>
+<div id="wgtStatus">loading…</div>
+<script type="module" src="./src/gpu/titleMain.js"></script>
+</body>
+</html>

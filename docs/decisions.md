@@ -11601,3 +11601,27 @@ tone to the ground depth test over a 0..1 range letting a different fringe throu
 decided here: the game's hero pool leaves its shadow casters on disposed geometry without the animation attributes; the
 one-line fix would change the game's herd shadows, so it is Aaron's call, and the port copies the game as it is until
 then. Rejected: fixing it in the port alone (the two pictures would stop being comparable).
+
+## 2026-12-20: the start screen on WebGPU, on a page of its own
+
+The start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) is ported on its own page,
+`client/webgpu-title.html`, rather than inside `client/webgpu.html`. It shares nothing with a world page: no terrain,
+no sky, its own two scenes, and the page builds the client's own `TitleScreen` with the stub hub, so nothing signs in.
+Every swap is made on the page instance (a method wrapped, `renderer.compileAsync` wrapped), so no line of the WebGL
+client changed. The rings' bodies use `gpu/animals.js` read-only: `portAnimals` over a stand-in group gives the skin
+material, and the page gives it the rings' own fragment, since the world's lights, atmosphere and shadows are not the
+rings'. Three gaps were closed on the page: GL's (0, 0, 0, 1) for the rings' missing `aClip` and `aBend`, the world
+matrix written into the one instance, and the fade's `transparent` mirrored. The part rig, the procedural part bodies
+and the hero tier wait on the animals lane and are hidden on both sides of a comparison. The map's pictures are not
+carried in the dump: the page's own worker draws them from the same OpenFreeMap tiles, and both sides checksum them
+(118 of 118 equal). Weak call: drawing the points as quads keeps a star's inside half at the frame's edge, where GL
+drops the whole point. It is a few pixels, and it is left as it is.
+
+## 2026-12-20: the start screen merged; its ring bodies and the weather next
+
+Merged after my own check on the home tile (in `docs/webgpu-port.md`, "The orchestrator's check of the start
+screen"): the globe, the map, the relief and the rings match on both backends with the unported bodies hidden; as the
+page really is, home's rings show 10 of 83 bodies, because the part rig reached main only after this lane branched.
+Next in the freed lane: the rings' part-rig and procedural bodies from `gpu/animalParts.js`, then the weather (rain
+and snow as instanced quads), which shares no file with the two lanes running. Rejected: handing the ring bodies to
+the animals lane (it is inside the hero tier and the reptiles; the rings only reuse what part 3 already exports).

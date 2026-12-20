@@ -464,7 +464,8 @@ browser stays the renderer.
      inside the post render); records equal, the fallback the game's, WebGPU adding edge pixels only; no change to the WebGL client.
      The animals' part 3 (the part rig: birds with wings, small mammals, the procedural bodies, with their casters and planar
      shadows) merged the same day; left of the animals: the hero tier, reptiles and snakes, silhouettes, the player's own body.
-     The start screen has its own lane from 2026-12-20.
+     The start screen (the globe, map, relief and rings) merged the same day on a page of its own (`client/webgpu-title.html`),
+     with the rings' skin-path bodies; their part-rig and procedural bodies (73 of home's 83) are next, then the weather.
 
 ## The acorn game, version two
 
