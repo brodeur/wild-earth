@@ -11340,3 +11340,17 @@ over their pixels, no shift of tone). The atlas's own WebGPU differences, measur
 game's atlas, are about a sixth of that. With the cards WebGPU is level with or ahead of the game at both eye-level
 grassland poses (7.43 against 8.00 ms at home, 10.62 against 10.69 at Lamar). Four bare exports in `grass.js`
 (`unchanged.sh`: 0.000). Left for Aaron: nothing.
+
+## 2026-12-19: grass's near blades and body tier on the WebGPU page
+
+Module 7, part 5. Chosen: `NEAR_VERT` and `BODY_VERT` ported to two node materials swapped onto the client's own nine
+blade sets (pools, refills, cull, the body ring's cells and seats the client's), shading per vertex into one varying as
+the GLSL's, the cast shadow per vertex, the GLSL's early return kept as a branch. Checked: records equal at four poses on
+both dates; the fallback's near tiers within 0.33-0.87 levels over their pixels; its body ring off by a pixel on a share of
+blades, traced to grass's hash: `fract(sin(n) * 43758.5)` of arguments up to about 200 turns a last-bit rounding difference
+between the two compiled forms into another per-blade random, and with a smooth stand-in in both the silhouettes match
+(0.031 levels over the frame, its floor 0.029). Rejected: changing the hash, which would change the game's own grass.
+WebGPU's blades are the edge class (signed within 0.46). With the blades WebGPU is ahead of the game at both eye-level
+grassland poses (8.99 against 9.83 ms at home, 12.52 against 12.72 at Lamar). One bare export in `grass.js`. Left for
+Aaron: whether grass's hash should become one that is stable across compilers (a change to the game's look: the same
+density and spread, other blades), so that the port and later engine changes can be checked to the pixel.

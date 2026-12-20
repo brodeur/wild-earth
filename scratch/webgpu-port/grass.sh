@@ -1,13 +1,14 @@
 #!/bin/bash
 # grass.sh [pose ...]: grass (module 7) against the WebGL client: the WebGL client, the page on WebGPU and on its WebGL2
-# fallback, each frame with and without the part checked (PART: shells, the default, or cards, part 4), compare.py on the frames and the frames
+# fallback, each frame with and without the part checked (PART: shells, the default, cards, part 4, or blades, part 5), compare.py on the frames and the frames
 # without the part, treedelta.py on the part's change. The page's grassCheck (every grass uniform and the part's records
 # against the client's) is printed first. The trees are out of both; the shrub field, its casters and AO are in.
 # GLQ='&date=2026-07-15' for July; NOTIME= (empty) also times.
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 PART=${PART:-shells}
-case $PART in shells) GX='__p.noShells()'; WX='__wg.noShells()'; PG='{shells:true}'; PQ='&cards=0';;
-  cards) GX='__p.noCards()'; WX='__wg.noCards()'; PG='{shells:true,cards:true}';;
+case $PART in shells) GX='__p.noShells()'; WX='__wg.noShells()'; PG='{shells:true}'; PQ='&cards=0&blades=0';;
+  cards) GX='__p.noCards()'; WX='__wg.noCards()'; PG='{shells:true,cards:true}'; PQ='&blades=0';;
+  blades) GX='__p.noBlades()'; WX='__wg.noBlades()'; PG='{shells:true,cards:true,blades:true}';;
   atlas) GX="$(cat atlas_gl.js)"; WX="$(cat atlas_wg.js)"; PG='{}';; esac
 export OUT=${OUT:-/private/tmp/cmp} NOTIME=${NOTIME-1} PREP=${PREP:-"{shadows:true,shrubs:true,shrubCasters:true,grass:$PG}"} WQ=${WQ:-"trees=0&grass=1$PQ"}
 export GLX="$GX" WGX="$WX" WGX2='JSON.stringify(__wg.grassCheck)'

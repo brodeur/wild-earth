@@ -79,7 +79,7 @@ const GROUND_FADE = [10, 16], GROUND_REBUILD = 8, GROUND_PLACE = GROUND_FADE[1] 
 const MID_IN = [26, 38], MID_IN_HIGH = [9, 15];   // seen from the air (6-10 m up and more) at 9-15 m
 // Tussock and oat cards hand over at 6-12 m at every height, so the plants you see from the air are
 // the plants around you when you land.
-const IMP_IN = [6, 12], IMP_W = 1.5, TUFT_W = 3;
+export const IMP_IN = [6, 12], IMP_W = 1.5, TUFT_W = 3;
 // Body tier (see the header): on below BODY_MAX scale; BODY_CELL m cells of BODY_G x BODY_G candidates; at most
 // BODY_CAP clumps staged; the ring's radius from the scale.
 const BODY_MAX = 0.6, BODY_CELL = 2, BODY_G = 30, BODY_CAP = 60000, BODY_TIER = 3, BODY_LN = 5;

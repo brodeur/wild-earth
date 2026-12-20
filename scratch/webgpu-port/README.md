@@ -58,6 +58,12 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   `&cards=0`); `home_geye` and `lamar_geye` are the eye-level grassland poses.
   `__wg.cardAtlas(tex)` draws the cards from another atlas (`null`: their own), for the game's atlas read back by
   `atlas_gl.js`: what the atlas's own differences do to a frame.
+- Grass, part 5 (the near blades and the body tier): `prep({ grass: { shells: true, cards: true, blades: true } })` puts
+  the nine blade sets into the held scene, the near pools filled about the held camera until nothing is queued, the
+  body ring's cells made again (the game made them while its micro patch was on) and seated, every set culled at the
+  held camera; the dump carries each set's count and checksum and the pools' and ring's centres, which the page fills
+  about and checks (`__wg.grassCheck.blades`). `P.noBlades()` / `__wg.noBlades()`. `PART=blades grass.sh [pose...]`
+  (the shells and cards parts run the page at `&blades=0`).
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
   WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output
