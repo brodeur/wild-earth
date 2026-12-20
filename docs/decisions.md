@@ -11238,3 +11238,13 @@ Found: the port's wind lean, written as a variable then added, compiled to other
 `+=` and moved every thin stem by a sample (fallback 0.3 levels off); written as the GLSL writes it, equal. The
 harness now holds the dumped wind in the game's capture, and the page hides its twig meshes when it bakes no pictures.
 The client gains bare exports and two inert seams (`unchanged.sh`: max 1). Left for Aaron: nothing new.
+
+## 2026-12-19: grass's port ordered by its parts, the season first
+
+Took grass's stock (docs/webgpu-port.md, "Module 7, grass: the stock, taken first") before porting any of it. Chosen:
+the client's own `Grass` built on the page with node materials swapped in, in six parts: the season (which also gives
+the shrub field its free-run season), the sward shells, the card atlas, the cards with the tussocks' casters, the near
+blades and body tier, the sward sheets. The card atlas is baked in TSL on the page's renderer, not in a WebGL context
+of the page's own as the far atlas and the twig pictures are: the client keeps it on the GPU with GPU mipmaps, so the
+other context could hand it over only by reading back every level. Rejected: a readback per mip level (a CPU copy of
+16 MB of mips for every season change). Left for Aaron: nothing.

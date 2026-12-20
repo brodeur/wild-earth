@@ -14,7 +14,8 @@ next module's plan. Update it with every commit of the port.
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
 | 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
 | 6 | shrubfield | Done: the far and near programs, the twig shrubs (close meshes on `twigMaterial`, their pictures baked by the client's own `TwigShrubs.bake` in a WebGL context of the page's own, `twigPicture` in the far program), and the field's casters and contact AO through `Shadows`' `nodeMaterials` seam (`gpu/shrubfield.js`, `?shrubs=1`). Records, twig sets and the pictures' atlas equal to the bit at seven poses on both dates; the fallback matched but at `lamar_eye` in July (0.006-0.026 over the frame: the twig meshes' cast shadow per fragment where the client takes it per vertex, open); WebGPU the edge and alpha-to-coverage class, densest on the twigs ("Module 6, step 1", "steps 2 and 3") |
-| 5, 7-11 | impostors (done with module 4's far tier), grass, rocks, water, animals | Not started |
+| 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"); not ported |
+| 5, 8-11 | impostors (done with module 4's far tier), rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -690,10 +691,62 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). Next, in order: (1) grass (module 7; its stock and plan in "Module 7, grass: the stock, taken first", once written); (2) the twig meshes' cast shadow per vertex (`textureLoad` and a hand compare), which closes module 6's last fallback difference; (3) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). Next, in order: (1) grass (module 7, in the order of "Module 7, grass: the stock, taken first"); (2) the twig meshes' cast shadow per vertex (`textureLoad` and a hand compare), which closes module 6's last fallback difference; (3) the close tier's leaf level (`leafMaterial`). For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## Module 7, grass: the stock, taken first (2026-12-19)
+
+Written before any of module 7's porting. Read from `client/src/grass.js` (2056 lines), `grassBlades.js` (295),
+`grassShells.js` (156), `forbs.js` (786: what it shares), `shrubfield.js` `ClumpField`, `shadows.js` and the client's
+`main.js`, and from the running WebGL client (a probe of `__we.grass`, not kept) at `lamar_eye` (4054, -4028) and on
+home's open grassland at (6960, -7032), both on the client's date (19 December), with the coyote's eye.
+
+**What it is and who builds it.** `new Grass(tile, scene)` then `grass.build()` (a generator `main.js` runs sliced):
+the density grid from the habitat and canopy rasters, the tile's grass species (`grassSet`, up to 16, the shaders' per-
+species arrays), the blade clumps (`grassBlades.js`, CPU geometry), ten instanced blade sets, the shrub field
+(`ShrubField`, module 6, built here with grass's own `ground` and `uniforms`), three card fields (`ClumpField`s with
+grass's own shader), the sward shells (`GrassShells`) and a hook mesh whose `onBeforeRender` catches the renderer for
+the card bake. One `uniforms` object (116 entries: `windUniforms`, `groundUniforms`, `atmo` and grass's own) is shared
+by every grass material. `grass.update(x, z, dt, camera, look)` each frame: wind time, the season (`applyLook` when the
+look key changes), the pools' refill about the camera and the per-block cull, the body ring, the sheets, the shrub
+field's update, the card bake when the season changes what the blades carry, the cards' and shells' updates.
+`forbs.js` (the herbs) is its own module with its own material; it takes only `grass.ground` and `ownGround` from grass.
+
+| Part (where in `grass.js`) | Meshes and materials | Tiers / hand-overs | Reads | On the GPU | Lamar eye / home grassland (drawn) |
+|---|---|---|---|---|---|
+| The season (`applyLook`, `ownCurve`, `speciesPal`, `cureAt`) | none: uniforms | on a change of look, date or `seasonState.version` | `SEASON_LOOK`, `PALETTE`, `seasonState` (the measured grass colour), the species records' months and palettes | nothing | sets the type and per-species palettes, `spCure`, `spHeads`, `heightScale`, `heads`, `thatch`, `leafScale`, `dry`, `tuftVol.w`, `gapTuft`; the shrub field reads `heightScale`, `heads`, `dry` |
+| Near blades (`COMMON_VERT`, `SHADE_VERT`, `NEAR_VERT`, `NEAR_FRAG`) | seven `Mesh`es on `InstancedBufferGeometry` (a clump's blades, `iPos` / `iVar` interleaved, 8 floats, `DynamicDrawUsage`): `annual`, `bunch`, `tussock`, `oat` (near and close tiers), `groundA`, `groundB`, `groundT` (ground tier); one `ShaderMaterial`, double sided, opaque | main tier to 55-85 m (30-45 m from the air), close tier 16-30 m, ground tier 10-16 m (off from 14 m up); a plant with a card hands over to it in place (`IMP_IN` 6-12 m, tufts `MID_IN`); blade-by-blade thinning, view-space widening | `groundAlbedo`, `groundMatch` (`textureLod` of the photo at level 8), `skyOcc`, `cloudShadow`, the gust field, `digCuts`, snow (`wxGround`), the species arrays | none (shading per vertex) | Lamar: 2 (the tile's tufts are cards from 6 m); home: 12,931 clumps (5,009 annual, 1,009 bunch, 481 tussock, 189 oat, 6,243 ground tier) |
+| Body tier (`BODY_VERT`, `NEAR_FRAG`) | `bodyA`, `bodyB`: two more sets on the sward clumps (`buildSwardClump`) | a ring of 1.5-10 m about a small body's camera (7 m thinned for the big bodies), re-seated on the micro patch | as the near blades, `bodyFade` | none | home: 6,564 (coyote) |
+| Cards (`IMP_VERT`, `IMP_FRAG`) | three `ClumpField`s (`grasstufts`, `grassclumps`, `grassstalks`: camera-facing quads, 8-float records) on grass's own shader, alpha to coverage | tufts 26-38 m (9-15 m from the air) out to 215-250 m; tussocks and oats 6-12 m out to 185-240 m; density LOD by rank | the atlas (`impAtlas`, four views per plant), the palettes, `groundMatch`, sun, sky occlusion, `tuftVol` (a tile with tufts) | the atlas, baked | Lamar: 3,073 tussock cards (the tile's tufts: `tuftOn`); home: 1,895 tufts, 5,139 tussocks, 1,220 oats |
+| The card atlas (`bake`, `bakeSetup`: `BAKE_VERT`/`FRAG`, `COPY_*`, `SHEET_BAKE_*`) | a 2048 x 2048 `WebGLRenderTarget` with GPU mipmaps, a 4x MSAA strip target, an orthographic camera, 16 bake meshes and the sheets' plot | rebaked when `heads`, `thatch` or `leafScale` change (the season) | the blade clumps, `heads`, `thatch`, `leafScale` | three kinds x five elevations x 16 tiles of 128 px, plus the sheets' row, drawn and copied row by row, mipmapped by the GPU | both: 2048 x 2048 |
+| Sward sheets (`SHEET_VERT`, `SHEET_FRAG`) | `grassSheets`: one instanced set of 3 x 0.75 m strips on the atlas's last row, alpha to coverage | 4-8 m in, 70-90 m out, for level eyes (off from 14 m up) | the atlas, the palettes, the ground | the atlas | Lamar: 1; home: 1,616 |
+| Sward shells (`grassShells.js`) | `grassShells`: a 129 x 129 grid on the terrain's triangles drawn 4 times (`instanceCount` 4), alpha to coverage | 7-11 m in, 40-62 m out, camera 6-62 m up, faded by the view's depression | `groundAlbedo`, `groundSkyOcclusion`, `groundContactAO`, `cloudShadow`, the gust field; a hash in `uint` | none | off at both eye poses (from the air only) |
+| Casters (`shadows.js` `CLUMP_VERT`, `clumpProxies`) | the tussock card field's proxy (`grass.clumps`), beside the shrub field's | the field's `band` uniform, which `grass.update` sets to the old contact-shadow band (45-60 m low down, 12-20 m from 10 m up) | as the shrub field's (`gpu/shrubfield.js` `clump` takes it: a `kind` above 1.5 is grass, `H *= heightScale`) | cascades 1 and 2 | both |
+
+Neither the blades nor the shells cast shadows; the blades receive no sun shadow (`cloudShadow` only) and their sky
+light is the ground's occlusion at the root.
+
+**What it suggests.** The CPU side (placement, pools, culling, the season) is the client's own and stays so: the page
+builds the client's `Grass` and swaps node materials in, as the trees and the shrub field do. The order:
+
+1. **The season on the page**: `Grass` built on the page (`?grass=1`), none of its meshes drawn, `applyLook` giving
+   the palettes and the shrub field's three values by grass's own code. Check: every grass uniform equal to the game's
+   at both tiles and both dates. This closes module 6's open free-run season.
+2. **The sward shells**: self-contained (no bake, no instances from the pools), one material, from 6 m up.
+3. **The card atlas**: unlike the twig pictures, the client keeps it on the GPU (a render target's texture, GPU
+   mipmaps), so a WebGL context of the page's own cannot hand it over without a readback of every level. Port the bake's
+   four small programs to TSL and draw into a WebGPU `RenderTarget`; compare the atlas level by level against the
+   client's (read back on both sides); the mip filter may differ by renderer and is the thing to measure.
+4. **The cards** (`IMP_VERT` / `IMP_FRAG` on the three card fields) and with them the tussocks' casters (the `clump`
+   seam takes `grass.clumps` as is).
+5. **The near blades and the body tier** (`COMMON_VERT` + `SHADE_VERT` + `NEAR_VERT` / `BODY_VERT`, `NEAR_FRAG`): the
+   largest shaders; varyings and vertex attributes to count against WebGPU's 16 outputs and 8 buffers.
+6. **The sward sheets** (on the atlas's last row).
+
+The harness needs, per part: the pools' and card fields' records about the held camera (checksums, as for the shrub
+field), the atlas's bytes, and an open-grassland pose (home at 6960, -7032, eye level) beside the shrub poses.
 
 ## Module 6, steps 2 and 3: the twig shrubs, and the shrub field's casters and contact AO (2026-12-19)
 
