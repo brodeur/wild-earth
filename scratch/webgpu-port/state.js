@@ -769,6 +769,19 @@
         P.scene.add(R.group);
         return `${R.vertices} vertices, ${R.group.children.filter(o => o.isSprite).length} names, uTime ${R.mesh.material.uniforms.uTime.value.toFixed(2)}`;
       },
+      // first: the first session's three kinds of column, made by the client's own Beam (FirstSession.prototype.markTree on
+      // a stand-in) ahead of the eye: the player's oak's (26 m, gold) 25 m ahead, a body's (60 m, amber) 50 m ahead, a
+      // known place's (700 m, pale blue) 600 m ahead, each run by its own update to its want (300 steps of 1/30 s)
+      first: (W, H, g) => {
+        const X = Object.create(Object.getPrototypeOf(W.first)); Object.assign(X, { scene: P.scene, tile: W.tile, tree: { x: 0, z: 0 }, treeBeam: null });
+        X.markTree(); const Beam = X.treeBeam.constructor; X.treeBeam.dispose(P.scene);
+        const A = ahead(W), at = (d, s) => [A.c.x + A.f.x * d + A.r.x * s, A.c.z + A.f.z * d + A.r.z * s];
+        for (const [col, h, r, want, d, s] of [[0xffd27a, 26, 0.35, 0.9, 25, -6], [0xffc46a, 60, 0.7, 1.5, 50, 10], [0xdff3ff, 700, 2, 1, 600, -80]]) {
+          const b = new Beam(P.scene, col, h, r), [x, z] = at(d, s); b.set(x, W.tile.heights.atXZ(x, z), z); b.want = want; H.beams.push(b);
+        }
+        for (let i = 0; i < 300; i++) for (const b of H.beams) b.update(F, W.camera);
+        return `${H.beams.length} beams (${H.beams.map(b => b.mat.uniforms.uAmt.value.toFixed(3)).join(', ')})`;
+      },
       dig: (W, D, g, B) => {
         const Q = Object.create(D); Q.tun = { a: B.mid.id, b: B.mid.id, t: 1, prev: -1 }; Q.glowPass();   // the scent glow from the player's vole in the tunnel (glowPass's own search), and the trail a canid's nose sees
         D.roots.build({ x: B.mid.x, y: B.mid.y, z: B.mid.z }); D.roots.at = { x: B.mid.x, z: B.mid.z };
@@ -793,7 +806,7 @@
     P.prep = async (o = {}) => { P.games = null; const W = we(), G = o.games || {};
       const built = G.dig ? await digBuild(W, G.dig === true ? {} : G.dig) : null;
       const r = await prep0(o); if (!o.games) return r;
-      P.gameS = await import(new URL('src/gpu/gamesState.js', location.href).href); P.games = {}; P.gameNotes = {}; P.gameInputs = {}; const out = [];
+      P.gameS = await import(new URL('src/gpu/gamesState.js', location.href).href); P.games = {}; P.gameNotes = {}; P.gameInputs = {}; P.firstHeld = { beams: [] }; const out = [];
       for (const [k, g] of Object.entries(G)) { if (!g) continue; const m = of(W, k); out.push(`${k}: ${drive[k](W, m, g === true ? {} : g, built)}`);
         P.gameS.holdGame(k, m); P.games[k] = m; P.gameNotes[k] = out[out.length - 1]; }
       return r + ` with the games (${out.join('; ')})`; };

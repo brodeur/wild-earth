@@ -1177,6 +1177,9 @@ async function main() {
       roads: async () => { const [{ RoadsOverlay }, G] = await Promise.all([import('../roadsOverlay.js'), import('./roads.js')]);
         const m = new RoadsOverlay(tile, scene); G.portRoads(m); return { m, ctx: {} };
       },
+      first: async () => { const G = await import('./first.js'), Beam = G.beamClass(scene, tile);
+        return { m: { beams: [] }, ctx: { beam: (h, r) => G.makeBeam(Beam, scene, h, r) } };
+      },
     };
     for (const k of GAMES) { built[k] = await make[k](); GS.hideGame(k, built[k].m); }
     const render3 = renderer.render.bind(renderer);

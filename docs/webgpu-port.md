@@ -25,7 +25,7 @@ next module's plan. Update it with every commit of the port.
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
-| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3) |
+| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4) |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -861,6 +861,26 @@ both sides still hold them when the state is taken and the check sums the positi
 `gameCheck` same on both backends; the fallback's frame is the game's to the level. On WebGPU what differs is the far
 ribbons' edges, a pixel or less wide (the hairline's `fwidth` and the coverage of a sub-pixel strip), not the fill. From
 home's start at eye level no road is in view (`home_eye`: nothing drawn).
+
+## The games' overlays, part 4: the first session's columns of light (2026-12-20)
+
+`?first=1` (the page's parameter: the game's own `?first=1` is its guide) takes the client's `Beam` class through
+`FirstSession.prototype.markTree` on a stand-in (the class is not exported; no line of the client changes), and
+`gpu/first.js` gives each beam the page makes a node material that writes out its shader. One fix found by the check: the
+GLSL's `normalMatrix` is the model-view one, TSL's `modelNormalMatrix` the world one, so the view normal is the latter
+turned by the view (the rim was a level off across each column before).
+
+**The held state** (`state.js prep({ games: { first } })`): the three kinds of column made by the client's own `Beam` ahead
+of the eye (the player's oak's, 26 m, gold, 25 m off; a body's, 60 m, amber, 50 m off; a known place's, 700 m, pale blue,
+600 m off), each run by its own `update` to its want (300 steps); the dump carries each one's transform, colour, amount,
+height and radius, and the page makes its own from them.
+
+| Pose (`scratch/webgpu-port/games.sh first home_eye`) | Covers | Its change, game / WebGPU / fallback (mean) | Change differs, WebGPU / fallback |
+|---|---|---|---|
+| home's start, the three columns | 1.1% | 0.556 / 0.556 / 0.556 | 0.0012 / 0.0006 |
+
+`gameCheck` same on both backends. Not checked: the beams' redraw over the spirit's view (layer 1: `spirit.js` draws it
+again; the page's spirit port draws layer 1, but no pose here has both).
 
 ## Module 10, part 8: the player's body, the held state (2026-12-20)
 
