@@ -12,7 +12,7 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the cloud shadow map's v mirror fixed (2026-12-19, "The cloud shadow at Lamar in July"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported; the close tier's leaf level on node materials (`gpu/leaves.js`, `?close=1&leaves=1`, 2026-12-20, "The leaf level": records equal, the game's flat normal ported) |
 | 6 | shrubfield | Done: the far and near programs, the twig shrubs (close meshes on `twigMaterial`, their pictures baked by the client's own `TwigShrubs.bake` in a WebGL context of the page's own, `twigPicture` in the far program), and the field's casters and contact AO through `Shadows`' `nodeMaterials` seam (`gpu/shrubfield.js`, `?shrubs=1`). Records, twig sets and the pictures' atlas equal to the bit at seven poses on both dates; the fallback matched at every pose on both dates since the cast shadow went per vertex, as the GLSL's ("Task 1": `lamar_eye` in July 0.006-0.026 before, 0.000 after); WebGPU level with or ahead of the game at the sagebrush pose, `lamar_eye` and `home_eye` on a quiet GPU; WebGPU the edge and alpha-to-coverage class, densest on the twigs ("Module 6, step 1", "steps 2 and 3") |
 | 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"). Part 4 done: the cards and the tussocks' casters (`gpu/grassCards.js`, `&cards=0`): records equal at four poses on both dates, the fallback matched, WebGPU the alpha-to-coverage class; the atlas's own differences a sixth of WebGPU's over the cards ("Module 7, part 4"). Part 6 done: the sward sheets (`gpu/grassSheets.js`, `&sheets=0`): records equal at both home eye-level poses on both dates, the fallback the game's (exact where no body blade stands in front), WebGPU the alpha-to-coverage class, the sheets free on both renderers ("Module 7, part 6"). Module 7 is in whole. Part 5 done: the near blades and the body tier (`gpu/grassBlades.js`, `&blades=0`): records equal at four poses on both dates; the fallback's near tiers matched, its body ring off by a pixel on a share of blades, traced to grass's `sin` hash rounding apart under the two compilers (a smooth stand-in in both matches the silhouettes); WebGPU the edge class, ahead of the game with the blades at both eye-level grassland poses ("Module 7, part 5") |
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
@@ -25,6 +25,7 @@ next module's plan. Update it with every commit of the port.
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
+| whole | the whole page held in one frame against the game (`scratch/webgpu-port/whole.sh`) | Done ("The whole page in one frame", 2026-12-20): every module held at once from one dump, at the two start views (20 Dec and July) and an eye-level pose on each tile; every record `same` but two informational ones; the fallback within 0.002 of the game from the air, the rest at eye level the leaf level's and grass's; two litter-check faults fixed in `gpu/main.js`; no frame time (the GPU was shared) |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -1080,6 +1081,179 @@ By eye the wisps and the wave are the game's (captures `scratch/webgpu-port/capt
 Lamar's herd drew no mark (the harness leaves the animals' channel) and is not counted.
 
 Not re-run by me: the lane's other poses, `sensedelta.py`'s split for the bones, anything at Lamar but scent and quarry.
+
+## The whole page in one frame (2026-12-20)
+
+Every ported module had been checked alone, each against a game frame holding that module and the terrain. This lane
+holds them all at once: one game state with every module's prep option on, dumped once, and the page with every
+parameter on applying that one dump, on WebGPU and on its WebGL2 fallback.
+
+**The harness.** `scratch/webgpu-port/whole.sh [pose ...]` (README). The game side (`whole_gl.js`, after `state.js`)
+preps `{ shadows, trees: 'all', mid, far: 'all', farCasters, close, shrubs, shrubCasters, grass: { shells, cards,
+blades, sheets }, rocks, rockCasters, water, animals: { kinds: all eight }, forbs, emergents, litter, fruit, weather,
+trails, spirit }` (the spirit only from the air), dumps, captures, then captures the frame without each module in turn
+(its objects hidden in the held scene, the cascades redrawn after a caster, `P.spirit` cleared for the spirit's view).
+The page (`client/webgpu.html?trees=all&mid=draw&far=all&close=1&shrubs=1&grass=1&rocks=1&water=1&animals=1&forbs=1&emergents=1&litter=1&fruit=1&weather=1&trails=1&asil=1`,
+`&spirit=1` from the air, the dump's date) applies the one dump, and `whole_wg.js` reduces every module's check record
+to `same` or the entries that differ, then captures the same frames without each module. `whole.py` prints, per backend,
+the whole frame against the game's (mean absolute difference, share of pixels over 8, max) and per module the frame
+without it and the module's own change (the pixels it covers and how its change differs between the two sides,
+`treedelta.py`'s numbers). A difference that goes when one module is left out of both sides is that module's.
+Options: `GLQ='&date=2026-07-15'`, `HIDE=`, `MODS=`, `NOMODS=`, `KINDS`, `MICRO=1`, `BODY=`, `TAG=`, `NOTIME=` (empty:
+the game's and the page's wall time and the page's span, indicative only), and for the leaf level `LEAVES=1`,
+`ONLY=trees`, `TREE=<species>:<metres>` (below). The eye poses move the body before the prep (`treepose.js`
+`__animalPose`: d m from the nearest herd animal, facing it) so every module settles about the same place.
+
+Command lines (PORT, CDP_PORT and OUT default to this lane's 8798, 9392 and its scratch folder):
+
+    ./whole.sh home_start lamar_start
+    GLQ='&date=2026-07-15' ./whole.sh home_start lamar_start
+    GLQ='&date=2026-07-15' LEAVES=1 ./whole.sh home_eye lamar_eye
+
+**Records.** At all six poses every record is `same` (trees with every species' near, mid and close sets and the far
+tier, shrubs, twigs, grass, rocks, water, animals, emergents, litter, spirit, weather, trails, and at eye level fruit and
+the leaf level) except two that are not differences in the frame:
+- forbs `u`: `glowCol` (the page's default `[1, 0.76, 0.34]`, the game's `[1, 0.66, 0.24]`) and at eye level `glow`.
+  The game's `forage.js` (the senses lane, not on the page) writes the forbs' glow colour and the forager's glow ring;
+  the page records its uniforms before it sets the dumped values, so the frame draws the game's. Informational.
+- fruit `key` from the air: the page's `applyFruit` sets the key (`spirit:winter:false`), the game had never drawn fruit
+  there (`null`); no fruit is drawn from the air on either side.
+
+**Interplay faults found and fixed (`gpu/main.js`, the litter block's `applyLitter`).** (1) The litter's own check was
+skipped whenever the page planted trees (it compared the page's tree list only when the page had none); it now records
+whether the page's near plants equal the dump's (`pagePlants`) and checks the litter against the dumped plants in every
+case. (2) From the air the body's scale is the spirit's, past the litter's 0.6, so the game draws none while the page's
+litter meshes keep what its free frames filled before the dump: `ring` and `instances` were reported as differing
+though both draw nothing. With the litter hidden on both sides the record now says so (`drawn: 'none (hidden on
+both)'`) instead of comparing stale meshes. No fault was found in another lane's file.
+
+**The frames** (mean absolute difference over the frame, 0-255; WebGPU / the fallback):
+
+| pose | frame | where the rest is |
+|---|---|---|
+| home_start, 20 Dec | 0.051 / 0.001 | WebGPU: the trees (without them 0.015), the animals' few pixels (below); the fallback is exact but for 0.001 |
+| home_start, July | 0.062 / 0.002 | WebGPU: the trees (0.020 without); fallback 0.000 without the trees |
+| lamar_start, 20 Dec | 0.085 / 0.001 | WebGPU: the trees (0.037 without), the shrubs and rocks' edges |
+| lamar_start, July | 0.009 / 0.000 | WebGPU: the animals' few pixels |
+| home_eye, July (leaf level on) | 3.02 / 0.32 | fallback: the leaf level (0.054 without it, 0.055 without the trees); WebGPU: grass (change 10.4 on 6 % of the frame, the fallback's 0.72), the leaf level (4.9), the trees' cards (3.3), the forbs (5.0) |
+| lamar_eye, July (leaf level on) | 4.00 / 0.40 | fallback: grass (0.001 without it: the thin blades' edges); WebGPU: grass (9.3 on 35 %), shrubs (6.8 on 37 %), forbs (8.2) |
+
+Every side-by-side was looked at: the frames read the same; the differences are edge grain on cards, blades and
+needles (WebGPU's alpha to coverage and multisampling against ANGLE's, as each module's own check found), and the
+leaf level's speckle on fine needles (below). At the start views the animals' change differs on WebGPU only (0.01 %
+of the frame, a few far herds, mean 17-23 against 0.04 on the fallback): the far herds' few pixels, the module 10
+lane's; not hunted here. At home_eye the deer had walked out of view by the prep (animals' change 0 pixels), so the
+animals count only at lamar_eye (0.04 % of the frame, 0.07 on the fallback). Moving the held camera to them after the
+prep (`OVRJS="__p.closeTo('deer|buck',14,1.6)"`, 92 m) does not work for the whole page: the page builds the shrub
+field's and grass's sets about the camera, the game held them about the body, and both records then differ (a harness
+limit, not a page fault; the eye poses move the body before the prep instead). At lamar_eye on WebGPU, leaving out the
+emergents, litter, fruit or leaf level changed the same 0.06 % of pixels though none drew there: one moving thing
+differs between successive WebGPU captures of the held frame (not on the fallback); not found.
+
+No frame time is reported: the other two lanes were drawing throughout (load averages 13 to 31).
+
+## The leaf level (2026-12-20)
+
+The close tier's last piece: within `leafR` of the eye (29.2 m at the coyote's scale, `leafRadius`) the nearest crowns'
+close cards give their pixels to single leaves (treegen.js `leafMaterial`, `leafGeometrySteps`; vegetation.js
+`updateLeaves`). On the page it is `?close=1&leaves=1` (with the trees' `trees=...`): `gpu/leaves.js` replaces every
+species' leaf material (`veg.leafMat[id]`) by a node material before any leaf mesh is made, and the client's own
+`updateLeaves` chooses the trees, builds their geometry and places the pooled meshes each frame (`gpu/main.js`, the
+trees' block). Nothing else changes: the geometry (one quad, the leaves as six instance attributes, five of them read: six vertex buffers),
+the choice, the LRU and the hand-over flags (`leafHand`) on the close cards are the client's.
+
+The node material is the GLSL the game compiles, written out: the atlas tile's uv; the leaf's frame from `lC`, `lA`,
+`lN`, `lS`; its flutter about its base (`leafWave`, a tremble of its own) and the crown's sway and flex as the card it
+replaces (`crownSwayW`, `crownFlexW`, `crownLocal` on the mesh's own matrix); the shimmer; the plant's tint and leaf-out
+rank; the veins within 6 m (every derivative taken outside the branch); `RE_Direct_Leaf` (wrap, translucency through the
+face and the forward lobe, the needle variant); the two-sided hemisphere for a two-sided species; `lodPatch`'s leaf role
+(collapsed past leafR + band + 1 m of the close eye, the band's dither, or the root hash for a shrub); the cloud and sun
+shadows on the direct light, the aerial perspective, alpha to coverage and the client's output transform.
+
+**The normal is the face's own, as the game compiles it.** The first check (an oak in July) left 6.7 on the leaves'
+pixels on the fallback; per-channel debug outputs on both sides (the tint, the leaf face, the atlas: equal) found the
+normal: the leaf geometry has no `normal` attribute, and three's `WebGLPrograms` then sets `FLAT_SHADED` on a Lambert
+material (`flatShading: material.flatShading || (no normal attribute && no normal map)`), so `normal_fragment_begin`
+takes `normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)))` and never reads `vNormal`. `lM`, the crown normal
+`leafGeometrySteps` writes, and leafMaterial's `objectNormal` are unused in the game, and `LEAF_NORMAL_K` (0.45) mixes the
+flat face normal with the leaf's own face, not the crown's. The port takes the flat normal (WebGPU's `dpdy` gives the
+same sign here: the final normal matched on both backends). Whether the game meant the crown normal is Aaron's call: the
+fix in the game would be a `normal` attribute (or `flatShading = false` with the varying declared), and it would change
+the game's picture.
+
+**The check.** `whole.sh` with `LEAVES=1`: `leaves_gl.js` puts the game's leaf level back into the held scene (prep's
+`close` turns it off), settles it at the close eye (`gpu/leafSums.js` `settleLeaves`: every geometry it wants built,
+its choice stable) and dumps the choice (`leafChoice`: each drawn tree's geometry key, matrix sum and quads, every
+geometry's instance arrays summed, the hand flags' count and sum, leafR); the page settles its own at the dumped close
+eye and leafR and checks (`__wg.leafCheck`, record `leaves`); module `leaves` is left out in turn (the pool hidden and
+every hand flag 0 on both sides, so the close cards take the pixels back). `ONLY=trees` holds the trees alone,
+`TREE=<species>:<metres>` stands the body that far from the nearest tree of that species, facing it. July, the leaf
+level's own frame (the frame with it against the frame without it on each side):
+
+| pose | game's leaf level | record | leaves' change: fallback / WebGPU | leaf pixels (IoU of the two sides' leaf masks) |
+|---|---|---|---|---|
+| home, blue oak at 9 m | 39-41 trees, 2.15 M quads | same | 0.45 / 2.44 (6.68 before the flat normal) | 30 % (0.994) |
+| home, ponderosa pine at 7 m | 40 trees, 2.15 M quads | same | 1.96 / 7.25 | 16 % (0.981) |
+| Lamar, Douglas-fir at 7 m | 46 trees, 1.67 M quads | same | 0.95 / 7.23 | 20 % (0.992) |
+| Lamar, aspen at 7 m | 35 trees, 1.21 M quads | same | 0.13 / 1.34 | 31 % (0.996) |
+| home_eye, every module | 31 trees, 2.20 M quads | same | 1.08 / 4.86 | 25 % |
+
+Command lines:
+
+    GLQ='&date=2026-07-15' LEAVES=1 ONLY=trees MODS=leaves TREE=quercus_douglasii:9 TAG=oak ./whole.sh home_leaf
+    GLQ='&date=2026-07-15' LEAVES=1 ONLY=trees MODS=leaves TREE=pinus_ponderosa:7 TAG=pine ./whole.sh home_leaf
+    GLQ='&date=2026-07-15' LEAVES=1 ONLY=trees MODS=leaves TREE=pseudotsuga_menziesii:7 TAG=fir ./whole.sh lamar_leaf
+    GLQ='&date=2026-07-15' LEAVES=1 ONLY=trees MODS=leaves TREE=populus_tremuloides:7 TAG=aspen ./whole.sh lamar_leaf
+
+On the fallback what is left is the needles' speckle: a pine's or fir's needle quads are a pixel or less across, and
+the flat normal from screen derivatives over a 2x2 quad of such triangles differs by a pixel here and there (spread
+evenly, no bias: 5th to 95th percentile of the ratio 0.95 to 1.05 at the pine). On WebGPU the leaves' change also
+carries the edge difference that alpha to coverage leaves on every card (the close cards alone, without the leaves,
+are 0.6 to 3.0 at these poses on WebGPU, 0.002 to 0.014 on the fallback). Not checked: a deciduous tree out of leaf
+(`userData.off`: the cards keep the crown, the leaf level draws none: nothing to compare), a shrub's whole-plant
+hand-over (`-whole`: no pose here was chosen for one), and the leaf level running free (its per-frame
+choice and builds are the client's code, unchanged).
+
+### The orchestrator's check of the whole page and the leaf level (2026-12-20, at the merge)
+
+Three overlaps at the merge (the Status table, this document's sections, the decisions' tail) and one in `gpu/main.js`
+(two lanes' blocks before one closing brace), both sides kept. No file under `client/` outside `client/src/gpu/` in the
+diff; every changed module and the four harness scripts pass the syntax check; the 506 unit tests pass on the staged
+merge. `whole.sh` on my own Chrome, one lane running. Records: every module `same` on both backends at each pose but
+the two the lane named (the forbs' `glow`/`glowCol`, the fruit's key from the air), neither in the frame.
+
+| Pose | WebGPU: whole frame | Fallback (`gl=1`): whole frame |
+|---|---|---|
+| home_start, December | 0.051, 0.05 % over 8 | 0.001 |
+| lamar_start, December | 0.037, 0.11 % over 8 | 0.000 |
+| home, eye level at (4650, -5250), yaw 1.0, July (mine) | **8.2, 32 % over 8** | 0.18 (0.06 without grass, 0.32 without shrubs) |
+| Lamar, eye level by the bison at (2420, -7790), July (mine) | 2.4, 12 % over 8 | 0.15 (0.001 without grass) |
+
+**The eye-level difference on WebGPU is the ground itself, not the modules' edges.** At my home pose leaving out any
+one module leaves the frame at 7.8 to 8.6, and with every module hidden on both sides (`HIDE=` all eleven, `NOMODS=`)
+the bare terrain is 8.0 levels from the game's, 29 % of pixels over 8, the fallback 0.06. The micro patch is off in
+both. The difference picture is not grain on edges: at home it is blocks a few pixels high and tens wide over the
+sunlit ground (`captures/whole_home_eye_bare_ground_webgpu_orchestrator.jpg`), at Lamar's leaf pose (frame 4.0 without
+the leaves, 18 % over 8) it comes in patches shaped like the ground's cover mosaic, some matching to nothing and some
+not (`captures/whole_lamar_leaf_ground_webgpu_orchestrator.jpg`). At the home leaf pose in shade it is small (0.85).
+The earlier record of this class ("the near-detail arrays' anisotropic sampling", 1.5 levels at home's eye) is five
+times smaller than what these poses show, so I do not take the cause as known. It reads the same by eye at a glance;
+it is still the largest difference left between the two renderers and gets a lane of its own.
+
+The leaf level, at two trees the lane did not use (`LEAVES=1 ONLY=trees MODS=leaves`, July), record `same` on both:
+
+| Tree | Leaves' share of the frame | Fallback: over the leaves' pixels | WebGPU |
+|---|---|---|---|
+| interior live oak, home, 8 m (`TREE=quercus_wislizeni:8`) | 17.6 % | 0.39, 1.3 % over 8 | 3.3 |
+| lodgepole pine, Lamar, 7 m (`TREE=pinus_contorta:7`) | 5.0 % | 0.28, 1.6 % over 8 | 4.1 |
+
+**The ship gate's frame, timed with a lane drawing (not a result).** `NOTIME= NOMODS= ./whole.sh home_start lamar_start`
+twice, load 13 to 79: home_start game 21.4 and 17.4 ms, WebGPU 16.3 and 24.9, fallback 45.5 and 46.9; lamar_start game
+12.3 and 15.7, WebGPU 14.8 and 14.7, fallback 23.2 and 22.5. The two runs disagree by half on the same frame, so these
+say only that the two renderers are of one order and the fallback about twice; the gate needs a run with nothing else
+drawing.
+
+Not re-run by me: the lane's own six poses in July, the frames without each module from the air, the lane's four trees.
 
 ## The weather: rain and snow on the page (2026-12-20)
 

@@ -21,6 +21,8 @@ import { shadowCoordinates, aoDiscMaterial, aoDiscGeometry } from './shadows.js'
 import { glMipped } from './diag.js';
 import { Vegetation, crownPlan, CLOSE_MOVE } from '../vegetation.js';
 import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
+import { portLeaves } from './leaves.js';
+import { settleLeaves } from './leafSums.js';
 import { Impostors } from '../impostors.js';
 import { portFar, farCasterMaterial } from './impostors.js';
 import { farOnly, farSums } from './farOnly.js';
@@ -61,6 +63,8 @@ const MID = P.get('mid') || null;
 // ?close=1: the close tier too (the close cards, twigs and roots within CLOSE_R of the camera; the client's copyClose
 // fills the set, the leaf level is not ported)
 const CLOSE = P.get('close') === '1';
+// &leaves=1 with ?close=1: the close tier's leaf level on node materials (gpu/leaves.js; docs/webgpu-port.md, "The leaf level")
+const LEAVES = CLOSE && P.get('leaves') === '1';
 // the far tier (impostors): ?far=1 that species' far trees (the client's Impostors, its records kept to the species by
 // farOnly), ?far=all every species'; the atlas is baked by the client's own code in a WebGL context of its own
 const FAR = P.get('far') || null; const FAR_CASTERS = FAR && P.get('farc') !== '0';
@@ -158,7 +162,7 @@ async function main() {
   // The trees: the client's own Vegetation (vegetation.js: its trees, placement, near set and season) planting one
   // species, its near trunks and cards drawn by gpu/vegetation.js's node materials, every other mesh of it hidden. On a
   // tile with a lidar crown list the trees stand on the crowns, as in the client (its crownPlan, then useCrownPlan).
-  let veg = null, port = null, far = null, farPort = null;
+  let veg = null, port = null, far = null, farPort = null, leafPort = null;
   if (TREES !== '0') {
     status(`${backend}: growing ${TREES}…`);
     veg = new Vegetation(tile, scene, atmosphere); if (TREE_IDS) veg.ids = TREE_IDS;
@@ -269,7 +273,7 @@ async function main() {
   // grass's season for the date, by grass's own code (Grass.update's look key, then applyLook): its palettes and the three
   // values the shrub field reads (heightScale, heads, dry; the field takes its foothill shrubs' season from dry)
   if (grass) grass.applyLook(look);
-  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, veg.ids, { mid: MID, close: CLOSE }); }
+  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, veg.ids, { mid: MID, close: CLOSE }); if (LEAVES) leafPort = portLeaves(veg, veg.ids); }
   if (far) { far.setSeason(season); farPort = portFar(far); }
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
 
@@ -297,9 +301,10 @@ async function main() {
     }
     terrain.update(camera.position.x, camera.position.z);
     if (veg && !state.held) veg.update(camera.position.x, camera.position.z);   // (the client's eye is the bird's; here the camera's)
-    // the close set as Vegetation.updateClose keeps it, without its leaf level (which would add GLSL meshes)
+    // the close set as Vegetation.updateClose keeps it, with its leaf level only with &leaves=1 (gpu/leaves.js)
     if (veg && CLOSE && !state.held) { const e = camera.position; veg.lodU.closeEye.value.copy(e);
-      if (!veg.lastClose || veg.closeVersion !== veg.nearVersion || veg.lastClose.distanceToSquared(e) >= CLOSE_MOVE * CLOSE_MOVE) veg.copyClose(e); }
+      if (!veg.lastClose || veg.closeVersion !== veg.nearVersion || veg.lastClose.distanceToSquared(e) >= CLOSE_MOVE * CLOSE_MOVE) { veg.copyClose(e); veg.leafDirty = true; }
+      if (LEAVES) veg.updateLeaves(e); }
     if (far && !state.held) far.update(camera, veg.radius);
     // grass's own frame update (its fades, pools, culls, body ring, sheets, cards and shells), which updates the shrub
     // field as the game's does; the shrub field alone without grass
@@ -896,16 +901,21 @@ async function main() {
     cover.push({ update: dt => { at.set(camera.position.x, tile.heights.at(camera.position.x, -camera.position.z), camera.position.z); L.update(dt, camera, at); litPort.sync(); light(); } });
     const sums = () => Object.fromEntries(Object.entries(L.meshes).map(([k, m]) => [k, { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.geometry.attributes.aLitC.array, m.count * 3), r: sum(m.geometry.attributes.aLitR.array, m.count * 3), visible: m.visible }]));
     const applyLitter = D => {
-      if (veg) return { skipped: 'the page plants its own trees (?trees=0 for the check: the crowns come from the client\'s near plants)' };
-      L.setScale(D.scale); nearV.nearPlants = D.plants.map(p => ({ ...p })); nearV.nearVersion++;
+      // with the page's own trees planted (the whole page, whole.sh) the crowns still come from the client's near plants: the
+      // staging reads them through nearV, then the page's trees go back (their near set as the crowns' version, so nothing rebuilds)
+      const own = veg ? JSON.stringify(veg.nearPlants.map(p => [p.id, p.species, p.x, p.z, p.crownR, p.trunkR, p.old, p.snag])) === JSON.stringify(D.plants.map(p => [p.id, p.species, p.x, p.z, p.crownR, p.trunkR, p.old, p.snag])) ? 'same' : 'differ' : null;
+      L.veg = nearV; L.setScale(D.scale); nearV.nearPlants = D.plants.map(p => ({ ...p })); nearV.nearVersion++;
       if (D.sv) L._sv = new THREE.Vector3().fromArray(D.sv);   // the acorns' size as the client's seat keeps it (the first acorn it seated; docs/webgpu-port.md, part 3)
       const pos = new THREE.Vector3().fromArray(D.pos);
       L.cells.clear(); L.fillAt = null; L.dirty = true;
       for (let n = 0; n < 3000 && L.maskGen; n++) L.update(0, camera, pos);
       let k = -1; for (let n = 0; n < 3000; n++) { L.update(0, camera, pos); const c = L.stats.planned + L.stats.reseats; if (c === k && !L.dirty) break; k = c; }
+      if (veg) { L.veg = veg; L.crownsV = veg.nearVersion; }
       litPort.sync(); light();
+      // hidden on both (a body of scale 0.6 or more, the spirit): nothing drawn, and the page's meshes keep what its free frames filled
+      if (!D.visible && !L.group.visible) return { ...(own ? { pagePlants: own } : {}), scale: [L.scale, D.scale], visible: [false, false], drawn: 'none (hidden on both)' };
       const mine = sums(), differ = Object.keys(D.kinds).filter(q => JSON.stringify(mine[q]) !== JSON.stringify(D.kinds[q])).map(q => [q, mine[q], D.kinds[q]]);
-      return { scale: [L.scale, D.scale], ring: JSON.stringify(L.ring.value.toArray()) === JSON.stringify(D.ring) ? 'same' : [L.ring.value.toArray(), D.ring], plants: D.plants.length, crowns: L.stats.crowns,
+      return { ...(own ? { pagePlants: own } : {}), scale: [L.scale, D.scale], ring: JSON.stringify(L.ring.value.toArray()) === JSON.stringify(D.ring) ? 'same' : [L.ring.value.toArray(), D.ring], plants: D.plants.length, crowns: L.stats.crowns,
         instances: [Object.values(mine).reduce((a, m) => a + m.n, 0), Object.values(D.kinds).reduce((a, m) => a + m.n, 0)], kinds: differ.length ? differ : 'same', n: Object.fromEntries(Object.entries(mine).map(([q, m]) => [q, m.n])), visible: [L.group.visible, D.visible], cells: [L.cells.size, D.cells] };
     };
     const W = window.__wg, apply0 = W.applyState;
@@ -1150,6 +1160,28 @@ async function main() {
     W.noSense = k => { const P0 = Object.values(SS.senseParts(k, built[k].m)), v = P0.map(p => p.obj.visible); P0.forEach(p => { p.obj.visible = false; });
       try { return W.capture(); } finally { P0.forEach((p, i) => { p.obj.visible = v[i]; }); } };
     W.senses = built;
+  }
+  // ---- the close tier's leaf level (?close=1&leaves=1; docs/webgpu-port.md, "The leaf level"): the client's own updateLeaves
+  // choosing, building and placing the leaf meshes (each frame while running), their material gpu/leaves.js's. Held
+  // (scratch/webgpu-port/leaves_gl.js: the game's leaf level settled at its close eye and dumped as s.leaves): the dumped
+  // leafR, the page's own leaf level settled at the same close eye (gpu/leafSums.js), its choice, geometry and hand flags
+  // against the game's (leafCheck); a dump without it: the leaf level off (the pool hidden, every hand flag 0). noLeaves
+  if (LEAVES && veg) {
+    const W = window.__wg, apply2 = W.applyState;
+    const kept = new Map(), hands = on => { for (const arr of Object.values(veg.meshes)) for (const e of arr) { const h = e.close.hand; if (!on) { kept.set(h, Float32Array.from(h.array)); h.array.fill(0); } else if (kept.has(h)) h.array.set(kept.get(h)); h.clearUpdateRanges(); h.needsUpdate = true; } };
+    W.leafPort = leafPort;
+    W.applyState = async function (s) {
+      const r = await apply2.call(this, s); this.leafCheck = null;
+      if (s.trees && s.leaves) {
+        const D = s.leaves, j = JSON.stringify; veg.lodU.leafR.value.fromArray(D.leafR);
+        const c = settleLeaves(veg, veg.lodU.closeEye.value.clone()); sync();
+        this.leafCheck = { trees: [c.trees, D.trees], quads: [c.quads, D.quads], drawn: j(c.drawn) === j(D.drawn) ? 'same' : { page: c.drawn, game: D.drawn },
+          geo: j(c.geo) === j(D.geo) ? 'same' : { page: c.geo, game: D.geo }, hands: [c.hands, D.hands], hsum: c.hsum === D.hsum ? 'same' : [c.hsum, D.hsum], leafR: [c.leafR, D.leafR], stats: { ...veg.leafStats } };
+      } else { for (const m of veg.leafPool) m.visible = false; hands(false); sync(); }
+      return r;
+    };
+    W.noLeaves = () => { const M = veg.leafPool.filter(m => m.visible); M.forEach(m => { m.visible = false; }); hands(false);
+      try { return W.capture(); } finally { M.forEach(m => { m.visible = true; }); hands(true); } };
   }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;

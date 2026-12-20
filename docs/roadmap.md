@@ -477,8 +477,11 @@ browser stays the renderer.
      player's own body and the rings' reptiles; the senses' overlays and carrion; the whole page held and timed, with the leaf level.
      The player's body (head, fur shells, the snake's path, the raven) and the rings' reptiles (83 of 83 at home) merged the same
      day, as did the six senses' overlays (`?scent=1`, `?sniff=1`, `?forage=1`, `?quarry=1`, `?sight=1`, `?carrion=1`). Open from them:
-     the player's lizard on the fallback (sent back), the hooded snake, sight's highlighted bodies, the carcass's body. Running: the
-     whole page and the leaf level; the games' overlays (dig, acorns, roads, first-session beacons).
+     the player's lizard far from the tile's origin (float32 noise in the game's own picture, left), sight's highlighted bodies, the
+     carcass's body. The hooded snake, the whole page in one frame (`whole.sh`) and the trees' leaf level (`?close=1&leaves=1`) merged
+     the same afternoon. Found at that merge: the bare ground at eye level is 8 levels from the game's on WebGPU (0.06 on the fallback),
+     the largest difference left. Running: the games' overlays; the eye-level ground; the animals' WebGPU-only residues. The ship gate's
+     frame is still untimed (no quiet GPU).
 
 ## The acorn game, version two
 

@@ -137,3 +137,13 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   0's red; the page's `?trails=1` paints them and checks, `__wg.trailCheck`; `SEED` wears trails first); `plumbing.sh
   page <query>` one load of the page, then `EXPR=` (the release, timer, loss and upload pieces). `PORT` and `CDP_PORT`
   default to 8798 and 9392 there: set your own.
+- The whole page in one frame (docs/webgpu-port.md, "The whole page in one frame"): `whole.sh [pose ...]` holds every
+  ported module's prep option in the game at once (`whole_gl.js`: each module's objects in the held scene, `without(m)`),
+  dumps once, and applies the one dump to the page with every parameter on, on WebGPU and on `&gl=1`
+  (`whole_wg.js`: every check record reduced to `same` or what differs, `without(m)`); `whole.py` prints the whole
+  frame against the game's and, per module, the frame without it and its own change. Poses `home_start`, `lamar_start`
+  (the start view as the game opens), `home_eye`, `lamar_eye`; `GLQ='&date=2026-07-15'` July (files get `_20260715`),
+  `HIDE=`, `MODS=`, `NOMODS=`, `NOTIME=` (empty: wall and span, indicative only), `KINDS`, `TAG`. The leaf level:
+  `LEAVES=1` (`leaves_gl.js` settles the game's at its close eye into the held scene; the page's `&leaves=1` settles its
+  own and checks, record `leaves`; module `leaves` left out in turn), `ONLY=trees` for the trees alone,
+  `TREE=<species>:<metres>` (`treepose.js`) to stand that far from the nearest tree of that species, facing it.

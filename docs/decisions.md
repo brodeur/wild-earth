@@ -11772,3 +11772,33 @@ small flat-shaded bodies far from the origin are judged by eye and by a pose nea
 pixels. A question for Aaron, not taken: drawing animals relative to the camera would remove the noise in both
 clients, and in the game it changes the picture (it would steady it). Rejected: making the page copy the game's
 rounding (the lane tried three forms of the transform and none reproduced it; it is the driver's arithmetic).
+
+## 2026-12-20: the whole page held in one frame, and the leaf level ported with the game's flat normal
+
+The page was held against the game with every module at once (docs/webgpu-port.md, "The whole page in one frame"):
+one dump, both backends, the two start views in December and July and an eye-level pose on each tile. Every record
+agrees but two informational ones (the forbs' glow, written by the senses lane's `forage.js` in the game; the fruit's
+key from the air). Two faults in the page's own litter block were fixed (its check skipped whenever trees were planted;
+stale meshes compared when both sides hide the litter). From the air the fallback is within 0.002 of the game; at eye
+level the rest is the leaf level's needle speckle and grass's thin blades, and WebGPU adds the cards' alpha-to-coverage
+edges, as each module's own check found. The leaf level is on the page (`?close=1&leaves=1`, `gpu/leaves.js`), its
+choice, geometry and hand flags equal to the game's at four close poses. Decided: port the leaf normal as the game
+compiles it, the flat face normal from screen derivatives (the leaf geometry has no `normal` attribute, so three sets
+`FLAT_SHADED` on the Lambert material and the crown normal `lM` is never read). Rejected: porting the crown normal the
+code appears to intend, which would make the page's leaves differ from the game's (6.7 on their pixels at an oak).
+Whether the game should read `lM` is Aaron's call, as it changes the game's picture. Not decided here: the frame time of
+the whole page (the ship gate's frame) — the other two lanes drew throughout, so no time was taken; the harness's
+`NOTIME=` is ready for a quiet GPU.
+
+## 2026-12-20: the whole page and the leaf level merged; the eye-level ground on WebGPU gets its own lane
+
+Merged after my check (in `docs/webgpu-port.md`, "The orchestrator's check of the whole page and the leaf level"). The
+fallback holds the whole frame to 0.001 at the start views and 0.15 to 0.18 at eye level. WebGPU holds the start views
+(0.04 to 0.05) and not eye level: 8.2 levels at a home pose of mine, and the bare terrain alone is 8.0 there. The lane
+read the eye-level residue as the modules' alpha-to-coverage edges; my knock-out says most of it is the ground under
+them. Decided: a lane traces the WebGPU ground at eye level before more modules are judged against it, since every
+WebGPU figure at eye level carries it. Rejected: accepting it as the old anisotropy note (that was 1.5 levels; this is
+8, and patchy by ground class at Lamar). The ship gate's frame is still untimed: two runs with a lane drawing disagree
+by half. Two questions of the lane's for Aaron, not taken: whether the game should shade leaves by the crown normal its
+builder writes (it draws face normals today; changing it changes the game's picture), and whether the forbs' glow
+record should stay informational.
