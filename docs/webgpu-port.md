@@ -712,6 +712,48 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## The senses' overlays: the stock, taken first (2026-12-20)
+
+Read from `client/src/scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js` and their callers in
+`client/src/main.js` (built after the hunt, updated in the frame loop while the player is in a body). Each is a CPU
+module that writes a few small arrays and `{ value }` uniforms every frame and draws them with one to three objects of
+its own; what it draws depends on the player's body, what that body smells, sees, hunts or eats, and the time.
+
+| Module | What it draws | When a player sees it | Objects, materials | Uniforms | Attributes (per point or instance) | WebGL-only |
+|---|---|---|---|---|---|---|
+| `scent.js` `Scent` | the smell wisps: up to 24 strands of 20 soft motes on a ring round the head, toward each smelled source, in its rarity colour (a plant's in the forage glow's) | every body that smells (`update` from the walkers', fliers' and the squirrel's loops): a new scent fades in for 4 s; the sniff (L, its slot, the canids' and lion's E) shows every one | one `Points` (480), `ShaderMaterial` (17 GLSL lines), no depth test or write, custom blend (One, OneMinusSrcAlpha; alpha Zero, One), renderOrder 30, raw output (no tone map, no encode) | `uScale` (the drawing buffer's height over the view's at 1 m), `uOn` | `position`, `aCol` (rgb), `aSize` (m) | `gl_PointSize` (clamped 3-96 px) and `gl_PointCoord`; `onBeforeRender` turns `uOn` off when no body has updated it for 1 s (stale) |
+| `sniffWave.js` `SniffWave` | the sniff's shockwave: every edible thing in reach pulses once (a soul's core and bubble) as a ring runs out over 2.2 s; the ring itself a faint line on the ground | the moment a sniff starts, in any body that smells | instanced quads (`PlaneGeometry` 2x2, up to 384), `ShaderMaterial` (22 lines), additive, no depth test, renderOrder 10; the ring a `LineLoop` of 96 points with `LineBasicMaterial` (additive, opacity fading out, not tone mapped, sRGB encoded) | `uTime`, `uFlash`, `uBubble`, `uBubbleA`; the ring's colour and opacity | `aPos`, `aCol` (rgb, brightness), `aSz` (size, the pulse's start); the ring's `position` | WebGPU refuses `LineLoop` (three r186.1: "Objects of type THREE.LineLoop are not supported"); `LineBasicMaterial` would convert by itself but end in the page's linear output, not the encode the game gives it |
+| `forage.js` `Forage` | the forager's food: pools of warm light on the ground under each near 3D food shrub within the body's sight (R 1.5-22 m), pulsing, dimmer when fed; also the glow it writes into the forbs' and the shrub field's uniforms (`glow`, `glowSp`, `glowFh`, `glowKind`, `glowCol`) | a body whose species eats plants this season (the coyote's berries in winter, the deer's browse), above ground | instanced quads (up to 48), `ShaderMaterial` (21 lines), additive, double-sided, polygon offset (-2, -4), depth tested, renderOrder 3, tone mapped and encoded | `glow` (body x, z, radius, gain), `glowCol`, the atmosphere's `sunLight`, `ambientSky` | `iPos` (x y z, radius) | the `ShaderMaterial` only. The glow on the herbs and shrubs is already on the page: `gpu/forbs.js` and `gpu/shrubfield.js` read those uniforms, and the forbs' dump carries them |
+| `quarry.js` `Quarry` | the selected target's ring: on the ground's slope under it (level under a flier), in its species' colour (a plant's warm), bright and pulsing while the line of sight is open, dim when not | Tab or a click on a lit prey animal (a hunting body), any animal (the spirit), a food plant (a plant eater) | one `Mesh` (a 2x2 plane laid flat), `ShaderMaterial` (9 lines), additive, no depth test, renderOrder 12, raw output | `uCol`, `uK` (bright or dim), `uT` (the pulse's phase) | none (the mesh's position, slope quaternion and scale) | the `ShaderMaterial` only |
+| `sight.js` `Sight` | the predator's lit prey and the animals that see the player: each body drawn again lit in its rarity colour (the visible surface only, additive); a lit prey's far mark, a dot with a bright heart, and over it the spirit's soul column as a spike (one per group) | a body that hunts or is hunted, prey in the camera's view with the line of sight open; the marks from 18 m out | per species an `InstancedMesh` (up to 32) on the animals' silhouette twin patched by string (`animalSilhouetteMaterial`, its depth test turned to LessEqual, polygon offset (-4, -8), the intensity read from the instance matrix's element [3] and zeroed); the marks one `Points` (up to 96, 9 lines), additive, no depth test, renderOrder 12; the spikes the soul columns (`spirit.js soulColumnMaterial`, up to 96), renderOrder 11 | marks: `uPx` (16 CSS px times the pixel ratio, at most 2), `uView` (the render scale), `uHaloA`, `uHaloIn`, `uCoreR`, `uCoreA`; spikes: `uAmt`, `uSize`, `uLum`; highlights: `uSoul`, `uSilFade` and the skin uniforms | marks: `position`, `aCol` (rgba), `aSize`; spikes: `aPos`, `aColor`, `aH`; highlights: the species' mesh attributes and its `aAnim`, `aAnim2`, `aClip`, `aBend` copied per lit body | `gl_PointSize`/`gl_PointCoord` (the marks); `onBeforeRender` on the marks (the render scale); the highlight's shader made by string replacement of the animals' GLSL, which has no WebGPU form outside the animals' own node materials |
+| `carrion.js` `Carrion` | Scavenge: a pool of warm light under each carcass for a carrion eater (flat near, a beacon facing the eye from 60-300 m on), and the pale bones a carcass leaves at the end | a scavenger's body (the coyote, the bear, the raven, the vulture; the lion at its own kill) within its sight of a carcass; the bones for everyone | halos: instanced quads (up to 32), `ShaderMaterial`, additive, double-sided, polygon offset (-2, -4), renderOrder 3, tone mapped and encoded; bones: one instanced box geometry (up to 48), `ShaderMaterial`, normal blending (transparent), depth written, tone mapped and encoded (41 lines together) | halos: `glowCol`, `sunLight`, `ambientSky`; bones: `sunDir`, `sunLight`, `ambientSky` | halos: `iPos` (x y z, radius), `iGain`; bones: `iPos` (x y z, scale), `iRot` (yaw, fade) | the `ShaderMaterial`s only. The carcass itself (its stages on the dead body) is the animals' material (`DECAY_*`, already in `gpu/animals.js` skinBody): not this lane's |
+
+**What a held frame needs.** Every one of them draws from its own arrays and uniforms, which its CPU writes from the
+player's body (scent, sniff, forage, sight, quarry, carrion all need the player in a body: the game's `?as=coyote`, which
+smells, hunts, forages in winter and scavenges), from what it smells or sees (the animals' list, the wind, the near
+plants, the canopy), from the sniff's start and the wave's phase, and from time (the motes' sway, the pulses, the rings'
+throb, a carcass's stage from the clock). The WebGPU page has no player body and no AI that would produce any of that,
+and the other lane's player-body work is not on the page. So the held state is the modules' draw state, as the weather
+lane held `Precip`: in the game (`state.js`, `prep({ senses: { scent: true, ... } })`) the module's own update is run
+with the player as the coyote at the pose (the sniff started, the wave run to its phase, a target selected, the sight's
+holds kept on its lit prey, a carcass and a heap of bones made ahead of the eye by the client's own `make` and drawn by
+its own `update` and `placeHalos`), its objects moved into the held scene, and its draw state dumped: per drawn object
+its visibility, render order, transform, count (instances or draw range), every attribute array and every uniform, and
+the client material's own state (its type, blending, depth flags, side). The page builds the client's own class (each
+constructor with stand-ins for the body, the animals and the needs, none of which it reads at construction), swaps node
+materials on (the points and the line loop drawn by children of their own, the client's objects keeping their place,
+order and visibility), puts the dumped state into the class's own arrays and uniforms, and checks it (`senseCheck`).
+The `onBeforeRender` hooks that would turn the held wisps dark (no update for a second) or reset the marks' scale are
+set aside on both sides while held, and the value they would leave is carried in the dump.
+
+**Plan.** One file per module under `client/src/gpu/` (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`,
+`carrion.js`) with the materials in TSL and a `portX(instance)` that swaps them on; `gpu/sensesState.js` (imported by both
+sides) for the dump, apply and check. The page: `?scent=1`, `?sniff=1`, `?forage=1`, `?quarry=1`, `?sight=1`,
+`?carrion=1`, one block in `gpu/main.js`. Harness: `scratch/webgpu-port/senses.sh <module> [pose...]`, the pattern of
+`cover.sh`. Order: scent and the sniff's wave first, then forage, quarry, sight (its marks and spikes; the highlight on
+the animals' twin only with `?animals=1`, the animals' own body paths), carrion. No line of the WebGL client is planned to
+change.
+
 ## The weather: rain and snow on the page (2026-12-20)
 
 **What is drawn.** `client/webgpu.html?weather=1` builds the client's own `Precip` (weather.js unchanged: its seeds,
