@@ -11,7 +11,7 @@
   P.load = async () => { P.S = await import(new URL('src/gpu/titleState.js', location.href).href); return 'ok'; };
   P.hold = () => P.S.hold(T());
   P.run = () => P.S.run(T());
-  P.dump = () => P.S.titleState(T(), R());
+  P.dump = async () => { const D = P.S.titleState(T(), R()); D.pics = await P.S.mapPictures(T()); return D; };
   P.capture = (parts = []) => {
     const r = R(), gl = r.getContext(), undo = P.S.hide(T(), parts);
     P.S.drawTitle(T(), r); r.state.buffers.color.setMask(true);

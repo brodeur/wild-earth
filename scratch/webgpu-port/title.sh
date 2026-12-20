@@ -32,7 +32,7 @@ else
   wait_s ${SETTLE:-4}; until_true "__t.settled()" 90
 fi
 ev "__t.hold()" >/dev/null; wait_s 0.3
-$N cdp.mjs evalo $OUT/${NAME}_state.json "JSON.stringify(__t.dump())" >/dev/null
+$N cdp.mjs evalo $OUT/${NAME}_state.json "__t.dump().then(JSON.stringify)" >/dev/null
 $N cdp.mjs evalo $OUT/${NAME}_gl.txt "__t.capture($HJ)" >/dev/null
 for p in $PARTS; do $N cdp.mjs evalo $OUT/${NAME}_gl_no$p.txt "__t.capture($HJ.concat(['$p']))" >/dev/null; done
 [ -n "$TIME" ] && { echo "game wall: $(ev "__t.wall({ parts: $HJ }).then(JSON.stringify)")"; }

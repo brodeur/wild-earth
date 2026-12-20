@@ -854,6 +854,42 @@ against its point at the frame's edge and in the sub-pixel coverage of the small
 relief and rings hidden; indicative, other lanes on the GPU, load average 10-13): the game 0.69 ms, WebGPU 0.40 ms,
 the fallback 0.62 ms.
 
+## The start screen, part 2: the map and the outlines (2026-12-20)
+
+**The port** (`client/src/gpu/mapGlobe.js`): `mapTileMaterial` (MAP_*: the picture's part, lit softly by the title's
+sun, faded by `mixA`; the sRGB encode) and `outlineMaterial` (LINE_*: the ribbon as wide as `width` times its distance;
+raw colour, transparent, no depth test, `DoubleSide` drawn in two passes as the WebGL renderer draws a transparent
+double-sided material). `portMap(T)` swaps the outlines' materials at once and wraps the page instance's
+`MapGlobe.update`, so each tile mesh it makes gets its node material straight after (a tile keeps its mesh and material
+for its life). A tile's picture changes as its own or an ancestor's comes and goes. Its texture node takes the
+uniform's picture in the mesh's `onBeforeRender`, not through `shared.js`'s `st`, whose registry would keep every
+tile's uniforms for the page's life. The outline (and the stars) use `highpModelViewMatrix` (the model-view matrix
+made on the CPU, as GL's `modelViewMatrix` uniform is): with TSL's default (the product in the shader, in float32) the
+outline sat a pixel off near the ground.
+
+**The state.** The dump carries the map's fade and each drawn tile: its key, its picture's tile (its own or an
+ancestor's), `rect`, `mixA`, its position. `applyMap` runs the page's own quadtree at the dump's camera until every
+picture the dump draws is the page's own: its own worker draws them from the same vector tiles, so nothing is carried
+but keys. It then puts the meshes in the dump's order with its rects and fades. `mapPictures` checksums each drawn
+picture's pixels on both sides (an `ImageBitmap` read back on a 2D canvas). Held means the player counts too: the stub
+hub's counts move the dots' sizes and glows every few seconds, so `hold` makes the instance's `setCounts` a no-op, and
+the dots are applied last.
+
+**The check** (Lamar faced; relief and rings hidden):
+
+| State | page check (WebGPU, gl=1) | game vs WebGPU: mad, gt8, max | game vs gl=1 | the change, game vs WebGPU: diff_mad, touched_gt8 (gl=1) |
+|---|---|---|---|---|
+| at rest (32 tiles, 32 pictures, mix 0.5) | records, state `same`, pictures `same (32)` | 0.010, 0.0003, 44 | 0.001, 0, 29 | map 0.009, 0.0005 (0.0001, 0) |
+| Lamar chosen (118 tiles, mix 1, two outlines) | `same`, pictures `same (118)` | 0.014, 0.0004, 55 | 0.000, 0, 2 | map 0.011, 0.0007 (0.003, 0.0003); outlines 0.0125, 0.086 (0, 0) |
+
+On the fallback the map and the outlines are the game's to two levels. On WebGPU the map differs at the limb's grazing
+texels (the sampler, as the globe), and the outlines by an edge: one side of each ribbon a fraction of a pixel off
+(signed mean over the touched pixels about 0, so no shift in colour, and none on the fallback with the same nodes).
+Its cause is not found. A float32 product in the shader was the first one, and it went with `highpModelViewMatrix`.
+
+**Frame time, the globe at rest with the map** (as part 1; load average 13-23): the game 0.91 ms, WebGPU 0.51 ms, the
+fallback 0.69 ms. An earlier run at a busier moment gave 1.58, 1.25 and 1.40.
+
 ## The spirit's view, part 2: the post pass (2026-12-20)
 
 **What is drawn.** The post quad on `postMaterial` (`gpu/spirit.js`): the frame read by

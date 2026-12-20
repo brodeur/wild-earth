@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Discard, float, vec2, vec3, vec4, uniform, attribute, varyingProperty, positionGeometry, normalGeometry, uv, cameraPosition,
-  cameraProjectionMatrix, cameraViewMatrix, modelWorldMatrix, modelViewMatrix, normalize, dot, max, min, abs, pow, exp, sin, clamp, mix,
+  cameraProjectionMatrix, cameraViewMatrix, modelWorldMatrix, highpModelViewMatrix, normalize, dot, max, min, abs, pow, exp, sin, clamp, mix,
   smoothstep, length, mod, select, texture, screenSize, sRGBTransferOETF,
 } from 'three/tsl';
 import { st } from './shared.js';
@@ -65,7 +65,7 @@ export function starMaterial(src) {
   m.vertexNode = Fn(() => {
     const aSize = attribute('aSize', 'float'), aPhase = attribute('aPhase', 'float'), aDelay = attribute('aDelay', 'float');
     const uT = live(u.uT), uDpr = live(u.uDpr), uIn = live(u.uIn), uGlint = live(u.uGlint);
-    const mv = modelViewMatrix.mul(vec4(attribute('iPos', 'vec3'), 1.0)).toVar();
+    const mv = highpModelViewMatrix.mul(vec4(attribute('iPos', 'vec3'), 1.0)).toVar();
     const clip = cameraProjectionMatrix.mul(mv).toVar();
     const s = uIn.sub(aDelay).toVar();
     const glint = select(s.greaterThan(0.0), uGlint.mul(1.6).mul(exp(s.negate().mul(3.5))), float(0.0)).toVar();
