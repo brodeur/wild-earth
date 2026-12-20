@@ -43,7 +43,7 @@ export function drawTitle(T, r) {
   if (R && R.shown && R.renderer && !T._noRing) { r.autoClear = false; r.clearDepth(); r.render(R.scene, R.cam); }
   r.setClearColor(_cc, ca); r.autoClear = ac;
 }
-export const PARTS = ['stars', 'globe', 'dots', 'map', 'outlines', 'relief', 'ring', 'unported', 'bodies', 'skinbodies', 'rigbodies', 'partbodies', 'wisp', 'beams'];
+export const PARTS = ['stars', 'globe', 'dots', 'map', 'outlines', 'relief', 'ring', 'unported', 'bodies', 'skinbodies', 'rigbodies', 'partbodies', 'reptilebodies', 'snakebodies', 'wisp', 'beams'];
 export function hide(T, parts = []) {
   const undo = [], off = o => { if (!o) return; const v = o.visible; o.visible = false; undo.push(() => { o.visible = v; }); };
   for (const p of [].concat(parts).filter(Boolean)) {
@@ -53,7 +53,7 @@ export function hide(T, parts = []) {
     else if (p === 'ring') { const v = T._noRing; T._noRing = true; undo.push(() => { T._noRing = v; }); }
     else if (p === 'unported') { for (const it of T.ring?.items.values() || []) if (it.mesh && !portedOnRings(it)) off(it.mesh); }
     else if (p === 'bodies') { for (const it of T.ring?.items.values() || []) if (it.mesh) off(it.mesh); }
-    else if (/^(skin|rig|part)bodies$/.test(p)) { const k = p.slice(0, -6); for (const it of T.ring?.items.values() || []) if (it.mesh && kindOf(it) === k) off(it.mesh); }   // one kind's bodies
+    else if (/^(skin|rig|part|reptile|snake)bodies$/.test(p)) { const k = p.slice(0, -6); for (const it of T.ring?.items.values() || []) if (it.mesh && kindOf(it) === k) off(it.mesh); }   // one kind's bodies
     else if (p === 'wisp') off(T.ring?.wisp.group);
     else if (p === 'beams') { for (const it of T.ring?.items.values() || []) { off(it.beam); off(it.shadow); } off(T.ring?.halo.mesh); for (const r of T.ring?.rings || []) off(r.track); }
     else throw new Error(`hide: no part ${p}`);
@@ -168,11 +168,12 @@ function reliefSums(R) {
 // gpu/animalParts.js): the skin path, or the part path's body (ANIM_BODY) without a define its port leaves out
 // (animalParts.js NOT_PORTED, the same list). 'unported' hides the rest on both sides.
 export const kindOf = it => it.mesh ? animalKind(it.mesh) : 'other';
-const PART_LEFT = /#define (ANIM_SKIN|RIG_REPTILE|RIG_SNAKE|ANIM_ANTLER|PLAYER_HEAD|SN_PATH|HERO)\b/;
+// (the reptiles and snakes since module 10, part 6: animalParts.js partConsts takes RIG_SNAKE's body as its own)
+const PART_LEFT = /#define (ANIM_SKIN|ANIM_ANTLER|PLAYER_HEAD|SN_PATH|SN_HOOD|HERO)\b/;
 export const portedOnRings = it => {
-  const k = kindOf(it); if (k === 'skin') return true; if (k !== 'rig' && k !== 'part') return false;
+  const k = kindOf(it); if (k === 'skin') return true; if (!['rig', 'part', 'reptile', 'snake'].includes(k)) return false;
   const vs = compiledOf(it.mesh.userData?.gpuSrcMaterial || it.mat)?.vs || '';
-  return (/\bANIM_BODY_MARK\b/.test(vs) || /int animPart = int\(aPart \+ 0\.5\);/.test(vs)) && !PART_LEFT.test(vs);
+  return (/\bANIM_BODY_MARK\b/.test(vs) || /int animPart = int\(aPart \+ 0\.5\);/.test(vs) || /#define RIG_SNAKE\b/.test(vs)) && !PART_LEFT.test(vs);
 };
 const wispState = w => !w.group.visible ? { visible: false } : { visible: true, rp: arr(w.rp), rc: arr(w.rc), mp: arr(w.mp), mc: arr(w.mc), ms: arr(w.ms), mr: arr(w.mr),
   uScale: w.mistMat.uniforms.uScale.value, core: { p: w.core.position.toArray(), s: w.core.scale.toArray(), c: w.core.material.color.toArray(), visible: w.core.visible } };

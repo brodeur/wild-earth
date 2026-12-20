@@ -15,8 +15,9 @@ import { live, keep, encode, smoothstepF } from './title.js';
 // (used read-only through portAnimals: its body, its varyings and its per-instance buffers) with the rings' own fragment
 // in place of the world's; the part rig and the procedural part bodies the same way through gpu/animalParts.js's
 // partMaterial (ANIM_BODY with the wing rig, the colour variant and the underwing's vertex term), the rings' fragment
-// with the underwing light where the program has it. Whatever has no node material yet (a body on a path the animals'
-// port does not draw: the reptiles, the snakes, antlers or a player's head on the part path) is hidden on the page (and
+// with the underwing light where the program has it; the reptiles and snakes too (gpu/animalReptiles.js's bodies on
+// partMaterial). Whatever has no node material yet (a body on a path the animals' port does not draw: the hooded
+// display, antlers or a player's head on the part path) is hidden on the page (and
 // on the game's side of a comparison: titleState.js hide 'unported', the same rule).
 //
 // The rings' fragment is what the GL program does with animalMaterial under bodyRing's PLAIN patch and ringPatch: three's
@@ -113,7 +114,7 @@ export function portRing(R) {
   for (const r of R.rings) r.track.material = trackMaterial(r.track.material);
   R.halo.mesh.material = haloMaterial(R.halo.mesh.material);
   const wispSync = portWisp(R.wisp);
-  const fakeA = { drawn: {} }, port = portAnimals(fakeA, { kinds: ['skin', 'rig', 'part'] }), L = ringLights(R);
+  const fakeA = { drawn: {} }, port = portAnimals(fakeA, { kinds: ['skin', 'rig', 'part', 'reptile', 'snake'] }), L = ringLights(R);
   const done = new WeakSet();
   const swapItems = () => {
     for (const it of R.items.values()) {
@@ -130,10 +131,11 @@ export function portRing(R) {
         fakeA.drawn[it.code] = { tiers: [it.mesh], model: it.model };
         nm = port.material(it.mesh);
         if (nm) nm.outputNode = ringBodyOutput(L, it, it.mat);
-      } else if (it.gpuKind === 'rig' || it.gpuKind === 'part') {
+      } else if (['rig', 'part', 'reptile', 'snake'].includes(it.gpuKind)) {
         // the part rig and the procedural part bodies: partMaterial's vertex stage (null for a program it does not draw),
         // the rings' fragment with the underwing light where the program defines it. (A missing aAnim2 is the port's
-        // (0, 0, 0, 1), GL's value for a missing attribute.)
+        // (0, 0, 0, 1), GL's value for a missing attribute.) The reptiles and snakes the same way (gpu/animalReptiles.js's bodies
+        // on partMaterial: REPTILE_COLOR in the vertex stage, the same flat Lambert after it).
         fakeA.drawn[it.code] = { tiers: [it.mesh], model: it.model };
         nm = port.material(it.mesh);
         if (nm) nm.outputNode = ringBodyOutput(L, it, it.mat, { underwing: partConsts(compiledOf(it.mat)?.vs || '').defs.has('ANIM_UNDERWING') });

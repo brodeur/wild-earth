@@ -12,9 +12,9 @@ import { clientOutput } from './output.js';
 import { atmosphereApply, cloudOnly } from './atmosphere.js';
 import { csmShadow, csmDepth } from './shadows.js';
 import { instanceColumns, treeLights } from './vegetation.js';
-import { RECIPROCAL_PI, hemi, worldNormal, buffers, vAttr, iAttr, worldOf } from './animals.js';
+import { RECIPROCAL_PI, hemi, worldNormal, buffers, vAttr, iAttr, worldOf, playerHead } from './animals.js';
 import { compiledOf, glslConsts } from './animalSums.js';
-import { reptileBody, snakeBody, reptileColor } from './animalReptiles.js';
+import { reptileBody, snakeBody, reptileColor, snPathNode } from './animalReptiles.js';
 
 // Module 10, part 3 (docs/webgpu-port.md): the part rig's bodies on the WebGPU page, the client's ANIM_BODY (animalModels.js)
 // written out in TSL with birdWing.js's WING_BODY (the segmented wing on the wing rig), DECAY_BODY and, for the lit
@@ -49,7 +49,7 @@ const PART_ATTRS = ['position', 'normal', 'color', 'aPart', 'aPivot', 'aPartW', 
 // the defines this port does not draw on the part path (the mesh then gets no node material)
 // (part 6: the reptile and the snake are drawn, by their own bodies, gpu/animalReptiles.js; the hooded snake's display and the
 // player's path are not)
-const NOT_PORTED = ['ANIM_SKIN', 'ANIM_ANTLER', 'PLAYER_HEAD', 'SN_PATH', 'SN_HOOD', 'HERO'];
+const NOT_PORTED = ['ANIM_SKIN', 'ANIM_ANTLER', 'SN_HOOD', 'HERO'];   // (part 8: PLAYER_HEAD drawn, K.head; SN_PATH, K.path)
 
 // A program's constants and defines (glslConsts) with what the body needs from its text: is the wing's bow aAnim2.x
 export function partConsts(src) {
@@ -119,6 +119,7 @@ export function partBody(e, mesh, K, { lit = false } = {}) {
       const eatH = has('RIG_CHEST') ? rigEat.mul(float(1.0).sub(clamp(pose, 0.0, 1.0))) : rigEat;
       setM(R, RX(min(aAnim.w, 1.0).mul(uAmp.z).add(eatH.mul(k('eatHead').sub(uAmp.z))).add(pose.mul(uPose.z))));
     } else setM(R, RX(aAnim.w.mul(uAmp.z).add(pose.mul(uPose.z))));
+    if (K.head) setM(R, mm(RY(K.head), R));   // PLAYER_HEAD: the player's head turned by the look (part 8)
     if (RIG) setM(R, mm(RX(sin(float(2.0).mul(aAnim.x).add(0.6)).mul(aAnim.y).mul(k('bob'))), R));
     if (GROUND) setM(R, mm(RY(aAnim2.y), R));
     else if (RIG) setM(R, mm(RY(aAnim2.z.mul(k('turnHead'))), R));
@@ -248,6 +249,8 @@ function wingRig(t, R, p0, part, ampW, poseW, w, C, bowOn, aAnim, aAnim2, STOOP)
 export function partMaterial(mesh, src) {
   const cp = compiledOf(src); if (!cp) return null;
   const K = partConsts(cp.vs); if (!K.ok) return null;
+  playerHead(K, src);
+  if (K.defs.has('SN_PATH')) { if (!cp.uniforms.uSnPath) return null; K.path = snPathNode(cp.uniforms.uSnPath); }   // (part 8: the player's snake)
   const VARIANT = K.defs.has('ANIM_VARIANT'), UW = K.defs.has('ANIM_UNDERWING'), PERCH = K.defs.has('UNDERWING_PERCH');
   const e = buffers(mesh, PART_ATTRS);
   const vColor = varyingProperty('vec3', 'vColor'), vView = varyingProperty('vec3', 'vViewPos'), vAtmo = varyingProperty('vec3', 'vAtmoPos');
@@ -308,6 +311,7 @@ export function partMaterial(mesh, src) {
 // for its Shadows caster proxy in cascade 0; its constants from its own vertex shader
 export function partDepthMaterial(mesh, depth) {
   const K = partConsts(depth?.vertexShader || ''); if (!K.ok) return null;
+  if (K.defs.has('SN_PATH')) { if (!depth.uniforms?.uSnPath) return null; K.path = snPathNode(depth.uniforms.uSnPath); }   // (part 8)
   const e = buffers(mesh, PART_ATTRS);
   const m = new NodeMaterial(); m.name = `gpu animal part caster ${mesh.name}`; m.side = THREE.DoubleSide; m.colorWrite = false;
   m.setupPosition = () => positionLocal;

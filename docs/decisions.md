@@ -11730,3 +11730,14 @@ state for the whole page; per-module times cannot stand in for it. Next lanes, t
 the rings' seven reptiles; the senses' overlays (`forage`, `scent`, `sight`, `sniffWave`, `quarry`) with `carrion`; and
 the whole page held and timed against the game with the leaf level. Rejected: adding the seam on my own reading that it
 is inert (it is the switch's first line in the game, and that is his decision).
+
+## 2026-12-20: the player's body and the rings' reptiles merged; the player's lizard sent back
+
+Merged after my own check with bodies the lane had not run (in `docs/webgpu-port.md`, "The orchestrator's check of
+the player's body"): a wolf with its fur shells, a deer and a raven match the game on the fallback to a few hundredths
+of a level, and the start screen's rings draw all 83 bodies at home. The player's lizard does not match on the
+fallback (5 levels over its pixels): merged anyway, because the fault is one body's held state on a test page and
+everything else in the lane stands, and sent back to the lane that has the context, with the hooded snake's display.
+A reading rule recorded with it: on WebGPU a body's "change" figure carries the difference of the ground behind the
+body, so the picture decides, not the number. Rejected: holding the merge for the lizard (the next lanes build on the
+player's held state), and calling the WebGPU raven's 7.8 a fault of the raven (its pixels are black in the difference).

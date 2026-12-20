@@ -675,6 +675,8 @@ async function main() {
           }
           if (D.staleCasters) { const st = {}; for (const k of cast) { const p = (shadows.casters.get(M[k].mesh) || [])[0]; if (p && p.geometry !== M[k].mesh.geometry) st[k] = geoSum(p.geometry); }
             this.animalCheck.staleCasters = animalDiffer(st, D.staleCasters) === 'same' ? `same (${Object.keys(st).length})` : { page: st, game: D.staleCasters }; }
+          // part 8: the player's own body (state.js prep({ player: true })), built by the client's meshFor (gpu/player.js)
+          if (D.player || this.player) { const { holdPlayer } = await import('./player.js'); this.player = await holdPlayer({ animals: A, atmosphere, scene, port: animalPort, shadows }, D.player || null, this.player); this.animalCheck.player = D.player ? this.player.check : null; }
           sync();
         }
       }
@@ -699,6 +701,8 @@ async function main() {
       for (const p of C) shadows.scene.remove(p); reshadow(); const r = this.capture(); for (const p of C) shadows.scene.add(p); reshadow(); return r; },
     // part 7: the same held frame without the herd silhouettes
     noSil() { const g = this.sil?.group; if (!g) return this.capture(); g.visible = false; const r = this.capture(); g.visible = true; return r; },
+    // part 8: the same held frame without the player's body (its caster with it: the shadows re-rendered without, then with it)
+    noPlayer() { const g = this.player?.group; if (!g?.visible) return this.capture(); g.visible = false; reshadow(); const r = this.capture(); g.visible = true; reshadow(); return r; },
     // the same held frame without the planar shadows (the animals and their casters drawn)
     noPlanar() { if (!animals) return this.capture(); const M = Object.values(animalMeshes(animals)).map(e => e.mesh).filter(m => ['planar', 'planarPart'].includes(animalKind(m)) && m.visible); M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach(m => { m.visible = true; }); return r; },
     noWater() { if (!waterPort) return this.capture(); const v = water.group.visible; water.group.visible = false; const r = this.capture(); water.group.visible = v; return r; },

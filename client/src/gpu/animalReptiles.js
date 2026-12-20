@@ -1,4 +1,5 @@
-import { If, Loop, float, int, vec2, vec3, vec4, max, min, clamp, mix, smoothstep, select, sin, cos, sqrt, atan, pow } from 'three/tsl';
+import * as THREE from 'three';
+import { If, Loop, float, int, vec2, vec3, vec4, max, min, clamp, mix, smoothstep, select, sin, cos, sqrt, atan, pow, floor, uniformArray } from 'three/tsl';
 import { instanceColumns } from './vegetation.js';
 import { vAttr, iAttr } from './animals.js';
 import { PI3, RX, RY, RZ, mv, mm, ident, setM, ANY, decayBody } from './animalParts.js';
@@ -7,8 +8,10 @@ import { PI3, RX, RY, RZ, mv, mm, ident, setM, ANY, decayBody } from './animalPa
 // SNAKE_BODY with SNAKE_DECL's snTheta and snCurve), written out in TSL for gpu/animalParts.js's three materials (the lit
 // body, its caster, its planar shadow), which pick the body by the program's defines (partConsts: RIG_REPTILE, RIG_SNAKE)
 // and read every constant (rep_*, sn_*, rig_*, uAmp) from the GLSL the client's material compiles. REPTILE_COLOR (the
-// patches' off colours and the push-up's flash) is reptileColor. Not ported: the hooded snake's display (SN_HOOD) and the
-// player's path (SN_PATH): such a program gets no node material (partConsts' NOT_PORTED).
+// patches' off colours and the push-up's flash) is reptileColor. Part 8: the player's snake (SN_PATH: the centreline the
+// head has crawled, uSnPath's 41 headings and heights, K.path, a uniform array copied from the client's { value } before
+// each render by syncSnPaths). Not ported: the hooded snake's display (SN_HOOD): such a program gets no node material
+// (partConsts' NOT_PORTED).
 // Each body returns what partBody returns: the posed point t, its rotation R (as columns), the instance columns I, the
 // decay's stage, weight and fed share, aAnim, aAnim2, position and the part.
 
@@ -87,7 +90,18 @@ export function reptileColor(vColor, e, K, position, aAnim, aAnim2) {
   vColor.mulAssign(float(1.0).add(float(0.9).mul(max(max(aAnim.z, 0.0), aAnim2.z)).mul(aAnim2.w).mul(smoothstep(0.6, 0.9, rpBlue))));
 }
 
-// SNAKE_BODY with SNAKE_DECL (no SN_HOOD, no SN_PATH): the centreline as headings theta(s) integrated from the snout in
+// SN_PATH's uniform (the client's { value: Float32Array(82) }) as a uniform array of 41 vec2, one node per object, copied
+// in place before each render
+const PATHS = new Map();
+export function snPathNode(obj) {
+  let e = PATHS.get(obj);
+  if (!e) { const v = Array.from({ length: 41 }, () => new THREE.Vector2()); e = { obj, v, node: uniformArray(v, 'vec2') }; PATHS.set(obj, e); syncOne(e); }
+  return e.node;
+}
+const syncOne = e => { const a = e.obj.value; for (let i = 0; i < 41; i++) e.v[i].set(a[2 * i], a[2 * i + 1]); };
+export function syncSnPaths() { for (const e of PATHS.values()) syncOne(e); }
+
+// SNAKE_BODY with SNAKE_DECL (no SN_HOOD; SN_PATH with K.path, part 8): the centreline as headings theta(s) integrated from the snout in
 // SN_N steps, its mean point and heading taken out, each cross-section carried round to its point and heading; the head
 // rigid, turned about the neck by the flick; the ground's sag, and the alert's raised fore body
 export function snakeBody(e, mesh, K, { lit = false } = {}) {
@@ -101,8 +115,13 @@ export function snakeBody(e, mesh, K, { lit = false } = {}) {
   const A = mix(k('restA'), k('waveA'), g).toVar(), kk = float(6.28318).mul(mix(k('restN'), k('waveN'), g)).div(L).toVar();
   const d = float(2.0).mul(rad), b = d.mul(k('coilGap')).div(6.28318).toVar(), r0 = d.mul(k('coilR')).toVar();
   const hand = select(aAnim2.y.lessThan(0.0), float(1.0), float(-1.0)).toVar(), coilK = clamp(aAnim.z, 0.0, 1.0).toVar();
+  const path = K.path || null, SNF = float(SN);
   const snTheta = s => {
     const sh = max(s, snoutZ.sub(neckZ)).toVar();
+    if (path) {   // SN_PATH: the heading of the path's step under sh
+      const pu = clamp(sh.div(L).mul(SNF).sub(0.5), 0.0, float(SN - 1)).toVar(), p0 = int(floor(pu)).toVar(), p1 = min(p0.add(1), SN - 1);
+      return mix(path.element(p0).x, path.element(p1).x, pu.sub(floor(pu)));
+    }
     const env = mix(k('envH'), 1.0, smoothstep(0.0, 0.3, sh.div(L)));
     const wave = A.mul(env).mul(sin(aAnim.x.sub(kk.mul(sh)))).sub(aAnim2.x.mul(k('bendA')).mul(sh).div(L));
     const u = L.sub(sh);
@@ -122,6 +141,7 @@ export function snakeBody(e, mesh, K, { lit = false } = {}) {
     Pm.addAssign(P.add(P1).mul(0.5)); thm.addAssign(th); P.assign(P1);
   });
   Pm.divAssign(float(SN)); thm.divAssign(float(SN));
+  if (path) { Pm.assign(vec2(0.0)); thm.assign(0.0); }   // SN_PATH: not re-centred
   const snM = RY(thm.negate());
   const snZ0 = snoutZ.sub(snL.mul(0.5)).toVar();
   const snC = mv(snM, vec3(Pv.x.sub(Pm.x), 0.0, Pv.y.sub(Pm.y))).add(vec3(0.0, aPivot.y, snZ0));
@@ -135,7 +155,10 @@ export function snakeBody(e, mesh, K, { lit = false } = {}) {
     t.assign(snN.add(mv(snF, t.sub(snN))));
     setM(R, mm(snF, R));
   });
-  t.y.assign(t.y.add(aAnim2.z.mul(4.0).mul(snU).mul(float(1.0).sub(snU)).mul(float(1.0).sub(coilK))));
+  if (path) {   // SN_PATH: the ground the head crossed
+    const pq = clamp(snU.mul(SNF), 0.0, SNF).toVar(), q0 = int(floor(pq)).toVar(), q1 = min(q0.add(1), SN);
+    t.y.assign(t.y.add(mix(path.element(q0).y, path.element(q1).y, pq.sub(floor(pq)))));
+  } else t.y.assign(t.y.add(aAnim2.z.mul(4.0).mul(snU).mul(float(1.0).sub(snU)).mul(float(1.0).sub(coilK))));
   const snUp = max(aAnim.z.negate(), 0.0).mul(k('lift')).mul(snL).mul(pow(max(0.0, float(1.0).sub(snSv.div(snL.mul(0.2)))), 2.0));
   t.y.assign(t.y.add(snUp));
   const part = int(vAttr(e, 'aPart').add(0.5));
