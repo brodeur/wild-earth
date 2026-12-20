@@ -88,7 +88,9 @@ if (ANIMALS && P.get('arig') !== '0') ANIMAL_KINDS.push('rig', 'part', ...(P.get
 // part 5: the textured tiers (gpu/animalHero.js: kind 'hero', the hero pool's and the part rig's, with their casters, the hero
 // pool's stale ones as the game draws them); &ahero=0 leaves them out
 if (ANIMALS && P.get('ahero') !== '0') ANIMAL_KINDS.push('hero');
-const ANIMAL_CASTING = ['skin', 'rig', 'part', 'hero'];
+// part 6: the reptiles and the snakes (gpu/animalReptiles.js, on gpu/animalParts.js's materials), their casters; &areptile=0 leaves them out
+if (ANIMALS && P.get('areptile') !== '0') ANIMAL_KINDS.push('reptile', 'snake');
+const ANIMAL_CASTING = ['skin', 'rig', 'part', 'hero', 'reptile', 'snake'];
 // ?spirit=1 (the spirit's view, spirit.js): the client's own SpiritControl drawing the frame (the block before 'ready'); &post=0 without its post pass
 const SPIRIT = P.get('spirit') === '1';
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };

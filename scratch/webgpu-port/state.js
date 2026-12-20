@@ -147,6 +147,8 @@
       if (P.animals?.casters) for (const [src, ps] of S.casters) { const kd = src.parent === W.animals.group ? P.animals.S.animalKind(src) : null; if ((kd === 'rig' || kd === 'part') && P.animals.kinds.includes(kd)) for (const p of ps) if (p.parent !== S.scene) S.scene.add(p); }
       // part 5: the textured tiers' caster proxies too, when kind 'hero' is held (the hero pool's keep the geometry its swap disposed)
       if (P.animals?.casters && P.animals.kinds.includes('hero')) for (const [src, ps] of S.casters) if (src.parent === W.animals.group && P.animals.S.animalKind(src) === 'hero') for (const p of ps) if (p.parent !== S.scene) S.scene.add(p);
+      // part 6: the reptiles' and the snakes' caster proxies, when their kinds are held
+      if (P.animals?.casters) for (const [src, ps] of S.casters) { const kd = src.parent === W.animals.group ? P.animals.S.animalKind(src) : null; if ((kd === 'reptile' || kd === 'snake') && P.animals.kinds.includes(kd)) for (const p of ps) if (p.parent !== S.scene) S.scene.add(p); }
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
       // the ground in every cascade; drawn into the shadow maps only. Their list goes into the state, so the WebGPU

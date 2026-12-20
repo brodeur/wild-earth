@@ -128,3 +128,5 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   Part 5: kind `hero` (the textured tiers) is held with `KINDS` carrying `'hero'` (the page draws it unless `&ahero=0`);
   `prep` keeps their caster proxies, the dump lists the stale ones (`staleCasters`: the hero pool's proxies keep the
   disposed geometry) and `animalCheck.staleCasters` compares; poses `lamar_hero` (a bison at 12 m) and `lamar_hair`.
+  Part 6: kinds `reptile` and `snake` (the page's `&areptile=0`), held with `KINDS` carrying them, their casters kept by
+  `prep`; poses `home_rep` (a fence lizard) and `lamar_snake` (the garter snake), both with `GLQ='&date=2026-07-15'`.

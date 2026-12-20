@@ -318,7 +318,7 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
       if (kinds.includes(kind) && kind === 'skin' && model?.skin) nm = skinMaterial(mesh, model, src);
       if (kinds.includes(kind) && kind === 'planar' && model?.skin) nm = planarMaterial(mesh, model, src);
       // part 3: the part rig and the procedural bodies, and a part model's planar shadow (gpu/animalParts.js)
-      if (kinds.includes(kind) && (kind === 'rig' || kind === 'part')) nm = partMaterial(mesh, src);
+      if (kinds.includes(kind) && (kind === 'rig' || kind === 'part' || kind === 'reptile' || kind === 'snake')) nm = partMaterial(mesh, src);   // (part 6: the reptile's and the snake's bodies, gpu/animalReptiles.js)
       if (kinds.includes(kind) && kind === 'planarPart') nm = planarPartMaterial(mesh, src);
       // part 5: the textured tiers, the hero pool's and the part rig's (gpu/animalHero.js)
       if (kinds.includes(kind) && kind === 'hero') nm = heroMaterial(mesh, model, src);
@@ -334,7 +334,7 @@ export function portAnimals(A, { kinds = ['skin', 'planar'] } = {}) {
       if (c && c.kind === kind && c.geo === src.geometry && c.pgeo === geo) return c.mat;
       let mat = null;
       if (kinds.includes('skin') && kind === 'skin' && model?.skin) mat = skinDepthMaterial(src, model);
-      else if (kinds.includes(kind) && (kind === 'rig' || kind === 'part')) mat = partDepthMaterial(src, src.customDepthMaterial);
+      else if (kinds.includes(kind) && ['rig', 'part', 'reptile', 'snake'].includes(kind)) mat = partDepthMaterial(src, src.customDepthMaterial);
       // part 5: a textured tier's caster, its customDepthMaterial's body (the skin's, or the part rig's). A hero pool tier's
       // proxy keeps the geometry hero.js's swap disposed (shadows.js addCaster binds src.geometry once): the game draws that
       // geometry, without the instance attributes the swap moved off it (read as WebGL's (0, 0, 0, 1)), so the page does too
