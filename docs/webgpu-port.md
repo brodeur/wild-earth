@@ -18,6 +18,7 @@ next module's plan. Update it with every commit of the port.
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
+| spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first") |
 | 5, 11 | impostors (done with module 4's far tier) | |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -706,6 +707,124 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The spirit's view: the stock, taken first (2026-12-20)
+
+Written before any of the spirit's porting. Read from `client/src/spirit.js` (867 lines: `SpiritControl`, `SpiritLook`,
+`CameraBlend`, `Wisp`, `SoulPool`, the soul columns' exports), the callers in `main.js` (`spirit.look` after
+`Atmosphere.update`, `spirit.draw`, `spirit.render` as the world's draw, the warm-up's `compileAsync` of the post
+scene), `animals.js` (`SELF_LIT`, `selfLit`, `eachPlayable`, the playable meshes' `layers.enable(1)`), `players.js`,
+`sight.js`, `wispLoop.js`, and a probe of the running game at Lamar from the air (2538, -7700, 40 m up, hour 10): the
+look full on (`k` 1), the wisp shown 5.5 m ahead of the chase camera, 591 souls' glows and 591 columns, no soul leaving
+the dead, no other player; the mist's sprites 70-180 px across (the shader caps them at 480; ANGLE/Metal allows 511).
+
+**What the spirit's view is.** Two halves. The light: `SpiritLook.update`, after `Atmosphere.update` and before the
+sky copies its uniforms to the lights, pulls the atmosphere's own `{ value }` uniforms (the sun's colour and light, the
+sky light, the haze's colours, density and contrast, the sun's intensity) toward the faint blue-green look and floors
+them at dusk. That is CPU code on shared uniforms: the page already draws it (every air pose of the harness is teal),
+because the dump carries the uniforms after the look. The passes: `SpiritLook.render`, in place of `renderer.render`,
+draws what follows. Neither half is in the held frame the harness has compared so far: `state.js` `capture` renders the
+held scene alone, so the post pass, the veil, the glows, the columns and the wisp are in no comparison yet.
+
+**The frame** (`SpiritLook.render(renderer, scene, camera)`, every frame in every form):
+
+1. `renderer.render(scene, camera)`: the world on the camera's layers (0).
+2. While the look is on (`k > 0.001`): `renderer.copyFramebufferToTexture(tex)` (a `FramebufferTexture` the drawing
+   buffer's size, remade on a resize; Nearest, no mipmaps), then `uWarm = POST_WARM * k`, `uContrast = POST_CONTRAST * k`
+   and the post scene (one 2 x 2 quad, an orthographic camera) drawn over the frame with `autoClear` off.
+3. While the look is on or the wisp is shown (the arrival, a jump's dive): the camera set to layer 1 and the scene drawn
+   again over the post pass, depth-tested against the world's depth: the veil, the glows, the columns, the player's
+   wisp, and the playable species' meshes (`animals.js` puts every playable species' drawn tiers on layer 1 as well),
+   so these are untouched by the pass. Every light in the scene at construction is put on layer 1 too.
+4. While a soul is leaving a body (`SoulPool`) or another player's wisp is live (`players.js`): layer 2 (`SOUL_LAYER`),
+   those wisps, in every form.
+
+**The materials** (all on layers 1 or 2: none draws in the world's own pass):
+
+| Material | Kind | Inputs | State | What it draws |
+|---|---|---|---|---|
+| the veil (`SpiritLook.shell`) | `ShaderMaterial` on a sphere of 30 km about the camera (48 x 24) | the atmosphere's `sunDir`, `skyHorizon`, `skySun`, `hazePhase` (shared objects); its own `uVeil`, `uGlow` (a Color), `uContrast` | `BackSide`, transparent, depth test on, no depth write, `CustomBlending` One / OneMinusSrcAlpha (premultiplied), `toneMapped` (ACES at the exposure and the sRGB encode inside, by `#include`), renderOrder -10, layer 1; shown while `k > 0.001`; its position copied from the camera in `update` | the horizon's mist over the sky (only sky pixels lie behind 30 km), with a blue-violet glow toward the sun at dusk |
+| the post pass (`SpiritLook.postMat`) | `ShaderMaterial` on a full-screen quad, its own scene | `tMap` (the copied frame), `uWarm`, `uContrast` | no depth test or write, opaque, `toneMapped` false; `gl_Position = vec4(position.xy, 0, 1)` | the whole frame: warm hues pulled toward grey-blue-green by their distance from the 185 degree axis, contrast taken off about 0.42 |
+| the glows (`SpiritLook.glowMat`) | `ShaderMaterial`, an `InstancedBufferGeometry` of a 2 x 2 plane, up to 1,024 instances | per instance `aPos` (vec3), `aColor` (vec4: the soul's colour, its rarity or 2 for a beacon), both `DynamicDrawUsage`; `uSpirit`, `uAmt`, `uTouch`, `uSwell`, `uFar`, `uBubble`, `uBubbleA`, `uLum`, `uReach`, `uRareSize`, `uBeacon` | additive, transparent, depth test, no depth write, `toneMapped` false, renderOrder 9, layer 1; a quad past its reach is put outside the clip volume in the vertex shader | a camera-facing soul at every playable animal present (`animals.eachPlayable`), brightening near the wisp |
+| the columns (`soulColumnMaterial`, exported) | `ShaderMaterial`, `soulColumnGeometry` (the same plane, `aPos`, `aColor`, `aH`) | `uAmt`, `uSize`, `uLum` | additive, as the glows, renderOrder 10, layer 1 | a column of light over every soul, its height the species' rarity (`soulColumnHeights`); `sight.js` uses the same material and geometry for the predator's marks (not this lane's) |
+| the ribbons and motes (`Wisp.ribbons`) | `ShaderMaterial` (`RIB_VERT`, `RIB_FRAG`), one indexed mesh: 8 strips of 41 pairs and 22 quads, 744 vertices | `position`, `aCol` (`DynamicDrawUsage`, written each frame by `Wisp.update`), `uv` | `DoubleSide`, additive, transparent, no depth write, `toneMapped` false, renderOrder 8 | the wisp's streamers and the specks in its mist |
+| the mist (`Wisp.mist`) | `ShaderMaterial` (`MIST_VERT`, `MIST_FRAG`) on `THREE.Points`, 7 points | `position`, `aCol`, `aSize`, `aRot` (dynamic); `uScale` (the drawing buffer's height over 2 tan(fov / 2), set in `Wisp.update`), `uMap` (`mistTexture`: a 128 x 128 canvas of value noise from `Math.random`, so each page load's differs) | `gl_PointSize` up to 480 px, `gl_PointCoord`; additive, renderOrder 7 | the soft puffs round the core |
+| the core (`Wisp.core`) | `THREE.Sprite`, `SpriteMaterial` | `map` (`coreTexture`: a radial gradient on a canvas, sRGB), `color` (set each frame) | additive, transparent, no depth write, `fog` false, `toneMapped` false, renderOrder 9; three's sprite chunks end in the sRGB encode | the small warm light at the centre |
+
+So six `ShaderMaterial`s, as the census counts, and one built-in: three's WebGPU renderer turns the `SpriteMaterial` into
+a `SpriteNodeMaterial` by itself, but that ends in the renderer's output transform, which is linear on the page (each
+material encodes its own, "The two-renderer convention"), so the core needs a node material of its own with the encode.
+113 GLSL lines in all (the census).
+
+**Who has a wisp.** `SpiritControl` (the player's, layer 1), `SoulPool` (six, layer 2, sharing the player's textures),
+`players.js` `RemotePlayers` (each other player's, layer 2), and `wispLoop.js` (the start screen's spinner, in a WebGL
+context of its own: stays as it is, the census says so). Porting `Wisp`'s three materials once serves the first three.
+
+**The CPU per frame.** `SpiritControl.look` (the light and the glow and column records: `eachPlayable` into `aPos`,
+`aColor`, `aH`, their instance counts, the uniforms), `SpiritControl.draw` (the swell, then `Wisp.update`: the path,
+the ribbons' and motes' vertices and colours, the mist's positions, sizes, turns and colours, `uScale`, the core's
+position, scale and colour), `SoulPool.update`. None of it touches a shader: it stays as it is, and the page runs it.
+
+**Raw GL and WebGL-only API.** `renderer.copyFramebufferToTexture` (the only one); `gl_PointSize` and `gl_PointCoord`;
+`renderer.getDrawingBufferSize`; `autoClear` turned off for the passes after the first; `camera.layers`. Nothing else
+(no stencil, no extension, no render target of its own).
+
+**What depends on the animals lane.** Only the playable species redrawn on layer 1: those meshes are the animals', on
+the animals' node materials (`gpu/animals.js`), and their self-lit colour is `SELF_LIT` read there. Layer 1 is the
+client's own `layers` on those meshes, so once a path is on the page (the skin path is, `?animals=1`) the redraw
+reaches it with no code here; the part rig, the hero tier, the procedural bodies and the reptiles wait on that lane. The
+glows and columns are the spirit's own: their records come from `animals.eachPlayable` on the CPU, and the harness
+carries them in the dump, so they need nothing of the animals' port. `sight.js`'s marks (the same column material) are
+the abilities' overlays, not this lane's.
+
+**How the post pass can be done on WebGPU.** Read in r186.1 (`build/three.webgpu.js`):
+
+- `Renderer.copyFramebufferToTexture` outside a render, as `SpiritLook.render` calls it, cannot work on either backend
+  of `WebGPURenderer`: with no render in progress it takes the render context of the frame-buffer target, which is null
+  when there is no output pass (the page has none: tone mapping is in the materials), and both backends then read
+  `renderContext.renderTarget` of null.
+- `ViewportTextureNode` (`viewportTexture(uv, level, framebufferTexture)`) does the same copy from inside a render: its
+  `updateBefore` (`NodeUpdateType.RENDER`, once per render call that draws the material) calls
+  `copyFramebufferToTexture` while the render's pass is open. On WebGPU that ends the pass (its MSAA colour stored with
+  `GPUStoreOp.Store` and resolved into the canvas texture), copies `context.getCurrentTexture()` into the framebuffer
+  texture (made in the preferred canvas format, so the formats match) and resumes the pass with `load`; on the WebGL2
+  backend it is `copyTexSubImage2D` from the bound framebuffer, the game's own copy. Chosen: the post quad's node
+  material samples `viewportTexture` at the quad's `uv`, and the page runs the client's own `SpiritLook.render`, with
+  the renderer's `copyFramebufferToTexture` passing over a call made outside a render (the client's own call, whose
+  texture nothing on the page samples). The copy is then the same frame at the same moment: after the world's pass,
+  before the quad. No change to `spirit.js`.
+- Rejected: three's `PostProcessing` with `pass(scene, camera)`: it draws the scene into a target of its own (half
+  float) and outputs through a final pass, so the layer-1 redraw would need the scene pass's depth texture bound in a
+  second scene pass, and the frame would no longer be drawn onto the multisampled canvas as the game's is; and a render
+  target of the page's own for the world's pass (the same depth problem, and a copy of depth or a second draw of the
+  world).
+- Its cost on WebGPU is the census's one unsized item. It is measured below with the passes on and off, as indicative
+  figures (other lanes share the GPU).
+
+**The mist's points.** WebGPU draws a point one pixel wide. The page hides the client's `Points` and draws its arrays
+as 7 instanced quads in the same group, on the same layer and order: a quad of the point's size in drawing-buffer
+pixels about the point's clip position, with `gl_PointCoord` as a varying (origin top left, as GL ES's), reading the
+client's own attribute arrays (shared, not copied; marked for upload when the client's version moves). One difference
+is known in advance: GL drops a point whose centre is outside the clip volume, where a quad is clipped at the screen's
+edge.
+
+**The held frame.** `state.js` `prep({ spirit: true })` moves the veil, the glows, the columns and every wisp (the
+player's and the souls') into the held scene and `capture` draws it through the client's own `SpiritLook.render`
+(`spirit: { post: false }` hides the post quad, for part 1). The dump carries, from a module both sides import
+(`gpu/spiritState.js`): `k` and `amt`, `SELF_LIT`, the veil's uniforms, position and visibility, the glows' and
+columns' counts, instance arrays and uniforms, each wisp's visibility and arrays (ribbons, mist, `uScale`, the core's
+position, scale and colour), the souls' count, and the mist texture's bytes (random per load: the page writes the
+game's into its own canvas), with checksums the page checks after setting its own (`spiritCheck`).
+
+**On the page.** `?spirit=1` builds the client's own `SpiritControl` (with stand-ins for the flight, raven and the
+bodies it never enters; the page's `Animals` with `?animals=1`, else an empty stand-in), swaps node materials onto its
+meshes (`gpu/spirit.js`), and draws the frame through its `render`; while the page runs free it applies the look after
+the atmosphere's update and keeps the wisp a few metres ahead of the camera. `&post=0` leaves the post pass out.
+
+**The order of parts.** (1) The six drawn materials of layers 1 and 2 (veil, glows, columns, ribbons and motes, mist as
+quads, core), with the held frame's post quad hidden on both sides. (2) The post pass. Air poses are the comparison
+poses: the harness's air views are the spirit's (the look on, the wisp ahead of the camera). At eye level the harness
+plays a coyote and the spirit draws nothing; a low spirit pose near animals is added only if part 1's checks need one.
 
 ## What is left before the game can switch: a census (2026-12-20)
 
