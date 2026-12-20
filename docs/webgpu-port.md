@@ -702,6 +702,50 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## Module 9, part 2: streams and rivers, with their white water (2026-12-20)
+
+**What was ported.** The three classes' water ribbons (`streams.ephemeral`, `.intermittent`, `.perennial`) on
+`waterNodeMaterial` with `pond` false (the flow coordinates, the channel profile's depth and riffles, the white water
+walk's foam and roughness, the emergent rocks' wakes in a loop over this cell and four upstream, the standing waves of a
+rapid, the bank's reflection, the foam lit as a scattering surface, the cliff fade), and the dry beds (`beds`) on
+`bedNodeMaterial`, both with the vertex's `DRAPE` where the client compiles it. Written in part 1 with the ponds; this
+part draws them (`&streams=0` leaves them out) and checks them. Nothing in the WebGL client changed.
+
+**Found on the way: the drape flag.** The client marks a draped material with `defines = { DRAPE: '' }`; the port read
+`!!defines.DRAPE`, which is false for an empty string, so the page's ribbons kept their 1 m heights where the game eases
+them to the 10 m mesh outside the fine square. Lamar's ribbons are draped too (the stock said not; corrected there). From
+the air at Lamar the river ran a few pixels off the game's and lost the depth test to the 10 m ground over much of its
+length (the water's change 5.3 levels over its pixels, 14 over the stream's, the foam missing). Traced by turning the
+depth test off on every water material in both (the river then drawn whole in both, displaced), then reading the page's
+vertex program (no `aCoarseY`). Now read as `'DRAPE' in defines`. Ruled out first: the channel profile (off in both, the
+difference stayed) and the depth pull (larger in both, it shrank but stayed).
+
+### Checks
+
+**Records**: `waterCheck` at every pose on both dates: records, live, uniforms, visibility `same`; drawn: December the
+ponds, the seasonal ponds, all three stream classes and the beds; July the ponds, the pans, the perennial streams and
+the beds (the game's season, summer, runs only the perennial class).
+
+**Pictures** (`PART=streams water.sh` at five poses, the ponds in both as well; `lamar_reye`: 2235, -6485, the coyote's
+eye on the Lamar River's bank among its emergent rocks, foam and wakes in view; the stream's change is the frame without
+the streams and beds against the frame):
+
+| Pose | Water's pixels (Dec; Jul) | Fallback, Dec: frame; water's change | Fallback, Jul | WebGPU, Dec: water's change, over 8, signed | WebGPU, Jul |
+|---|---|---|---|---|---|
+| `home_wair` | 4.9 %; 4.9 % | 0.000 (max 1); 0.000 | 0.000 (max 1); 0.000 | 0.031, 0.11 %, +0.02 | 0.023, 0.03 %, +0.01 |
+| `home_weye` | 12.8 %; 16.8 % | 0.003 (max 5); 0.023 | 0.005 (max 5); 0.027 | 0.169, 0.07 %, +0.005 | 0.238, 0.06 %, 0.00 |
+| `lamar_wair` | 1.7 %; 1.6 % | 0.000 (max 3); 0.001 | 0.000 (max 2); 0.001 | 0.237, 0.92 %, -0.01 | 0.053, 0.04 %, +0.004 |
+| `lamar_weye` | 9.5 %; 6.9 % | 0.003 (max 4); 0.033 | 0.003 (max 3); 0.039 | 0.214, 0.14 %, +0.02 | 0.186, 0.18 %, +0.01 |
+| `lamar_reye` | 4.6 %; 4.7 % | 0.000 (max 10); 0.000 | 0.000 (max 5); 0.000 | 0.295, 0.72 %, -0.06 | 0.289, 0.61 %, -0.07 |
+
+The streams' own change (their pixels: 0.2-1.6 % of the frame where they are in view) on the fallback: 0.000-0.022 levels
+(December), 0.000-0.016 (July), none over 8. The frames without the water read the game's (max 1-2) everywhere. The
+fallback's eye-level levels are part 1's (the ripple normal's last bit through the glint).
+
+**WebGPU** over the white water at Lamar from the air: 0.24 levels over the water's pixels, 0.9 % over 8 in December
+(the river's foam lace is the part most made of thresholds: `foamCut`'s smoothstep over a 0.1 band of the noise, so the
+noise's last bit and the derivatives' `coarse` fade move single pixels of lace), 0.05 in July with less foam.
+
 ## Module 9, part 1: still water (2026-12-20)
 
 **What was ported.** `?water=1` builds the client's own `Water` into the drawn scene (the rocks, when on, use the same
@@ -793,7 +837,7 @@ port keeps it whole and draws its meshes.
 
 Every material is a `ShaderMaterial`: transparent, `depthWrite: false`, `DoubleSide`, three's normal blending. Home is a
 lidar tile, so its ribbons compile with `DRAPE` (the vertex height eased between the 1 m ground and the 10 m mesh across
-the fine square's band); Lamar's do not. Home's walk found 362 white-water vertices on its perennial reaches (336 at
+the fine square's band); so do Lamar's (the stock first said they do not; corrected in part 2). Home's walk found 362 white-water vertices on its perennial reaches (336 at
 rocks) and 898 emergent rocks; Lamar's 13,235 (10,388 at rocks) and 5,489 rocks, the Lamar River's cascades.
 
 **The shaders.** One vertex shader for the ribbons and ponds (`VERT`: `DRAPE`, the depth pull toward the camera along the

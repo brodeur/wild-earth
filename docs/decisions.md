@@ -11423,3 +11423,13 @@ by flattening the ripples on both sides), WebGPU 0.16-0.24 levels over the water
 `mat2` takes its entries by rows, so the ripples' fine octave was turned the wrong way. Rejected: matching the game by
 comparing against a rebuilt Water alone (the live water's kept arrays are checked too), and a `viewportSharedTexture`
 or depth copy (the water reads nothing behind it). No change to the WebGL client.
+
+## 2026-12-20: streams and rivers on the WebGPU page
+
+Module 9, part 2. Chosen: the ribbons and dry beds on the same node materials as the ponds (`pond` false), the
+white water (the walk's foam, the riffles, the rocks' wakes, the standing waves) written out with the rest, `DRAPE`
+taken from the client's material when the port is made. Found and fixed: the client's `defines = { DRAPE: '' }` is
+present but falsy, so the port must test for the key, not the value; without it the page's ribbons lost the depth test
+to the 10 m ground. Checked at five poses on both dates: records equal, the fallback exact from the air (max 1-3) and
+0.003-0.005 levels at eye level (part 1's cause), WebGPU 0.02-0.30 levels over the water. Rejected: carrying the
+drape as a page option (the client's material says it; one source).
