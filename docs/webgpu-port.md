@@ -27,7 +27,7 @@ next module's plan. Update it with every commit of the port.
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
 | whole | the whole page held in one frame against the game (`scratch/webgpu-port/whole.sh`) | Done ("The whole page in one frame", 2026-12-20): every module held at once from one dump, at the two start views (20 Dec and July) and an eye-level pose on each tile; every record `same` but two informational ones; the fallback within 0.002 of the game from the air, the rest at eye level the leaf level's and grass's; two litter-check faults fixed in `gpu/main.js`; no frame time (the GPU was shared) |
 | games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4); sight's highlighted bodies (`?highlights=1`, part 5); the carcass's body checked (`games.sh carcass`, part 6) |
-| treelife | the trees' last pieces: the close life (`closeLife.js`), the squirrel's cut (`squirrelControl.js` 'sq-cut'), the dens' wireframes (`digDen.js`) | Stock taken ("The trees' last pieces: the stock, taken first") |
+| treelife | the trees' last pieces: the close life (`closeLife.js`), the squirrel's cut (`squirrelControl.js` 'sq-cut'), the dens' wireframes (`digDen.js`) | Stock taken ("The trees' last pieces: the stock, taken first"). Part 1 done: the close life (`?closelife=1`, `gpu/treeLife.js` on `lambertNodeMaterial`), record `same`, both backends the game's but a pixel's rim on each 2 cm decal |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -812,6 +812,37 @@ materials ending in `clientOutput`, the cut's switch); the cut's term in `gpu/sq
 block of `gpu/main.js`; `state.js` `prep({ closeLife, sqCut, dens })` appended as one block; the harness
 `scratch/webgpu-port/treelife.sh <module> [pose]`. One WebGL-client line: `LEAF_CUT` exported from `squirrelControl.js`
 (a bare `export`), so the port reads the very `{ value }` objects the chain sets.
+
+## The trees' last pieces, part 1: the close life (2026-12-20)
+
+`?closelife=1` (with the trees, `?trees=...`) builds the client's own `CloseLife` on the page's `Vegetation`, with a
+stand-in acorn game holding the dumped granary counts, and `gpu/treeLife.js` `portCloseLife` puts its three instanced
+meshes on `gpu/lambert.js` `lambertNodeMaterial` (patched Lambert as a node material: three's instancing, the vertex and
+instance colours, the sun under the cloud and cascades, the hemisphere light, the haze) with the holes' and butts'
+polygon offset copied (WebGPU's depth bias). No new shader code: the raven's material served an instanced mesh unchanged.
+
+**The held state** (`gpu/treeLifeState.js`, both sides; `state.js` `prep({ trees: 'all', close: true, closeLife: true })`):
+the client's own `CloseLife.update` run at the held eye with its tests reset, its group in the held scene; the dump carries
+the eye, the month, the acorn world's granary counts and the sums of the three meshes (count, matrices, instance colours,
+geometry, material state). The page runs the same `update` at the dumped eye on its own near set (the trees' apply makes it
+the game's, the trees' record says so) and checks (`__wg.lifeCheck`: month, stats, every mesh `same`). The pose: the stash
+tree nearest the leaf level's home pose, found by the client's own `veg.oaks` and `isStashTree` (a blue oak there; no
+species in code), the body 2.5 m from its bole, 15 October (the month's share 0.7: most holes hold an acorn).
+
+| Pose (`treelife.sh closelife home`, 15 October) | Record (both) | Drawn | Share of the frame | Fallback: over its pixels (own.py), signed | WebGPU |
+|---|---|---|---|---|---|
+| the coyote's chase camera, the body 2.5 m from the bole | lifeCheck and trees `same` | 1 granary: 249 holes, 177 acorns, 68 galls | 0.025 % | 3.06, 15 % over 8, +0.14 +0.09 +0.06 | 6.5, 35 % over 8 |
+| the camera 0.9 m from the bole, 1.5 m up (`LOOK=0.9`) | same | the same | 0.29 % | 2.99, 18 % over 8, -0.28 +0.05 +0.25 | 3.30, 19 % over 8 |
+
+Every side-by-side looked at (`captures/treelife_closelife_home.jpg`: game, WebGPU, fallback, the two differences x4): the
+holes, their pale rims and the acorns in them are the game's on both backends; the difference is a ring at each decal's
+rim, the same on both backends (a pixel's edge on a 2 cm decal lying flush on a bark facet, where the polygon offset wins
+the tie), with no colour shift. Galls drawn but none in these views (they hang in the crown). Command lines:
+
+    ./treelife.sh closelife home
+    LOOK=0.9 SUF=_look ./treelife.sh closelife home
+
+No WebGL-client line changed for this part.
 
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 
