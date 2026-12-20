@@ -11313,3 +11313,70 @@ yet split (alpha to coverage where the domes overlap is the lane's guess, unconf
 grass's cards first and leaving the gap for the end, since every later module adds to a frame that is already behind
 at this pose. The gate itself is the start view at home, where WebGPU leads; this pose is not the gate, but a player
 standing in sagebrush is an ordinary view at Lamar. Left for Aaron: nothing new.
+
+## 2026-12-19: the cast shadow per vertex on the WebGPU page; the shrub field's gap was the GPU's contention
+
+The WebGPU port's lane after module 7, part 3. The twig shrubs' close meshes, the sward shells and the shrub field's far
+and near programs take the cast shadow per vertex on the page as the GLSL does, through a wrapper on the shadow tap that
+writes WGSL's `textureSampleCompareLevel` or GLSL's `texture(sampler2DShadow)` in the vertex stage, where three's
+builders refuse a compare (rejected: the planned `textureLoad` and a hand compare, which would have rebuilt the
+hardware's filter by hand). Both of the fallback's last differences are closed (`lamar_eye` in July 0.006-0.026 to
+0.000; the shells under shrub shadows at home 0.09-1.0 to 0.000). The 2-4 ms the earlier lane measured at the sagebrush
+pose came back only with a second browser drawing the game beside the harness; on a quiet GPU, with the measured tab in
+front, WebGPU leads the game there (11.39 ms against 11.80), at `lamar_eye` (8.74 against 10.08) and at `home_eye` (6.85
+against 7.52). The far mesh's draw order on the page set to the game's (`renderOrder` -0.5: three's WebGPU renderer
+sorts by depth alone) for 0.15 ms. What is left under contention (about 2 ms, mostly the twig meshes) is Dawn's vertex
+pulling on Metal and the two backends' share of a busy GPU, not the page's. No WebGL client file changed. Left for
+Aaron: whether the ship gate is measured on a quiet machine (the lanes have measured with other sessions drawing, which
+moved WebGPU's numbers by more than the gaps being judged).
+
+## 2026-12-19: grass's cards on the WebGPU page
+
+Module 7, part 4. Chosen: `IMP_VERT` / `IMP_FRAG` ported to one node material swapped onto the client's own three card
+fields, the cast shadow per vertex as the GLSL's, the GLSL's early return kept as a branch, the varyings packed by hand
+into eleven; the tussocks' casters through the existing `clump` seam in `Shadows`. Checked: records equal at four poses on
+both dates, the fallback's cards the game's (0.000-0.004 over their pixels), WebGPU's the alpha-to-coverage class (2.4-11.7
+over their pixels, no shift of tone). The atlas's own WebGPU differences, measured by drawing the page's cards from the
+game's atlas, are about a sixth of that. With the cards WebGPU is level with or ahead of the game at both eye-level
+grassland poses (7.43 against 8.00 ms at home, 10.62 against 10.69 at Lamar). Four bare exports in `grass.js`
+(`unchanged.sh`: 0.000). Left for Aaron: nothing.
+
+## 2026-12-19: grass's near blades and body tier on the WebGPU page
+
+Module 7, part 5. Chosen: `NEAR_VERT` and `BODY_VERT` ported to two node materials swapped onto the client's own nine
+blade sets (pools, refills, cull, the body ring's cells and seats the client's), shading per vertex into one varying as
+the GLSL's, the cast shadow per vertex, the GLSL's early return kept as a branch. Checked: records equal at four poses on
+both dates; the fallback's near tiers within 0.33-0.87 levels over their pixels; its body ring off by a pixel on a share of
+blades, traced to grass's hash: `fract(sin(n) * 43758.5)` of arguments up to about 200 turns a last-bit rounding difference
+between the two compiled forms into another per-blade random, and with a smooth stand-in in both the silhouettes match
+(0.031 levels over the frame, its floor 0.029). Rejected: changing the hash, which would change the game's own grass.
+WebGPU's blades are the edge class (signed within 0.46). With the blades WebGPU is ahead of the game at both eye-level
+grassland poses (8.99 against 9.83 ms at home, 12.52 against 12.72 at Lamar). One bare export in `grass.js`. Left for
+Aaron: whether grass's hash should become one that is stable across compilers (a change to the game's look: the same
+density and spread, other blades), so that the port and later engine changes can be checked to the pixel.
+
+## 2026-12-20: grass's sward sheets on the WebGPU page; module 7 in whole
+
+Module 7, part 6. Chosen: `SHEET_VERT` / `SHEET_FRAG` ported to one node material swapped onto the client's own sheet
+set, reading the card atlas's last row at the GLSL's explicit level with alpha to coverage, the cast shadow per vertex,
+the varyings packed into seven. Checked: records equal at both home eye-level poses on both dates (none drawn from 12 m
+or at Lamar, whose grassland is tufts); the fallback the game's (0.000-0.002 over the sheets' pixels where no body blade
+stands in front, 0.17-0.44 at the grassland pose, part 5's hash); WebGPU the alpha-to-coverage class. The sheets cost
+nothing on either renderer, and WebGPU stays 0.5-1.4 ms ahead. No WebGL client file changed. Grass is now drawn on the
+page as the game draws it, every tier. Left for Aaron: nothing new.
+
+## 2026-12-20: the shrub field's speed and the whole of grass merged; rocks next
+
+The orchestrator's merge of the lane above (task 1 and module 7, parts 4 to 6). Checked at the merge
+(docs/webgpu-port.md, "The orchestrator's check of task 1 and module 7, parts 4 to 6"): at a home pose of the
+orchestrator's own in July, grass's records equal on both backends, the fallback 0.017 levels from the game's frame,
+WebGPU the recorded edge and ground-speckle classes with no shift in tone; at the last merge's sagebrush pose WebGPU
+now 10.8-11.1 ms where it measured 17.7 (the ground under snow today, so not the code alone); the fallback at
+`lamar_eye` equal to the game to the bit in July and December by the lane's harness. Chosen next: rocks (`rocks.js`),
+then water, the plan's order (docs/webgpu-evaluation.md §4). Rejected for now: the close tier's leaf level and the
+micro patch's remedy first (the one is a detail of a tier already drawn, the other changes the game's picture and waits
+for Aaron); both stay listed. Left for Aaron, neither blocking: (1) whether grass's per-blade hash should become one
+that is stable across compilers (the same density and spread, other individual blades in the game, and the body tier
+could then be checked to the pixel on the fallback); (2) how the ship gate is timed. The orchestrator's recommendation
+on (2): on a quiet machine, the measured tab in front, nothing else drawing, both renderers in the same conditions,
+since a second browser on the GPU moved WebGPU's numbers by more than the gaps being judged.

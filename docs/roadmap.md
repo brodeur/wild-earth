@@ -439,8 +439,11 @@ browser stays the renderer.
      shadow casters and contact AO; records equal, the fallback matched but for twig stems at a shadow edge (0.01 levels), WebGPU the same grain.
      Grass (`?grass=1`): its stock taken, its season and its frame update on the page by its own code, the sward shells drawn and the card
      atlas baked in TSL (merged 2026-12-19: the fallback matched, WebGPU 0.4 levels on the shells, 2.3 % of atlas texels at blade edges).
-     The dense sagebrush pose timed: the game 15.1-15.6 ms, WebGPU 18.0-19.4, the shrub field the whole difference. Next: the shrub field's
-     speed (the cast shadow per vertex, then the 2 ms not yet split), then grass's cards, blades and sheets, then rocks, water, animals.
+     The dense sagebrush pose timed: the game 15.1-15.6 ms, WebGPU 18.0-19.4, the shrub field the whole difference. The next lane found that gap was another browser drawing on the GPU: on a
+     quiet GPU WebGPU leads the game there (11.4 ms against 11.8) and at both eye poses. Merged 2026-12-20: the cast shadow per vertex
+     (the fallback's last two differences closed) and the whole of grass (cards and the tussocks' casters, near blades and body tier,
+     sward sheets; `&cards=0`, `&blades=0`, `&sheets=0`), WebGPU level with or ahead of the game with grass on. Open: the body tier's
+     blades a pixel aside on the fallback (the game's own hash; Aaron's call whether to change it). Next: rocks, then water, animals.
 
 ## The acorn game, version two
 

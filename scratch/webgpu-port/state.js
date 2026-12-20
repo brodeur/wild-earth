@@ -85,13 +85,26 @@
       } }
     // grass (o.grass, module 7: { shells: true } and later parts): its uniforms and body scale dumped (the page runs grass's
     // own update once at the held camera and checks every uniform); with shells its shell grid into the held scene (the
-    // client's loop keeps it updated about the held camera) and its centre and attributes' sums dumped
+    // client's loop keeps it updated about the held camera) and its centre and attributes' sums dumped; with cards (part 4)
+    // the three card fields into the held scene, each with every cell in range generated now (their own update, its band
+    // as grass's last frame set it: the game's next frames, and the page, then submit the same records), the tussocks'
+    // casters kept with the shrub field's
     P.grass = null;
-    if (o.grass) { const G = W.grass, g = o.grass === true ? {} : o.grass; P.grass = { shells: !!g.shells }; if (P.grass.shells) P.scene.add(G.shells.mesh); }
+    // with blades (part 5) the blade sets (seven pools' and the body tier's two) into the held scene, their pools and the
+    // body ring completed about their centres now (every queued cell generated, the seats done: the page does the same) and
+    // culled at the held camera (the client's loop does not run grass's update while the scene is held)
+    if (o.grass) { const G = W.grass, g = o.grass === true ? {} : o.grass; P.grass = { shells: !!g.shells, cards: !!g.cards, blades: !!g.blades, sheets: !!g.sheets };
+      // (the body ring's cells made again first: the game made them while its micro patch was on, and their heights keep it)
+      if (P.grass.blades) { for (const k of BLADE_SETS) P.scene.add(G.sets[k].mesh); if (G.body) { G.body.cache.clear(); G.body.queue.clear(); } bladeFill(G); G.cull(W.camera); } if (P.grass.shells) P.scene.add(G.shells.mesh);
+      // (the sheets, part 6: staged about their centre with every block made, culled at the held camera)
+      if (P.grass.sheets) { const S = G.sets.sheets; P.scene.add(S.mesh); if (G.sheetLast) G.sheetFill(G.sheetLast[0], G.sheetLast[1], 1e9); S.sig = NaN; G.cull(W.camera); }
+      if (P.grass.cards) for (const f of [G.tufts, G.clumps, G.stalks]) { P.scene.add(f.mesh); if (!f.mesh.visible) continue;
+        const H = f.tile.habitat.img.width, todo = () => f.cells.some(([, i, j]) => !f.cache.has(j * H + i));
+        for (let n = 0; n < 4000; n++) { f.update(W.camera, true, null); if (!todo()) break; } } }
     P.shadows = !!o.shadows;
     if (P.shadows) {
       const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh)
-        || (P.shrubCasters && p.userData.src === P.shrubs.mesh);
+        || (P.shrubCasters && p.userData.src === P.shrubs.mesh) || (P.shrubCasters && !!P.grass?.cards && p.userData.src === W.grass.clumps.mesh);
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
@@ -183,12 +196,31 @@
     const a = F.buf.array, n = F.n * 8; let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97));
     return { u, last: F.last, n: F.n, sum: t, cells: F.cells.length, twigs: P.twigs, aoCentre: P.shrubCasters ? P.aoCentre : null };
   };
-  // grass's state: its own uniforms (those not in terrain.uniforms), the body scale, and the shells' grid
+  // grass's blade sets as the page checks them (gpu/main.js bladeFill: the same steps)
+  const BLADE_SETS = ['annual', 'bunch', 'tussock', 'oat', 'groundA', 'groundB', 'groundT', 'bodyA', 'bodyB'];
+  function bladeFill(G) {
+    for (let n = 0; n < 200; n++) { for (const pool of ['near', 'ground']) if (G.last[pool]) G.fill(G.last[pool][0], G.last[pool][1], pool); if (!G.queue.size) break; G.drain(1e9); }
+    const B = G.body; if (B?.active && B.last) { for (let n = 0; n < 200; n++) { for (const [k, [i, j]] of B.queue) { B.queue.delete(k); if (!B.cache.has(k)) G.bodyCellData(i, j); } G.bodyFill(B.last[0], B.last[1]); if (!B.queue.size) break; }
+      for (let n = 0; n < 2000 && (B.reseat || B.work || (G.tile.heights.micro?.version ?? 0) !== B.microV); n++) G.bodySeat(1e9); }
+    for (const s of Object.values(G.sets)) s.sig = NaN;
+  }
+  const bladeState = G => ({ last: { near: G.last.near, ground: G.last.ground }, body: G.body?.active ? G.body.last : null,
+    sets: Object.fromEntries(BLADE_SETS.map(k => { const S = G.sets[k]; return [k, { n: S.n, sum: sum(S.buf.array, S.n * 8), visible: S.mesh.visible }]; })) });
+  // grass's state: its own uniforms (those not in terrain.uniforms), the body scale, and the shells' grid; with cards each
+  // card field's own uniforms (those not grass's), the centre it gathered its cells about, its records' count and checksum
+  const cardState = (W, f) => {
+    const u = {};
+    for (const [k, o] of Object.entries(f.uniforms)) { if (k in W.terrain.uniforms || W.grass.uniforms[k] === o || o.value?.isTexture) continue; const v = ser(o.value); if (v !== undefined) u[k] = v; }
+    return { u, last: f.last, n: f.n, sum: sum(f.buf.array, f.n * 8), cells: f.cells.length, visible: f.mesh.visible };
+  };
   const grassState = W => {
     const G = W.grass, u = {}, sv = v => ArrayBuffer.isView(v) ? Array.from(v) : ser(v);
     for (const [k, o] of Object.entries(G.uniforms)) { if (k in W.terrain.uniforms) continue; const v = sv(o.value); if (v !== undefined) u[k] = v; }
     const S = G.shells, A = S.mesh.geometry.attributes;
     return { u, body: { scale: G.body.scale, R: G.body.R, active: G.body.active },
+      blades: P.grass.blades ? bladeState(G) : null,
+      sheets: P.grass.sheets ? { last: G.sheetLast, set: { n: G.sets.sheets.n, sum: sum(G.sets.sheets.buf.array, G.sets.sheets.n * 8), visible: G.sets.sheets.mesh.visible } } : null,
+      cards: P.grass.cards ? { tufts: cardState(W, G.tufts), clumps: cardState(W, G.clumps), stalks: cardState(W, G.stalks) } : null,
       shells: { on: P.grass.shells, centre: S.centre, u: { aglFade: S.uniforms.aglFade.value, shellH: S.uniforms.shellH.value },
         sums: { centre: S.centre, pos: sum(A.position.array, A.position.array.length), nrm: sum(A.normal.array, A.normal.array.length), dens: sum(A.aDens.array, A.aDens.array.length), visible: S.mesh.visible } } };
   };
@@ -207,6 +239,14 @@
   // (with o.shrubCasters its casters and AO proxy go with it: the shadows and the AO map re-rendered without, then with it)
   const reshadow = () => { const S = window.__shadows; if (!S || !P.shadows) return; S.force = true; S.update(we().camera); S.update(we().camera); S.force = false; };
   P.noShrubs = () => { const F = P.shrubs; if (!F) return P.capture(); F.mesh.visible = false; reshadow(); const r = P.capture(); F.mesh.visible = true; reshadow(); return r; };
+  // the same held frame without grass's cards (the tussocks' casters with them: the shadows re-rendered without, then with)
+  P.noCards = () => { const G = we().grass; if (!P.grass?.cards) return P.capture(); const F = [G.tufts, G.clumps, G.stalks], v = F.map(f => f.mesh.visible);
+    F.forEach(f => { f.mesh.visible = false; }); reshadow(); const r = P.capture(); F.forEach((f, i) => { f.mesh.visible = v[i]; }); reshadow(); return r; };
+  // the same held frame without grass's blades
+  P.noBlades = () => { const G = we().grass; if (!P.grass?.blades) return P.capture(); const S = BLADE_SETS.map(k => G.sets[k]), v = S.map(s => s.mesh.visible);
+    S.forEach(s => { s.mesh.visible = false; }); const r = P.capture(); S.forEach((s, i) => { s.mesh.visible = v[i]; }); return r; };
+  // the same held frame without grass's sward sheets
+  P.noSheets = () => { const m = we().grass.sets.sheets.mesh; if (!P.grass?.sheets) return P.capture(); const v = m.visible; m.visible = false; const r = P.capture(); m.visible = v; return r; };
   // the same held frame without grass's shells
   P.noShells = () => { const m = we().grass.shells.mesh; if (!P.grass?.shells) return P.capture(); const v = m.visible; m.visible = false; const r = P.capture(); m.visible = v; return r; };
   // the same held frame with the twig shrubs as domes (their close meshes hidden, twBase -1: module 6 step 1's frame)

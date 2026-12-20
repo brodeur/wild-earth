@@ -79,7 +79,7 @@ const GROUND_FADE = [10, 16], GROUND_REBUILD = 8, GROUND_PLACE = GROUND_FADE[1] 
 const MID_IN = [26, 38], MID_IN_HIGH = [9, 15];   // seen from the air (6-10 m up and more) at 9-15 m
 // Tussock and oat cards hand over at 6-12 m at every height, so the plants you see from the air are
 // the plants around you when you land.
-const IMP_IN = [6, 12], IMP_W = 1.5, TUFT_W = 3;
+export const IMP_IN = [6, 12], IMP_W = 1.5, TUFT_W = 3;
 // Body tier (see the header): on below BODY_MAX scale; BODY_CELL m cells of BODY_G x BODY_G candidates; at most
 // BODY_CAP clumps staged; the ring's radius from the scale.
 const BODY_MAX = 0.6, BODY_CELL = 2, BODY_G = 30, BODY_CAP = 60000, BODY_TIER = 3, BODY_LN = 5;
@@ -120,7 +120,7 @@ const ROLE = { none: 0, tuft: 1, tussock: 2, oat: 3 };
 // leaf mass, for which IMP_IN was tuned; never under 0.7 of it: nearer, a camera a metre up saw its tufts thinning blade
 // by blade), so a 0.14 m Sandberg tuft goes at 4-8 m, not at 6-12. The sward sheets (SHEET, a continuous sward of strips)
 // stand only for a cell's grasses without a tuft (kept at that share): a steppe's tufts are its cards beyond the blades.
-const TUFT_F = 1.25, TUFT_REF_R = 0.17, TUFT_MIN = 0.7;
+export const TUFT_F = 1.25, TUFT_REF_R = 0.17, TUFT_MIN = 0.7;
 // ---- a tuft up close (2026-11-06, eye level): plant-to-plant variation from data, light through a porous volume ----------
 // At 1-4 m the tufts read dark and spiky: the palettes' root (the record's live colour x ROOT_K, pipeline/ground_cards.py:
 // the shaded base of a continuous sward) and grassShade's terms for a sward (light falling off toward the root by t, the
@@ -144,12 +144,12 @@ const TUFT_F = 1.25, TUFT_REF_R = 0.17, TUFT_MIN = 0.7;
 //          (0.6 .. 1.4): older tufts are bigger and hold more dead leaves (FEIS: old Idaho fescue plants die out in the
 //          centre); the exponent and the +-40 % own spread are stated choices.
 //   colour grassAlbedo's per-plant hue and brightness (+-13 %) as before.
-const TUFT_SIGMA = 0.255, PHENO_DAYS = 12, DEAD_SIZE_EXP = 1.5;
+export const TUFT_SIGMA = 0.255, PHENO_DAYS = 12, DEAD_SIZE_EXP = 1.5;
 // z from a uniform (Tukey's lambda approximation of the normal quantile, within 0.01 over 0.001-0.999)
 const normalZ = u => { u = Math.min(Math.max(u, 1e-4), 1 - 1e-4); return 4.91 * (u ** 0.14 - (1 - u) ** 0.14); };
 // A card's quad is its clump's full reach (bake box R, H); the instance carries the dense leaf mass,
 // CARD_RK and CARD_HK of that, which shadows.js casts its contact-shadow ellipse from.
-const CARD_RK = 0.5, CARD_HK = 0.65;
+export const CARD_RK = 0.5, CARD_HK = 0.65;
 // Placement layers of the blade tiers, each cached per cell. `r`: rank range. `now`: a cell nearer
 // than this is visible already and is generated at once; farther ones (the new ring at the edge of the
 // placement radius) are queued and built a few per frame, so flying into new ground does not stall a
@@ -229,7 +229,7 @@ const THATCH = [0.58, 0.54, 0.45];   // last year's grey dead leaves, in among t
 // the needlegrass share and its drifts, so the sward's pattern is unchanged, and the wild oat stands (ROLE.oat)
 // are the wild oat. The old two-palette sward is exactly the first annual and the first bunch species (the wild oat
 // and the needlegrass carry the former palettes).
-const GS_MAX = 16;   // 16 (2026-11-06, round 5; was 12): room for a tile's small riparian and alpine communities' own graminoids beside the steppe's
+export const GS_MAX = 16;   // 16 (2026-11-06, round 5; was 12): room for a tile's small riparian and alpine communities' own graminoids beside the steppe's
 const CLASS_NAME = { 1: 'oak_woodland', 2: 'conifer_forest', 3: 'mixed_forest', 4: 'chaparral', 5: 'grassland', 6: 'riparian' };
 // The generic grass (2026-11-06): a tile outside the regional tables (species_mix.json class_fallback false) whose mix
 // lists no grass of its own never borrows California's grasses (their class weights) any more, as its trees, shrubs
