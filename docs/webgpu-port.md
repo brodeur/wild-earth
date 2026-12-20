@@ -702,6 +702,70 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## Module 9, part 1: still water (2026-12-20)
+
+**What was ported.** `?water=1` builds the client's own `Water` into the drawn scene (the rocks, when on, use the same
+one), sums its records before anything draws it (`gpu/waterSums.js`), waits for its channel profile, and swaps node
+materials onto its meshes (`gpu/water.js` `portWater`): this part the ponds (`ponds`, `pondsSeasonal`: WATER_FRAG's pond
+branch) and the intermittent ponds' dry pans (`pondBeds`: BED_FRAG). `waterNodeMaterial` and `bedNodeMaterial` are the
+GLSL written out (VERT's depth pull; the value noise, the two-phase ripples and their finite-difference normal, the Fresnel
+sky reflection, the bank colour, the cloud and cascaded shadow, the body over its bed, the glint, the shore fade; the bed's
+sand and gravel, the grid's bed material, the class's wetness, Lambert with the cascaded shadow where lit), a
+`NodeMaterial` with a `fragmentNode` ending in `clientOutput`, transparent, no depth write, double-sided (both renderers
+draw it back faces first, then front). `pond` is a constant of the material (the GLSL's ternaries on it pick a branch);
+every other value is the material's own uniform through `su`, the textures through `st`. The page runs `water.update` each
+frame (time, the fine square, the season). The streams' code is in the same function and not yet drawn (part 2); a part
+not ported or switched off (`&ponds=0`, `&streams=0`, `&falls=0`) leaves the group. Nothing in the WebGL client changed.
+
+**Found on the way: TSL's `mat2` takes its entries by rows.** `mat2(0.8, 0.6, -0.6, 0.8)` in TSL emits
+`mat2(0.8, -0.6, 0.6, 0.8)`: the GLSL's rotation of the ripples' fine octave came out transposed. From the air the fine
+octave fades out (the frames matched exactly) and at eye level the ripples were a different pattern (7.5-8 levels over the
+water on both backends); found by reading the page's generated GLSL (`renderer._pipelines.programs.fragment`). Written
+now as the GLSL's columns read by rows, with a comment.
+
+**The harness.** `state.js` `prep({ water: true })` or `{ water: { ponds, streams, falls } }` (a part `false` hidden in the
+game's held frame and on the page); the dump carries the water's uniforms (its base, each material's, the falls'), its
+season, each mesh's visibility, and its records: the game's water releases most arrays after upload, so `dump` builds a
+second `Water` from the tile in the game page and sums it before anything draws it, and checks the live water's kept
+arrays (the streams') against it (`live`). The page's `applyState` runs `water.update` once at its look, puts in the
+dumped time and fine square, then every dumped value, and reports `waterCheck` (season, records, live, uniforms that
+differed before, visibility, the meshes drawn). Time is held: the game's loop skips `Water.update` while held, and the
+page draws at the dumped `uTime`. `P.noWater()` / `__wg.noWater()`, `P.noWaterPart(part)` / `__wg.noWaterPart(part)`.
+`water.sh [pose...]` (`PART=ponds|streams|all`; `ROCKS=1` the rocks in both) at four poses: `home_wair` (5800, -6090,
+80 m up, looking north-west over the 3.9 ha pond to the creek), `home_weye` (its south-east shore, the coyote's eye, the
+same bearing), `lamar_wair` (2650, -6540, 60 m up, west over the small pond to the Lamar River's white water),
+`lamar_weye` (the pond's east shore, west).
+
+### Checks
+
+**Records**: at every pose on both dates `waterCheck` reads records `same` (every attribute and index of all eight meshes,
+summed before upload on both sides), live `same`, uniforms `same`, visibility `same`, the season the game's (winter in
+December, summer on 15 July at both tiles); drawn: `ponds` and `pondsSeasonal` in December, `ponds` and `pondBeds` in July.
+
+**Pictures** (`PART=ponds water.sh`: the game and the page each with only the ponds and pans; `treedelta.py` on the
+water's change, mean levels over its pixels, the share over 8, the signed mean):
+
+| Pose | Water's pixels (Dec; Jul) | Fallback, Dec | Fallback, Jul | WebGPU, Dec | WebGPU, Jul |
+|---|---|---|---|---|---|
+| `home_wair` | 4.7 %; 4.7 % | frame 0.000 (max 1); 0.000 | 0.000 (max 1); 0.000 | 0.024, 0.11 % over 8, +0.02 | 0.021, 0.03 %, +0.01 |
+| `home_weye` | 11.5 %; 11.5 % | frame 0.003 (max 4); 0.024, 0 % | 0.005 (max 5); 0.046, 0 % | 0.163, 0.01 %, +0.003 | 0.243, 0.02 %, +0.01 |
+| `lamar_wair` | 1.1 %; 1.1 % | 0.000 (max 1); 0.001 | 0.000 (max 1); 0.001 | 0.015, 0 %, +0.005 | 0.006, 0 %, +0.002 |
+| `lamar_weye` | 9.5 %; 6.9 % | 0.003 (max 2); 0.028, 0 % | 0.001 (max 3); 0.017, 0 % | 0.209, 0.12 %, +0.02 | 0.179, 0.17 %, +0.01 |
+
+The frames without the water are the game's to the level on the fallback (max 1) at every pose.
+
+**The fallback's last level at eye level, traced.** From the air the water is exact. At eye level 1-4 levels on scattered
+pixels over the ponds, densest along the glint's streaks (`captures/module9_ponds_home_eye_dec_webgpu_side.jpg` shows
+WebGPU's at the same pose). With `rippleAmp` 0 in the game and so on the page (the dump carries it; `OVRJS`) the frames are
+equal (max 1): the difference is in the ripple normal. With the fine octave off on both sides (the game's shader patched
+in place by `OVRJS`, the page's by a diagnostic since dropped) it stays (0.005, max 3): not the large-argument `sin` hash
+(which would scatter whole pattern cells, as grass's did), but last-bit rounding in the finite-difference normal, which
+the glint (Blinn-Phong to the 900th power) lifts to a level. The same class as the rocks' edges: the same expression
+compiled from two forms rounds apart in the last bit. Left as it is.
+
+**WebGPU** is that and its own derivatives (the ripples' `fwidth`-faded octaves, the glint's lobe): 0.16-0.24 levels over
+the water at eye level, a signed mean within 0.02.
+
 ## Module 9, water: the stock, taken first (2026-12-20)
 
 Written before any of module 9's porting. Read from `client/src/water.js` (919 lines), `client/src/waterfall.js` (363),

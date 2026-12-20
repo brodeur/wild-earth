@@ -11409,3 +11409,17 @@ water (the game's switch of renderer follows the animals and wants water on the 
 local coordinates (a change to the game's picture: Aaron's call, with grass's hash). Three questions now wait for Aaron
 from the port's checks, none blocking: grass's per-blade hash, the rocks' pattern coordinates, and how the ship gate is
 timed.
+
+## 2026-12-20: still water on the WebGPU page
+
+Module 9, part 1. Chosen: the client's own `Water` built into the page's scene (`?water=1`), its records summed before
+anything draws it, its ponds and the intermittent ponds' dry pans on node materials that write out `water.js`'s GLSL
+(`gpu/water.js`), `pond` a constant of each material and every other value its own uniform; part switches `&ponds=0`,
+`&streams=0`, `&falls=0`. Records: the game's water releases most arrays after upload, so the harness builds a second
+`Water` from the tile in the game page and sums it before any upload (the same code on the same tile), and checks the live
+water's kept arrays against it. Checked at four poses on both dates: records equal to the bit, the fallback exact from the
+air and 0.001-0.005 levels over the frame at eye level (the ripple normal's last-bit rounding lifted by the glint, traced
+by flattening the ripples on both sides), WebGPU 0.16-0.24 levels over the water at eye level. Found and fixed: TSL's
+`mat2` takes its entries by rows, so the ripples' fine octave was turned the wrong way. Rejected: matching the game by
+comparing against a rebuilt Water alone (the live water's kept arrays are checked too), and a `viewportSharedTexture`
+or depth copy (the water reads nothing behind it). No change to the WebGL client.

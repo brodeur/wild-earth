@@ -108,6 +108,14 @@
     if (o.rocks) { const R = W.rocks; if (!R?.enabled) throw new Error('prep rocks: the tile has no rocks');
       P.scene.add(R.group); if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); }
       W.camera.updateMatrixWorld(true); R.update(W.camera); P.rocks = { casters: !!o.rockCasters }; }
+    // the water (o.water, module 9: true, or { ponds, streams, falls } with a part false to leave it out): its group into the
+    // held scene, the parts left out hidden (their season's visibility recorded first); the loop does not run its update
+    // while held, so its time (uTime) holds; it casts nothing
+    P.water = null;
+    if (o.water) { const Wt = W.water, S = await import(new URL('src/gpu/waterSums.js', location.href).href), g = o.water === true ? {} : o.water;
+      P.water = { parts: { ponds: g.ponds !== false, streams: g.streams !== false, falls: g.falls !== false }, visible: {}, S };
+      for (const [k, m] of Object.entries(S.waterMeshes(Wt))) if (m) { P.water.visible[k] = m.visible; if (!P.water.parts[S.WATER_PARTS[k]]) m.visible = false; }
+      P.scene.add(Wt.group); }
     P.shadows = !!o.shadows;
     if (P.shadows) {
       const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh)
@@ -168,7 +176,7 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null, rocks: P.rocks ? await rockState(W) : null, shrubs: P.shrubs ? shrubState(W) : null, grass: P.grass ? grassState(W) : null,
+      trees: P.trees ? treeState(W) : null, water: P.water ? await waterState(W) : null, far: P.far ? await farState(W) : null, rocks: P.rocks ? await rockState(W) : null, shrubs: P.shrubs ? shrubState(W) : null, grass: P.grass ? grassState(W) : null,
       lights: P.trees || P.rocks ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
@@ -238,6 +246,20 @@
     const R = W.rocks, { rockSums } = await import(new URL('src/gpu/rockSums.js', location.href).href), c = o => o && [o.x, o.y, o.z];
     return { near: c(R.nearCentre), far: c(R.farCentre), eye: R.casterMats.far.uniforms.rockEye.value.toArray(), meshes: rockSums(R), drawn: R.drawn(W.camera), casters: P.rocks.casters };
   };
+  // the water's state: its uniforms (the base, every material's own, the falls'), season and meshes' visibility (the season's,
+  // before prep hid any part), and its records: the game's water releases most arrays after their upload, so a second
+  // Water is built from the tile here and summed before anything draws it (the same code on the same tile), and the live
+  // water's kept arrays (the streams') checked against it (live: 'same' or the differences)
+  const waterState = async W => {
+    const Wt = W.water, S = P.water.S, u = {}, put = (pre, o) => { for (const [k, x] of Object.entries(o)) { const v = ser(x.value); if (typeof v === 'number' || Array.isArray(v)) u[pre + k] = v; } };
+    put('', Wt.uniforms);
+    for (const [n, m] of [['water.', Wt.waterMaterial], ['pond.', Wt.pondMaterial], ['bed.', Wt.bedMaterial], ['pondBed.', Wt.pondBedMaterial]])
+      for (const k of ['rippleAmp', 'opacity', 'pond', 'classWet', 'hasWater', 'waterPx', 'hasProfile']) if (m.uniforms[k]) put(n, { [k]: m.uniforms[k] });
+    if (Wt.waterfalls?.material) for (const k of ['classWet', 'flow', 'pull0', 'pullK']) put('falls.', { [k]: Wt.waterfalls.material.uniforms[k] });
+    if (!P.waterSums) { const { Water } = await import(new URL('src/water.js', location.href).href), { drain } = await import(new URL('src/slice.js', location.href).href);
+      const fresh = new Water(W.tile, new W.scene.constructor()); drain(fresh.build()); P.waterSums = S.waterSums(fresh); }
+    return { u, season: Wt.season, visible: P.water.visible, parts: P.water.parts, sums: P.waterSums, live: S.waterDiffer(S.waterSums(Wt), P.waterSums) };
+  };
   // the far tier's state: its rebuild's centre, radius and eye, the season's colours, the uniforms the page builds itself
   // (checked there), and what the rebuild put in each mesh (gpu/farOnly.js farSums, the page sums its own)
   const farState = async W => {
@@ -264,6 +286,10 @@
   P.noBlades = () => { const G = we().grass; if (!P.grass?.blades) return P.capture(); const S = BLADE_SETS.map(k => G.sets[k]), v = S.map(s => s.mesh.visible);
     S.forEach(s => { s.mesh.visible = false; }); const r = P.capture(); S.forEach((s, i) => { s.mesh.visible = v[i]; }); return r; };
   // the same held frame without grass's sward sheets
+  // the same held frame without the water, and without one part of it ('ponds', 'streams', 'falls'); it casts nothing
+  P.noWater = () => { const G = we().water.group; if (!P.water) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
+  P.noWaterPart = part => { if (!P.water) return P.capture(); const S = P.water.S, M = Object.entries(S.waterMeshes(we().water)).filter(([k, m]) => m && S.WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);
+    M.forEach(m => { m.visible = false; }); const r = P.capture(); M.forEach((m, i) => { m.visible = v[i]; }); return r; };
   P.noSheets = () => { const m = we().grass.sets.sheets.mesh; if (!P.grass?.sheets) return P.capture(); const v = m.visible; m.visible = false; const r = P.capture(); m.visible = v; return r; };
   // the same held frame without grass's shells
   P.noShells = () => { const m = we().grass.shells.mesh; if (!P.grass?.shells) return P.capture(); const v = m.visible; m.visible = false; const r = P.capture(); m.visible = v; return r; };
@@ -300,6 +326,7 @@
     }
     if (s.trees && P.trees) applyTrees(W, s.trees, set);
     if (s.rocks && P.rocks) applyRocks(W, s.rocks);
+    if (s.water && P.water) { const U = W.water.uniforms; set(U.uTime, s.water.u.uTime); set(U.fineRect, s.water.u.fineRect); set(U.fineBand, s.water.u.fineBand); }
     if (s.shadows && P.shadows) { const S = window.__shadows; S.force = true; S.update(c); S.update(c); S.force = false; }
     return 'applied';
   };
