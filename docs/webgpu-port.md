@@ -16,7 +16,8 @@ next module's plan. Update it with every commit of the port.
 | 6 | shrubfield | Done: the far and near programs, the twig shrubs (close meshes on `twigMaterial`, their pictures baked by the client's own `TwigShrubs.bake` in a WebGL context of the page's own, `twigPicture` in the far program), and the field's casters and contact AO through `Shadows`' `nodeMaterials` seam (`gpu/shrubfield.js`, `?shrubs=1`). Records, twig sets and the pictures' atlas equal to the bit at seven poses on both dates; the fallback matched at every pose on both dates since the cast shadow went per vertex, as the GLSL's ("Task 1": `lamar_eye` in July 0.006-0.026 before, 0.000 after); WebGPU level with or ahead of the game at the sagebrush pose, `lamar_eye` and `home_eye` on a quiet GPU; WebGPU the edge and alpha-to-coverage class, densest on the twigs ("Module 6, step 1", "steps 2 and 3") |
 | 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"). Part 4 done: the cards and the tussocks' casters (`gpu/grassCards.js`, `&cards=0`): records equal at four poses on both dates, the fallback matched, WebGPU the alpha-to-coverage class; the atlas's own differences a sixth of WebGPU's over the cards ("Module 7, part 4"). Part 6 done: the sward sheets (`gpu/grassSheets.js`, `&sheets=0`): records equal at both home eye-level poses on both dates, the fallback the game's (exact where no body blade stands in front), WebGPU the alpha-to-coverage class, the sheets free on both renderers ("Module 7, part 6"). Module 7 is in whole. Part 5 done: the near blades and the body tier (`gpu/grassBlades.js`, `&blades=0`): records equal at four poses on both dates; the fallback's near tiers matched, its body ring off by a pixel on a share of blades, traced to grass's `sin` hash rounding apart under the two compilers (a smooth stand-in in both matches the silhouettes); WebGPU the edge class, ahead of the game with the blades at both eye-level grassland poses ("Module 7, part 5") |
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
-| 5, 9-11 | impostors (done with module 4's far tier), water, animals | Not started |
+| 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
+| 5, 10-11 | impostors (done with module 4's far tier), animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -697,10 +698,39 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. The rocks (module 8) are in, every role and class with their casters. Next: water (`water.js`), then animals (the orchestrator's call at the merge of 2026-12-20, the plan's order); the close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. The rocks (module 8) are in, every role and class with their casters. The water (module 9) is in whole: the ponds and pans, the streams and dry beds with their white water, and the falls (`?water=1`). Next: animals (the plan's order); the close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## Module 9: time (2026-12-20)
+
+Main-pass wall, ms (16 frames a round, the median of 9 rounds, the tab in front; the held scene with the terrain, sky,
+shadows and all of the water, against the same without it; trees, grass, shrubs and rocks out of both), two runs per
+pose, water before none in each; WebGPU's `span` (the timestamps' first begin to last end over 8 frames, / 8) beside
+its wall. Load is the 1-minute average at each run's start; other lanes kept the machine at 5-8 throughout, and no unit
+tests ran. `bench` is left out: it is not a frame time (`scratch/webgpu-port/README.md`).
+
+| Pose | Game: water / none | WebGPU wall: water / none | WebGPU span: water / none | Load |
+|---|---|---|---|---|
+| `lamar_wair` (the river's white water; game 18 / 12 calls) | 3.92, 3.87 / 3.41, 3.58 | 3.31, 3.31 / 3.08, 3.08 | 3.24, 3.24 / 3.01, 3.01 | 5.6-6.5 |
+| `home_weye` (the pond and creek; 35 / 30) | 6.46, 7.53 / 6.46, 6.40 | 5.70, 6.93 / 5.38, 5.39 | 5.64, 6.62 / 5.30, 5.32 | 6.8-7.5; 11.2 at run 2's none |
+| `lamar_feye` (the fall; 15 / 10) | 8.43, 8.47 / 7.81, 7.83 | 7.79, 7.76 / 7.71, 7.64 | 7.72, 7.70 / 7.63, 7.56 | 6.2-8.1 |
+
+WebGPU is ahead of the game with the water at every pose (0.6-0.7 ms), and the water costs it less (0.1-0.3 ms against
+0.3-0.6; run 2 at `home_weye` moved both renderers by a millisecond with the water on, a different held state from run
+1's, the second load). The renderers' own counters differ on the water (WebGPU 6 calls more than the game at
+`lamar_wair` for its 6 water meshes, the game's counter 6 in all), reported as read.
+
+**`__wg.bench`, traced.** Its timestamps add each render pass's own (end - begin) over K frames sent back to back. At
+`lamar_feye` without the water, `span({ k })` gave sum / K = 11.2, 11.3, 18.7, 30.8 ms for K = 1, 2, 4, 8 while span /
+K held at 7.6 (K >= 2) and the wall read 7.65: a pass's begin is stamped when the GPU takes it up, while the passes
+ahead of it still run, so the intervals overlap and the sum counts the queue. A lone frame on an idle GPU reads 11.2 by
+both (its wall 8.7): the wake from idle falls inside the pass. `span` (K >= 2) and `wall` are the frame; `bench` is
+documented as not one (README, and its comment in `gpu/main.js`), not changed.
+
+**The WebGL client unchanged.** No module outside `client/src/gpu/` changed in module 9. `unchanged.sh` with the water
+in the held frame (`PREP='{shadows:true,water:true}'`, `BASE=4898767`): `lamar_wair` and `home_weye` 0 levels, max 0.
 
 ## Module 9, part 3: the falls (2026-12-20)
 

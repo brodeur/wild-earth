@@ -605,8 +605,10 @@ async function main() {
       }
       return renderer.domElement.toDataURL('image/png');
     },
-    // the GPU time of the frame by timestamp queries: per round one untimed frame, the queue idle, then K frames; each
-    // render pass carries its begin and end timestamps (three's trackTimestamp), summed over the K frames
+    // the render passes' timestamps (three's trackTimestamp) summed over K frames, per frame: per round one untimed
+    // frame, the queue idle, then K frames. Not the frame's GPU time on a tiler: a pass's begin is written when it is
+    // taken up, while the passes ahead of it still run, so the sum counts the queue (scratch/webgpu-port/README.md);
+    // span() is the frame
     async bench({ k = 6, rounds = 12 } = {}) {
       state.hold = true; await tick();
       const out = [], dev = renderer.backend.device;

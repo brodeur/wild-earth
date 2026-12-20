@@ -101,3 +101,11 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   turn for each override of terrain uniforms (`'{"detailOn":0}'`). `ko.sh <parts> [query]`: after `ab.sh`, parts of the
   near-detail layer knocked out of both shaders (`nosample,nowarp,noextra`; the page's `?diag=`); `aniso.sh`.
 - `profile.mjs EXPR`: V8's CPU profile while EXPR runs, self time by function.
+- `__wg.bench` is not a frame time on WebGPU; read `span` (or `wall`). Its number is three's timestamp pool summed: each
+  render pass's own (end - begin), over K frames submitted back to back, / K. On this Apple GPU a pass's begin
+  timestamp is written when the pass is taken up, long before the passes queued ahead of it finish, so the passes'
+  intervals overlap and the sum counts the queue: at Lamar's fall pose (2026-12-20, the page's terrain and sky, one main
+  pass a frame) `span({ k })` gave sum / K = 11.2, 11.3, 18.7, 30.8 ms for K = 1, 2, 4, 8 while the span / K held at
+  7.6 ms (K >= 2) and `wall` read 7.65. A lone frame on an idle GPU (K = 1) reads 11.2 by both, above its wall (8.7):
+  the GPU's wake from idle is inside the pass. So `span` with K >= 2 is the GPU's frame, as `wall` is; `bench` grows
+  with the queue (29.4 against 9.0 at module 8's densest pose was this) and is kept only to compare with old notes.

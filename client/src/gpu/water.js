@@ -325,8 +325,8 @@ export function fallNodeMaterial(mat, U) {
   return m;
 }
 
-// The page's water: the client's own Water's meshes on node materials (parts: { ponds, streams }; a part off, or one not
-// ported, leaves the group). Returns { water, mats, meshes: { key: mesh } }.
+// The page's water: the client's own Water's meshes on node materials (parts: { ponds, streams, falls }; a part off
+// leaves the group). Returns { water, mats, meshes: { key: mesh } }.
 export function portWater(water, parts = {}) {
   const U = water.uniforms, drape = 'DRAPE' in (water.waterMaterial.defines || {});   // (its value is '': present, not truthy)
   const mats = new Map();
@@ -341,7 +341,7 @@ export function portWater(water, parts = {}) {
     else if (key.startsWith('streams.')) swap(key, mesh, () => waterNodeMaterial(water.waterMaterial, U, { pond: false, drape }));
     else if (key === 'beds') swap(key, mesh, () => bedNodeMaterial(water.bedMaterial, U, { drape, name: 'gpu water bed' }));
     else if (key === 'waterfalls') swap(key, mesh, () => fallNodeMaterial(water.waterfalls.material, U));
-    else off();   // (not yet ported)
+    else off();   // (none left: every mesh of the water has its material)
   }
   return { water, mats, meshes };
 }
