@@ -24,6 +24,7 @@ next module's plan. Update it with every commit of the port.
 | cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2"). Part 3 done: `Litter` (`?litter=1`, `gpu/litter.js`, eleven kinds on node materials); records equal at eight poses, the fallback within 0.1 levels of its change, WebGPU unbiased; a client bug in the acorns' size recorded, not fixed ("The ground cover, part 3"). Part 4 done: `Fruit` (`?fruit=1`, `&body=`, `gpu/fruit.js`: the fruit's Phong and seat, the additive glow); records equal at home on both dates (Lamar and the spirit draw none), both backends within a level ("The ground cover, part 4"). The ground cover is ported |
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
+| whole | the whole page held in one frame against the game (`scratch/webgpu-port/whole.sh`) | Done ("The whole page in one frame", 2026-12-20): every module held at once from one dump, at the two start views (20 Dec and July) and an eye-level pose on each tile; every record `same` but two informational ones; the fallback within 0.002 of the game from the air, the rest at eye level the leaf level's and grass's (the leaf level in the next commit); two litter-check faults fixed in `gpu/main.js`; no frame time (the GPU was shared) |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -711,6 +712,76 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The whole page in one frame (2026-12-20)
+
+Every ported module had been checked alone, each against a game frame holding that module and the terrain. This lane
+holds them all at once: one game state with every module's prep option on, dumped once, and the page with every
+parameter on applying that one dump, on WebGPU and on its WebGL2 fallback.
+
+**The harness.** `scratch/webgpu-port/whole.sh [pose ...]` (README). The game side (`whole_gl.js`, after `state.js`)
+preps `{ shadows, trees: 'all', mid, far: 'all', farCasters, close, shrubs, shrubCasters, grass: { shells, cards,
+blades, sheets }, rocks, rockCasters, water, animals: { kinds: all eight }, forbs, emergents, litter, fruit, weather,
+trails, spirit }` (the spirit only from the air), dumps, captures, then captures the frame without each module in turn
+(its objects hidden in the held scene, the cascades redrawn after a caster, `P.spirit` cleared for the spirit's view).
+The page (`client/webgpu.html?trees=all&mid=draw&far=all&close=1&shrubs=1&grass=1&rocks=1&water=1&animals=1&forbs=1&emergents=1&litter=1&fruit=1&weather=1&trails=1&asil=1`,
+`&spirit=1` from the air, the dump's date) applies the one dump, and `whole_wg.js` reduces every module's check record
+to `same` or the entries that differ, then captures the same frames without each module. `whole.py` prints, per backend,
+the whole frame against the game's (mean absolute difference, share of pixels over 8, max) and per module the frame
+without it and the module's own change (the pixels it covers and how its change differs between the two sides,
+`treedelta.py`'s numbers). A difference that goes when one module is left out of both sides is that module's.
+Options: `GLQ='&date=2026-07-15'`, `HIDE=`, `MODS=`, `NOMODS=`, `KINDS`, `MICRO=1`, `BODY=`, `TAG=`, `NOTIME=` (empty:
+the game's and the page's wall time and the page's span, indicative only), and for the leaf level `LEAVES=1`,
+`ONLY=trees`, `TREE=<species>:<metres>` (below). The eye poses move the body before the prep (`treepose.js`
+`__animalPose`: d m from the nearest herd animal, facing it) so every module settles about the same place.
+
+Command lines (PORT, CDP_PORT and OUT default to this lane's 8798, 9392 and its scratch folder):
+
+    ./whole.sh home_start lamar_start
+    GLQ='&date=2026-07-15' ./whole.sh home_start lamar_start
+    GLQ='&date=2026-07-15' LEAVES=1 ./whole.sh home_eye lamar_eye
+
+**Records.** At all six poses every record is `same` (trees with every species' near, mid and close sets and the far
+tier, shrubs, twigs, grass, rocks, water, animals, emergents, litter, spirit, weather, trails, and at eye level fruit and
+the leaf level) except two that are not differences in the frame:
+- forbs `u`: `glowCol` (the page's default `[1, 0.76, 0.34]`, the game's `[1, 0.66, 0.24]`) and at eye level `glow`.
+  The game's `forage.js` (the senses lane, not on the page) writes the forbs' glow colour and the forager's glow ring;
+  the page records its uniforms before it sets the dumped values, so the frame draws the game's. Informational.
+- fruit `key` from the air: the page's `applyFruit` sets the key (`spirit:winter:false`), the game had never drawn fruit
+  there (`null`); no fruit is drawn from the air on either side.
+
+**Interplay faults found and fixed (`gpu/main.js`, the litter block's `applyLitter`).** (1) The litter's own check was
+skipped whenever the page planted trees (it compared the page's tree list only when the page had none); it now records
+whether the page's near plants equal the dump's (`pagePlants`) and checks the litter against the dumped plants in every
+case. (2) From the air the body's scale is the spirit's, past the litter's 0.6, so the game draws none while the page's
+litter meshes keep what its free frames filled before the dump: `ring` and `instances` were reported as differing
+though both draw nothing. With the litter hidden on both sides the record now says so (`drawn: 'none (hidden on
+both)'`) instead of comparing stale meshes. No fault was found in another lane's file.
+
+**The frames** (mean absolute difference over the frame, 0-255; WebGPU / the fallback):
+
+| pose | frame | where the rest is |
+|---|---|---|
+| home_start, 20 Dec | 0.051 / 0.001 | WebGPU: the trees (without them 0.015), the animals' few pixels (below); the fallback is exact but for 0.001 |
+| home_start, July | 0.062 / 0.002 | WebGPU: the trees (0.020 without); fallback 0.000 without the trees |
+| lamar_start, 20 Dec | 0.085 / 0.001 | WebGPU: the trees (0.037 without), the shrubs and rocks' edges |
+| lamar_start, July | 0.009 / 0.000 | WebGPU: the animals' few pixels |
+| home_eye, July (leaf level on) | 3.02 / 0.32 | fallback: the leaf level (0.054 without it, 0.055 without the trees); WebGPU: grass (change 10.4 on 6 % of the frame, the fallback's 0.72), the leaf level (4.9), the trees' cards (3.3), the forbs (5.0) |
+| lamar_eye, July (leaf level on) | 4.00 / 0.40 | fallback: grass (0.001 without it: the thin blades' edges); WebGPU: grass (9.3 on 35 %), shrubs (6.8 on 37 %), forbs (8.2) |
+
+Every side-by-side was looked at: the frames read the same; the differences are edge grain on cards, blades and
+needles (WebGPU's alpha to coverage and multisampling against ANGLE's, as each module's own check found), and the
+leaf level's speckle on fine needles (below). At the start views the animals' change differs on WebGPU only (0.01 %
+of the frame, a few far herds, mean 17-23 against 0.04 on the fallback): the far herds' few pixels, the module 10
+lane's; not hunted here. At home_eye the deer had walked out of view by the prep (animals' change 0 pixels), so the
+animals count only at lamar_eye (0.04 % of the frame, 0.07 on the fallback). Moving the held camera to them after the
+prep (`OVRJS="__p.closeTo('deer|buck',14,1.6)"`, 92 m) does not work for the whole page: the page builds the shrub
+field's and grass's sets about the camera, the game held them about the body, and both records then differ (a harness
+limit, not a page fault; the eye poses move the body before the prep instead). At lamar_eye on WebGPU, leaving out the
+emergents, litter, fruit or leaf level changed the same 0.06 % of pixels though none drew there: one moving thing
+differs between successive WebGPU captures of the held frame (not on the fallback); not found.
+
+No frame time is reported: the other two lanes were drawing throughout (load averages 13 to 31).
 
 ## The weather: rain and snow on the page (2026-12-20)
 

@@ -890,16 +890,21 @@ async function main() {
     cover.push({ update: dt => { at.set(camera.position.x, tile.heights.at(camera.position.x, -camera.position.z), camera.position.z); L.update(dt, camera, at); litPort.sync(); light(); } });
     const sums = () => Object.fromEntries(Object.entries(L.meshes).map(([k, m]) => [k, { n: m.count, m: sum(m.instanceMatrix.array, m.count * 16), c: sum(m.geometry.attributes.aLitC.array, m.count * 3), r: sum(m.geometry.attributes.aLitR.array, m.count * 3), visible: m.visible }]));
     const applyLitter = D => {
-      if (veg) return { skipped: 'the page plants its own trees (?trees=0 for the check: the crowns come from the client\'s near plants)' };
-      L.setScale(D.scale); nearV.nearPlants = D.plants.map(p => ({ ...p })); nearV.nearVersion++;
+      // with the page's own trees planted (the whole page, whole.sh) the crowns still come from the client's near plants: the
+      // staging reads them through nearV, then the page's trees go back (their near set as the crowns' version, so nothing rebuilds)
+      const own = veg ? JSON.stringify(veg.nearPlants.map(p => [p.id, p.species, p.x, p.z, p.crownR, p.trunkR, p.old, p.snag])) === JSON.stringify(D.plants.map(p => [p.id, p.species, p.x, p.z, p.crownR, p.trunkR, p.old, p.snag])) ? 'same' : 'differ' : null;
+      L.veg = nearV; L.setScale(D.scale); nearV.nearPlants = D.plants.map(p => ({ ...p })); nearV.nearVersion++;
       if (D.sv) L._sv = new THREE.Vector3().fromArray(D.sv);   // the acorns' size as the client's seat keeps it (the first acorn it seated; docs/webgpu-port.md, part 3)
       const pos = new THREE.Vector3().fromArray(D.pos);
       L.cells.clear(); L.fillAt = null; L.dirty = true;
       for (let n = 0; n < 3000 && L.maskGen; n++) L.update(0, camera, pos);
       let k = -1; for (let n = 0; n < 3000; n++) { L.update(0, camera, pos); const c = L.stats.planned + L.stats.reseats; if (c === k && !L.dirty) break; k = c; }
+      if (veg) { L.veg = veg; L.crownsV = veg.nearVersion; }
       litPort.sync(); light();
+      // hidden on both (a body of scale 0.6 or more, the spirit): nothing drawn, and the page's meshes keep what its free frames filled
+      if (!D.visible && !L.group.visible) return { ...(own ? { pagePlants: own } : {}), scale: [L.scale, D.scale], visible: [false, false], drawn: 'none (hidden on both)' };
       const mine = sums(), differ = Object.keys(D.kinds).filter(q => JSON.stringify(mine[q]) !== JSON.stringify(D.kinds[q])).map(q => [q, mine[q], D.kinds[q]]);
-      return { scale: [L.scale, D.scale], ring: JSON.stringify(L.ring.value.toArray()) === JSON.stringify(D.ring) ? 'same' : [L.ring.value.toArray(), D.ring], plants: D.plants.length, crowns: L.stats.crowns,
+      return { ...(own ? { pagePlants: own } : {}), scale: [L.scale, D.scale], ring: JSON.stringify(L.ring.value.toArray()) === JSON.stringify(D.ring) ? 'same' : [L.ring.value.toArray(), D.ring], plants: D.plants.length, crowns: L.stats.crowns,
         instances: [Object.values(mine).reduce((a, m) => a + m.n, 0), Object.values(D.kinds).reduce((a, m) => a + m.n, 0)], kinds: differ.length ? differ : 'same', n: Object.fromEntries(Object.entries(mine).map(([q, m]) => [q, m.n])), visible: [L.group.visible, D.visible], cells: [L.cells.size, D.cells] };
     };
     const W = window.__wg, apply0 = W.applyState;
