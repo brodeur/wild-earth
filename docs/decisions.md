@@ -11761,3 +11761,17 @@ animals' materials: sight's highlighted bodies and the carcass's own body. Next 
 in the games, the dig (`dig.js`, `digCarve.js`, `digRoots.js`), the acorns, the ghost roads and the first-session
 beacons, then those two bodies. The squirrel's cut waits for the leaf level's lane to leave the trees' files. Rejected:
 taking the lane's forage edge line as a fault to fix now (it is on both backends, 307 pixels, logged as a weak call).
+
+## 2026-12-20: the games' overlays held from their draw state; the x-ray is the client's own pass
+
+The dig (with its carve, roots and trail), the acorns, the ghost roads and the first session's columns of light are
+ported as the client's own classes on the WebGPU page (`?dig=1`, `?acorns=1`, `?roads=1`, `?first=1`), each given the
+game's draw state in a held frame (`gpu/gamesState.js`), as the senses are: the page has no body, no dig channel and no
+acorn world, so running free it draws none of them. The dig's regions are made on the page by the client's own
+`Carve.rebuild` from the dumped chunk, not copied as vertices. The underground view is the client's own `Dig.xray`
+called after the page's frame: three r186.1's `clearDepth` and `autoClear = false` keep the colour and clear the depth
+as the GLSL does, so no new pass was written. Sight's highlighted bodies are a node material on the animals' body
+(`gpu/sight.js` additions, the animals' exports read only); the carcass's body needed no port (the animals' decay path),
+only a held pose. No line of the WebGL client changed. Weak calls: the dig is checked with the micro patch on (the lip
+against the drawn ground moves by millimetres otherwise); the dens' wireframes are not ported (MeshBasic lines, no pose
+draws them). Rejected: a TSL x-ray pass of our own (the client's pass already runs on both backends).
