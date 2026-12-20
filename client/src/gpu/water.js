@@ -3,7 +3,7 @@ import { NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Loop, Continue, float, int, uint, vec2, vec3, vec4, mat2, attribute, varyingProperty, positionGeometry, cameraPosition,
   cameraProjectionMatrix, cameraViewMatrix, modelWorldMatrix, normalize, dot, max, min, clamp, mix, smoothstep, step, length,
-  fract, floor, sin, pow, exp, sqrt, abs, reflect, fwidth, mod, texture, select,
+  fract, floor, sin, pow, exp, sqrt, abs, reflect, fwidth, mod, texture, select, Discard,
 } from 'three/tsl';
 import { uniforms as atmo } from '../atmosphere.js';
 import { su, st } from './shared.js';
@@ -234,6 +234,97 @@ export function bedNodeMaterial(mat, U, { drape, name }) {
   return m;
 }
 
+
+// ---- the falls (waterfall.js VERT and FRAG): the curtain, the run-out, the mist and the boil in one draw. A dry class is
+// sent off screen as the GLSL's early return does (its varyings are then unread); fHash and fNoise are NOISE_GLSL's own
+// expressions under other names, so wNoise is used
+export function fallNodeMaterial(mat, U) {
+  const u = mat.uniforms, m = base('gpu waterfalls');
+  const vPosW = varyingProperty('vec3', 'vPosW'), vN = varyingProperty('vec3', 'vN'), vFall = varyingProperty('vec4', 'vFall'), vInfo = varyingProperty('vec4', 'vInfo'), vThin = varyingProperty('float', 'vThin');
+  m.vertexNode = Fn(() => {
+    const t = su(U.uTime), flow = su(u.flow), W = su(u.classWet);
+    const aSide = attribute('aSide', 'vec3'), aFall = attribute('aFall', 'vec4').toVar(), aInfo = attribute('aInfo', 'vec4').toVar();
+    const cls = int(aInfo.y.add(0.5)).toVar();
+    const wet = select(cls.equal(int(0)), W.x, select(cls.equal(int(1)), W.y, W.z)).toVar();
+    const p = modelWorldMatrix.mul(vec4(positionGeometry, 1.0)).xyz.toVar();
+    const d0 = length(cameraPosition.sub(p)).toVar();
+    const pxm = float(2.0).mul(d0).div(cameraProjectionMatrix.element(1).y.mul(900.0)).toVar();
+    const thin = float(1.0).toVar();
+    If(aFall.w.greaterThan(2.5), () => {
+      p.addAssign(aSide.mul(float(0.6).add(float(0.4).mul(flow))));
+    }).ElseIf(aFall.w.greaterThan(1.5), () => {
+      const Vm = cameraViewMatrix, r = vec3(Vm.element(0).x, Vm.element(1).x, Vm.element(2).x), up = vec3(Vm.element(0).y, Vm.element(1).y, Vm.element(2).y);
+      const small = aSide.y.toVar(), ph = t.mul(0.5).add(aInfo.z).toVar();
+      p.addAssign(r.mul(aFall.x.add(small.mul(0.25).mul(sin(ph)))).add(up.mul(aFall.y.add(small.mul(float(0.5).add(float(0.5).mul(sin(ph.mul(0.7).add(1.0)))))))).mul(aFall.z).mul(sqrt(flow)));
+    }).Else(() => {
+      const hw = length(aSide).toVar(), k = select(hw.greaterThan(0.0), max(1.0, float(1.3).mul(pxm).div(hw)), float(1.0)).toVar();
+      p.addAssign(aSide.mul(aFall.x).mul(k).mul(flow)); thin.assign(float(1.0).div(k));
+    });
+    vThin.assign(thin); vPosW.assign(p); vN.assign(attribute('normal', 'vec3')); vFall.assign(aFall); vInfo.assign(aInfo);
+    const toCam = cameraPosition.sub(p).toVar(), d = length(toCam).toVar();
+    const q = p.add(toCam.mul(su(u.pull0).add(d.mul(su(u.pullK))).div(max(d, 1e-3))));
+    return select(wet.lessThan(0.5), vec4(2.0, 2.0, 2.0, 1.0), cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(q, 1.0)));
+  })();
+  m.fragmentNode = clientOutput(Fn(() => {
+    const t = su(U.uTime), tune = su(U.foamTune), flow = su(u.flow);
+    const P = vPosW.toVar(), FA = vFall.toVar(), IN = vInfo.toVar();
+    const kind = FA.w, seed = IN.z, strength = IN.w;
+    const px = length(fwidth(P)).toVar();
+    const fine = float(1.0).sub(smoothstep(0.15, 1.2, px)).toVar();
+    const sh = cloudOnly(P).mul(csmShadow(null, P, normalize(vN), 1.0, 1.0, 1.0)).toVar();
+    const sunK = select(kind.greaterThan(1.5), float(0.55), float(0.35).add(float(0.65).mul(max(dot(normalize(vN), A.sunDir), 0.0)))).toVar();
+    const lit = A.sunLight.mul(sunK).mul(sh).mul(smoothstep(-0.05, 0.1, A.sunDir.y)).add(A.ambientSky.mul(1.3)).mul(0.3183099).toVar();
+    const a = float(0.0).toVar(), col = vec3(0.0).toVar();
+    If(kind.lessThan(0.5), () => {   // the curtain
+      const uu = FA.x, dv = FA.y, D = max(FA.z, 1.0), w = IN.x;
+      const tt = clamp(dv.div(D), 0.0, 1.0).toVar();
+      const tof = sqrt(float(2.0).mul(max(dv, 0.0)).div(9.8)).toVar();
+      const ax = uu.mul(w).mul(0.5).toVar();
+      const n1 = wNoise(vec2(ax.div(0.9).add(seed), tof.sub(t).mul(2.2))).toVar();
+      const n2 = wNoise(vec2(ax.div(0.3).add(seed.mul(3.1)), tof.sub(t).mul(6.0).add(17.0))).toVar();
+      const streak = mix(0.5, n1.mul(0.6).add(n2.mul(0.4)), max(fine, 0.25)).toVar();
+      const brk = smoothstep(0.0, 0.85, tt).toVar();
+      const edge = float(1.0).sub(smoothstep(mix(0.75, 0.25, brk), 1.0, abs(uu).add(n1.sub(0.5).mul(0.5).mul(brk)))).toVar();
+      const body = mix(0.95, 0.75, brk).mul(smoothstep(mix(-0.2, 0.25, brk), mix(0.3, 0.62, brk), streak)).toVar();
+      const clump = smoothstep(0.7, 1.0, tt).mul(float(1.0).sub(smoothstep(0.0, 1.0, abs(uu)))).toVar();
+      const m2 = wNoise(vec2(ax.div(1.6).add(seed), tof.sub(t).mul(3.0))).toVar();
+      a.assign(edge.mul(body));
+      a.assign(mix(a, float(0.8).mul(edge).mul(smoothstep(0.3, 0.7, n1.mul(0.5).add(m2.mul(0.5)))), clump.mul(0.7)));
+      a.mulAssign(smoothstep(-2.0, 1.0, dv).mul(mix(0.55, 1.0, strength)));
+      col.assign(vec3(0.9, 0.92, 0.93).mul(lit).mul(mix(1.0, 0.85, brk.mul(float(1.0).sub(n2)))));
+    }).ElseIf(kind.lessThan(1.5), () => {   // the run-out
+      const uu = FA.x, dv = FA.y, D = max(FA.z, 1.0).toVar(), w = IN.x;
+      const tt = clamp(dv.div(D), 0.0, 1.0).toVar();
+      const cov = pow(float(1.0).sub(tt), 1.4).mul(float(1.0).sub(float(0.3).mul(abs(uu)))).mul(mix(0.6, 1.0, strength)).toVar();
+      const n = foamField(vec2(dv, uu.mul(w).mul(0.5)).add(seed), float(1.5).add(float(0.02).mul(D)), t).toVar();
+      const f = mix(cov.mul(0.7), foamCut(n, cov, tune), fine).toVar();
+      const edge = float(1.0).sub(smoothstep(0.6, 1.0, abs(uu).add(n.sub(0.5).mul(0.3)))).toVar();
+      a.assign(f.mul(edge).mul(0.97));
+      col.assign(vec3(0.93, 0.95, 0.96).mul(lit).mul(float(0.86).add(float(0.14).mul(n))).mul(tune.w));
+    }).ElseIf(kind.lessThan(2.5), () => {   // a mist sprite
+      const c = FA.xy.toVar(), r = length(c).toVar(), small = IN.x;
+      const b = wNoise(c.mul(2.5).add(vec2(seed, t.negate().mul(0.35)))).mul(0.6).add(wNoise(c.mul(5.0).add(vec2(t.mul(0.2), seed.mul(2.0)))).mul(0.4)).toVar();
+      const rag = smoothstep(0.3, 0.75, b).toVar();
+      a.assign(float(1.0).sub(smoothstep(0.1, 0.95, r)).mul(rag).mul(mix(0.14, 0.32, small)).mul(mix(0.5, 1.0, strength)).mul(min(1.0, float(0.45).add(float(0.4).mul(flow)))));
+      col.assign(vec3(0.88, 0.9, 0.92).mul(lit));
+    }).Else(() => {   // the boil
+      const c = FA.xy.toVar(), rr = length(c).toVar(), R = FA.z;
+      const q = c.mul(R).toVar();
+      const n = foamField(q.add(seed), float(0.9), t).toVar();
+      const churn = wNoise(q.mul(0.7).add(vec2(seed, t.mul(0.6)))).mul(0.5).add(wNoise(q.mul(1.8).sub(vec2(t.mul(0.9), seed))).mul(0.5)).toVar();
+      const cov = float(1.0).sub(float(0.55).mul(smoothstep(0.25, 1.0, rr))).mul(mix(0.6, 1.0, strength)).toVar();
+      const f = mix(cov.mul(0.8), foamCut(n, cov, tune), fine).toVar();
+      const disc = float(1.0).sub(smoothstep(0.75, 1.0, rr.add(n.sub(0.5).mul(0.35)))).toVar();
+      a.assign(max(f, float(0.6).add(float(0.3).mul(churn)).mul(float(1.0).sub(smoothstep(0.0, 0.7, rr)))).mul(disc).mul(0.97));
+      col.assign(vec3(0.94, 0.96, 0.97).mul(lit).mul(float(0.82).add(float(0.18).mul(n.mul(0.5).add(churn.mul(0.5))))).mul(tune.w));
+    });
+    a.assign(clamp(a.mul(vThin), 0.0, 1.0));
+    Discard(a.lessThan(0.004));
+    return vec4(atmosphereApply(col, P, cameraPosition), a);
+  })());
+  return m;
+}
+
 // The page's water: the client's own Water's meshes on node materials (parts: { ponds, streams }; a part off, or one not
 // ported, leaves the group). Returns { water, mats, meshes: { key: mesh } }.
 export function portWater(water, parts = {}) {
@@ -249,6 +340,7 @@ export function portWater(water, parts = {}) {
     else if (key === 'pondBeds') swap(key, mesh, () => bedNodeMaterial(water.pondBedMaterial, U, { drape: false, name: 'gpu water pond bed' }));
     else if (key.startsWith('streams.')) swap(key, mesh, () => waterNodeMaterial(water.waterMaterial, U, { pond: false, drape }));
     else if (key === 'beds') swap(key, mesh, () => bedNodeMaterial(water.bedMaterial, U, { drape, name: 'gpu water bed' }));
+    else if (key === 'waterfalls') swap(key, mesh, () => fallNodeMaterial(water.waterfalls.material, U));
     else off();   // (not yet ported)
   }
   return { water, mats, meshes };

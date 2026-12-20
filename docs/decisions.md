@@ -11433,3 +11433,11 @@ present but falsy, so the port must test for the key, not the value; without it 
 to the 10 m ground. Checked at five poses on both dates: records equal, the fallback exact from the air (max 1-3) and
 0.003-0.005 levels at eye level (part 1's cause), WebGPU 0.02-0.30 levels over the water. Rejected: carrying the
 drape as a page option (the client's material says it; one source).
+
+## 2026-12-20: the falls on the WebGPU page
+
+Module 9, part 3. Chosen: `waterfall.js`'s single draw of every fall on one node material, the kinds as branches in
+the shader as the GLSL has them, the dry class clipped in the vertex stage by a `select` (the GLSL returns early; the
+varyings it then leaves unwritten are never read); NOISE_GLSL's `wNoise` for its identical `fNoise`. Checked at two
+Lamar poses on both dates: records equal, the fallback 0.011-0.043 levels over the falls' pixels, WebGPU 0.07-0.13.
+Rejected: a material per kind (four draws for what the client does in one, and four programs to keep in step).

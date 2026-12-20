@@ -702,6 +702,35 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## Module 9, part 3: the falls (2026-12-20)
+
+**What was ported.** `waterfall.js`'s one mesh of falls (the curtain, the run-out's foam, the mist sprites and the boil,
+`aFall.w` the kind) on `fallNodeMaterial` (`gpu/water.js`): its VERT written out (a class dry this season sent off
+screen as the GLSL's early return does, the boil's rim pushed out by the season's flow, the mist billboards turned to
+the camera from the view matrix's rows and swaying, a curtain held at least about 1.3 px wide and thinner in alpha
+instead, the depth pull) and its FRAG (each kind's alpha and colour, the cloud and cascaded shadow, the scattering
+light, `discard` under 0.004, the atmosphere and `clientOutput`). Its `fHash`/`fNoise` are NOISE_GLSL's expressions under
+other names, so `wNoise` is used; `foamField` and `foamCut` are the streams'. Its uniforms are the material's own
+(`classWet`, `flow`, `pull0`, `pullK`) and the water's shared `uTime` and `foamTune`. `&falls=0` leaves the falls out.
+Home has none; Lamar four (three intermittent, one perennial: 15.3 m at 3348.2, n 1535.9). Nothing in the WebGL client
+changed.
+
+### Checks
+
+Two poses at the perennial fall, from downstream looking up its run: `lamar_fair` (3406.1, -1585.2, 15 m up) and
+`lamar_feye` (3375.6, -1559.3, the coyote's eye; `captures/module9_falls_lamar_eye_dec_game_webgpu.jpg`, the game
+left). `PART=all water.sh` (everything of the water in both). `waterCheck`: records, live, uniforms, visibility `same`
+on both dates, `waterfalls` drawn.
+
+| Pose | Falls' pixels (Dec; Jul) | Fallback, Dec: frame; falls' change | Fallback, Jul | WebGPU, Dec: falls' change, over 8 | WebGPU, Jul |
+|---|---|---|---|---|---|
+| `lamar_fair` | 0.9 %; 0.3 % | 0.000 (max 33); 0.011 | 0.000 (max 7); 0.022 | 0.130, 0.45 % | 0.124, 0.34 % |
+| `lamar_feye` | 2.7 %; 2.5 % | 0.001 (max 37); 0.030 | 0.001 (max 7); 0.043 | 0.086, 0.21 % | 0.067, 0.06 % |
+
+The fallback's few larger pixels in December (0.01 % of the falls' pixels over 8) lie on the curtain's and the boil's
+lace, where `smoothstep` cuts of the noise turn a last-bit difference into a pixel of foam or none (part 1's class); the
+frames without the water read the game's (max 1). WebGPU adds its derivatives (`fine` from `fwidth`).
+
 ## Module 9, part 2: streams and rivers, with their white water (2026-12-20)
 
 **What was ported.** The three classes' water ribbons (`streams.ephemeral`, `.intermittent`, `.perennial`) on
