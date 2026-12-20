@@ -29,6 +29,14 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   `GLX2=`/`WGX2=` (a second expression). `times.sh` with the same `PREP`/`WQ` times all three tiers.
   `far.sh` leaves the far casters out of both (`?farc=0`; `FARC=1` keeps them); `farc.sh [pose...]` checks them: every
   caster in both, `farcoff_*.js` the frames with only the far casters out of the cascades.
+- The shrub field (module 6): `prep({ shrubs: true })` puts the field in the held scene with its twig shrubs (close
+  meshes and pictures; `twigs: false` sets them aside, `twBase` -1) and `shrubCasters: true` its casters and contact AO.
+  The dump carries the field's records' checksum and, for the twig shrubs, each variant's `scRef`, the field's samples
+  and the atlas's sums, which the page rebuilds and checks (`__wg.shrubCheck`, `__wg.twigCheck`). `shrubs.sh [pose...]`
+  runs both page renderers at seven poses: the frame, without the field (`noShrubs`), the twig shrubs as domes
+  (`noTwigs`), without the casters (`noShrubCasters`), and each part's change (`treedelta.py`); `GLX3`/`GLX4` and
+  `WGX3`/`WGX4` are compare.sh's third and fourth expressions. `capture` puts back the wind the dump read (the client's
+  loop and weather move `time`, `windDir` and `windStrength` between calls).
 - `cloudmap.sh` / `cloudmap.py`: the baked cloud shadow map from each renderer at one state. Since the v fix the
   WebGPU page's map reads back as the game's (`mad`), the fallback's flipped (`flipY_mad`).
 - `tonemap.js`, `quant.js`, `srgbmip.js`, `glmips.js`: evaluated in the fn-test page (`cdp.mjs evalf`): the output

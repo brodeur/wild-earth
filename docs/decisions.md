@@ -11224,3 +11224,17 @@ step 1". Not re-run by me: Lamar and July.
 Next lane, in order: the twig shrubs (their close meshes, their pictures' bake, `twigPicture`), the shrub field's
 shadow casters and AO, then grass (module 7), which also brings the page its season. Following Aaron's call above, the
 lanes stop timing the fallback beyond one figure per module; it is a correctness check only.
+
+## 2026-12-19: the shrub field's twig shrubs, casters and contact AO on the WebGPU page
+
+Ported module 6's steps 2 and 3 (`client/src/gpu/shrubfield.js`, behind `?shrubs=1`): the twig shrubs' close meshes
+(`TWIG_VERT` / `TWIG_FRAG`) and their pictures in the far program (`twigPicture`), and the field's shadow casters and
+contact AO through `Shadows`' `nodeMaterials` seam. Chosen: the pictures baked by the client's own `TwigShrubs.bake` in
+a WebGL context of the page's own, as the far atlas is (the bake reads its targets back synchronously, which WebGPU
+cannot; the atlas is equal to the bit); rejected: a TSL copy of the bake with an async readback. Chosen: the twig
+meshes' cast shadow per fragment, as step 1's; it leaves the one fallback difference (`lamar_eye` in July, 0.006-0.026
+over the frame, on twig stems under a neighbour's shadow edge), to be closed by a per-vertex `textureLoad` compare.
+Found: the port's wind lean, written as a variable then added, compiled to other roundings than the GLSL's in-place
+`+=` and moved every thin stem by a sample (fallback 0.3 levels off); written as the GLSL writes it, equal. The
+harness now holds the dumped wind in the game's capture, and the page hides its twig meshes when it bakes no pictures.
+The client gains bare exports and two inert seams (`unchanged.sh`: max 1). Left for Aaron: nothing new.

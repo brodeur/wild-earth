@@ -81,18 +81,18 @@ const fhArr = i => `float[${FH_N}](${FH.map(id => fhLook(id)[i].toFixed(2)).join
 const TWIG_POR = 0.25, TWIG_TUFT_K = 3.5, TWIG_HMAX = 1.6;
 // the tuft picture (bakeTuft): leaf area of TUFT_LEAVES leaves of 1 / TWIG_TUFT_K of the tuft (overlapping in depth), covering 0.25 of its
 // square as the seven longer leaves did (so the crown's porosity holds); the leaves' mean tilt in the picture (b)
-const TUFT_LEAVES = 24, TUFT_TILT_MEAN = 0.63;   // (measured on the picture: 0.25 of the square covered, the tilt's mean)
+export const TUFT_LEAVES = 24, TUFT_TILT_MEAN = 0.63;   // (measured on the picture: 0.25 of the square covered, the tilt's mean)
 // the close tier's skeletons per record class (TwigShrubs), and the pictures of them past the hand-over (TwigShrubs.bake, TB_T below)
-const VIS_W = 1.75;   // a crown's visible width over the card's R (see SHRUB_H below)
+export const VIS_W = 1.75;   // a crown's visible width over the card's R (see SHRUB_H below)
 const TW_EL_LO = 8, TW_EL_HI = 12;   // the pictures whole below TW_EL_LO degrees over the plant, the dome above TW_EL_HI (VERT twP)
-const TWIG_COPIES = 3, TB_T = 64, TB_AZ = 6, TB_EL = 4, TB_COLS = 32, TB_EL_DEG = [0, 30, 60, 89.5];
+export const TWIG_COPIES = 3, TB_T = 64, TB_AZ = 6, TB_EL = 4, TB_COLS = 32, TB_EL_DEG = [0, 30, 60, 89.5];
 const isTwig = id => { const s = SPECIES[id]; return !!s && (s.foliage?.leaf_size_m ?? 1) <= FH_FINE_LEAF_M && (s.targets?.porosity ?? 0) >= TWIG_POR
   && (s.height_m?.[1] ?? 9) <= TWIG_HMAX && !s.palm; };
 export const FH_TWIG = FH.map(isTwig);
 const twigArr = `float[${FH_N}](${FH_TWIG.map(t => (t ? 1 : 0).toFixed(1)).join(', ')})`;
 // The crown porosity of each kind of this field (the record's targets.porosity, as fhLook clamps it; chamise and manzanita
 // from theirs; 0 for grass.js's kinds), for shadows.js: an open crown's cast shadow lets the sun through (2026-11-06).
-const porOf = id => Math.min(0.6, Math.max(0.05, SPECIES[id]?.targets?.porosity ?? 0.2));
+export const porOf = id => Math.min(0.6, Math.max(0.05, SPECIES[id]?.targets?.porosity ?? 0.2));
 const CLUMP_POR_GLSL = /* glsl */`
   const float CP_FH[${FH_N}] = ${fhArr(4)};
   float clumpPor(float kind) { return kind < -0.5 ? CP_FH[int(-kind - 0.5)] : kind < 0.5 ? ${porOf('adenostoma_fasciculatum').toFixed(3)} : kind < 1.5 ? ${porOf('arctostaphylos_viscida').toFixed(3)} : 0.0; }`;
@@ -1207,7 +1207,7 @@ export function ShrubField(tile, ground, uniforms) {
 // the crown, the air applied per vertex. The season as the impostor's: leaf-on share (a bare deciduous crown is its twigs),
 // flowers or berries on a share of the tufts, the forager's glow.
 const TWIG_CAP0 = 512, TWIG_MARGIN = 1, TWIG_LITE = 3.5;
-const tuftOf = id => Math.min(0.25, Math.max(0.05, TWIG_TUFT_K * (SPECIES[id]?.foliage?.leaf_size_m ?? 0.02)));
+export const tuftOf = id => Math.min(0.25, Math.max(0.05, TWIG_TUFT_K * (SPECIES[id]?.foliage?.leaf_size_m ?? 0.02)));
 const TWIG_VERT = /* glsl */`
   ${ATMOSPHERE_GLSL}
   ${GROUND_GLSL}

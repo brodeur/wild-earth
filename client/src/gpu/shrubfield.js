@@ -1,16 +1,17 @@
 import * as THREE from 'three';
-import { MeshBasicNodeMaterial } from 'three/webgpu';
+import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
 import {
-  Fn, If, Discard, select, float, int, uint, vec2, vec3, vec4, ivec2, ivec3, uvec3, tan, attribute, varyingProperty, positionGeometry, positionLocal,
+  Fn, If, Discard, select, float, int, uint, vec2, vec3, vec4, ivec2, ivec3, uvec2, uvec3, tan, attribute, varyingProperty, positionGeometry, positionLocal,
   cameraPosition, cameraProjectionMatrix, cameraViewMatrix, texture, abs, max, min, clamp, mix, smoothstep, step, floor, fract, sqrt,
-  inverseSqrt, pow, sin, cos, atan, dot, cross, length, normalize, distance, radians, dFdx, dFdy, fwidth,
+  inverseSqrt, pow, sin, cos, atan, asin, dot, cross, length, normalize, distance, radians, dFdx, dFdy, fwidth, exp, log, mod,
 } from 'three/tsl';
-import { FH, fhLook, FH_TWIG } from '../shrubfield.js';
+import { FH, fhLook, FH_TWIG, porOf, tuftOf, TUFT_TILT_MEAN, VIS_W, TWIG_COPIES, TB_T, TB_AZ, TB_EL, TB_COLS } from '../shrubfield.js';
+import { SHRUB_AO_RING } from '../shadows.js';
 import { su, st, Table } from './shared.js';
 import { clientOutput } from './output.js';
-import { atmosphereApply, cloudOnly } from './atmosphere.js';
+import { atmosphereApply, atmoT, cloudOnly } from './atmosphere.js';
 import { csmShadow } from './shadows.js';
-import { gust, wNoise, windDir, windStrength } from './wind.js';
+import { gust, wNoise, windDir, windStrength, windTime } from './wind.js';
 import { groundLib } from './terrain.js';
 import { ditherN } from './vegetation.js';
 
@@ -21,9 +22,13 @@ import { ditherN } from './vegetation.js';
 // - The cast shadow (csmShadow, two single-tap compares per plant) is taken in the fragment at the same two points (the
 //   vertex stage passes them, constant over the quad): a depth compare is fragment-only in r186.1's TSL (as the far
 //   trees found, gpu/impostors.js). The sun term is linear in it, so vSun is the GLSL's to rounding.
-// - The twig shrubs' pictures (FRAG twigPicture, the far program past a twig shrub's hand-over) are not ported: the page
-//   never bakes them (TwigShrubs is kept inert there), so twBase stays -1 and the GLSL's own test (twP) never takes them.
-//   The material refuses to run where a picture is in use (twBase >= 0 at build).
+// - The twig shrubs' pictures (FRAG twigPicture, the far program past a twig shrub's hand-over, module 6 step 2) are the
+//   client's own atlases (TwigShrubs.bake), baked by the client's code in a WebGL context of the page's own (portShrubs):
+//   the bake reads its targets back at once to build its coverage-keeping mips on the CPU, which WebGPU's readback (async
+//   only) cannot do inside the field's update. Its early return becomes an If / Else about the dome (see the far program).
+// twigMaterial: the twig shrubs up close (TWIG_VERT / TWIG_FRAG, the tuft picture), its cast shadow moved to the fragment
+// as the far program's. shrubShadowMaterials: shadows.js's CLUMP_VERT / CLUMP_FRAG and SHRUB_AO_VERT / SHRUB_AO_FRAG
+// (module 6 step 3), through its nodeMaterials seam (clump, shrubAO).
 
 const FH_N = FH.length, LOOK = FH.map(fhLook), INV32 = 1.0 / 4294967296.0;
 const KA = 1597334677, KB = 3812015801, KC = 2246822519, KD = 2798796415;
@@ -34,6 +39,10 @@ const OUTSIDE = vec4(0.0, 0.0, 2.0, 1.0);
 const constArr = i => ({ value: LOOK.map(l => +l[i].toFixed(2)) });
 const C_LOBE = constArr(0), C_OPEN = constArr(1), C_VASE = constArr(2), C_FINE = constArr(3), C_POR = constArr(4), C_T = constArr(5);
 const C_TWIG = { value: FH_TWIG.map(t => (t ? 1 : 0)) };
+const C_TUFT = { value: FH.map(id => +tuftOf(id).toFixed(3)) };   // TWIG_VERT's TW_TUFT
+// clumpPor (shrubfield.js CLUMP_POR_GLSL): CP_FH is FH_POR; chamise's and manzanita's from their records
+const POR_CHAMISE = +porOf('adenostoma_fasciculatum').toFixed(3), POR_MANZ = +porOf('arctostaphylos_viscida').toFixed(3);
+const TILT = +TUFT_TILT_MEAN.toFixed(2), VIS_H = +(VIS_W / 2).toFixed(3), TB_PER = TWIG_COPIES * TB_EL * TB_AZ;
 
 // ---- the GLSL's hashes and noise
 const hh = n => fract(sin(n).mul(43758.5453123));
@@ -72,7 +81,8 @@ function fieldTable(U) {
     const T = new Table();
     t = { lobe: T.add(C_LOBE, 'float'), open: T.add(C_OPEN, 'float'), vase: T.add(C_VASE, 'float'), fine: T.add(C_FINE, 'float'), por: T.add(C_POR, 'float'),
       tile: T.add(C_T, 'float'), twig: T.add(C_TWIG, 'float'), fhCol: T.add(U.fhCol, 'vec4'), fhBark: T.add(U.fhBark, 'vec4'), fhLeaf: T.add(U.fhLeaf, 'float'),
-      fhDeco: T.add(U.fhDeco, 'vec4'), glowFh: T.add(U.glowFh, 'float'), twBase: T.add(U.twBase, 'float') };
+      fhDeco: T.add(U.fhDeco, 'vec4'), glowFh: T.add(U.glowFh, 'float'), twBase: T.add(U.twBase, 'float'),
+      twBark: T.add(U.twBark, 'vec4'), twDead: T.add(U.twDead, 'vec4'), tuft: T.add(C_TUFT, 'float') };
     tables.set(U, t);
   }
   return t;
@@ -85,23 +95,92 @@ const vary = () => {
   return { P0, P1, P2, Q: P0.xy, seed: P0.z, kind: P0.w, lobes: P1.x, YS: P1.y, Var: P1.z, fade: P1.w, right: P2.xyz, glow: P2.w,
     up: varyingProperty('vec3', 'vUp'), view: varyingProperty('vec3', 'vView'), albedo: varyingProperty('vec3', 'vAlbedo'), sun: varyingProperty('vec3', 'vSunB'),
     amb: varyingProperty('vec3', 'vAmb'), ambUp: varyingProperty('vec3', 'vAmbUp'), T: varyingProperty('vec3', 'vT'), In: varyingProperty('vec3', 'vIn'),
-    dim: varyingProperty('vec4', 'vDim'), sh1: varyingProperty('vec3', 'vShP1'), sh2: varyingProperty('vec3', 'vShP2') };
+    dim: varyingProperty('vec4', 'vDim'), sh1: varyingProperty('vec3', 'vShP1'), sh2: varyingProperty('vec3', 'vShP2'),
+    Tw: varyingProperty('vec4', 'vTw') };   // (the far program's only: a twig shrub's pictures, as the GLSL's vTw; the 15th output)
 };
+
+// the trees' contact AO only (its g), as terrain's groundContactAO reads the map (x, 1 - y) when it is the page's target
+const treeAOf = (U, G) => {
+  const aoFlip = !!U.contactAO.value?.isRenderTargetTexture;
+  return p => {
+    const uv0 = su(U.contactAOMatrix).mul(vec4(p, 1.0)).xy.toVar(), e = abs(uv0.sub(0.5)).mul(2.0).toVar(), mm = max(e.x, e.y).toVar();
+    const at = aoFlip ? vec2(uv0.x, uv0.y.oneMinus()) : uv0;
+    return select(mm.greaterThanEqual(1.0), float(1.0), float(1.0).sub(texture(G.T.contactAO, at).level(0).g.mul(smoothstep(0.8, 1.0, mm).oneMinus())));
+  };
+};
+
+// FRAG twigPicture (the far program only): a twig shrub's pictures past its hand-over, each texel lit as the close tier lights
+// that leaf or piece of wood. Returns the coverage (0 where nothing is drawn), the light leaving it before the air, and pk, the
+// pictures' share against the dome. L: the fragment's vSun (with its cast shadow), vAmb, vAmbUp, vGlow, sunDir, glowCol
+function twigPicture(fk, V, TB, u, L) {
+  const col = vec3(0.0).toVar(), pk = float(0.0).toVar(), aOut = float(0.0).toVar();
+  const vTw = V.Tw, vDim = V.dim, twEl = u('twEl');
+  const g = vTw.w, R1 = vDim.x.div(g).toVar(), H1 = vDim.z.mul(inverseSqrt(g)).toVar(), ce = V.up.y, se = sqrt(max(float(1.0).sub(ce.mul(ce)), 0.0));
+  const ev1 = sqrt(H1.mul(H1).mul(ce).mul(ce).add(R1.mul(R1).mul(se).mul(se))).toVar();
+  const uq = vec2(V.Q.x.mul(g), V.Q.y.mul(vDim.y).div(ev1)).toVar();   // the card in the plant's own radii (x) and half extents (y)
+  const base = floor(vTw.x), copy = fract(vTw.x).mul(4.0);
+  pk.assign(smoothstep(twEl.x, twEl.y, vTw.z.mul(30.0)).oneMinus().mul(smoothstep(1.1, 1.5, g).oneMinus()));
+  If(pk.greaterThan(0.0), () => {
+    const twSize = u('twSize'), twA = st(L.U.twA), twB = st(L.U.twB);
+    const uv = uq.div(2.4).add(0.5).toVar(), gx = dFdx(uq).div(2.4).div(twSize).toVar(), gy = dFdy(uq).div(2.4).div(twSize).toVar();
+    // (no coarser than the 8 px mip of a tile: the tiles' margins hold 5 px)
+    const gm = max(length(gx.mul(twSize)), length(gy.mul(twSize))).mul(TB_T).toVar(), gm0 = gm.toVar();
+    If(gm.greaterThan(8.0), () => { gx.mulAssign(float(8.0).div(gm)); gy.mulAssign(float(8.0).div(gm)); });
+    const a0 = floor(vTw.y).toVar(), wa = smoothstep(0.3, 0.7, vTw.y.sub(a0)).toVar();
+    const e0 = min(floor(vTw.z), TB_EL - 2).toVar(), we = smoothstep(0.3, 0.7, vTw.z.sub(e0)).toVar();
+    const tA = base.add(copy.mul(TB_EL * TB_AZ)).add(e0.mul(TB_AZ)).toVar(), tB = tA.add(TB_AZ).toVar();
+    const c0 = mod(a0, TB_AZ).toVar(), c1 = mod(a0.add(1.0), TB_AZ).toVar();
+    const t = [tA.add(c0), tA.add(c1), tB.add(c0), tB.add(c1)].map(x => x.toVar());
+    const w = [wa.oneMinus().mul(we.oneMinus()), wa.mul(we.oneMinus()), wa.oneMinus().mul(we), wa.mul(we)].map(x => x.toVar());
+    const cell = x => vec2(mod(x, TB_COLS), floor(x.div(TB_COLS)));
+    const alpha = float(0.0).toVar(), best = float(-1.0).toVar(), tb = t[0].toVar(), A = vec4(0.0).toVar();
+    for (let i = 0; i < 4; i++) {
+      If(w[i].greaterThan(0.0), () => {
+        const s = texture(twA, cell(t[i]).add(uv).div(twSize)).grad(gx, gy).toVar();
+        alpha.addAssign(w[i].mul(s.a));
+        If(w[i].mul(s.a).greaterThan(best), () => { best.assign(w[i].mul(s.a)); A.assign(s); tb.assign(t[i]); });
+      });
+    }
+    // the alpha sharpened about 0.5 where the tiles are magnified or near full size (twigMips keeps the covered share over 0.5)
+    alpha.assign(mix(clamp(alpha.sub(0.5).div(max(fwidth(alpha), 0.05)).add(0.5), 0.0, 1.0), alpha, smoothstep(1.0, 3.0, gm0)));
+    If(alpha.lessThan(0.02).or(A.a.lessThan(0.004)).not(), () => {
+      const B = texture(twB, cell(tb).add(uv).div(twSize)).grad(gx, gy).div(A.a).toVar();
+      const Ar = A.rgb.div(A.a).toVar();
+      const type = B.a.mul(3.0).toVar(), rnd = B.b.toVar(), leaf = type.lessThan(0.5).toVar();
+      const deco = select(leaf, step(TB.fhDeco.element(fk).w.oneMinus(), fract(rnd.mul(7.31))), float(0.0)).toVar();
+      // (a leafing-out or dropping crown: that share of its tufts is not drawn)
+      If(leaf.and(rnd.greaterThanEqual(TB.fhLeaf.element(fk))).and(deco.lessThan(0.5)).not(), () => {
+        const Rc = vec3(R1.mul(VIS_H), H1, R1.mul(VIS_H)).toVar();
+        const qv = V.right.mul(uq.x.mul(R1)).add(V.up.mul(uq.y.mul(ev1))).add(V.view.mul(Ar.r.mul(2.0).sub(1.0).mul(1.3).mul(max(Rc.x, H1)))).div(Rc).toVar();
+        const Ls = L.sunDir.div(Rc).toVar();
+        const qa = dot(Ls, Ls), qb = dot(qv, Ls).toVar(), qc = dot(qv, qv).sub(1.0);
+        const tx = max(qb.negate().add(sqrt(max(qb.mul(qb).sub(qa.mul(qc)), 0.0))).div(qa), 0.0);
+        const trans = exp(log(max(TB.por.element(fk), 0.05)).div(float(2.0).mul(dot(Rc, vec3(0.3333)))).mul(tx));
+        const n2 = Ar.gb.mul(2.0).sub(1.0).toVar();
+        const Nf = normalize(V.right.mul(n2.x).add(V.up.mul(n2.y)).add(V.view.mul(sqrt(max(float(1.0).sub(dot(n2, n2)), 0.0))))).toVar();
+        const sf = dot(Nf, L.sunDir).toVar(), r = length(qv), hf = float(0.5).add(qv.y.mul(0.5));
+        const N = select(leaf, normalize(normalize(qv.div(Rc)).add(vec3(0.0, 0.35, 0.0))), Nf);
+        const diff = select(leaf, select(sf.greaterThan(0.0), sf, sf.mul(-0.2)).mul(B.g).div(TILT), float(0.25).add(max(sf, 0.0).mul(0.75)));
+        const ao = mix(0.4, 1.0, smoothstep(0.15, 1.0, r)).mul(mix(0.65, 1.0, clamp(hf.mul(1.4), 0.0, 1.0)));
+        const amb = mix(L.vAmb, L.vAmbUp, N.y.mul(0.5).add(0.5)).mul(ao.div(0.68));
+        const alb = select(leaf, mix(TB.fhCol.element(fk).xyz.mul(mix(0.86, 1.14, fract(rnd.mul(5.3)))), TB.fhDeco.element(fk).xyz, deco),
+          select(type.lessThan(1.5), TB.twBark.element(fk).xyz, select(type.lessThan(2.5), TB.fhBark.element(fk).xyz, TB.twDead.element(fk).xyz)));
+        col.assign(alb.mul(amb.add(L.vSun.mul(trans.mul(diff).div(0.58)))).mul(select(leaf, B.r.mul(1.25), float(1.0))).mul(0.3183099));
+        If(L.vGlow.greaterThan(0.0), () => { col.addAssign(L.glowCol.mul(L.vGlow).mul(dot(L.vSun.mul(0.5).add(L.vAmb.mul(1.5)), vec3(0.3333))).mul(0.3183099).mul(select(leaf, float(0.25), float(0.08)))); });
+        aOut.assign(alpha);
+      });
+    });
+  });
+  return { a: aOut, col, pk };
+}
 
 // field: the client's ShrubField (shrubfield.js); near: the NEAR program
 export function shrubMaterial(field, { near = false } = {}) {
   const U = field.uniforms;
-  if (Array.from(U.twBase.value).some(v => v >= 0)) throw new Error('gpu/shrubfield: the twig shrubs\' pictures are in use (twBase), and are not ported');
   const u = k => su(U[k]), G = groundLib(U), TB = fieldTable(U), V = vary();
   const m = new MeshBasicNodeMaterial(); m.alphaToCoverage = true; m.name = near ? 'gpu shrubfield near' : 'gpu shrubfield';
   m.setupPosition = () => positionLocal;   // (no three instancing: the records are read as attributes)
-  // the trees' contact AO only (its g), as terrain's groundContactAO reads the map (x, 1 - y) when it is the page's target
-  const aoFlip = !!U.contactAO.value?.isRenderTargetTexture;
-  const treeAO = p => {
-    const uv0 = u('contactAOMatrix').mul(vec4(p, 1.0)).xy.toVar(), e = abs(uv0.sub(0.5)).mul(2.0).toVar(), mm = max(e.x, e.y).toVar();
-    const at = aoFlip ? vec2(uv0.x, uv0.y.oneMinus()) : uv0;
-    return select(mm.greaterThanEqual(1.0), float(1.0), float(1.0).sub(texture(G.T.contactAO, at).level(0).g.mul(smoothstep(0.8, 1.0, mm).oneMinus())));
-  };
+  const treeAO = treeAOf(U, G);
   m.vertexNode = Fn(() => {
     const iPos = attribute('iPos', 'vec4'), iVar = attribute('iVar', 'vec4');
     const root = iPos.xyz.toVar(), R0 = iPos.w.toVar(), H0 = iVar.x.toVar(), seed = iVar.y.toVar(), kind = iVar.z.toVar(), rank = iVar.w.toVar();
@@ -116,7 +195,7 @@ export function shrubMaterial(field, { near = false } = {}) {
     If(isTwig.and(distance(cameraPosition.xz, root.xz).lessThan(mix(twigBand.x, twigBand.y, ph(root.xz, 4)))), () => { s.assign(0.0); });
     const nearK = select(d.lessThan(mix(nearBand.x, nearBand.y, ph(root.xz, 3))), float(1.0), float(0.0)).toVar();
     const twP = isTwig.and(TB.twBase.element(fki).greaterThanEqual(0.0))
-      .and(normalize(cameraPosition.sub(root).sub(vec3(0.0, H0.mul(0.5), 0.0))).y.lessThan(sin(radians(twEl.y))));
+      .and(normalize(cameraPosition.sub(root).sub(vec3(0.0, H0.mul(0.5), 0.0))).y.lessThan(sin(radians(twEl.y)))).toVar();
     If(twP, () => { nearK.assign(0.0); });
     const gone = s.lessThan(0.01).or(near ? nearK.lessThanEqual(0.0) : nearK.greaterThanEqual(1.0));
     const grow = inverseSqrt(keep).toVar(), R = R0.mul(grow).toVar(), H = H0.mul(sqrt(grow)).toVar();
@@ -160,6 +239,17 @@ export function shrubMaterial(field, { near = false } = {}) {
     V.amb.assign(u('ambientGround').mul(occ).mul(tw.y)); V.ambUp.assign(u('ambientSky').mul(occ).mul(tw.y));
     const vIn = atmosphereApply(vec3(0.0), C, cameraPosition).toVar();
     V.In.assign(vIn); V.T.assign(atmosphereApply(vec3(1.0), C, cameraPosition).sub(vIn));
+    if (!near) {
+      // a twig shrub's pictures: the view in the plant's own frame (TwigShrubs turns it by ph salt 6), in tiles of azimuth and elevation
+      V.Tw.assign(vec4(0.0));
+      If(twP, () => {
+        const rot = ph(root.xz, 6).mul(6.2831853).toVar(), cr = cos(rot), sr = sin(rot);
+        const az = atan(cr.mul(Vw.x).add(sr.mul(Vw.z)), sr.negate().mul(Vw.x).add(cr.mul(Vw.z)));
+        const cls = min(floor(seed.div(100.0)), 7.0), copy = floor(ph(root.xz, 5).mul(TWIG_COPIES));
+        V.Tw.assign(vec4(TB.twBase.element(fki).add(cls.mul(TB_PER)).add(copy.mul(0.25)), fract(az.div(6.2831853).add(1.0)).mul(TB_AZ),
+          clamp(asin(clamp(Vw.y, -1.0, 1.0)).mul(57.29578).div(30.0), 0.0, TB_EL - 1), grow));
+      });
+    }
     return select(gone, OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(p, 1.0)));
   })();
 
@@ -174,6 +264,16 @@ export function shrubMaterial(field, { near = false } = {}) {
     const manz = kind.greaterThan(0.5).toVar(), broad = manz.or(fh).toVar(), fine = fh.and(TB.fine.element(fk).greaterThan(0.5)).toVar();
     const picM = broad.and(fine.not()), picF = fine;
     const FH_POR = TB.por.element(fk), fhLeaf = TB.fhLeaf.element(fk).toVar(), fhDeco = TB.fhDeco.element(fk).toVar(), fhBark = TB.fhBark.element(fk).xyz.toVar();
+    const glowCol = u('glowCol'), vGlow = V.glow;
+    // A twig shrub past its hand-over (far only): its pictures (twigPicture); the dome only for a plant grown to stand for
+    // several (blended by vTw.w as it grows). The GLSL returns early with the pictures alone (pk >= 0.999): here an If / Else
+    const aP = float(0.0).toVar(), pk = float(0.0).toVar(), cP = vec3(0.0).toVar();
+    const res = vec4(0.0).toVar();
+    if (!near) If(V.Tw.w.greaterThan(0.0), () => {
+      const t = twigPicture(fk, V, TB, u, { U, sunDir, vSun, vAmb, vAmbUp, vGlow, glowCol });
+      aP.assign(t.a); pk.assign(t.pk); cP.assign(t.col);
+    });
+    const dome = () => {
     const q0 = V.Q.toVar(), q = q0.toVar();
     const sc = float(0.8).toVar(), kSub = float(0.0).toVar(), seam = float(1.0).toVar();
     {
@@ -190,7 +290,7 @@ export function shrubMaterial(field, { near = false } = {}) {
         .Else(() => { q.assign(q.div(s0)); });
       const eb = max(e0, max(e1, e2));
       seam.assign(eb.mul(2.0).sub(e0.add(e1).add(e2).sub(min(e0, min(e1, e2)))));
-      Discard(dot(q, q).greaterThan(near ? select(broad, float(1.9), float(2.2)) : float(1.9)));   // (aP is 0: no pictures)
+      Discard(near ? dot(q, q).greaterThan(select(broad, float(1.9), float(2.2))) : dot(q, q).greaterThan(1.9).and(aP.lessThan(0.02)));
     }
     const r2 = dot(q, q).toVar();
     const z = sqrt(max(float(1.0).sub(min(r2, 1.0)), 0.0)).toVar();
@@ -342,9 +442,7 @@ export function shrubMaterial(field, { near = false } = {}) {
       alpha.assign(alphaN);
     }
     const gref = dot(vSun.mul(0.5).add(vAmb.mul(1.5)), vec3(0.3333)).mul(0.3183099).toVar();
-    const glowCol = u('glowCol'), vGlow = V.glow;
-    const res = vec4(0.0).toVar();
-    If(alpha.lessThan(0.05), () => {
+    If(near ? alpha.lessThan(0.05) : alpha.lessThan(0.05).and(aP.lessThan(0.02)), () => {
       const hal = vGlow.mul(smoothstep(rb, rb.add(0.25), rr).oneMinus()).mul(0.22).toVar();
       Discard(hal.lessThan(0.02));
       res.assign(vec4(glowCol.mul(hal).mul(gref).mul(V.T), hal));
@@ -431,29 +529,225 @@ export function shrubMaterial(field, { near = false } = {}) {
       }
       outC.mulAssign(0.3183099);
       If(vGlow.greaterThan(0.0), () => { outC.addAssign(glowCol.mul(vGlow).mul(gref).mul(float(0.12).add(z.mul(z).oneMinus().mul(0.38)))); });
+      if (!near) If(pk.greaterThan(0.0), () => {   // between the pictures and the dome (a growing far plant)
+        const aD = select(alpha.lessThan(0.05), float(0.0), alpha).toVar(), a2 = mix(aD, aP, pk).toVar();
+        Discard(a2.lessThan(0.02));
+        outC.assign(outC.mul(aD).mul(pk.oneMinus()).add(cP.mul(aP).mul(pk)).div(a2)); alpha.assign(a2);
+      });
       res.assign(vec4(outC.mul(V.T).add(V.In), alpha));
     });
+    };
+    if (near) dome();
+    else If(pk.greaterThanEqual(0.999), () => { Discard(aP.lessThan(0.02)); res.assign(vec4(cP.mul(V.T).add(V.In), aP)); }).Else(dome);
     return res;
   })());
   return m;
 }
 
+// ---- The twig shrubs up close (shrubfield.js TwigShrubs: TWIG_VERT / TWIG_FRAG and TUFT_GLSL's tuft), one material for
+// every species, age class and copy, as the client's. Their cast shadow (one tap at the crown's sunward surface) is taken
+// in the fragment at the vertex's point, a depth compare being fragment-only; the sun term is linear in it.
+// tuftMap: the client's { value } holding its tuft picture (bakeTuft)
+export function twigMaterial(field, tuftMap) {
+  const U = field.uniforms, u = k => su(U[k]), G = groundLib(U), TB = fieldTable(U), treeAO = treeAOf(U, G);
+  const m = new MeshBasicNodeMaterial(); m.side = THREE.DoubleSide; m.alphaToCoverage = true; m.name = 'gpu twigshrubs';
+  m.setupPosition = () => positionLocal;
+  const P0 = varyingProperty('vec4', 'vTwP0'), P1 = varyingProperty('vec4', 'vTwP1');   // uv, leaf, rnd | the sky's light, glow
+  const vSunC = varyingProperty('vec3', 'vTwSunC'), vT = varyingProperty('vec3', 'vTwT'), vIn = varyingProperty('vec3', 'vTwIn'), vShP = varyingProperty('vec3', 'vTwShP');
+  m.vertexNode = Fn(() => {
+    const iP = attribute('iP', 'vec4'), iS = attribute('iS', 'vec4'), aT = attribute('aT', 'vec4'), aOff = attribute('aOff', 'vec3');
+    const nrm0 = attribute('normal', 'vec3'), uv0 = attribute('uv', 'vec2');
+    const twigBand = u('twigBand'), sunDir = u('sunDir');
+    // the impostor's hand-over test (VERT), so each plant is drawn by exactly one of the two
+    const away = distance(cameraPosition.xz, iP.xz).greaterThanEqual(mix(twigBand.x, twigBand.y, ph(iP.xz, 4))).toVar();
+    const fk = int(iS.w.add(0.5)).toVar();
+    const type = aT.x.toVar(), sc = iS.x.toVar(), H = iS.z.toVar();
+    const leaf = type.greaterThan(2.5).toVar();
+    const deco = select(leaf, step(TB.fhDeco.element(fk).w.oneMinus(), fract(aT.z.mul(7.31))), float(0.0)).toVar();
+    const thin = leaf.and(aT.y.greaterThan(sc.mul(sc)).or(aT.z.greaterThanEqual(TB.fhLeaf.element(fk)).and(deco.lessThan(0.5)))).toVar();
+    const c = cos(iP.w).toVar(), s = sin(iP.w).toVar();
+    const lp = positionGeometry.mul(vec3(iS.y, 1.0, iS.y)).mul(sc).toVar();
+    const rp = vec3(c.mul(lp.x).sub(s.mul(lp.z)), lp.y, s.mul(lp.x).add(c.mul(lp.z))).toVar();
+    const nrm = vec3(c.mul(nrm0.x).sub(s.mul(nrm0.z)), nrm0.y, s.mul(nrm0.x).add(c.mul(nrm0.z))).toVar();
+    const Nf = nrm.toVar();
+    If(leaf, () => {
+      // the tuft's quad facing the eye, the shoot as seen as its up; its leaves' faces (aOff) turned to the eye (two-sided)
+      const V = normalize(cameraPosition.sub(iP.xyz.add(rp))).toVar(), up2 = nrm.sub(V.mul(dot(nrm, V))).toVar();
+      const l2 = dot(up2, up2).toVar();
+      up2.assign(select(l2.greaterThan(1e-4), up2.mul(inverseSqrt(l2)), normalize(cross(V, select(abs(V.y).lessThan(0.9), vec3(0.0, 1.0, 0.0), vec3(1.0, 0.0, 0.0))))));
+      const side = cross(up2, V);
+      rp.addAssign(side.mul(uv0.x).mul(0.5).add(up2.mul(uv0.y.sub(0.15))).mul(TB.tuft.element(fk)));
+      Nf.assign(vec3(c.mul(aOff.x).sub(s.mul(aOff.z)), aOff.y, s.mul(aOff.x).add(c.mul(aOff.z))));
+      Nf.assign(select(dot(Nf, V).lessThan(0.0), Nf.negate(), Nf));
+    });
+    // wind: the plant leans a few cm in gusts, its tufts flutter
+    const hf = clamp(rp.y.div(max(H, 0.05)), 0.0, 1.3).toVar(), g = gust(iP.xz).toVar();
+    const lean = windDir().mul(windStrength()).mul(g.mul(0.09).mul(H).mul(hf).mul(hf).add(select(leaf, sin(windTime().mul(7.0).add(aT.z.mul(40.0))).mul(0.012).mul(g), float(0.0))));
+    rp.xz.addAssign(lean);
+    const wp = iP.xyz.add(rp).toVar();
+    // the crown as an ellipsoid: its centre, half extents, the point's place in it
+    const Rc = vec3(H.mul(0.55).mul(iS.y), H.mul(0.5), H.mul(0.55).mul(iS.y)).toVar(), Cc = iP.xyz.add(vec3(0.0, H.mul(0.5), 0.0)).toVar();
+    const qv = wp.sub(Cc).div(Rc).toVar(), r = length(qv).toVar(), nC = normalize(qv.div(Rc));
+    const N = select(leaf, normalize(nC.add(vec3(0.0, 0.35, 0.0))), nrm).toVar();
+    // the sun through the crown: the chord from the point to the crown's sunward surface, the record's porosity across a diameter
+    const Ls = sunDir.div(Rc).toVar();
+    const qa = dot(Ls, Ls).toVar(), qb = dot(qv, Ls).toVar(), qc = dot(qv, qv).sub(1.0).toVar();
+    const tx = max(qb.negate().add(sqrt(max(qb.mul(qb).sub(qa.mul(qc)), 0.0))).div(qa), 0.0).toVar();
+    const kd = log(max(TB.por.element(fk), 0.05)).negate().div(float(2.0).mul(max(dot(Rc, vec3(0.3333)), 0.05)));
+    const trans = exp(kd.negate().mul(tx));
+    vShP.assign(wp.add(sunDir.mul(tx.add(0.15))));
+    const sf = dot(Nf, sunDir).toVar();
+    const diff = select(leaf, select(sf.greaterThan(0.0), sf, sf.mul(-0.2)), float(0.25).add(max(dot(N, sunDir), 0.0).mul(0.75)));
+    const guv = G.groundUv(iP.xyz);
+    const occ = float(1.0).sub(clamp(texture(G.T.canopyMap, guv).level(0).r.mul(2.55), 0.0, 1.0).mul(0.35)).mul(treeAO(iP.xyz));
+    const ao = mix(0.4, 1.0, smoothstep(0.15, 1.0, r)).mul(mix(0.65, 1.0, clamp(hf.mul(1.4), 0.0, 1.0)));
+    const amb = mix(u('ambientGround'), u('ambientSky'), N.y.mul(0.5).add(0.5)).mul(occ).mul(ao);
+    const alb = select(leaf, mix(TB.fhCol.element(fk).xyz.mul(mix(0.86, 1.14, fract(aT.z.mul(5.3)))), TB.fhDeco.element(fk).xyz, deco),
+      select(type.lessThan(0.5), TB.twBark.element(fk).xyz, select(type.lessThan(1.5), TB.fhBark.element(fk).xyz, TB.twDead.element(fk).xyz))).toVar();
+    const glow = u('glow'), gd = distance(iP.xz, glow.xy).toVar();
+    const vGlow = TB.glowFh.element(fk).mul(glow.w).mul(pow(clamp(float(1.0).sub(gd.div(max(glow.z, 0.01))), 0.0, 1.0), 1.2))
+      .mul(float(1.0).add(float(0.8).mul(smoothstep(0.0, glow.z.mul(0.15), gd).oneMinus()))).mul(select(leaf, float(1.0), float(0.3)));
+    P1.assign(vec4(alb.mul(amb).mul(0.3183099), vGlow));
+    vSunC.assign(alb.mul(u('sunLight')).mul(cloudOnly(Cc).mul(trans).mul(diff).mul(0.3183099)));   // (times the cast shadow in the fragment)
+    vIn.assign(atmosphereApply(vec3(0.0), wp, cameraPosition));
+    vT.assign(atmoT(wp.sub(cameraPosition), cameraPosition.y));
+    P0.assign(vec4(uv0, select(leaf, float(1.0), float(0.0)), aT.z));
+    return select(away.or(thin), OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(wp, 1.0)));
+  })();
+  const tuftTex = st(tuftMap);
+  m.outputNode = clientOutput(Fn(() => {
+    const vUv = P0.xy, vLeaf = P0.z, vRnd = P0.w;
+    // tuft(): the coverage sharpened to the pixel, the shade and the leaf's own sun; far off a solid oval of the leaves' cover
+    // (taken for every fragment: a wood fragment selects 1 below, as the GLSL's branch would)
+    const Pq = vec2(vUv.x.mul(0.5), vUv.y).toVar();
+    const tq = vec2(Pq.x.add(0.5), Pq.y.oneMinus()).mul(0.98).add(0.01).add(vec2(floor(fract(vRnd.mul(3.71)).mul(2.0)), floor(fract(vRnd.mul(7.13)).mul(2.0)))).mul(0.5);
+    const t = texture(tuftTex, tq).toVar();
+    const px = max(length(fwidth(Pq)), 1e-4).toVar();
+    const cov = clamp(t.r.sub(0.5).div(max(fwidth(t.r), 0.02)).add(0.5), 0.0, 1.0).toVar();
+    const shade = t.g.div(max(t.r, 0.05)).toVar(), tilt = t.b.div(max(t.r, 0.05)).toVar();
+    const blur = smoothstep(0.06, 0.16, px).toVar();
+    const blob = clamp(float(0.27).sub(length(Pq.sub(vec2(0.0, 0.4)).mul(vec2(1.25, 0.9)))).div(px).add(0.5), 0.0, 1.0).toVar();
+    If(blur.greaterThan(0.0).and(blob.greaterThan(cov)), () => { shade.assign(0.9); tilt.assign(TILT); });
+    const ta = select(blur.lessThanEqual(0.0), cov, mix(cov, blob, blur));
+    const isLeaf = vLeaf.greaterThan(0.5).toVar();
+    const a = select(isLeaf, ta, float(1.0)).toVar(), sh = select(isLeaf, shade, float(1.0)), tl = select(isLeaf, tilt, float(1.0));
+    Discard(isLeaf.and(a.lessThan(0.02)));
+    const shS = csmShadow(null, vShP, vec3(0.0), 0.0, 0.5, 0.0);
+    const col = P1.xyz.add(vSunC.mul(shS).mul(tl.div(TILT))).mul(sh).toVar();
+    const vGlow = P1.w;
+    If(vGlow.greaterThan(0.0), () => { col.addAssign(u('glowCol').mul(vGlow).mul(dot(u('sunLight').mul(0.5).add(u('ambientSky').mul(1.5)), vec3(0.3333))).mul(0.3183099).mul(0.25)); });
+    return vec4(col.mul(vT).add(vIn), a);
+  })());
+  return m;
+}
+
+// ---- shadows.js's clump-field casters (CLUMP_VERT / CLUMP_FRAG) and the shrub field's contact AO (SHRUB_AO_VERT /
+// SHRUB_AO_FRAG), handed to its Shadows through the nodeMaterials seam: clump(field, viewEye), shrubAO(field, viewEye).
+// Only the shrub field's porosities are known here (clumpPor: a grass.js field's kinds, over 1.5, cast solid, as its GLSL
+// without clumpPorGLSL). viewEye is the Shadows' own (read in the vertex stage only: a renderGroup uniform in a shadow pass's
+// fragment stage costs GPU time, docs/webgpu-port.md).
+const clumpPor = (kind, TB) => select(kind.lessThan(-0.5), TB.por.element(select(kind.lessThan(-0.5), int(kind.negate().sub(0.5)), int(0))),
+  select(kind.lessThan(0.5), float(POR_CHAMISE), select(kind.lessThan(1.5), float(POR_MANZ), float(0.0))));
+export function shrubShadowMaterials() {
+  return {
+    clump(field, viewEye) {
+      const U = field.uniforms, u = k => su(U[k]), TB = field.clumpPorGLSL ? fieldTable(U) : null;
+      const m = new NodeMaterial(); m.side = THREE.DoubleSide; m.colorWrite = false; m.name = 'gpu clump caster';
+      m.setupPosition = () => positionLocal;
+      const vQ = varyingProperty('vec2', 'vCQ'), vP = varyingProperty('vec4', 'vCP');
+      m.vertexNode = Fn(() => {
+        const iPos = attribute('iPos', 'vec4'), iVar = attribute('iVar', 'vec4'), kP = u('kParams'), band = u('band'), sunDir = u('sunDir'), eye = su(viewEye);
+        const R0 = iPos.w, H0 = iVar.x, kind = iVar.z.toVar(), rank = iVar.w;
+        const grass = kind.greaterThan(1.5).toVar();
+        const d = distance(eye, iPos.xyz).toVar();
+        const keep = clamp(kP.x.mul(kP.x).div(max(d.mul(d), 1.0)), kP.y, 1.0).toVar();
+        const s = smoothstep(0.0, 0.05, keep.sub(rank)).mul(smoothstep(band.x, band.y, d)).mul(smoothstep(band.z, band.w, d).oneMinus()).toVar();
+        const grow = inverseSqrt(keep).toVar();
+        const H = select(grass, H0.mul(u('heightScale')), H0).mul(sqrt(grow)).mul(s).toVar(), R = R0.mul(grow).mul(s).toVar();
+        const C = iPos.xyz.add(vec3(0.0, H.mul(0.5), 0.0)).toVar();
+        const w = windDir().mul(windStrength()).mul(gust(iPos.xz)).mul(select(grass, float(0.35), float(0.06))).mul(H);
+        C.assign(C.add(vec3(w.x, 0.0, w.y)));
+        const right = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir).add(vec3(1e-4, 0.0, 0.0))).toVar(), up = cross(sunDir, right).toVar();
+        const ce = up.y, se = sqrt(max(float(1.0).sub(ce.mul(ce)), 0.0));
+        const ev = sqrt(H.mul(H).mul(0.25).mul(ce).mul(ce).add(R.mul(R).mul(se).mul(se))).toVar();
+        vQ.assign(positionGeometry.xy);
+        const por = (TB ? clumpPor(kind, TB) : float(0.0)).toVar();
+        const Rc = vec3(R, H.mul(0.5), R).toVar();
+        vP.assign(vec4(R.mul(0.9), ev.mul(0.9), select(por.greaterThan(0.0), log(por).negate().div(max(dot(Rc, vec3(0.3333)), 0.01)).div(max(length(sunDir.div(Rc)), 1e-3)), float(0.0)),
+          fract(iVar.y.mul(0.6180339)).mul(977.0)));
+        const p = C.add(right.mul(positionGeometry.x).mul(R).add(up.mul(positionGeometry.y).mul(ev)).mul(0.9));
+        return select(s.lessThan(0.01), OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(p, 1.0)));
+      })();
+      m.fragmentNode = Fn(() => {
+        const r2 = dot(vQ, vQ).toVar();
+        Discard(r2.greaterThan(1.0));
+        If(vP.z.greaterThan(0.0), () => {   // (vP.z: kd x the chord through the middle; the chord here is that x sqrt(1 - r2))
+          const cc = uvec2(ivec2(floor(vQ.mul(vP.xy).div(0.1).add(vP.w))).add(65536)).toVar();
+          const h = cc.x.mul(uint(KA)).bitXor(cc.y.mul(uint(KB))).toVar();
+          h.assign(h.bitXor(h.shiftRight(uint(15))).mul(uint(KC))); h.assign(h.bitXor(h.shiftRight(uint(13))));
+          Discard(float(h).mul(INV32).lessThan(exp(vP.z.negate().mul(sqrt(float(1.0).sub(r2))))));
+        });
+        return vec4(1.0);
+      })();
+      return m;
+    },
+    shrubAO(field, viewEye) {
+      const U = field.uniforms, TB = fieldTable(U), RING = +SHRUB_AO_RING.toFixed(5);
+      const m = new NodeMaterial(); m.name = 'gpu shrub ao';
+      m.setupPosition = () => positionLocal;
+      m.transparent = true; m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation;   // (summed: core and ring)
+      m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneFactor; m.depthTest = false; m.depthWrite = false;
+      const vQ = varyingProperty('vec2', 'vAQ'), vS = varyingProperty('float', 'vAS');
+      m.vertexNode = Fn(() => {
+        const iPos = attribute('iPos', 'vec4'), iVar = attribute('iVar', 'vec4'), kP = su(U.kParams), eye = su(viewEye);
+        const kind = iVar.z.toVar(), rank = iVar.w, por = clumpPor(kind, TB).toVar();
+        const d = distance(eye, iPos.xyz).toVar(), keep = clamp(kP.x.mul(kP.x).div(max(d.mul(d), 1.0)), kP.y, 1.0).toVar();
+        const R = iPos.w.mul(inverseSqrt(keep)).mul(+(1.75 / 2).toFixed(3)).mul(1.1).toVar();   // the visible crown (VIS_W), a little past it
+        vQ.assign(positionGeometry.xy.mul(2.0)); vS.assign(por.oneMinus());
+        const p = iPos.xyz.add(vec3(positionGeometry.x.mul(R).mul(2.0), 0.0, positionGeometry.y.negate().mul(R).mul(2.0)));
+        return select(por.lessThanEqual(0.0).or(rank.greaterThan(keep)), OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(p, 1.0)));
+      })();
+      m.fragmentNode = Fn(() => {
+        const d = length(vQ).toVar();
+        Discard(d.greaterThan(2.0));
+        return vec4(vS.mul(select(d.lessThan(1.0), pow(float(1.0).sub(d), 1.2), float(-RING))), 0.0, 0.0, 1.0);
+      })();
+      return m;
+    },
+  };
+}
+
 // The field on the page: its far mesh and near mesh on the node materials, its instance buffer static (the field sets
 // needsUpdate when it refills it; r186.1's WebGPU path re-uploads a DynamicDrawUsage buffer on every render), and its
-// twig shrubs kept inert (their bake is the client's GLSL through the main renderer, caught in the far mesh's
-// onBeforeRender: not ported, docs/webgpu-port.md module 6).
-export function portShrubs(field) {
+// twig shrubs (module 6, step 2): their close meshes on twigMaterial as TwigShrubs builds them (their instance attributes
+// made static the same way), and their pictures baked by the client's own TwigShrubs.bake in bakeRenderer, a WebGLRenderer
+// of the page's own (the far mesh's onBeforeRender, which hands the GL client's renderer to the bake, is set to nothing).
+// Without a bakeRenderer the pictures are never baked (twBase stays -1) and the close meshes are hidden: the twig shrubs
+// are domes past their hand-over and absent inside it, step 1's frame (as the harness sets the game with twigs off).
+// The tuft picture is uploaded by both renderers (the bake samples it): its bytes are kept (releaseTexture's onUpdate off).
+export function portShrubs(field, { bakeRenderer = null } = {}) {
   const far = shrubMaterial(field), near = shrubMaterial(field, { near: true });
   field.mesh.onBeforeRender = () => {};
-  if (field.twigs) field.twigs.group.visible = false;
+  const T = field.twigs;
+  let twig = null;
+  if (T) {
+    const tuft = T.material.uniforms.tuftMap;
+    tuft.value.onUpdate = null;
+    twig = twigMaterial(field, tuft);
+    T.renderer = bakeRenderer;
+  }
   const sync = () => {
     if (field.buf.usage !== THREE.StaticDrawUsage) field.buf.setUsage(THREE.StaticDrawUsage);
     if (field.mesh.material !== far) field.mesh.material = far;
     if (field.nearMesh && field.nearMesh.material !== near) field.nearMesh.material = near;
-    if (field.twigs) field.twigs.group.visible = false;
+    if (T && !bakeRenderer) T.group.visible = false;
+    if (T) for (const o of T.group.children) {
+      if (o.material !== twig) o.material = twig;
+      for (const k of ['iP', 'iS']) { const a = o.geometry.attributes[k]; if (a && a.usage !== THREE.StaticDrawUsage) a.setUsage(THREE.StaticDrawUsage); }
+    }
   };
   sync();
-  return { sync, far, near };
+  return { sync, far, near, twig };
 }
 
 // the field's instance records as the harness checks them: the count and a checksum of the records submitted

@@ -26,7 +26,8 @@ import { portFar, farCasterMaterial } from './impostors.js';
 import { farOnly, farSums } from './farOnly.js';
 import { ShrubField, ClumpField } from '../shrubfield.js';
 import { terrainHeight } from '../grass.js';
-import { portShrubs, shrubSum } from './shrubfield.js';
+import { portShrubs, shrubSum, shrubShadowMaterials } from './shrubfield.js';
+import { twigSums, atlasSum, buildAt, resetTwigs } from './shrubSums.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -44,8 +45,10 @@ const CLOSE = P.get('close') === '1';
 const FAR = P.get('far') || null; const FAR_CASTERS = FAR && P.get('farc') !== '0';
 // ?shrubs=1: the shrub field (shrubfield.js ShrubField, module 6), built alone from the tile with grass.js's own ground
 // function and the three of grass's uniforms it reads (heightScale, heads, dry: grass's season, set from the held state);
-// its far and near programs on node materials (gpu/shrubfield.js), its twig shrubs inert (not ported)
-const SHRUBS = P.get('shrubs') === '1';
+// its far and near programs, its twig shrubs (close meshes and pictures; ?twigs=0 leaves the pictures unbaked, so the
+// twig shrubs are domes past their hand-over) and its shadow casters and contact AO (?shc=0 leaves them out) on node
+// materials (gpu/shrubfield.js)
+const SHRUBS = P.get('shrubs') === '1', TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
@@ -102,9 +105,20 @@ async function main() {
       if (FAR_CASTERS) far.casterMaterial = crowns => farCasterMaterial(far, crowns);
     }
   }
+  // the shrub field (built before the Shadows, which takes its casters and AO proxy; its node materials after, as they read
+  // the contact-AO map the Shadows makes)
+  let shrubs = null, shrubPort = null, twigGL = null;
+  if (SHRUBS) {
+    status(`${backend}: the shrub field…`);
+    shrubs = ShrubField(tile, terrainHeight(tile), { heightScale: { value: 1 }, heads: { value: 1 }, dry: { value: 1 } });
+    scene.add(shrubs.mesh);
+  }
   shadowCoordinates(renderer);
-  // with the trees, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's nodeMaterials)
-  const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: veg || STUB_VEG(), raven: { group: new THREE.Group(), mixer: null }, far: FAR_CASTERS ? far : null, nodeMaterials: veg ? shadowNodeMaterials() : null });
+  // with the trees or the shrubs, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's
+  // nodeMaterials); the shrub field's through grass.shrubs, as the client's Shadows reaches it
+  const nodeMats = veg || shrubs ? { ...shadowNodeMaterials(), ...shrubShadowMaterials() } : null;
+  const shadows = P.get('shadows') === '0' ? null : new Shadows({ renderer, scene, tile, terrain, veg: veg || STUB_VEG(), raven: { group: new THREE.Group(), mixer: null }, far: FAR_CASTERS ? far : null,
+    grass: SHRUB_CASTERS ? { shrubs } : null, nodeMaterials: nodeMats });
   // the cascade cameras in this renderer's coordinates from the start, so the first maps' matrices are made as later ones
   // (three sets a camera's coordinate system when it first renders with it, after Shadows.update has made the matrix)
   if (shadows) for (const c of [...shadows.cascades.map(c => c.cam), shadows.ao.cam]) { c.coordinateSystem = renderer.coordinateSystem; c.updateProjectionMatrix(); }
@@ -122,11 +136,11 @@ async function main() {
   // needsUpdate when it rebuilds, so static draws the same (docs/webgpu-port.md, "The CPU side"). ?dyn=1 keeps three's way
   if (P.get('dyn') !== '1') for (const a of Object.values(terrain.fine?.geo.attributes ?? {})) a.setUsage(THREE.StaticDrawUsage);
   const sky = new SkyDomeGPU(scene, renderer, atmosphere, { output: OUT });
-  let shrubs = null, shrubPort = null;
-  if (SHRUBS) {
-    status(`${backend}: the shrub field…`);
-    shrubs = ShrubField(tile, terrainHeight(tile), { heightScale: { value: 1 }, heads: { value: 1 }, dry: { value: 1 } });
-    scene.add(shrubs.mesh); shrubPort = portShrubs(shrubs);
+  if (shrubs) {
+    // the twig shrubs' pictures: the client's own bake (TwigShrubs.bake) in a WebGL context of the page's own, kept for the
+    // species the field meets later (docs/webgpu-port.md, module 6 step 2)
+    if (TWIGS && shrubs.twigs) twigGL = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true, powerPreference: 'high-performance' });
+    shrubPort = portShrubs(shrubs, { bakeRenderer: twigGL });
   }
 
   const photo = tile.groundTextureImage || tile.imageryTextureImage;
@@ -191,6 +205,8 @@ async function main() {
     else if (cur.fromArray) cur.fromArray(v);
   };
   const tick = () => new Promise(r => setTimeout(r, 0));
+  // every cascade and the contact-AO map rendered again at the held state (twice: cascade 0 is double buffered)
+  const reshadow = () => { if (!shadows) return; shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); };
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
@@ -332,7 +348,26 @@ async function main() {
           ClumpField.prototype.update.call(shrubs, camera, true, null);
           const mine = shrubSum(shrubs);
           this.shrubCheck = { n: [mine.n, S.n], sum: mine.sum === S.sum ? 'same' : (mine.sum - S.sum).toPrecision(4), last: [shrubs.last, S.last], cells: [shrubs.cells.length, S.cells] };
+          // the twig shrubs as the client's (state.js prep: its twigs on): the page's TwigShrubs emptied, each variant the client
+          // built built again at the client's scRef, the client's samples of the field (they set the pictures' sizes), the
+          // pictures baked by the client's own bake in the page's GL context and summed before their first upload, then the
+          // close sets about the held camera; each checked against the client's (twigCheck)
+          const T = shrubs.twigs;
+          if (T && S.twigs && twigGL) {
+            const D = S.twigs; resetTwigs(T);
+            T.samples = new Map(D.samples.map(([fk, H, R]) => { const h = []; H.forEach((a, i) => { if (a) h[i] = a; }); return [fk, { H: h, R, baked: false }]; }));
+            for (const [fk, names] of D.kinds) { const K = T.kind(fk); for (const [name, sc] of names) { const v = K.variants.find(x => x.name === name); if (v && sc != null) buildAt(T, v, sc); } }
+            for (const c of shrubs.cache.values()) T.scanned.add(c);
+            T.bake(twigGL);
+            const atlas = atlasSum(shrubs.uniforms);
+            T.last = null; T.update(camera);
+            const mine = twigSums(T), theirs = D.sets, eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+            const sets = Object.keys({ ...mine, ...theirs }).filter(k => !eq(mine[k], theirs[k])).map(k => [k, mine[k], theirs[k]]);
+            this.twigCheck = { count: [T.count, D.count], atlas: eq(atlas, D.atlas) ? 'same' : [atlas, D.atlas], sets: sets.length ? sets : 'same', variants: Object.keys(mine).length };
+          } else this.twigCheck = { skipped: !T ? 'no twig shrubs here' : !S.twigs ? 'the client\'s twigs were off' : 'the page bakes no pictures (?twigs=0)' };
           shrubPort.sync(); sync();
+          // its contact AO as the client's (state.js prep({ shrubCasters: true })): the map about the same centre
+          if (shadows && S.aoCentre) { const A = shadows.ao; A.centre = new THREE.Vector3().fromArray(S.aoCentre); A.version = 'held'; shadows.updateAO(camera); sync(); }
         }
       }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); }
@@ -340,8 +375,16 @@ async function main() {
     },
     // the same held frame without the trees (their casters and AO discs out too: the shadows and AO map re-rendered)
     noTrees() { if (veg) veg.group.visible = false; if (far) far.group.visible = false; if (shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; } return this.capture(); },
-    // the same held frame without the shrub field (it casts nothing on the page yet: no re-render of the shadows)
-    noShrubs() { if (!shrubs) return this.capture(); const v = shrubs.mesh.visible; shrubs.mesh.visible = false; const r = this.capture(); shrubs.mesh.visible = v; return r; },
+    // the same held frame without the shrub field (its casters and AO proxy with it: the shadows and the AO map re-rendered
+    // without, then with it again)
+    noShrubs() { if (!shrubs) return this.capture(); const v = shrubs.mesh.visible; shrubs.mesh.visible = false; reshadow(); const r = this.capture(); shrubs.mesh.visible = v; reshadow(); return r; },
+    // the same held frame with the twig shrubs as domes (their close meshes hidden, twBase -1: module 6 step 1's frame)
+    noTwigs() { const T = shrubs?.twigs; if (!T) return this.capture(); const b = Float32Array.from(shrubs.uniforms.twBase.value), v = T.group.visible;
+      T.group.visible = false; shrubs.uniforms.twBase.value.fill(-1); const r = this.capture(); T.group.visible = v; shrubs.uniforms.twBase.value.set(b); return r; },
+    // the same held frame without the shrub field's casters and contact AO (the field drawn)
+    noShrubCasters() { if (!shadows) return this.capture(); const C = shadows.clumpProxies, A = shadows.ao, P = A.shrubs;
+      for (const p of C) shadows.scene.remove(p); if (P) A.scene.remove(P); A.version = 'off'; reshadow();
+      const r = this.capture(); for (const p of C) shadows.scene.add(p); if (P) A.scene.add(P); A.version = 'on'; reshadow(); return r; },
     // one frame at the held state, as a PNG data URL (read in the same task as the draw)
     // On the WebGL2 fallback the canvas always has alpha (three makes its context so): its alpha is set to 1 after the
     // render, the GL state put back, so the capture is the stored RGB, as the WebGL client's (state.js capture)

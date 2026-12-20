@@ -62,18 +62,31 @@
       if (o.far !== 'all') (await import(new URL('src/gpu/farOnly.js', location.href).href)).farOnly(F, P.trees);
       F.center = null; F.update(W.camera, W.veg.radius); P.scene.add(F.group); P.far = o.far;
     }
-    // the shrub field (o.shrubs: grass.shrubs, shrubfield.js; module 6): its far and near meshes into the held scene, its
-    // twig shrubs set aside (their close meshes hidden and twBase -1, so the far program draws their domes: their pictures
-    // and close tier are not ported); its casters and AO proxy are out with every other non-terrain caster (below)
-    P.shrubs = null;
+    // the shrub field (o.shrubs: grass.shrubs, shrubfield.js; module 6): its far and near meshes into the held scene, with
+    // its twig shrubs (module 6 step 2: their close meshes, children of the far mesh, and their pictures), or with them set
+    // aside (o.twigs === false: their close meshes hidden and twBase -1, so the far program draws their domes, step 1's
+    // frame); its casters and AO proxy kept with o.shrubCasters (step 3), else out with every other non-terrain caster
+    P.shrubs = null; P.twigs = null; P.shrubCasters = !!(o.shrubs && o.shrubCasters);
     // The field's own update (ClumpField's, not ShrubField's wrapper, which would bake the twig pictures again) run once
     // first: the fine square was rebuilt about the held camera above, and the game's next frame re-seats the plants on it
     // (ClumpField.update: the fine square moved). Without it the held frame drew plants seated on the old square
-    if (o.shrubs) { const F = W.grass.shrubs; P.scene.add(F.mesh); if (F.twigs) F.twigs.group.visible = false; F.uniforms.twBase.value.fill(-1); P.shrubs = F;
-      const s0 = F.sig; P.shrubFine = F.fine === W.tile.heights.fine; Object.getPrototypeOf(F).update.call(F, W.camera, true, null); P.shrubReseat = F.sig !== s0; }
+    if (o.shrubs) { const F = W.grass.shrubs; P.scene.add(F.mesh); P.shrubs = F;
+      if (o.twigs === false) { if (F.twigs) F.twigs.group.visible = false; F.uniforms.twBase.value.fill(-1); }
+      const s0 = F.sig; P.shrubFine = F.fine === W.tile.heights.fine; Object.getPrototypeOf(F).update.call(F, W.camera, true, null); P.shrubReseat = F.sig !== s0;
+      // the twig shrubs: their close sets rebuilt about the held camera (TwigShrubs.update, from the field's cells), and their
+      // pictures baked again by the client's own bake from the same samples (the same atlases: its inputs are unchanged), so
+      // their bytes can be summed before the next frame uploads them and drops them (the page bakes and sums its own)
+      if (F.twigs && o.twigs !== false) {
+        const T = F.twigs, S = await import(new URL('src/gpu/shrubSums.js', location.href).href);
+        T.last = null; T.update(W.camera); T.bake(W.renderer);
+        P.twigs = { atlas: S.atlasSum(F.uniforms), sets: S.twigSums(T), count: T.count,
+          kinds: [...T.kinds.entries()].map(([fk, K]) => [fk, K.variants.map(v => [v.name, v.mesh ? v.scRef : null])]),
+          samples: [...T.samples.entries()].map(([fk, Q]) => [fk, Q.H, Q.R]) };
+      } }
     P.shadows = !!o.shadows;
     if (P.shadows) {
-      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh);
+      const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh)
+        || (P.shrubCasters && p.userData.src === P.shrubs.mesh);
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
@@ -93,9 +106,9 @@
     // camera, 2-9 m across, the map re-rendered about the camera; the list and the map's centre go into the state, so
     // the WebGPU page draws the same discs about the same centre (__wg.applyState)
     P.ao = null; P.aoCentre = null;
-    if (P.trees) {   // the trees' own discs (shadows.js AO proxies of the kept near trunks) and nothing else, about the camera
+    if (P.trees || P.shrubCasters) {   // the trees' own discs (shadows.js AO proxies of the kept near trunks), the shrub field's crowns with o.shrubCasters, and nothing else, about the camera
       const S = window.__shadows, A = S.ao;
-      for (const p of [...A.scene.children]) if (!near.has(p.userData.src)) A.scene.remove(p);
+      for (const p of [...A.scene.children]) if (!near.has(p.userData.src) && !(P.shrubCasters && p === A.shrubs)) A.scene.remove(p);
       W.terrain.uniforms.contactAO.value = A.rt.texture;
       A.centre = null; A.version = 'prep'; S.updateAO(W.camera); P.aoCentre = A.centre.toArray();
     }
@@ -124,6 +137,7 @@
     if (P.trees) P.treeMats = { windUniforms: (await import(new URL('src/wind.js', location.href).href)).windUniforms, barkUniforms: (await import(new URL('src/treegen.js', location.href).href)).barkUniforms };
     const W = we(), c = W.camera, u = {};
     for (const [k, o] of Object.entries(W.terrain.uniforms)) { const v = ser(o.value); if (v !== undefined) u[k] = v; }
+    { const U = W.terrain.uniforms; P.windT = [U.time.value, U.windDir.value.clone(), U.windStrength.value]; }
     const sky = {};
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
@@ -162,7 +176,7 @@
     const F = P.shrubs, u = {}, sv = v => ArrayBuffer.isView(v) ? Array.from(v) : ser(v);
     for (const [k, o] of Object.entries(F.uniforms)) { if (k in W.terrain.uniforms) continue; const v = sv(o.value); if (v !== undefined) u[k] = v; }
     const a = F.buf.array, n = F.n * 8; let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97));
-    return { u, last: F.last, n: F.n, sum: t, cells: F.cells.length };
+    return { u, last: F.last, n: F.n, sum: t, cells: F.cells.length, twigs: P.twigs, aoCentre: P.shrubCasters ? P.aoCentre : null };
   };
   // the far tier's state: its rebuild's centre, radius and eye, the season's colours, the uniforms the page builds itself
   // (checked there), and what the rebuild put in each mesh (gpu/farOnly.js farSums, the page sums its own)
@@ -176,11 +190,21 @@
   P.noTrees = () => { const W = we(), S = window.__shadows; W.veg.group.visible = false; if (W.far) W.far.group.visible = false; for (const m of P.scene.children) if (m.isInstancedMesh) m.visible = false;
     if (S) { S.force = true; S.update(W.camera); S.update(W.camera); S.force = false; } return P.capture(); };
   // the same held frame without the shrub field (it casts nothing in the held scene: no re-render), shown again after
-  P.noShrubs = () => { const F = P.shrubs; if (!F) return P.capture(); F.mesh.visible = false; const r = P.capture(); F.mesh.visible = true; return r; };
+  // (with o.shrubCasters its casters and AO proxy go with it: the shadows and the AO map re-rendered without, then with it)
+  const reshadow = () => { const S = window.__shadows; if (!S || !P.shadows) return; S.force = true; S.update(we().camera); S.update(we().camera); S.force = false; };
+  P.noShrubs = () => { const F = P.shrubs; if (!F) return P.capture(); F.mesh.visible = false; reshadow(); const r = P.capture(); F.mesh.visible = true; reshadow(); return r; };
+  // the same held frame with the twig shrubs as domes (their close meshes hidden, twBase -1: module 6 step 1's frame)
+  P.noTwigs = () => { const F = P.shrubs, T = F?.twigs; if (!T) return P.capture(); const b = Float32Array.from(F.uniforms.twBase.value), v = T.group.visible;
+    T.group.visible = false; F.uniforms.twBase.value.fill(-1); const r = P.capture(); T.group.visible = v; F.uniforms.twBase.value.set(b); return r; };
+  // the same held frame without the shrub field's casters and contact AO (the field drawn)
+  P.noShrubCasters = () => { const S = window.__shadows; if (!S) return P.capture(); const C = S.clumpProxies.filter(p => p.parent === S.scene), A = S.ao, Q = A.shrubs?.parent === A.scene ? A.shrubs : null;
+    for (const p of C) S.scene.remove(p); if (Q) A.scene.remove(Q); A.version = 'off'; reshadow();
+    const r = P.capture(); for (const p of C) S.scene.add(p); if (Q) A.scene.add(Q); A.version = 'on'; reshadow(); return r; };
   // the canvas's alpha set to 1 after the render (the far impostors' alpha to coverage leaves it below 1 on partly covered
   // pixels, and toDataURL would un-premultiply those into a pale salt): the capture is the drawing buffer's RGB as stored,
   // what the screen shows over the page's black. The WebGPU page's canvas is opaque for the same reason.
-  P.capture = () => { const W = we(), gl = W.renderer.getContext(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); W.renderer.state.buffers.color.setMask(true);
+  // the wind held at the dumped values (the client's loop and weather move time, windDir and windStrength between calls; the twigs' flutter shows it)
+  P.capture = () => { const W = we(), gl = W.renderer.getContext(); if (P.windT) { const U = W.terrain.uniforms; U.time.value = P.windT[0]; U.windDir.value.copy(P.windT[1]); U.windStrength.value = P.windT[2]; } W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); W.renderer.state.buffers.color.setMask(true);
     const cc = gl.getParameter(gl.COLOR_CLEAR_VALUE); gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.colorMask(true, true, true, true); gl.clearColor(cc[0], cc[1], cc[2], cc[3]); return W.renderer.domElement.toDataURL('image/png'); };
   P.bench = (o = { k: 8, rounds: 15 }) => we().gpu.bench({ frame: () => { const W = we(); W.renderer.setRenderTarget(null); W.renderer.render(P.scene, W.camera); } }, o);
