@@ -11581,3 +11581,23 @@ because it shares no file with the two lanes still running. Rejected for now: th
 game's own `main.js`, which wants a lane on its own and a quiet machine to time), and the trail writer (it belongs with
 the terrain's data texture, which the plumbing lane will open). A unit test failed once under load and passed twice
 after; unidentified, because I kept only the tail of the first log: full logs are kept from now on.
+
+## 2026-12-20: the WebGPU port's part rig reads its GLSL, and the hero pool's stale casters are left for the game
+
+The animals' part rig (module 10, part 3) is ported by reading every define and constant from the GLSL the client's own
+material compiles (its `onBeforeCompile` chain run on a stand-in shader), not by copying numbers, so a rig's tuning
+changed in `animalModels.js` reaches the WebGPU page without a second edit. Rejected: a per-species table on the page
+(the port names no species). The hero pool's caster proxies were found holding the geometry `heroPool`'s swap disposed
+(the pre-hero model, without its animation attributes); it is the game's bug, so the port records it and leaves the game
+as it is (fixing it would change the game's shadows, which a port lane may not do). The fix, for whoever owns the game:
+re-read an instanced caster's geometry in `Shadows.update`, or re-queue the caster after the swap.
+
+## 2026-12-20: the animals' part 3 merged; a stale-shadow bug in the game waits for Aaron
+
+Merged after my own check at three poses (in `docs/webgpu-port.md`, "The orchestrator's check of module 10, part 3"):
+a bird in flight on each tile and ground squirrels at two metres. Next for the animals: the hero tier itself, reptiles
+and snakes, the silhouettes, the player's own body, and the planar shadows' depth bias on WebGPU (the lane traced their
+tone to the ground depth test over a 0..1 range letting a different fringe through than GL's polygon offset). Not
+decided here: the game's hero pool leaves its shadow casters on disposed geometry without the animation attributes; the
+one-line fix would change the game's herd shadows, so it is Aaron's call, and the port copies the game as it is until
+then. Rejected: fixing it in the port alone (the two pictures would stop being comparable).

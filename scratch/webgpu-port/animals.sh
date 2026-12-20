@@ -8,12 +8,16 @@
 # Part 2: the skin path's casters (cascade 0) and the planar shadows are in both; the frames without each, and each one's
 # change, follow the animals' change.
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
-export OUT=${OUT:-/private/tmp/cmp} NOTIME=${NOTIME-1} PREP=${PREP:-"{shadows:true,animals:true}"} WQ=${WQ:-"trees=0&animals=1"}
+# Part 3: the part rig and the procedural bodies (kinds rig, part, planarPart) are held too (KINDS=; the page draws them
+# unless &arig=0); GLX4/WGX4 are then every planar shadow (P.noPlanars). Poses lamar_bird (the nearest bird in the air,
+# P.closeToAir), lamar_rodent (the nearest ground squirrel or marmot at eye level) and lamar_part (a procedural flier).
+KINDS=${KINDS:-"['skin','planar','rig','part','planarPart']"}
+export OUT=${OUT:-/private/tmp/cmp} NOTIME=${NOTIME-1} PREP=${PREP:-"{shadows:true,animals:{kinds:$KINDS}}"} WQ=${WQ:-"trees=0&animals=1"}
 export PRE=${PRE:-"__we.anet && __we.anet.leave && __we.anet.leave()"} SETTLE=${SETTLE:-30}
 export OVRJS
 export GLX='__p.noAnimals()' WGX='__wg.noAnimals()' WGX2='JSON.stringify(__wg.animalCheck)'
 # part 2: the frames without the animals' casters (GLX3) and without the planar shadows (GLX4), and those parts' change
-export GLX3='__p.noAnimalCasters()' WGX3='__wg.noAnimalCasters()' GLX4='__p.noPlanar()' WGX4='__wg.noPlanar()'
+export GLX3='__p.noAnimalCasters()' WGX3='__wg.noAnimalCasters()' GLX4='__p.noPlanars()' WGX4='__wg.noPlanar()'
 PY="arch -arm64 ../../.venv/bin/python"
 run() { n=$6; AGL=$7 ./compare.sh $1 $2 $3 $4 $5 $n 2>&1 | grep -v "^applied"; head -c 1500 $OUT/${n}_wgx2.txt; echo
   SKIPGL=1 AGL=$7 ./compare.sh $1 $2 $3 $4 $5 $n gl=1 2>&1 | grep -v "^applied"; head -c 300 $OUT/${n}_wgx2_gl1.txt; echo
@@ -35,6 +39,15 @@ P_lamar_pair="utm12n_557_4964 air 2538 -7700 0 a_lamar_pair 40"; C_lamar_pair="'
 P_home_pair="utm10n_680_4280 air 5800 -6090 0.805 a_home_pair 60"; C_home_pair="'deer|buck',60,130"
 P_home_air="utm10n_680_4280 air 5800 -6090 0.805 a_home_air 60"; C_home_air="'deer|buck',30,20"
 P_home_eye="utm10n_680_4280 eye 5736.3 -6156.6 0.805 a_home_eye"; C_home_eye="'deer|buck|coyote|bobcat|fox',7,1.2"
+# part 3: a bird in flight (the nearest drawn animal over 3 m up, 8 m off at its height), a rodent at eye level, the procedural
+# air tiers (the crows' and ravens': kind part)
+P_lamar_bird="utm12n_557_4964 air 2538 -7700 0 a_lamar_bird 40"; A_lamar_bird="'mesh lod|mesh air',8,0.5"
+P_lamar_part="utm12n_557_4964 air 2538 -7700 0 a_lamar_part 40"; A_lamar_part="'mesh air',10,1"
+P_lamar_under="utm12n_557_4964 air 2538 -7700 0 a_lamar_under 40"; A_lamar_under="'mesh lod',5,-6"   # from below: the underwing light
+P_home_tree="utm10n_680_4280 air 5800 -6090 0.805 a_home_tree 60"; A_home_tree="'mesh lod|mesh air|^[a-z -]+$',6,-2"   # (caught a squirrel up a tree)
+P_home_rig="utm10n_680_4280 eye 5736.3 -6156.6 0.805 a_home_rig"; C_home_rig="'quail|jay|squirrel|raven|turkey',3,0.8"
+P_lamar_rodent="utm12n_557_4964 eye 2538 -7700 0 a_lamar_rodent"; C_lamar_rodent="'urocitellus|marmota',2.5,0.6"
 EYEPRE="__we.anet && __we.anet.leave && __we.anet.leave(); __we.animals.setObserver('corvus_corax')"
-for k in ${@:-lamar_air lamar_eye}; do v=P_$k; c=C_$k; set -- ${!v}; echo "== $k"
+for k in ${@:-lamar_air lamar_eye}; do v=P_$k; c=C_$k; ca=A_$k; set -- ${!v}; echo "== $k"
+  if [ -n "${!ca}" ]; then OVRJS="__p.closeToAir(${!ca})" run ${!v}; continue; fi
   if [ "$2" = eye ]; then PRE="$EYEPRE" SETTLE=6 OVRJS="__p.closeTo(${!c})" run ${!v}; else OVRJS="__p.closeTo(${!c})" run ${!v}; fi; done

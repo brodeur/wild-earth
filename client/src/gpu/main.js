@@ -82,6 +82,10 @@ const ROCKS = P.get('rocks') === '1', ROCK_CASTERS = ROCKS && P.get('rkc') !== '
 // never runs, the harness sets every drawn mesh to the game's state (applyState)
 const ANIMALS = P.get('animals') === '1', ANIMAL_CASTERS = ANIMALS && P.get('acast') !== '0';
 const ANIMAL_KINDS = ['skin', ...(P.get('aplanar') === '0' ? [] : ['planar'])];
+// part 3: the part rig and the procedural bodies (gpu/animalParts.js: kinds 'rig' and 'part', their casters, and a part
+// model's planar shadow 'planarPart'); &arig=0 leaves them out
+if (ANIMALS && P.get('arig') !== '0') ANIMAL_KINDS.push('rig', 'part', ...(P.get('aplanar') === '0' ? [] : ['planarPart']));
+const ANIMAL_CASTING = ['skin', 'rig', 'part'];
 // ?spirit=1 (the spirit's view, spirit.js): the client's own SpiritControl drawing the frame (the block before 'ready'); &post=0 without its post pass
 const SPIRIT = P.get('spirit') === '1';
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
@@ -616,7 +620,7 @@ async function main() {
           SELF_LIT.value = D.selfLit;
           animalPort.swap();
           // the casters kept in the game's held caster scene (state.js prep: casters true), by mesh name, against the page's
-          const cast = ANIMAL_CASTERS && shadows ? keys.filter(k => shadows.casters.has(M[k].mesh) && animalKind(M[k].mesh) === 'skin') : [];
+          const cast = ANIMAL_CASTERS && shadows ? keys.filter(k => shadows.casters.has(M[k].mesh) && ANIMAL_CASTING.includes(animalKind(M[k].mesh))) : [];
           const castD = D.casters || [];
           this.animalCheck = { meshes: [keys.length, Object.keys(D.meshes).length], instances: [keys.reduce((a, k) => a + M[k].mesh.count, 0), Object.values(D.meshes).reduce((a, d) => a + d.n, 0)],
             missing: missing.length ? missing : 'none', kinds: kinds.length ? kinds : 'same', geometry: geo.length ? geo : 'same',
@@ -646,7 +650,7 @@ async function main() {
     noAnimalCasters() { if (!animals || !shadows) return this.capture(); const C = [...shadows.casters.entries()].filter(([o]) => animalPort.casters.has(o)).flatMap(([, ps]) => ps).filter(p => p.parent === shadows.scene);
       for (const p of C) shadows.scene.remove(p); reshadow(); const r = this.capture(); for (const p of C) shadows.scene.add(p); reshadow(); return r; },
     // the same held frame without the planar shadows (the animals and their casters drawn)
-    noPlanar() { if (!animals) return this.capture(); const M = Object.values(animalMeshes(animals)).map(e => e.mesh).filter(m => animalKind(m) === 'planar' && m.visible); M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach(m => { m.visible = true; }); return r; },
+    noPlanar() { if (!animals) return this.capture(); const M = Object.values(animalMeshes(animals)).map(e => e.mesh).filter(m => ['planar', 'planarPart'].includes(animalKind(m)) && m.visible); M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach(m => { m.visible = true; }); return r; },
     noWater() { if (!waterPort) return this.capture(); const v = water.group.visible; water.group.visible = false; const r = this.capture(); water.group.visible = v; return r; },
     noWaterPart(part) { if (!waterPort) return this.capture(); const M = Object.entries(waterMeshes(water)).filter(([k, m]) => m && WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);
       M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach((m, i) => { m.visible = v[i]; }); return r; },

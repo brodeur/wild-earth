@@ -143,6 +143,8 @@
         || (!!P.rocks?.casters && [W.rocks.groups.far, W.rocks.groups.bould].includes(p.userData.src?.parent))
         || (!!P.animals?.casters && p.userData.src?.parent === W.animals.group && P.animals.kinds.includes('skin') && P.animals.S.animalKind(p.userData.src) === 'skin');
       for (const p of [...S.scene.children]) if (!keep(p)) S.scene.remove(p);
+      // part 3: the part rig's and the procedural bodies' caster proxies too, when their kinds are held (kinds 'rig', 'part')
+      if (P.animals?.casters) for (const [src, ps] of S.casters) { const kd = src.parent === W.animals.group ? P.animals.S.animalKind(src) : null; if ((kd === 'rig' || kd === 'part') && P.animals.kinds.includes(kd)) for (const p of ps) if (p.parent !== S.scene) S.scene.add(p); }
       P.casters = S.scene.children.length;
       // test casters (o.towers): five boxes ahead of the camera, 30 m to 1.2 km out, tall enough to throw a shadow onto
       // the ground in every cascade; drawn into the shadow maps only. Their list goes into the state, so the WebGPU
@@ -348,6 +350,26 @@
     for (const p of C) S.scene.remove(p); reshadow(); const r = P.capture(); for (const p of C) S.scene.add(p); reshadow(); return r; };
   P.noPlanar = () => { if (!P.animals) return P.capture(); const S = P.animals.S, M = Object.values(S.animalMeshes(we().animals)).map(e => e.mesh).filter(m => S.animalKind(m) === 'planar' && m.visible);
     M.forEach(m => { m.visible = false; }); const r = P.capture(); M.forEach(m => { m.visible = true; }); return r; };
+  // part 3: without every planar shadow (the skin models' and the part models', kinds 'planar' and 'planarPart'), as the page's noPlanar
+  P.noPlanars = () => { if (!P.animals) return P.capture(); const S = P.animals.S, M = Object.values(S.animalMeshes(we().animals)).map(e => e.mesh).filter(m => ['planar', 'planarPart'].includes(S.animalKind(m)) && m.visible);
+    M.forEach(m => { m.visible = false; }); const r = P.capture(); M.forEach(m => { m.visible = true; }); return r; };
+  // part 3: the held camera moved close to the nearest drawn animal in the air (more than `above` m over its ground: a bird
+  // in flight) whose mesh name matches re, d m from it on the side it came from, h m above it, looking at it; the fine mesh,
+  // the cascades and the cloud map made again about it (as closeTo)
+  P.closeToAir = (re = '', d = 8, h = 0, above = 3) => {
+    const W = we(), A = W.animals, S = P.animals.S, M = S.animalMeshes(A), c = W.camera, rx = new RegExp(re), H = W.tile.heights;
+    let best = null;
+    for (const k of S.animalDrawn(A, P.animals.kinds)) { if (!rx.test(k)) continue; const m = M[k].mesh, a = m.instanceMatrix.array;
+      for (let i = 0; i < m.count; i++) { const x = a[i * 16 + 12], y = a[i * 16 + 13], z = a[i * 16 + 14]; if (y < H.atXZ(x, z) + above) continue;
+        const r = Math.hypot(x - c.position.x, y - c.position.y, z - c.position.z); if (!best || r < best.r) best = { k, i, x, y, z, r }; } }
+    if (!best) return 'no animal in the air';
+    const dx = c.position.x - best.x, dz = c.position.z - best.z, l = Math.hypot(dx, dz) || 1, ex = best.x + dx / l * d, ez = best.z + dz / l * d;
+    c.position.set(ex, Math.max(best.y + h, H.atXZ(ex, ez) + 1.5), ez); c.lookAt(best.x, best.y, best.z); c.updateMatrixWorld(true);
+    const F = W.terrain.fine; if (F && !P.noFine) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; W.terrain.update(c.position.x, c.position.z); }
+    for (let i = 0; i < 8; i++) W.atmosphere.bakeClouds(W.renderer, c);
+    if (P.shadows) { const Sh = window.__shadows; Sh.force = true; Sh.update(c); Sh.update(c); Sh.force = false; }
+    return `close to ${best.k} #${best.i} at ${best.r.toFixed(1)} m, ${(best.y - H.atXZ(best.x, best.z)).toFixed(1)} m up`;
+  };
   // the same held frame without the water, and without one part of it ('ponds', 'streams', 'falls'); it casts nothing
   P.noWater = () => { const G = we().water.group; if (!P.water) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
   P.noWaterPart = part => { if (!P.water) return P.capture(); const S = P.water.S, M = Object.entries(S.waterMeshes(we().water)).filter(([k, m]) => m && S.WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);

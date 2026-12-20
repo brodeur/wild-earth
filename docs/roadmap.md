@@ -462,6 +462,9 @@ browser stays the renderer.
      The spirit's view (`?spirit=1`, its own lane, 2026-12-20): the client's own
      `SpiritControl` on the page with its veil, glows, columns, wisps and the post pass on node materials (the copy taken
      inside the post render); records equal, the fallback the game's, WebGPU adding edge pixels only; no change to the WebGL client.
+     The animals' part 3 (the part rig: birds with wings, small mammals, the procedural bodies, with their casters and planar
+     shadows) merged the same day; left of the animals: the hero tier, reptiles and snakes, silhouettes, the player's own body.
+     The start screen has its own lane from 2026-12-20.
 
 ## The acorn game, version two
 
