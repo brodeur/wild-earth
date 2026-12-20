@@ -22,6 +22,10 @@ P_home_deer="utm10n_680_4280 deer 5736.3 -6156.6 0.805 p_home_deer 0.9"
 P_home_rodent="utm10n_680_4280 groundsquirrel 5736.3 -6156.6 0.805 p_home_rodent 0.9"
 P_home_lizard="utm10n_680_4280 lizard 5712 -6205 0.8 p_home_lizard 0.9 &date=2026-07-15"
 P_lamar_snake="utm12n_557_4964 thamnophis_elegans 5134 -4912 0.8 p_lamar_snake 0.9 &date=2026-07-15"
+# the hooded snake (SN_HOOD with SN_PATH) at Ulu Temburong: ACT="$HOOD_ON" raises the display (hood.js toggle)
+P_brunei_cobra="utm50n_293_497 ophiophagus_hannah 5000 -5000 0.8 p_brunei_cobra 1.6"
+P_brunei_cobrafront="utm50n_293_497 ophiophagus_hannah 5000 -5000 0.8 p_brunei_cobrafront 2.8"
+HOOD_ON="import(new URL('src/hood.js', location.href).href).then(H => String(H.toggle(__we.ground, true)))"
 # the raven (gpu/ravenState.js): ?as=raven, then perched where it stands (flight.settleOn) or flying from 30 m up (RAVEN=)
 P_home_raven="utm10n_680_4280 raven 5736.3 -6156.6 0.805 p_home_raven 0.9"
 P_home_ravenfly="utm10n_680_4280 raven 5736.3 -6156.6 0.805 p_home_ravenfly 2.6"
