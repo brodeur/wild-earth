@@ -709,6 +709,44 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## The weather: the stock, taken first (2026-12-20)
+
+Read from `client/src/weather.js` (410 lines: `Weather`, `Precip`, the words) and its callers in `client/src/main.js`.
+What it draws is one object; the rest of it is CPU work on shared `{ value }` uniforms that the page already carries.
+
+- **`Weather`** (CPU only): loads the tile's `client/weather.json` and asks the dev server for today
+  (`/api/weather/<tile id>`, only the tile id sent), picks the day, and each frame (`update(dt, hour)`, called by the
+  game's loop before `atmosphere.update`) interpolates the hours into `fx` and writes the wind (`windUniforms`), the
+  ground's wetness and snow (`groundUniforms.wxGround`) and the bark's (`barkUniforms.barkWx`); the atmosphere takes `fx`
+  for its slab, haze and lightning. None of it is a shader: every held frame so far has carried its results in the
+  dump (the terrain's, wind's and atmosphere's uniforms), which is why the live weather moved the numbers between loads.
+- **`Precip`** (the one drawn thing): a `THREE.Points` of up to 7,000 drops (`aSeed`, 4 floats from `Math.random` at
+  construction: each load's differ; `position` unused), draw range from the rate, renderOrder 5, not frustum culled, in
+  the game's scene; one `ShaderMaterial` (`PRECIP_VERT`, `PRECIP_FRAG`: 37 GLSL lines), transparent, no depth write,
+  normal blending, tone mapped and encoded (`tonemapping_fragment`, `colorspace_fragment`). Uniforms: `uCam`, `uBox`,
+  `uTime`, `uVel`, `uStreak`, `uSnow`, `uCloudY` (the atmosphere's cloud height), `uRes` (the drawing buffer),
+  `uPx`, `uSize`, `uMaxPt`, `uColor` (from the atmosphere's sky light and sun), `uOpacity`. Each drop wraps in a box
+  round the camera, and its vertex shader projects its head and tail and makes one point sprite covering the streak
+  (`gl_PointSize` up to `uMaxPt`, 256 here); the fragment shader draws the segment by its distance in `gl_PointCoord`
+  pixels. Culled drops are `gl_Position` outside with size 0.
+- **Raw GL**: `Precip`'s constructor reads `renderer.getContext().getParameter(ALIASED_POINT_SIZE_RANGE)` for
+  `uMaxPt`; on WebGPU `getContext()` is a `GPUCanvasContext` with no `getParameter`, so the class cannot be built on
+  the page's renderer as it is.
+- **What WebGPU cannot run as is**: the `ShaderMaterial` and the point size (WebGPU draws a point one pixel wide). A GL
+  point whose centre leaves the screen is, by GL ES's rule, dropped; a quad would draw its inside part. (Measured below:
+  the game's ANGLE on Metal does not drop it.)
+
+**Plan.** `client/src/gpu/weather.js`: `precipMaterial` writes out both shaders in TSL in the same order with the same
+constants, reading the client's `{ value }` uniforms at each render; the `Points` drawn as instanced quads over the
+client's own seed array (one instance a drawn drop, the draw range's count), `gl_PointCoord`'s pixel offset a varying;
+`portWeather` builds the client's own `Precip` (not `Weather`: the page must not fetch the forecast) with a renderer
+stand-in for its two reads (the point range, the drawing buffer's size). No line of the WebGL client changes.
+`client/src/gpu/weatherState.js` (both sides): the Precip's uniforms, draw range, visibility and seeds dumped, applied
+and checked (`weatherCheck`); rain and snow forced on the game's side through the client's own `Precip.update` with the
+day's wind and light, since the day's live weather may have neither. The page: `client/webgpu.html?weather=1`
+(`&wx=rain|snow` running free). Harness `scratch/webgpu-port/weather.sh`: held frames game | WebGPU | fallback, with and
+without the weather, at eye level and from the air, at home and Lamar, rain and snow; then `unchanged.sh`.
+
 ## The start screen, part 5: the rings' part-rig and procedural bodies (2026-12-20)
 
 **The port** (`client/src/gpu/bodyRing.js`): the rings' bodies on the part rig (`rig`) and the procedural part bodies
