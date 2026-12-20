@@ -149,7 +149,11 @@ export class CloudBake {
     this.bakeOrigin = new THREE.Vector2(); this.originU = { value: this.bakeOrigin };
     const m = this.material = new MeshBasicNodeMaterial({ depthTest: false, depthWrite: false });
     m.vertexNode = vec4(positionGeometry.xy, 0.0, 1.0);
-    const vUv = varying(uv());
+    // the map's v as three's WebGPURenderer samples a render target: its v = 0 is the image's top on both backends (the
+    // GLSL backend flips v for a render-target texture, TextureNode.setupUV; WebGPU's rows are top-down), where the GL
+    // client's is the bottom. With the plane's own uv the strips were baked mirrored in v and the ground read each cloud
+    // shadow reflected across the map's middle row (docs/webgpu-port.md, "The cloud shadow at Lamar in July")
+    const vUv = varying(vec2(uv().x, uv().y.oneMinus()));
     m.outputNode = Fn(() => {
       const p = su(this.originU).add(vUv.mul(CLOUD_PERIOD)).toVar(), dxz = A.sunDir.xz.div(max(A.sunDir.y, 0.12)).mul(A.cloudShape.w).toVar();
       const L = cloudLarge(p).toVar();

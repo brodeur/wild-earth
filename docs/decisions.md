@@ -11172,3 +11172,55 @@ How it is read from here (the orchestrator's reading, not his words): the WebGL 
 rendering work goes to the WebGPU client alone; the WebGL client is served as long as that takes no work, and the day
 keeping it would mean doing something twice or holding something back, it goes and those browsers get a notice to
 upgrade. Until the switch nothing changes: the WebGL client is still the game.
+
+## 2026-12-19: the WebGPU page's cloud shadow map was baked upside down
+
+The open July difference at Lamar (the frames without trees off by up to 19 levels, exact with the cloud shadows off)
+was the page's cloud-shadow bake, mirrored in v. three r186.1's `WebGPURenderer` samples render targets with v = 0 at
+the image's top on both its backends; the bake, copied from the GL client, writes v = 0 at the bottom. Chosen: flip the
+bake's v on the page (`gpu/sky.js`), so the stored map is the game's under three's convention and every reader of
+`cloudMap` (the ground, the trees, the far tier) is unchanged. Rejected: flipping v where the map is read (one place
+today, `atmoCloudDensity`, but every later port that reads a baked target would have to remember it). The fallback now
+matches at `lamar_eye` in July to the level (5.87 before); WebGPU's remainder is the eye-level ground class. December
+had hidden it: its maps are overcast at these poses. Nothing for Aaron; the game is untouched. Every later port of a
+pass that draws a full-screen quad into a target must take the same care (the micro patch's bakes already do: they address texels by
+`screenCoordinate`, which three flips alike).
+
+## 2026-12-19: the shrub field's port is ordered by its parts, and built without grass
+
+Took stock of `shrubfield.js` before porting (docs/webgpu-port.md, "Module 6, the shrub field: the stock"). The field is
+built by grass.js but needs only the tile, a ground function and three of grass's uniforms, so the page builds the
+client's own `ShrubField` alone and leaves grass (its blades, shells and the KIND 2-4 card fields) to module 7.
+Chosen order: the far and near impostor programs first, then the twig shrubs (their close meshes and the pictures
+baked for the far program), then the shrub casters and AO proxy. Rejected: porting the twig shrubs with the impostor in
+one step (the twig pictures need their own bake on the page; the impostor can be compared without them by setting
+them aside in both). Nothing for Aaron.
+
+## 2026-12-19: the shrub field's far and near programs on the WebGPU page
+
+Ported `shrubfield.js`'s `VERT` / `FRAG` (far, and near with `NEAR`) as node materials over the client's own
+`ShrubField` built on the page from the tile and the client's ground function, without grass (two bare exports:
+`grass.js` `terrainHeight`, `shrubfield.js` `fhLook` and `FH_TWIG`; the game's frame proved unchanged). Chosen: varyings
+packed by hand into vec4s (WebGPU's 16 outputs; the GLSL has 21); the cast shadow's two taps per fragment at the
+vertices' interpolated shadow positions (a depth compare is fragment-only), rather than a shadow value baked per instance
+on the CPU or a second pass; the GLSL's quirks (a read of `lres` before it is set, an invariant loop break) kept as
+written. Twig pictures refused at build until step 2 brings their bake; until then the page draws twig shrubs as domes
+and the harness sets them aside in the game. Found in the harness, not the game: `prep` rebuilt the fine mesh about the held
+camera without letting the field re-seat its plants on it, so the held frame drew plants on the old mesh (the
+fallback 0.7-1.8 levels off over the field). `prep` now runs the field's own update once. Result: records equal to
+the bit and the fallback matched at seven poses on both dates; WebGPU in the recorded edge and alpha-to-coverage class.
+Left for Aaron: nothing new. The page's free-run season values (`dry`, `heightScale`, `heads` at 1) wait for grass,
+module 7.
+
+## 2026-12-19: the shrub field's first step merged; the orchestrator's check
+
+Merged the lane's three commits: the cloud shadow map's flip on the page (it was baked upside down, hidden in
+December by an overcast sky), the shrub field's stock, and its far and near programs behind `?shrubs=1`. Checked in
+the browser pane at home at a pose of my own, with the 50 degree default lens: plants and checksum equal, the fallback
+equal to the game's frame, WebGPU 3.90 levels of zero-mean grain over the shrubs' pixels (above the lane's 1.1-3.3;
+recorded, to judge by eye at the switch). Numbers in docs/webgpu-port.md, "The orchestrator's check of module 6,
+step 1". Not re-run by me: Lamar and July.
+
+Next lane, in order: the twig shrubs (their close meshes, their pictures' bake, `twigPicture`), the shrub field's
+shadow casters and AO, then grass (module 7), which also brings the page its season. Following Aaron's call above, the
+lanes stop timing the fallback beyond one figure per module; it is a correctness check only.

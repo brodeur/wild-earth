@@ -24,6 +24,9 @@ import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } 
 import { Impostors } from '../impostors.js';
 import { portFar, farCasterMaterial } from './impostors.js';
 import { farOnly, farSums } from './farOnly.js';
+import { ShrubField, ClumpField } from '../shrubfield.js';
+import { terrainHeight } from '../grass.js';
+import { portShrubs, shrubSum } from './shrubfield.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -39,6 +42,10 @@ const CLOSE = P.get('close') === '1';
 // the far tier (impostors): ?far=1 that species' far trees (the client's Impostors, its records kept to the species by
 // farOnly), ?far=all every species'; the atlas is baked by the client's own code in a WebGL context of its own
 const FAR = P.get('far') || null; const FAR_CASTERS = FAR && P.get('farc') !== '0';
+// ?shrubs=1: the shrub field (shrubfield.js ShrubField, module 6), built alone from the tile with grass.js's own ground
+// function and the three of grass's uniforms it reads (heightScale, heads, dry: grass's season, set from the held state);
+// its far and near programs on node materials (gpu/shrubfield.js), its twig shrubs inert (not ported)
+const SHRUBS = P.get('shrubs') === '1';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
 
@@ -115,6 +122,12 @@ async function main() {
   // needsUpdate when it rebuilds, so static draws the same (docs/webgpu-port.md, "The CPU side"). ?dyn=1 keeps three's way
   if (P.get('dyn') !== '1') for (const a of Object.values(terrain.fine?.geo.attributes ?? {})) a.setUsage(THREE.StaticDrawUsage);
   const sky = new SkyDomeGPU(scene, renderer, atmosphere, { output: OUT });
+  let shrubs = null, shrubPort = null;
+  if (SHRUBS) {
+    status(`${backend}: the shrub field…`);
+    shrubs = ShrubField(tile, terrainHeight(tile), { heightScale: { value: 1 }, heads: { value: 1 }, dry: { value: 1 } });
+    scene.add(shrubs.mesh); shrubPort = portShrubs(shrubs);
+  }
 
   const photo = tile.groundTextureImage || tile.imageryTextureImage;
   const imagery = P.get('base') !== 'rewilded' && photo;
@@ -151,13 +164,14 @@ async function main() {
     if (veg && CLOSE && !state.held) { const e = camera.position; veg.lodU.closeEye.value.copy(e);
       if (!veg.lastClose || veg.closeVersion !== veg.nearVersion || veg.lastClose.distanceToSquared(e) >= CLOSE_MOVE * CLOSE_MOVE) veg.copyClose(e); }
     if (far && !state.held) far.update(camera, veg.radius);
+    if (shrubs && !state.held) shrubs.update(camera, true, null);
     sky.update(camera);
     if (veg) syncInstances();
     if (shadows && !state.held) shadows.update(camera);
     sync();
   };
   // before a render: the trees' instance buffers and lights, then every shared uniform
-  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); syncShared(); };
+  const sync = () => { if (veg) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); syncShared(); };
   const draw = () => renderer.render(scene, camera);
   function frame(now) {
     requestAnimationFrame(frame);
@@ -180,7 +194,7 @@ async function main() {
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -300,11 +314,34 @@ async function main() {
         for (const [x, y, z, r] of s.ao.discs) { const m = new THREE.InstancedMesh(aoDiscGeometry(r), mat, 1); m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x, y, z)); m.frustumCulled = false; m.matrixAutoUpdate = false; A.scene.add(m); }
         A.centre = new THREE.Vector3().fromArray(s.ao.centre); A.version = 'held'; shadows.updateAO(camera); sync();
       }
+      // the shrub field as the WebGL client's (state.js prep({ shrubs: true })): its own uniforms' values (grass's season
+      // among them), its cells gathered about the client's own centre (field.last: it moves only after REFILL_MOVE), every
+      // cell in range generated at once, then its instance records about the held camera checked against the client's
+      // (shrubCheck: the count and a checksum). The ClumpField's own update, not the ShrubField's wrapper, whose season
+      // (fhSeason) would overwrite the dumped colours
+      this.shrubCheck = null;
+      if (shrubs) {
+        shrubs.mesh.visible = !!s.shrubs;
+        if (s.shrubs) {
+          const S = s.shrubs, SU = shrubs.uniforms;
+          for (const [k, v] of Object.entries(S.u)) { const o = SU[k]; if (!o || o.value?.isTexture) continue; if (ArrayBuffer.isView(o.value)) o.value.set(v); else setValue(o, v); }
+          shrubs.last = S.last.slice(); shrubs.gather(S.last[0], S.last[1]); shrubs.sig = NaN;
+          const H = shrubs.tile.habitat.img.width, todo = () => shrubs.cells.some(([, i, j]) => !shrubs.cache.has(j * H + i));
+          camera.updateMatrixWorld(true);
+          for (let k = 0; k < 2000; k++) { ClumpField.prototype.update.call(shrubs, camera, true, null); if (!todo()) break; }
+          ClumpField.prototype.update.call(shrubs, camera, true, null);
+          const mine = shrubSum(shrubs);
+          this.shrubCheck = { n: [mine.n, S.n], sum: mine.sum === S.sum ? 'same' : (mine.sum - S.sum).toPrecision(4), last: [shrubs.last, S.last], cells: [shrubs.cells.length, S.cells] };
+          shrubPort.sync(); sync();
+        }
+      }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); }
       return 'applied';
     },
     // the same held frame without the trees (their casters and AO discs out too: the shadows and AO map re-rendered)
     noTrees() { if (veg) veg.group.visible = false; if (far) far.group.visible = false; if (shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; } return this.capture(); },
+    // the same held frame without the shrub field (it casts nothing on the page yet: no re-render of the shadows)
+    noShrubs() { if (!shrubs) return this.capture(); const v = shrubs.mesh.visible; shrubs.mesh.visible = false; const r = this.capture(); shrubs.mesh.visible = v; return r; },
     // one frame at the held state, as a PNG data URL (read in the same task as the draw)
     // On the WebGL2 fallback the canvas always has alpha (three makes its context so): its alpha is set to 1 after the
     // render, the GL state put back, so the capture is the stored RGB, as the WebGL client's (state.js capture)

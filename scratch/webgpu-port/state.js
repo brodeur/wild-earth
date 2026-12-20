@@ -62,6 +62,15 @@
       if (o.far !== 'all') (await import(new URL('src/gpu/farOnly.js', location.href).href)).farOnly(F, P.trees);
       F.center = null; F.update(W.camera, W.veg.radius); P.scene.add(F.group); P.far = o.far;
     }
+    // the shrub field (o.shrubs: grass.shrubs, shrubfield.js; module 6): its far and near meshes into the held scene, its
+    // twig shrubs set aside (their close meshes hidden and twBase -1, so the far program draws their domes: their pictures
+    // and close tier are not ported); its casters and AO proxy are out with every other non-terrain caster (below)
+    P.shrubs = null;
+    // The field's own update (ClumpField's, not ShrubField's wrapper, which would bake the twig pictures again) run once
+    // first: the fine square was rebuilt about the held camera above, and the game's next frame re-seats the plants on it
+    // (ClumpField.update: the fine square moved). Without it the held frame drew plants seated on the old square
+    if (o.shrubs) { const F = W.grass.shrubs; P.scene.add(F.mesh); if (F.twigs) F.twigs.group.visible = false; F.uniforms.twBase.value.fill(-1); P.shrubs = F;
+      const s0 = F.sig; P.shrubFine = F.fine === W.tile.heights.fine; Object.getPrototypeOf(F).update.call(F, W.camera, true, null); P.shrubReseat = F.sig !== s0; }
     P.shadows = !!o.shadows;
     if (P.shadows) {
       const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh);
@@ -103,7 +112,7 @@
       P.ao = { discs, centre: A.centre.toArray() };
     }
     if (P.shadows) { const S = window.__shadows; S.force = true; S.update(W.camera); S.update(W.camera); S.force = false; }
-    return 'prepped' + (P.trees ? ` with ${P.trees.join(', ')} near (${[...near].filter(m => m.count > 0).length / 2} sets)` : '') + (P.shadows ? ` with shadows, ${P.casters} casters` : '') + (P.ao ? `, ${P.ao.discs.length} AO discs` : '');
+    return 'prepped' + (P.shrubs ? ` with the shrub field (${P.shrubs.n}; ${P.shrubFine ? 'its fine square current' : 're-seated on the new fine square'})` : '') + (P.trees ? ` with ${P.trees.join(', ')} near (${[...near].filter(m => m.count > 0).length / 2} sets)` : '') + (P.shadows ? ` with shadows, ${P.casters} casters` : '') + (P.ao ? `, ${P.ao.discs.length} AO discs` : '');
   };
   // boxes [x, ground y, z, height, width] into a Shadows' caster scene, every cascade (the page's main.js does the same)
   const towers = (S, list) => {
@@ -119,7 +128,7 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null,
+      trees: P.trees ? treeState(W) : null, far: P.far ? await farState(W) : null, shrubs: P.shrubs ? shrubState(W) : null,
       lights: P.trees ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
@@ -147,6 +156,14 @@
     }
     return out;
   };
+  // the shrub field's state: its own uniforms (those not in terrain.uniforms: the field's and grass's three), the centre it
+  // gathered its cells about, and its submitted records' count and checksum (the page builds and sums its own)
+  const shrubState = W => {
+    const F = P.shrubs, u = {}, sv = v => ArrayBuffer.isView(v) ? Array.from(v) : ser(v);
+    for (const [k, o] of Object.entries(F.uniforms)) { if (k in W.terrain.uniforms) continue; const v = sv(o.value); if (v !== undefined) u[k] = v; }
+    const a = F.buf.array, n = F.n * 8; let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97));
+    return { u, last: F.last, n: F.n, sum: t, cells: F.cells.length };
+  };
   // the far tier's state: its rebuild's centre, radius and eye, the season's colours, the uniforms the page builds itself
   // (checked there), and what the rebuild put in each mesh (gpu/farOnly.js farSums, the page sums its own)
   const farState = async W => {
@@ -158,6 +175,8 @@
   // re-rendered), captured in the same evaluation (treedelta: what the trees change, against the page's change)
   P.noTrees = () => { const W = we(), S = window.__shadows; W.veg.group.visible = false; if (W.far) W.far.group.visible = false; for (const m of P.scene.children) if (m.isInstancedMesh) m.visible = false;
     if (S) { S.force = true; S.update(W.camera); S.update(W.camera); S.force = false; } return P.capture(); };
+  // the same held frame without the shrub field (it casts nothing in the held scene: no re-render), shown again after
+  P.noShrubs = () => { const F = P.shrubs; if (!F) return P.capture(); F.mesh.visible = false; const r = P.capture(); F.mesh.visible = true; return r; };
   // the canvas's alpha set to 1 after the render (the far impostors' alpha to coverage leaves it below 1 on partly covered
   // pixels, and toDataURL would un-premultiply those into a pale salt): the capture is the drawing buffer's RGB as stored,
   // what the screen shows over the page's black. The WebGPU page's canvas is opaque for the same reason.

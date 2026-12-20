@@ -57,7 +57,7 @@ const FH_FINE_LEAF_M = 0.025;
 // 0.35 its 0.38-0.43); a narrow base from the envelope profile (the base's width under half the widest: redbud's vase).
 // Two more for every shrub: the porosity itself, which opens a fine-leaved crown up close (see FRAG, picF), and the
 // leaf picture's tile from the leaf size (0.8 m for a 2 cm leaf: the picture's leaves at the record's size).
-const fhLook = id => {
+export const fhLook = id => {
   const spec = SPECIES[id], env = spec?.crown?.envelope, prof = env?.profile, leaf = spec?.foliage?.leaf_size_m ?? 1;
   const por = Math.min(0.6, Math.max(0.05, spec?.targets?.porosity ?? 0.2));
   const wmax = prof?.length ? Math.max(...prof.map(q => q[1])) : 0;
@@ -88,7 +88,7 @@ const TW_EL_LO = 8, TW_EL_HI = 12;   // the pictures whole below TW_EL_LO degree
 const TWIG_COPIES = 3, TB_T = 64, TB_AZ = 6, TB_EL = 4, TB_COLS = 32, TB_EL_DEG = [0, 30, 60, 89.5];
 const isTwig = id => { const s = SPECIES[id]; return !!s && (s.foliage?.leaf_size_m ?? 1) <= FH_FINE_LEAF_M && (s.targets?.porosity ?? 0) >= TWIG_POR
   && (s.height_m?.[1] ?? 9) <= TWIG_HMAX && !s.palm; };
-const FH_TWIG = FH.map(isTwig);
+export const FH_TWIG = FH.map(isTwig);
 const twigArr = `float[${FH_N}](${FH_TWIG.map(t => (t ? 1 : 0).toFixed(1)).join(', ')})`;
 // The crown porosity of each kind of this field (the record's targets.porosity, as fhLook clamps it; chamise and manzanita
 // from theirs; 0 for grass.js's kinds), for shadows.js: an open crown's cast shadow lets the sun through (2026-11-06).

@@ -432,7 +432,10 @@ browser stays the renderer.
      Every planted species (Lamar's 15, home's 55, `?trees=all`) merged 2026-12-19 at all four tiers with their casters: the fallback matched,
      WebGPU the edge class and the close grain, as fast as the game or faster; the fallback at home 33-35 ms against the game's 18-20 (its CPU
      per draw), outside the ship gate's 15 %. Open: the leaf level, the squirrel's cut, the cloud shadow at Lamar in July (the sky's).
-     Next: the shrub field, then grass, rocks, water, animals.
+     The shrub field's far and near programs merged 2026-12-19 (`?shrubs=1`): plants equal, the fallback exact, WebGPU zero-mean grain; the page's
+     cloud shadow map was baked upside down and is fixed (Lamar in July now matches). Left of the shrub field: the twig shrubs (domes on the page
+     until then), its shadow casters and AO. Aaron the same day: the WebGL client stays for browsers without WebGPU only while it costs nothing,
+     so the fallback's speed gates nothing. Next: the rest of the shrub field, then grass, rocks, water, animals.
 
 ## The acorn game, version two
 
