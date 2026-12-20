@@ -789,6 +789,97 @@ note measured that kind of copy at 3.5-7 ms on ANGLE; WebGPU's cost here is not 
 on WebGPU (never timed); Safari's WebGPU (not tested on this machine); and how much of the ability overlays' look depends
 on WebGL-only blending or point sprites, which only porting each shows.
 
+## Module 10, animals: the stock, taken first (2026-12-20)
+
+Written before any of module 10's porting. Read from `client/src/animalModels.js` (2,281 lines), `animals.js` (the three
+sites, `buildTiers`, `farMesh`), `hero.js`, `herdSilhouette.js`, `birdWing.js`, `raven.js`, `groundControl.js`, `snake.js`,
+`hood.js`, `legs.js`, `gait.js`, `idle.js`, `bodyModels.js`, `herdField.js`, `closeLife.js`, and a probe of the running
+client at Lamar (not kept): in December from the air over the winter bison and elk range (2538, -7700, 40 m up).
+
+**Who draws an animal.** `Animals` (animals.js) makes one `InstancedMesh` per species slot on the procedural model
+(`sp.build()`), and for every species with a drawn model (`DRAWN`, and each tile's fauna stand-ins) `buildTiers`: an
+`InstancedMesh` per tier (lod0-lod2; a hybrid flier's air tier), each on `animalMaterial(atmosphere, model, { map })` with
+`animalDepthMaterial(model)` as its `customDepthMaterial` and, for the deer-like, a planar shadow mesh sharing its
+instance matrix; `heroPool` swaps the hero tier's lod0 and lod1 in when they load (hero.js); `farMesh` makes a species'
+"far herds" mesh (a clone of its coarsest tier on its own `animalMaterial`). The procedural mesh's material is set
+invisible while the drawn one is on. The player's own body is the same material on a mesh of its own
+(`groundControl.js`, `flierControl.js`, `woodpeckerControl.js`, `squirrelControl.js`, `raven.js`, `snake.js`), with the
+head uniform (`PLAYER_HEAD`), the snake's path (`SN_PATH`) or, for a hero species, `heroPlayer`'s fur shells. Per frame
+on the CPU: `Animals.update` writes each drawn mesh's `count`, instance matrices and its per-instance `aAnim`,
+`aAnim2`, `aClip`, `aBend`; the leg engine (`gait.js` `writeRow` through `legs.js` `LegsPool`, with `idle.js`'s layer)
+writes the live pose rows into the species' bone texture (`model.live`, rows after the clips' frames) for the instances
+within the near tier's range. `herdField.js`, `hood.js`, `gait.js`, `idle.js` and `bodyModels.js` reach no shader of
+their own: they feed these attributes and rows, or a model's constants.
+
+**The materials.** All in `animalModels.js`, keyed per model by `programKey` (the species' amplitudes and poses, its rig,
+its skin's table, its decay box, its wing are compiled-in constants):
+
+| Material | Base | What the chain adds | Used by |
+|---|---|---|---|
+| `animalMaterial` | `MeshLambertMaterial`, vertex colours, flat shaded (or `map`, smooth, for a textured or hero tier) + `patchLambert` (cloud and cascaded shadow on the sun term, the aerial perspective) | the body (one of five, below) at `begin_vertex`, the decay (`DECAY_BODY`, `DECAY_FRAG`), the variant's second colours, the antlers' velvet, the reptile's patches (`REPTILE_COLOR`), the underwing light for fliers (`UNDERWING_VERT`, an `RE_Direct` of its own), `PLAYER_HEAD`; the hero tier's tangent, grade, coat light, AO and fur shells (`HERO_*`); `selfLit` on the playable species (animals.js) | every drawn animal, every tier, the far herds, the player's body |
+| `animalDepthMaterial` | `ShaderMaterial` | the same body, `gl_Position` only, `colorWrite` false, double-sided | each mesh's `customDepthMaterial`: cascade 0 (`addCaster(mesh, { cascades: [0] })`) |
+| `planarShadowMaterial` | `ShaderMaterial`, transparent, `LessDepth`, polygon offset | the body squashed along the sun onto the plane through the feet, faded inside cascade 0 (`csm0`) | the deer-like species (`planar`): a second mesh sharing the instance matrix |
+| `animalSilhouetteMaterial` | `ShaderMaterial`, additive, `GreaterDepth`, polygon offset | the body, a flat soul colour fading with distance | `herdSilhouette.js` (a herd member hidden behind foliage; stencil-marked so it skips its own herd) and `sight.js` |
+
+The five bodies (`animBody`): `ANIM_BODY`, the part rig (`aPart`, `aPivot`, `aAnim`; with a rig template
+`ANIM_RIG`, `aAnim2` and the `rig_*` constants, the chest and tail-tip chain, a ground raven's flicks, the eat), weighted
+blends (`ANIM_WEIGHTED`, `aPartW`) and the wings (`birdWing.js` `WING_BODY`: three cards hinged per wing); `REPTILE_BODY`
+(the lizard's undulation, bask and push-up); `SNAKE_BODY` (`SNAKE_DECL`: a 40-node centreline in the shader, a coil, a
+hood, the player's path); `SKIN_BODY` (`SKIN_DECL`: four joints' matrices fetched from the bone texture at two frames of a
+clip, a second clip blended, a live row (`SKIN_LIVE`), the antlers, the legs' stepping turn, the head's lead and the
+player's look, the spine's bend). 572 GLSL lines in `animalModels.js`, 65 in `birdWing.js`.
+
+**What is drawn at Lamar** (the probe's pose; meshes drawn, instances):
+
+| Path | Meshes | Instances | Species there |
+|---|---|---|---|
+| skin, vertex coloured (lod1, lod2, far herds) | 11 | 578 | bison 86 + far-herd elk 182 and bighorn 145, elk 60, pronghorn 81, deer 12, buck 4, bull elk 4, coyote 4 |
+| hero tier (skin with `map`, normal and AO maps) | 1 | 61 | bison lod1 |
+| part rig, weighted, with wings (`rig`) | 20 | 268 | the modelled birds (goldeneye 67, blackbirds 38, cowbird 40, mallard 40, magpie 19...), the ground squirrels and marmots |
+| procedural part bodies | 6 | 271 | the voles (112, 115), jumping mouse, muskrat; the crow's and raven's air tiers |
+| planar shadows | 9 | 310 | the deer-like skin meshes |
+| other | 1 | 27 | the ground squirrels' burrows (`patchLambert` alone) |
+
+The garter snake (snake body) and the salamander were drawn elsewhere on the tile; reptiles are few.
+
+**Attributes** (WebGPU: 8 vertex buffers a pipeline, each non-interleaved attribute one; 16 inter-stage values):
+
+| Path | Per vertex (bound by the WebGL client) | Per instance | Buffers if bound as three binds them |
+|---|---|---|---|
+| procedural part | position, normal, color, `aPart`, `aPivot` | `aAnim`, the matrix | 7 |
+| part rig, weighted | + `aPartW` (+ `aColorB` for a variant) | + `aAnim2` | 9-10 |
+| skin, vertex coloured | position, color, `skinIndex`, `skinWeight`, normal (+ `aAntler`, `aTine` for antlers; `aPart`, `aPartW`, `aPivot` present, unread) | `aAnim`, `aClip`, `aBend` (+ `aAnim2` with antlers), the matrix | 9 (the buck 13) |
+| hero | position, normal, tangent, uv, uv1, `skinIndex`, `skinWeight` | as the skin | 12 |
+
+So every drawn path but the procedural one is over 8: the port interleaves each mesh's per-vertex attributes into one
+buffer and its per-instance attributes into another, beside the matrix columns (`gpu/vegetation.js` `instanceColumns`),
+three buffers in all. **Uniforms**: the atmosphere's and the cascades' (shared, `su`), the sky's two lights (as the trees'
+Lambert), `SELF_LIT` and `underwingLight` (module-level `{ value }`s), the player's `uHeadYaw`, `uSnPath`, the hero's grade,
+rim and shells; the rest are compiled-in constants. **Textures**: the WebGL client's skinned animal program is at the 16 units
+(`SKIN_DECL`'s comment: the live rows share the clips' texture because no second sampler fits; not listed unit by unit
+here). On WebGPU the skin path's node material binds the bone texture
+(`textureLoad`, no sampler), the cloud shadow map and the three cascades with one comparison sampler (counted in part 1).
+
+**How a frame is held.** The game's loop skips its whole frame while held (`gpu.hold`), so `Animals.update` and the leg
+engine stop with their last writes in place. Chosen: the page builds the client's own `Animals` on the tile (its models,
+tiers, materials and attributes, by its own loaders; the AI never runs: no `update`), waits for every drawn model to load,
+and the harness sets it to the dumped state: per drawn mesh, by name, its count, visibility and instance arrays (matrix,
+`aAnim`, `aAnim2`, `aClip`, `aBend`), each far-herds mesh made by the client's own `farMesh` first, and each skinned
+model's live rows; checksums of every drawn mesh's arrays on both sides (`gpu/animalSums.js`, imported by both), and of the
+live rows. Rejected: building the page's instances from its own AI from a seed (the AI depends on time, the observer and
+the network), and feeding the page bare geometry (the client's models, tiers and constants are what is under test). The
+harness's headless Chrome has one tab, but the viewer's animals channel can still make the game page a mirror of a
+stale connection's host (seen this session: `__we.anet.members` 2, `mirror` true, no animals); `prep` leaves the channel
+(`__we.anet.leave()`, which makes the page the host) and lets the AI run before holding.
+
+**The order of parts.** (1) The skin path, vertex coloured (the herds: 578 of 1,186 drawn instances at the pose, and the
+modelled mammals at home), with the decay and `selfLit`; no casters. (2) Its casters (`animalDepthMaterial` through
+`Shadows`' `nodeMaterials` seam) and the planar shadows. (3) The part rig with the wings, and the procedural part bodies
+(the birds and the small mammals: 539 instances). (4) The hero tier (maps, coat light, AO; the player's fur shells). (5)
+The reptile and the snake (with the hood and the player's path). (6) The silhouettes (`herdSilhouette.js`, the stencil),
+the underwing light where not already in (3), and the burrows. Part switches: `?animals=1`, `&askin=0`, `&acast=0`, later
+parts their own.
+
 ## Module 9: time (2026-12-20)
 
 Main-pass wall, ms (16 frames a round, the median of 9 rounds, the tab in front; the held scene with the terrain, sky,

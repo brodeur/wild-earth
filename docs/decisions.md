@@ -11477,3 +11477,14 @@ order: the animals, the spirit, the switch's plumbing, the start screen, the sma
 abilities' overlays. Recorded as switchable without (each off in a WebGPU build): the ghost roads, the first session's
 beacons, the GPU overlay, the dig, carrion, acorns, the squirrel's cut, the granaries, fruit. Rejected: counting the
 lineup and test pages (their own WebGL renderers) and the bakes that already run in WebGL contexts of their own on the page.
+
+## 2026-12-20: the animals' stock, and how a held frame carries them
+
+Module 10's stock (`docs/webgpu-port.md`, "Module 10, animals: the stock, taken first"). Chosen: the page builds the
+client's own `Animals` from the tile (its models, tiers, materials and attributes; its AI never runs) and the harness
+sets every drawn mesh to the game's dumped instance arrays by name, with the live pose rows, summed on both sides
+(`gpu/animalSums.js`); the parts in the order of what is on screen: the skinned herds first, then their casters and planar
+shadows, then the part rig and wings, the hero tier, the reptiles and snakes, the silhouettes. Each mesh's attributes
+interleaved into one per-vertex and one per-instance buffer (every drawn path but the procedural one binds 9-13 buffers
+as three would bind them, over WebGPU's 8). Rejected: the page's own AI from a seed (it depends on time, the observer and
+the network), and bare geometry fed to the page (the client's models and constants are what is under test).
