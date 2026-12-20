@@ -122,6 +122,9 @@ target and tone maps in an output pass (`?out=pass` on the page shows that mode)
 - **Three's WebGPU renderer sorts opaque draws by depth alone** (`painterSortStable`: group order, `renderOrder`, z, id),
   where its WebGL renderer sorts by program (material id) before depth. Two meshes the game draws in program order can
   come out interleaved on the page; a `renderOrder` between their neighbours' restores the game's order.
+- **A `ShaderMaterial` is `forceSinglePass`; a `NodeMaterial` is not.** Both renderers draw a transparent `DoubleSide`
+  material in two passes (back, then front) unless `forceSinglePass` is set, and three sets it on every `ShaderMaterial`.
+  A node material standing in for one must set it too, or it doubles the draws (the water did: module 9, closed).
 - **The fallback's canvas is always `alpha: true`** (three's WebGL backend says so "for performance reasons"); WebGPU
   honours `alpha`. Alpha to coverage leaves partial alpha in the canvas, which `toDataURL` un-premultiplies: captures
   of either page need an opaque canvas or an alpha clear first.
@@ -757,6 +760,18 @@ rock pose). The frames are equal to max 1, so whatever the page draws more of is
 more calls and left it). To find: which water meshes the page submits that the game culls or skips, and whether the page
 should cull them as the game does.
 
+**Closed by the animals lane (2026-12-20): the page drew each water mesh twice.** Nothing is culled or skipped on either
+side. A hook on the game's `renderBufferDirect` at that pose lists 47 draws: 40 terrain chunks and the fine mesh, then the
+seven water meshes once each (beds 172,222 triangles, the three stream classes 20,792 + 71,522 + 46,096, the ponds 304 and
+99, the falls 228: 311,263 in all). three's `ShaderMaterial` is `forceSinglePass` by default, so the game draws a
+transparent double-sided water material in one pass, both faces at once; a `NodeMaterial` is not, so the page drew each
+twice (back faces, then front): seven calls and 0.31 M triangles more, the second pass of a flat ribbon drawing what the
+first left out, hence frames equal to max 1. The stock's sentence that both renderers draw it in two passes was wrong for
+the game. `gpu/water.js` `base` now sets `forceSinglePass`, as the client's materials have it: the page reports 47 calls and
+1,096,725 triangles on both backends at that pose, the game's numbers exactly; `water.sh` there reads the records, uniforms
+and visibility `same`, the fallback's frame 0.000 (max 1) and the water's change 0.000, WebGPU's frame 0.029 (the water's
+change 0.07 over its pixels, as at the merge).
+
 Not re-run by me: every eye-level pose (the lane's 0.003-0.005 on the fallback there), the falls at a pose of their own
 (they are in the records at my poses, not in view), the white water against rocks, and `unchanged.sh`.
 
@@ -842,8 +857,8 @@ branch) and the intermittent ponds' dry pans (`pondBeds`: BED_FRAG). `waterNodeM
 GLSL written out (VERT's depth pull; the value noise, the two-phase ripples and their finite-difference normal, the Fresnel
 sky reflection, the bank colour, the cloud and cascaded shadow, the body over its bed, the glint, the shore fade; the bed's
 sand and gravel, the grid's bed material, the class's wetness, Lambert with the cascaded shadow where lit), a
-`NodeMaterial` with a `fragmentNode` ending in `clientOutput`, transparent, no depth write, double-sided (both renderers
-draw it back faces first, then front). `pond` is a constant of the material (the GLSL's ternaries on it pick a branch);
+`NodeMaterial` with a `fragmentNode` ending in `clientOutput`, transparent, no depth write, double-sided (drawn in one pass, both faces, as the
+game draws it: `forceSinglePass`, set 2026-12-20; before that the page drew it twice, back faces then front). `pond` is a constant of the material (the GLSL's ternaries on it pick a branch);
 every other value is the material's own uniform through `su`, the textures through `st`. The page runs `water.update` each
 frame (time, the fine square, the season). The streams' code is in the same function and not yet drawn (part 2); a part
 not ported or switched off (`&ponds=0`, `&streams=0`, `&falls=0`) leaves the group. Nothing in the WebGL client changed.
@@ -963,7 +978,8 @@ terrain's fine square; the season follows the look: which classes and ponds show
 - One node material per GLSL material (four, and the falls'), a vertex node and a fragment node written out from the
   GLSL, the client's output transform at the end (`clientOutput`). `NodeMaterial` with `fragmentNode` (no lighting setup),
   transparent, `depthWrite` false, `DoubleSide`: both renderers draw a transparent double-sided material in two passes,
-  back faces then front (`renderObject` in both builds), and sort transparent draws by group, `renderOrder`, depth from the
+  back faces then front (`renderObject` in both builds), unless `forceSinglePass` is set, which every `ShaderMaterial` has
+  (corrected 2026-12-20: the game draws its water in one pass, and so does the page now), and sort transparent draws by group, `renderOrder`, depth from the
   far end, id (`reversePainterSortStable`, the same function in both), so the game's order comes over as it is.
 - Vertex buffers: 8 for a ribbon at a lidar tile, WebGPU's limit here (no instancing, so nothing more is bound); 7 for a
   pond, 5 for the falls.

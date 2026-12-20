@@ -11456,3 +11456,12 @@ patches in some twenty modules beyond the plan's eleven (`spirit.js`, `weather.j
 that remainder is what Aaron needs to judge the switch. Then the animals (`animalModels.js` and what draws through it),
 then the acorns. Rejected: starting the animals without the census (the plan's last item would read as the end of the
 port when it is not).
+
+## 2026-12-20: the page's water in one pass, as the game's
+
+The extra draws the orchestrator found with the water on (54 calls and 1.41 M triangles on the page against the game's 47
+and 1.10 M at Lamar from the air) were the page drawing each water mesh twice, not anything the game culls. three's
+`ShaderMaterial` is `forceSinglePass` by default, so the game draws its transparent double-sided water in one pass; a
+`NodeMaterial` is not, so the page drew back faces, then front. Chosen: `forceSinglePass` on the page's water materials
+(`gpu/water.js`), the game's own setting: the counts are now the game's exactly on both backends and the frames are as they
+were (fallback max 1). Rejected: frustum culling or skipping meshes on the page (nothing was culled on either side).
