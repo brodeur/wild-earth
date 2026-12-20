@@ -19,7 +19,7 @@ next module's plan. Update it with every commit of the port.
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
 | 5, 11 | impostors (done with module 4's far tier) | |
-| cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1") |
+| cover | ground cover: forbs, emergents, litter, fruit | Stock taken ("The ground cover: the stock, taken first"). Part 1 done: the client's own `Forbs` on the page (`?forbs=1`) on a node material (`gpu/forbs.js`); records, atlas and season equal at eight poses on both tiles and dates; the fallback within 0.004 levels of the forbs' change, WebGPU unbiased grain over their pixels (signed within 0.15 but dark edges on Lamar's snow, -0.3) ("The ground cover, part 1"). Part 2 done: `Emergents` (`?emergents=1`, `gpu/emergents.js`); records equal at six poses (Lamar has none), the fallback exact, WebGPU's difference the stems' edges, all of it alpha to coverage ("The ground cover, part 2") |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -724,8 +724,8 @@ caster: no `addCaster`, no `castShadow`, and none is reached by `Shadows`. None 
 |---|---|---|---|---|---|
 | `forbs.js` | one `ShaderMaterial` (VERT / FRAG, `DoubleSide`, alpha to coverage), mesh `forbs`, renderOrder 2, not frustum culled | wind, `groundUniforms`, `atmo`; `atlas`, `fade`, `carpetFade`, `carpetKmin`, `kParams`, `spBox[24]` vec4, `spMean[24]` vec3, `forbOn`, `glow` vec4, `glowSp[24]` float, `glowCol` | 4: `position`, `uv`, `aQuad`, and one interleaved instance buffer (stride 10: `iPos` vec4, `iVar` vec4, `iSlope` vec2) | the atlas, a 512 x 6144 `CanvasTexture` (sRGB, mipmaps, anisotropy 4) drawn on the CPU; the ground's own maps through `GROUND_GLSL` | `setLook(look)`: the month of `seasonState.date` (else the season's middle), and a month change bakes the atlas again. Wind: the uprights sway with `gust`. Snow from `wxGround.z`. The forager's glow from `forage.js` |
 | `emergents.js` | one `ShaderMaterial` (`DoubleSide`, alpha to coverage), mesh `emergents`, renderOrder 2 | wind, ground, atmo; `atlas`, `fade`, `kParams`, `spBox[8]`, `emOn` | 4: `position`, `uv`, `aQuad`, one interleaved buffer (stride 8: `iPos`, `iVar`) | the atlas, a 256 x 2048 `CanvasTexture` (sRGB) | `setLook(look)`: the season's middle month (no date); a change bakes the atlas again. Wind as the forbs. Snow at half |
-| `litter.js` | 11 `InstancedMesh`es (`litter <kind>`: grit, stone, leaf, acorn, twig, stem, needle, cone, wood, pebble, fungus), each a `MeshLambertMaterial` (vertex colours; flat for grit, stone and cone; double-sided for the leaf), with `atmosphere.patchLambert` and a `chainShader` per kind | `litRing` vec4 (shared), `litK`, `litGround`, `litBright`, `litTrans`, `litLeaf` (the leaf atlas), `litWet`, and `groundUniforms` | geometry 3 or 4 (`position`, `normal`, `color`, plus `aLitUv`, `aLitAx`, `aLitNut` or `aLitHook` by kind), `instanceMatrix` (4 columns), `aLitC` vec3 and `aLitR` vec3: 9 to 10 in all, so the instance data must be interleaved into one buffer (as `gpu/animals.js` does) | the leaf atlas (a 2048 x 256 sRGB `DataTexture`, alpha binarized) | the ring follows `bodyScale` (drawn only under 0.6); the leaf kinds and fall by `seasonState`; wetness and snow from `wxGround`. No wind |
-| `fruit.js` | per kind an `InstancedMesh` (cap 1600) on one shared `MeshPhongMaterial` (vertex colours, shininess 48) with an `onBeforeCompile` seat patch; one glow `InstancedMesh` (cap 6000), a `ShaderMaterial`, additive, transparent, no depth write, renderOrder 10 | `body` vec4, `self`, `gain` | fruit: `position`, `normal`, `color`, `aPlant`, `instanceMatrix` x 4, `instanceColor`: 9, so interleave. Glow: `position`, `instanceMatrix` x 4, `instanceColor`, `aSize`, `aPlant`: 8 | none of its own; two Meshy models under `assets/fruit/` | the season (`seasonNow`) and the body (`setBody`) choose what shows. No wind, no atmosphere, no shadow |
+| `litter.js` | 11 `InstancedMesh`es (`litter <kind>`: grit, stone, leaf, acorn, twig, stem, needle, cone, wood, pebble, fungus), each a `MeshLambertMaterial` (vertex colours; flat for grit, stone and cone; double-sided for the leaf), with `atmosphere.patchLambert` and a `chainShader` per kind | `litRing` vec4 (shared), `litK`, `litGround`, `litBright`, `litTrans`, `litLeaf` (the leaf atlas), `litWet`, and `groundUniforms` | geometry 3 or 4 (`position`, `normal`, `color`, plus `aLitUv`, `aLitAx`, `aLitNut` or `aLitHook` by kind), `instanceMatrix`, `aLitC` vec3 and `aLitR` vec3. Read as three binds them that is 9 to 10, but the matrix's four columns come from one buffer when read by hand (`gpu/vegetation.js` `instanceColumns`), which makes 6 or 7 | the leaf atlas (a 2048 x 256 sRGB `DataTexture`, alpha binarized) | the ring follows `bodyScale` (drawn only under 0.6); the leaf kinds and fall by `seasonState`; wetness and snow from `wxGround`. No wind |
+| `fruit.js` | per kind an `InstancedMesh` (cap 1600) on one shared `MeshPhongMaterial` (vertex colours, shininess 48) with an `onBeforeCompile` seat patch; one glow `InstancedMesh` (cap 6000), a `ShaderMaterial`, additive, transparent, no depth write, renderOrder 10 | `body` vec4, `self`, `gain` | fruit: `position`, `normal`, `color`, `aPlant`, `instanceMatrix` x 4, `instanceColor`: 9 as three binds them, 6 with the matrix in one buffer. Glow: `position`, `instanceMatrix` x 4, `instanceColor`, `aSize`, `aPlant`: 8, or 5 | none of its own; two Meshy models under `assets/fruit/` | the season (`seasonNow`) and the body (`setBody`) choose what shows. No wind, no atmosphere, no shadow |
 
 Where they draw on the two tiles (probed in the client at hour 10, December, as the coyote):
 
@@ -745,7 +745,7 @@ Where they draw on the two tiles (probed in the client at hour 10, December, as 
 
 The order and plan: forbs and emergents become `MeshBasicNodeMaterial`s, their GLSL in its own order of operations, as
 the shrub field's and the cards' are. Litter becomes eleven node materials over the patched Lambert, as `gpu/rocks.js`
-does the rocks' Phong, with its instance data interleaved. Fruit becomes a Phong-style node material over the seat, plus
+does the rocks' Phong, with the instance matrix read by hand. Fruit becomes a Phong-style node material over the seat, plus
 the additive glow.
 
 ## The ground cover, part 1: the forbs (2026-12-20)
@@ -800,6 +800,34 @@ else).
 The frame times are indicative only: other lanes were running on the GPU, at load 14-16. At home's meadow at eye level in
 July (18 draws, 0.53 M triangles), the wall times were 9.29 ms for the game, 10.43 ms for WebGPU and 12.34 ms for the
 fallback; WebGPU's span was 10.18 ms. The CPU side was 0.12 ms for the game and 0.19 ms for WebGPU.
+
+## The ground cover, part 2: the emergents (2026-12-20)
+
+`?emergents=1` builds the client's own `Emergents` on the page with the same ground function as the forbs. Its season is
+baked by its own `setLook`, its update runs from the page's `cover` list, and its mesh is drawn by `gpu/emergents.js`
+`emergentMaterial`: the GLSL in its own order (the frustum test, the stems' sway, the card turned to the camera, the light
+and the cloud and cast shadow per vertex). `spBox` becomes a `shared.js` Table and the seven varyings are packed in five;
+the record buffer is static. No WebGL-client line changed.
+
+The harness: `cover.sh emergents <pose>`, staged as the forbs are. `emergentCheck` compares the same things plus
+`enabled`. Lamar has no emergents: no riparian row there names an emergent species, so its river-bank pose checks only
+that nothing is drawn on either side.
+
+| Pose (as the coyote at eye level; from the air at 20 m, pitch -0.55) | Records (both backends) | Fallback (`&gl=1`) | WebGPU |
+|---|---|---|---|
+| home creek, eye, December | 651, sum, atlas and season same | frame 0.000; change 0 | frame 0.53, 0.143 without; change 0.39 over the frame, 9.8 over their pixels, 45 % over 8, signed within 0.02 |
+| home creek, air, December | 624, same | frame 0.000; change 0 | frame 0.118, 0.066 without; change 0.053, 5.5 over their pixels, signed +0.09 / +0.13 / +0.12 |
+| Lamar river bank, eye, December | 0 (none drawn), same | frame 0.000 | frame 1.455, 1.455 without (the river bank's own ground) |
+| home creek, eye, 15 July | 651, same | frame 0.000; change 0 | frame 1.04, 0.36 without; change 0.69, 15.1 over their pixels, 47 % over 8, signed -0.11 / -0.09 / -0.08 |
+| home creek, air, 15 July | 624, same | frame 0.000; change 0 | frame 0.181, 0.097 without; change 0.085, 7.7 over their pixels, signed within 0.04 |
+| Lamar river bank, eye, 15 July | 0, same | frame 0.000 | frame 1.711, 1.711 without |
+
+On the fallback the emergents are exact. On WebGPU the frames side by side show the same stems and heads; the difference
+is on the thin stems' edges against the sky, unbiased (signed within 0.13). It is alpha to coverage, all of it: with
+`alphaToCoverage` off on both renderers at home's creek in December, the frame's difference fell to 0.142, the 0.143 of
+the frame without the emergents. WebGPU's coverage mask from alpha is not ANGLE/Metal's, so a cut-out edge falls on other
+samples. The same holds for the forbs' edges (part 1's dark outline on Lamar's snow). It is a property of the two
+backends, not of the port, and is left as it is.
 
 ## What is left before the game can switch: a census (2026-12-20)
 

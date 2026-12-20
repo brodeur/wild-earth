@@ -457,5 +457,19 @@
     P.apply = s => { const r = apply0(s); if (s.cover?.forbs && P.cover?.forbs) stage(we().forbs); return r; };
     P.noForbs = () => { const G = we().forbs.group; if (!P.cover?.forbs) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
   }
+  // the ground cover, part 2: prep({ emergents: true }) the client's Emergents the same way (staged again about the held
+  // camera from an empty cell cache); dump's cover.emergents; noEmergents
+  { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply;
+    const stage = M => { we().camera.updateMatrixWorld(true); M.cache.clear(); M.mixCache.clear(); M.last = null; M.update(we().camera, null); };
+    const atlasSum = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 0; i < d.length; i++) t += d[i] * (1 + (i % 251)); return t; };
+    P.prep = async (o = {}) => { const r = await prep0(o), W = we(); if (o.emergents) { P.scene.add(W.emergents.group); stage(W.emergents); P.cover.emergents = true; }
+      return r + (o.emergents ? ` with the emergents (${W.emergents.n})` : ''); };
+    P.dump = async () => { const s = await dump0(), W = we(), E = W.emergents, u = {};
+      if (P.cover?.emergents) for (const [k, o] of Object.entries(E.uniforms)) { if (k in W.terrain.uniforms || o.value?.isTexture) continue; const v = ser(o.value); if (v !== undefined) u[k] = v; }
+      s.cover.emergents = P.cover?.emergents ? { u, season: E.season, month: E.month, atlas: atlasSum(E.canvas), n: E.n, sum: sum(E.buf.array, E.n * 8), last: E.last, visible: E.mesh.visible, enabled: E.enabled } : null;
+      return s; };
+    P.apply = s => { const r = apply0(s); if (s.cover?.emergents && P.cover?.emergents) stage(we().emergents); return r; };
+    P.noEmergents = () => { const G = we().emergents.group; if (!P.cover?.emergents) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
+  }
   return 'state ok';
 })()

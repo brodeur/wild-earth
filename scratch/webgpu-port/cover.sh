@@ -4,12 +4,13 @@
 # compare.py on the frames and on the frames without it, and treedelta.py on the module's own change. The page's check of
 # its records and uniforms against the client's (forbCheck, ...) is printed after each page. The trees, grass, the shrub field
 # and the rocks are out of both; the sun shadows on, cast by the terrain.
-# module: forbs. GLQ='&date=2026-07-15' for July; NOTIME= (empty) also times; PORT (default 8793) and CDP_PORT as the harness's.
+# module: forbs, emergents. GLQ='&date=2026-07-15' for July; NOTIME= (empty) also times; PORT (default 8793) and CDP_PORT as the harness's.
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 M=$1; shift
 case $M in
   forbs) X=Forbs; CHECK=forbCheck ;;
-  *) echo "cover.sh: module forbs"; exit 1 ;;
+  emergents) X=Emergents; CHECK=emergentCheck ;;
+  *) echo "cover.sh: module forbs or emergents"; exit 1 ;;
 esac
 export OUT=${OUT:-/private/tmp/claude-501/s/879391654986/scratchpad/cover/cmp} NOTIME=${NOTIME-1} PORT=${PORT:-8793} CDP_PORT=${CDP_PORT:-9386}
 export PREP=${PREP:-"{shadows:true,$M:true}"} WQ=${WQ:-"trees=0&$M=1"}
@@ -26,4 +27,7 @@ run() { n=$6; [ "$2" = air ] && export PRE="setInterval(() => { __we.flight.pitc
 # forbs: home's foothill meadow (filaree, poppies, lupines) and Lamar's sagebrush steppe (lupine, larkspur, fleabane)
 P_home_feye="utm10n_680_4280 eye 6960 -7032 0 f_home_eye"; P_home_fair="utm10n_680_4280 air 6960 -7032 0 f_home_air 20"
 P_lamar_feye="utm12n_557_4964 eye 8513 -7702 0 f_lamar_eye"; P_lamar_fair="utm12n_557_4964 air 8513 -7702 0 f_lamar_air 20"
+# emergents: home's creek below the meadow (sedges, rushes, cattail) and Lamar's river bank (none: no riparian row there names one)
+P_home_eeye="utm10n_680_4280 eye 5736.3 -6156.6 0.805 e_home_eye"; P_home_eair="utm10n_680_4280 air 5736.3 -6156.6 0.805 e_home_air 20"
+P_lamar_eeye="utm12n_557_4964 eye 2550.6 -6528.5 1.51 e_lamar_eye"
 for k in ${@:-home_feye}; do v=P_$k; echo "== $k ${GLQ}"; run ${!v}; done

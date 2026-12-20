@@ -43,6 +43,8 @@ import { portAnimals } from './animals.js';
 import { animalMeshes, animalKind, animalSums, liveSums, animalDiffer, modelOf, liveRows, geoSum, INST_ATTRS } from './animalSums.js';
 import { Forbs } from '../forbs.js';
 import { portForbs } from './forbs.js';
+import { Emergents } from '../emergents.js';
+import { portEmergents } from './emergents.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -85,6 +87,8 @@ const ANIMALS = P.get('animals') === '1', ANIMAL_KINDS = ['skin'];
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
 // the ground cover (docs/webgpu-port.md, "The ground cover"): ?forbs=1 the client's own Forbs on node materials (gpu/forbs.js)
 const FORBS = P.get('forbs') === '1';
+// ?emergents=1 the client's own Emergents on node materials (gpu/emergents.js)
+const EMERGENTS = P.get('emergents') === '1';
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
 const status = t => { $status.textContent = t; };
@@ -785,6 +789,31 @@ async function main() {
     Object.assign(W, { forbs, forbPort,
       async applyState(s) { const r = await apply0.call(this, s); this.forbCheck = null; forbs.group.visible = !!s.cover?.forbs; if (s.cover?.forbs) { this.forbCheck = applyForbs(s.cover.forbs, s); sync(); } return r; },
       noForbs() { const v = forbs.group.visible; forbs.group.visible = false; const r = this.capture(); forbs.group.visible = v; return r; } });
+  }
+  // ---- the ground cover, part 2: the emergents (?emergents=1). The client's own Emergents (emergents.js: its cells on the
+  // water system's margins, staging and season bake), its mesh drawn by gpu/emergents.js, its own update run each frame
+  // (cover); the held state as the forbs' (emergentCheck); noEmergents
+  if (EMERGENTS) {
+    const em = new Emergents(tile, scene); em.setLook(look);
+    const emPort = portEmergents(em), sum = (a, n) => { let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return t; };
+    cover.push({ update: () => em.update(camera, look) });
+    const applyEm = (D, s) => {
+      em.setLook(SEASON_LOOK[seasonOfDate(new Date(s.date || Date.now()))]); const own = [em.season, em.month];
+      if (em.season !== D.season || em.month !== D.month) { em.season = D.season; em.bake(D.month, D.season); }
+      camera.updateMatrixWorld(true); em.cache.clear(); em.mixCache.clear(); em.last = null; em.update(camera, null);
+      const du = [];
+      for (const [k, v] of Object.entries(D.u)) { const o = em.uniforms[k]; if (!o || o.value?.isTexture) continue; const cur = ser(o.value);
+        if (JSON.stringify(cur) !== JSON.stringify(v)) du.push([k, cur, v]); setValue(o, v); }
+      emPort.sync();
+      let atlas = null; if (em.canvas) { const d = em.canvas.getContext('2d').getImageData(0, 0, em.canvas.width, em.canvas.height).data; atlas = 0; for (let i = 0; i < d.length; i++) atlas += d[i] * (1 + (i % 251)); }
+      const mine = sum(em.buf.array, em.n * 8);
+      return { enabled: [em.enabled, D.enabled], season: [own, [D.season, D.month]], atlas: atlas === D.atlas ? 'same' : atlas === null ? 'none' : (atlas - D.atlas).toPrecision(4), n: [em.n, D.n], sum: mine === D.sum ? 'same' : (mine - D.sum).toPrecision(4),
+        last: [em.last, D.last], u: du.length ? du : 'same', visible: [em.mesh.visible, D.visible] };
+    };
+    const W = window.__wg, apply0 = W.applyState;
+    Object.assign(W, { emergents: em, emPort,
+      async applyState(s) { const r = await apply0.call(this, s); this.emergentCheck = null; em.group.visible = !!s.cover?.emergents; if (s.cover?.emergents) { this.emergentCheck = applyEm(s.cover.emergents, s); sync(); } return r; },
+      noEmergents() { const v = em.group.visible; em.group.visible = false; const r = this.capture(); em.group.visible = v; return r; } });
   }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;
