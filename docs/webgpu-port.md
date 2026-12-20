@@ -706,6 +706,89 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## What is left before the game can switch: a census (2026-12-20)
+
+Searched in `client/src` outside `gpu/` (every `.js`, read where a count was unclear) for what three's WebGPURenderer
+cannot run as it stands: `ShaderMaterial` / `RawShaderMaterial`, `onBeforeCompile` and the client's two wrappers of it
+(`atmosphere.patchLambert`, `treegen.chainShader`), `onBeforeRender` hooks, `WebGL*RenderTarget`, `readPixels` and
+`readRenderTargetPixels`, `copyFramebufferToTexture`, raw `gl.*` calls and extensions, `renderer.info`, stencil state,
+and `THREE.Points` with `gl_PointSize` (WebGPU draws a point one pixel wide whatever its size: three r186.1's
+`PointsNodeMaterial` says so; bigger points must become instanced quads). "GLSL" is the non-blank lines of the module's
+GLSL template literals. Built-in materials with no patch (the `MeshBasicMaterial` foot marks and den holes, `identify.js`'s
+sprites, the snake's tongue lines, unpatched Lamberts) convert by themselves and are not listed. Modules already on the
+page (atmosphere, terrain and sky, shadows, trees and impostors, the shrub field, grass, rocks, water) are listed only for
+what is still open in them. Size is for the port with its held-frame checks, at the pace of modules 6-9.
+
+| Module | Sites | GLSL | What it draws; when a player sees it | Already ported that it needs | On the page | Size, why |
+|---|---|---|---|---|---|---|
+| `animalModels.js` (+ `birdWing.js`'s wing chunk) | 3 `ShaderMaterial` (depth twin, silhouette twin, planar shadow), 1 chain on a patched Lambert (`animalMaterial`) | 572 + 65 | every animal: the AI's instanced tiers, the player's body (`groundControl`, `flierControl`, `woodpeckerControl`, `raven.js`), the hero tier; always in the world | the Lambert lights (`gpu/vegetation.js`), `patchLambert`'s terms, `csmShadow`, `clientOutput` | no (module 10) | days (3-5): five animation bodies (part rig, reptile, snake, skin, wings), the carcass decay, the underwing light, the hero tier's maps and fur shells; 9-15 vertex attributes a mesh against WebGPU's 8 buffers |
+| `animals.js` | 2 patches (`selfLit` on the playable species, the burrows' `patchLambert`); `paintTrails`: its own GL program drawing points into the terrain's ground texture (36 raw `gl` calls) | 6 | the playable species self-lit in the spirit's view (every session); the game trails worn into the ground, always | the terrain's ground texture (module 2) | no | half a day for the patches; a day for the trails (a render target three owns, or `writeTexture` of the changed cells: the GPU-only banded texture has no CPU copy) |
+| `hero.js`, `herdSilhouette.js` | `onBeforeRender` (the fur shells), 3 stencil writes (`herdSilhouette`: a herd member's mark, its silhouette not over its own herd), `GreaterDepth` | 0 (theirs is in `animalModels.js`) | hero models near the eye; a hidden herd member's glow through foliage while playing a herd animal | `animalModels.js` | no | hours each after the animals: three r186.1 has the stencil and depth-function states |
+| `raven.js`, `closeLife.js` | 1 `patchLambert` each (the player's raven, the granaries' holes and the close layer) | 0 | the player's raven; the trees' small life near the eye | the patched Lambert | no | hours: a `patchLambert` node material, once, serves both and the burrows |
+| `squirrelControl.js` | 1 `chainShader` ('sq-cut', on the trees' near and close canopy and twigs) | 10 | the leaves cut away round the squirrel's view, playing a squirrel in a tree | the canopy materials (module 4) | no | hours: one more term on the ported canopy materials |
+| `acorns.js` | 2 `ShaderMaterial`, 1 patch | 41 | the raven's acorns and stashes (the fall's acorn game) | atmosphere | no (the plan's item 11) | half a day |
+| `forbs.js` | 1 `ShaderMaterial`, alpha to coverage | 79 | the herbs, always near the eye | atmosphere, wind, `GROUND_GLSL` | no | a day: the shrub field's near program's kind, with its canvas atlas |
+| `emergents.js` | 1, alpha to coverage | 45 | cattail, tule, sedges at the water; always where there is water | the same | no | half a day: forbs' sibling |
+| `litter.js` | 2 (a `patchLambert` and a `chainShader` per kind) | 44 | the litter ring round a small body (leaves, twigs, cones, fungi); a small animal at eye level | the patched Lambert, `GROUND_GLSL` | no | a day: eight kinds, each its own chain |
+| `fruit.js` | 1 `ShaderMaterial` (the glow), 1 patch (the fruit models) | 42 | fruit and nuts on the plants, close to them | atmosphere | no | half a day |
+| `weather.js` | 1 `ShaderMaterial` on `Points` (`gl_PointSize`), 1 raw `gl.getParameter` | 37 | rain and snow, whenever the day's weather has them (snow at Lamar today) | wind, atmosphere | no | a day: the points become instanced quads |
+| `spirit.js` | 6 `ShaderMaterial` (the shell, the post pass, the glow, the soul columns, the ribbons, the mist on `Points`), `copyFramebufferToTexture`, a layer-1 redraw | 113 | the spirit: every session begins in it, and every air pose is its view (the post pass's warmth and contrast, the wisp, the souls' columns) | atmosphere | no (the page draws the spirit's teal look, which is the atmosphere's uniforms, not this pass) | days (2): six materials, the mist's points as quads, and the post pass's copy of a multisampled canvas, whose cost on WebGPU is not measured |
+| `carrion.js` | 2 | 41 | carcasses and their glow after a kill (Scavenge) | atmosphere | no | half a day |
+| `dig.js`, `digCarve.js`, `digRoots.js` | 3 + 2 + 2; a depth clear and a layer redraw (the x-ray) | 13 + 62 + 23 | the dig game (voles, coyotes): the soil's carved surface, its x-ray from above, the trail, the roots | none | no | a day and a half together: the carve's dirt and x-ray are most of it |
+| `forage.js`, `scent.js`, `sight.js`, `sniffWave.js`, `quarry.js` | 1 each; `scent` and `sight` on `Points` (`gl_PointSize`), `onBeforeRender` in both; `sight` also the animals' silhouette twin | 21, 17, 9, 22, 9 | the senses' overlays: the forager's food glow, the smell wisps (every animal body), the predator's lit prey, the sniff's wave, the Tab ring | `animalModels.js` (`sight`) | no | hours each, half a day for the two on points |
+| `roadsOverlay.js` | 1, `onBeforeRender` | 25 | the ghost roads, G, hidden by default | none | no | hours |
+| `firstSession.js` | 1 (inline) | 2 | the first twenty minutes' beacons, `?first=1` only | none | no | hours |
+| `title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js` | 3 (stars and dots on `Points`, the globe) + 2 + 1 + 3 with 2 patches (`bodyRing`'s own `patchLambert` and the animals' chain); scissor and viewport, depth clears | 72 + 22 + 14 + 19 | the start screen, every session: the earth, its map, the chosen place's relief, the bodies in rings | `animalModels.js` (`bodyRing`) | no | two days together: four modules, two point sets, the animals' material on the rings |
+| `wispLoop.js` | 1 `ShaderMaterial`, a render target, its own `WebGLRenderer` | 2 | the start screen's wisp, in a small canvas of its own | | its own context | none needed: it keeps its own WebGL context (spirit's `Wisp` stays as long as its GLSL does) |
+| `terrain.js` micro patch | the bake's render targets, `onBeforeRender` | (ported) | the relief under the body at eye level | | yes, `gpu/micro.js`: bakes exact, the frame with it not matched | open: the derivatives question is Aaron's call ("Next") |
+| `treegen.js` leaf level (`leafMaterial`) | a chain on the close cards | 68 | the leaves of the close tier, within its leaf radius | the close tier (module 4, step 6) | no | a day |
+| `main.js` | `new WebGLRenderer` (with stencil), `webglcontextlost` / `restored`, the warm-up reading `renderer.info.programs`, `gl.deleteTexture` on banded textures | 0 | the game itself | | | a day: the renderer, `await renderer.init()`, `compileAsync` for the warm-up (it exists on WebGPURenderer; `info.programs` does not), device loss for context loss |
+| `gpuTimer.js` | `EXT_disjoint_timer_query_webgl2`, fences, `renderer.info` | 0 | `?gpu=1`'s overlay, and the adaptive render scale's input (`renderScale.js`) | the page's `span` (timestamps) | the page has its own | half a day |
+| `gpuUpload.js` | `texStorage2D` / `texSubImage2D` banding into `ExternalTexture`s | 0 | the terrain's large rasters and the impostor atlases uploaded in bands at load, without a stall | | the page uploads whole | a day: `writeTexture` bands into textures three owns, or accept the stall |
+| `gpuRelease.js` | `BufferAttribute.onUploadCallback`, which r186.1's WebGPU backend never calls (it is commented out in its attribute code; the texture path works) | 0 | the JS heap after a world loads: static arrays not freed (hundreds of MB, the 2026-10-27 measure) | | | hours: release after the first frame by the backend's own buffer record |
+
+Not things to port: `lineup.js` and `lineupAnimals.js` (review pages with their own `WebGLRenderer`, readbacks and depth
+targets), `webgpuTest.js`, `gpuPlaceTest.js` and `gpuplace/` (test pages), `speedBlur.js` and `minimap.js` (2D canvas),
+and the bakes the page already runs in WebGL contexts of its own (the impostor atlases, the twig pictures), which can
+stay so. `renderScale.js` works as it is (the pixel ratio); its adaptive mode needs `gpuTimer.js`'s WebGPU form.
+
+**Total.** 35 modules with something to do (counted by file, `wispLoop` and the micro patch apart): 54 shader materials
+and chunk patches, 6 point sets among them, 5 pieces of raw GL or WebGL-only API, 1,425 GLSL lines (the animals 643 of
+them) and the leaf level's 68, and the micro patch's open question. Summed from the sizes above (hours 3, half a day 4, a
+day 8, the animals 4 days), about 190 hours, roughly five weeks at eight hours a day; the animals and what draws through
+them (module 10) are a fifth of it.
+
+**Order recommended.** (1) The animals and what draws through them: `animalModels.js`, `birdWing.js`, `hero.js`, the
+player's bodies, `herdSilhouette.js`, `raven.js` and `closeLife.js` with one patched-Lambert node material (module 10,
+started below). (2) The spirit (`spirit.js`): every session starts in it and every air view is its. (3) The switch's own
+plumbing on the page (`main.js`'s init and warm-up, `gpuUpload`, `gpuRelease`, `gpuTimer`): it decides whether the switch
+can hold a frame rate at load at all. (4) The start screen (`title`, `mapGlobe`, `relief`, `bodyRing`). (5) The
+world's small plants and ground: `forbs`, `emergents`, `litter`, the leaf level, the trails (`animals.js`). (6)
+`weather.js`. (7) The abilities' overlays: `scent`, `sight`, `sniffWave`, `quarry`, `forage`, `fruit`, `carrion`,
+`acorns`, the squirrel's cut, the dig.
+
+**What the game could switch without**, and what a player would lose: `roadsOverlay` (hidden by default: the G key's
+roads), `firstSession` (`?first=1` testers' beacons), `gpuTimer` (the `?gpu=1` overlay; the adaptive scale would hold at
+its setting), the dig (the dig game's soil, for voles and coyotes), `carrion` (Scavenge's carcasses), `acorns` (the
+raven's fall game), the squirrel's cut (the leaves would hide its view in a tree), `closeLife` (the granaries' holes),
+`fruit` (fruit on the plants). Each would be switched off in a WebGPU build, not drawn wrong. Not without: the animals,
+the spirit, the start screen, the herbs and emergents and litter (the world's look at eye level), the weather, the senses
+(they are the game's play), the plumbing.
+
+**What the switch needs outside the shaders.** The game's `main.js` builds a `WebGPURenderer` (with `stencil`, the
+canvas's 4x MSAA, `NoToneMapping` and the materials' own output transform as the page does) and `await`s its `init()`
+before any world is built; `compileAsync` replaces the warm-up over `info.programs`; device loss replaces context loss
+(the viewer rebuilds today on a restored context). A browser without WebGPU gets today's WebGL client unchanged, as Aaron
+decided (`docs/decisions.md` 2026-12-19): that is a choice at the entry (`navigator.gpu` and an adapter, before any module
+loads), so the two clients stay two module graphs over the same shared CPU code and `{ value }` uniforms, and the WebGL
+client keeps its GLSL. The checks needed after the switch: the whole frame against the WebGL client from one held state at
+the start view and the low pass (the ship gate), the load's stalls, and memory with `gpuRelease`'s fix.
+
+**Not sized, and why.** The spirit's post pass on WebGPU (a copy of a multisampled canvas mid-frame: the render scale's
+note measured that kind of copy at 3.5-7 ms on ANGLE; WebGPU's cost here is not measured); the start screen's frame rate
+on WebGPU (never timed); Safari's WebGPU (not tested on this machine); and how much of the ability overlays' look depends
+on WebGL-only blending or point sprites, which only porting each shows.
+
 ## Module 9: time (2026-12-20)
 
 Main-pass wall, ms (16 frames a round, the median of 9 rounds, the tab in front; the held scene with the terrain, sky,

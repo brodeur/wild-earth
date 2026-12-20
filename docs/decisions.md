@@ -11465,3 +11465,15 @@ and 1.10 M at Lamar from the air) were the page drawing each water mesh twice, n
 `NodeMaterial` is not, so the page drew back faces, then front. Chosen: `forceSinglePass` on the page's water materials
 (`gpu/water.js`), the game's own setting: the counts are now the game's exactly on both backends and the frames are as they
 were (fallback max 1). Rejected: frustum culling or skipping meshes on the page (nothing was culled on either side).
+
+## 2026-12-20: a census of what is left before the game can switch renderer
+
+Written before the animals (`docs/webgpu-port.md`, "What is left before the game can switch"). Searched `client/src` for
+every site three's WebGPURenderer cannot run as it stands, not trusting the merge's list: 35 modules, 54 shader materials
+and chunk patches, 1,425 GLSL lines (the animals 643), six point sets (WebGPU draws points one pixel wide: they must become
+quads), and five pieces of WebGL-only plumbing (`main.js`'s renderer and warm-up, the GPU timer, the banded uploads, the
+trails' GL program, and `gpuRelease`, whose attribute hook r186.1's WebGPU backend never calls). About 190 hours. Chosen
+order: the animals, the spirit, the switch's plumbing, the start screen, the small plants and ground, the weather, the
+abilities' overlays. Recorded as switchable without (each off in a WebGPU build): the ghost roads, the first session's
+beacons, the GPU overlay, the dig, carrion, acorns, the squirrel's cut, the granaries, fruit. Rejected: counting the
+lineup and test pages (their own WebGL renderers) and the bakes that already run in WebGL contexts of their own on the page.
