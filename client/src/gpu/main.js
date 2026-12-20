@@ -27,8 +27,10 @@ import { farOnly, farSums } from './farOnly.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
-// the one species whose near tier is ported (docs/webgpu-port.md, module 4); ?trees=0 plants none
+// the species planted (docs/webgpu-port.md, module 4): ?trees=<id>, a comma-separated list, or all (every species the
+// tile plants, Vegetation's own ids); ?trees=0 plants none. Default Douglas-fir, the first species ported
 const TREES = P.get('trees') ?? 'pseudotsuga_menziesii';
+const TREE_IDS = TREES === 'all' || TREES === '0' ? null : TREES.split(',').filter(Boolean);
 // the mid tier: ?mid=casters its shadow casters only (the ellipsoids, the mid meshes kept out of the main camera)
 const MID = P.get('mid') || null;
 // ?close=1: the close tier too (the close cards, twigs and roots within CLOSE_R of the camera; the client's copyClose
@@ -78,7 +80,7 @@ async function main() {
   let veg = null, port = null, far = null, farPort = null;
   if (TREES !== '0') {
     status(`${backend}: growing ${TREES}…`);
-    veg = new Vegetation(tile, scene, atmosphere); veg.ids = [TREES];
+    veg = new Vegetation(tile, scene, atmosphere); if (TREE_IDS) veg.ids = TREE_IDS;
     await runSliced(veg.build(), 'trees');
     const cp = crownPlan(tile), plan = cp ? await cp : null; if (cp) veg.useCrownPlan(plan);
     // the far tier: the client's own Impostors on this tile (its records, its bake in a context of its own, its crown
@@ -87,7 +89,7 @@ async function main() {
       status(`${backend}: baking the far atlas…`);
       far = new Impostors(tile, scene); await runSliced(far.build(null), 'far');
       if (cp) await runSliced(far.useCrownPlan(plan), 'far crowns');
-      if (FAR !== 'all') farOnly(far, TREES);
+      if (FAR !== 'all') farOnly(far, veg.ids);
       // its shadow casters (a sun-facing crown ellipse per tree beyond the far hand-over, cascade 2): Shadows asks the far
       // tier for their material, so the page's far gives the node one; ?farc=0 leaves them out
       if (FAR_CASTERS) far.casterMaterial = crowns => farCasterMaterial(far, crowns);
@@ -121,7 +123,7 @@ async function main() {
   const date = parseDate(P.get('date')) || new Date();
   await runSliced(terrain.setDateSteps(date), 'season colour');
   const season = seasonOfDate(date), look = SEASON_LOOK[season];
-  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, TREES, { mid: MID, close: CLOSE }); }
+  if (veg) { await runSliced(veg.setLookSteps(look), 'trees season'); port = portVegetation(veg, veg.ids, { mid: MID, close: CLOSE }); }
   if (far) { far.setSeason(season); farPort = portFar(far); }
   const state = { hour: +(P.get('hour') || 10), held: false, hold: false };
 
@@ -217,7 +219,10 @@ async function main() {
           for (const k of ['time', 'windDir', 'windStrength']) setValue(windUniforms[k], T.wind[k]);
           setValue(barkUniforms.barkWx, T.barkWx);
           if (T.radius) veg.radius = T.radius;
-          veg.update(T.lod.lodEye[0], T.lod.lodEye[2], true);
+          // the mid and near sets about the client's own centres (lastCenter, lastNear: they rebuild only after MID_MOVE
+          // and NEAR_MOVE, so they can lag the eye), then the eye put back (update sets lodEye to the centre it builds about)
+          const C = T.midCentre || [T.lod.lodEye[0], T.lod.lodEye[2]], N = T.nearCentre || C;
+          veg.update(C[0], C[1], true); veg.refreshNear(N[0], N[1]); setValue(L.lodEye, T.lod.lodEye);
           for (const k of ['seatF', 'seatB', 'seatOn']) setValue(L[k], T.lod[k]);
           const check = this.treeCheck = {};
           for (const [id, D] of Object.entries(T.species)) {

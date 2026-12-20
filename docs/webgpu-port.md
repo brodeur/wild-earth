@@ -12,7 +12,7 @@ next module's plan. Update it with every commit of the port.
 | 1 | TSL function library: `atmosphere.js` (aerial perspective, sun and sky light, the cloud field and its shadows), `wind.js` (the gust field), `terrain.js` `NOISE_GLSL` and `GROUND_GLSL`, and the sward's hash, noise and strokes | Done: `client/src/gpu/atmosphere.js`, `wind.js`, `terrain.js`; checked function by function (below) |
 | 2 | Terrain (chunks and the 2 m fine mesh) and the sky dome on an entry page | Done: `client/webgpu.html`, `client/src/gpu/main.js`, `terrain.js` (the chunks' material), `sky.js` (the dome and the cloud shadow bake), `output.js`; the page's own stale fine-mesh holes and cloud-bake origin fixed (2026-12-19, "The terrain's two patches at Lamar"); the micro patch and its bakes in `gpu/micro.js` (2026-12-19, "The micro patch" under Checks: bakes exact, the frame with it on not yet matched) |
 | 3 | Shadows (`shadows.js`: cascades, depth proxies, contact AO) | Sun shadows and contact AO done: `gpu/shadows.js` (`csmShadow`, the AO disc material), the client's own `Shadows` (`client/src/shadows.js`, unchanged) driving the page's renderer; checked by function and by held frames ("Shadows (step 3)" and "Contact AO" under Checks). Casters: the terrain only (101 chunk proxies); AO discs: none until the trees and shrubs come (module 4). `r186`'s `CSMShadowNode` not compared |
-| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Other species not started |
+| 4 | treegen/vegetation | Step 1 done: the near tier (trunk and canopy) of one species, Douglas-fir, with its wind, drape, shadows (cast and received) and contact-AO discs: `gpu/treegen.js`, `gpu/vegetation.js`, the client's own `Vegetation` placing it; a `nodeMaterials` seam in `client/src/shadows.js`. Fallback matched; WebGPU matched but for alpha-test and silhouette edges ("Module 4, step 1"). Steps 2 and 3 done: the mid tier's crown-ellipsoid casters and Douglas-fir's mid tier (blob canopy, plain trunk, the near/mid and mid/far hand-overs), same result ("Module 4, step 2", "step 3"), no change to the client's modules. The far tier's bake runs on the page as the client's own code in a WebGL context of its own (equal to the bit, "Module 4, the far tier: where it stands"); step 4, Douglas-fir's far draw (impostors, the hand-over with the mid tier at `farR`): records equal to the bit, the new maths equal on the function grid, the fallback matched at the client's date and 0.3-1.0 levels off under a high July sun (open), WebGPU the edge class ("Module 4, step 4"). Step 5, its casters (crown ellipses in cascade 2) through the `far` Shadows takes: matched on the fallback at the client's date, the same open patch under a July sun ("Module 4, step 5"). Step 6, Douglas-fir's close tier (close cards with alpha to coverage, twigs, roots) on the client's own close sets: the fallback matched, WebGPU the edge class and an alpha-to-coverage pattern on the close foliage; the leaf level not ported ("Module 4, step 6"). Step 7, every species planted at Lamar (15) and home (55), shrubs included, at all four tiers with their casters (`?trees=all` or a list): three canopy light models, the shrubs' whole-plant hand-over and the mid cards ported once each, chosen from the material; sets and far records equal at five poses; the fallback matched on both dates but Lamar in July, where the sky's cloud shadow differs below the tree code; WebGPU the two recorded classes ("Module 4, step 7"). The leaf level still not ported |
 | 5-11 | impostors, shrubfield, grass, rocks, water, animals | Not started |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
@@ -650,9 +650,14 @@ The micro patch's derivatives (Aaron's call above). Douglas-fir's near, mid and 
 1-5 below); the far tier's casters are in (step 5). The two terrain patches at Lamar are closed ("The terrain's two
 patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both in the page's own code). The far tier and its
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
-level). Next a second species (the broadleaf canopy is not ported at any tier), or the close tier's leaf level. The mid and far
-tiers' numbers at Lamar from the air and from high were taken before that fix and carry the first patch; re-take them
-when those poses are next run.
+level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
+checked at a 900 m detail radius). Next, in order: (1) the cloud shadow's field at Lamar on `&date=07-15` (the frames
+without trees differ by up to 19 levels over a sharp-edged region of the far valley; with `cloudStrength` 0 on both they
+match to 0.000, so it is the sky's state on the page, not the trees); (2) the close tier's leaf level (`leafMaterial`);
+(3) the next module, the shrub field. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
+this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
+taken before the terrain fix are superseded by step 7's.
 
 ## Module 4, step 1
 
@@ -1421,6 +1426,114 @@ using it, Lamar + home):
 So the port needs, in this order: (1) the canopy cards' light as three models chosen from the material (needle, two-sided,
 plain); (2) the whole-plant hand-over in the near, mid and close LOD code; (3) the mid cards (map, alpha test, thinning,
 the three light models); (4) the page and the harness taking several species; then the checks, the far tier's included.
+
+### What was ported (2026-12-19)
+
+All in `gpu/vegetation.js`; no WebGL-client module changed.
+
+- **One card material for near, close and mid** (`canopyCards(mat, spec, L, tier)`, replacing `canopyNear`, which stays
+  as a wrapper). The light model is read from the material, never from the species' name: `userData.aux` the needle light
+  (as before), `userData.leafTrans` the two-sided broadleaf light, neither one three's Lambert. Two-sided is
+  `RE_Direct_TwoSided` (`C * BRDF * (sat(N.L) + LT * sat(-N.L))`) and the hemisphere on both faces
+  (`hemi(N) + LT * hemi(-N)`); as in the client, no card normal is flipped by the face (the mid blobs keep their flip).
+  `CANOPY_KEYS` takes `leafTrans` too, so the harness's values reach it. The material checks its program key against
+  what it reads (`-whole` must agree with `spec.shrub`, `-thin` only at mid, alpha to coverage only at close) and refuses
+  anything else.
+- **The whole-plant hand-over** (`lodPatch`'s `whole`, the shrubs'): `wholeLod` gives the hash of the plant's root,
+  `fract(sin(dot(floor(lodO.xz * 64), (12.9898, 78.233))) * 43758.5453)`, in place of the pixel dither at near/mid
+  and near/close, and the leaf share's distance from the root to `closeEye` rather than the pixel's view distance.
+- **Mid cards** (`midCanopy`: a mid material with a map is cards, without one the blobs as before): the alpha test, no
+  alpha to coverage, the shimmer with the card flag (1.0, the bow in a gale and no sway), and the distance thinning
+  (`thinD` the instance's distance from the camera, `thinF = clamp((300 / thinD)^1.5, 0.25, 1)`, the card pushed out
+  along `cardOff.xyz` by `thinF^-0.6 * (1 - smoothstep(thinF, thinF + 0.08, cardOff.w)) - 1`). A geometry without
+  `cardOff` gets a (0, 0, 0, 1) attribute (`withCardOff`), what GLSL reads for a missing attribute: no move.
+- **Several species on the page**: `?trees=all` (the tile's own `Vegetation.ids`) or `?trees=a,b`; `portVegetation`
+  and `farOnly` take a list; one shared mid trunk and twig material. `state.js` `prep({ trees })` takes `'all'`, a list or
+  a comma-separated string, and the dump already carried every species' values (near canopy colour, alpha test and
+  `userData`; bark; mid checksums; close sums); the mid and close canopies' season is the page's own, from the same date.
+
+### Found on the way, both the page's or the harness's own
+
+- **The canopy caster's map.** The game's `Shadows` takes `{ value: src.map }` when it is built (main.js builds it before
+  the season is set), so a deciduous crown's caster keeps the texture it was built with while the lit canopy swaps in
+  the winter twigs or the season's texture. The page read the canopy's map live (`ref(src, 'map')`), and the oaks at
+  home in December shadowed the ground by their twigs where the game's shadow is their leaves' (1.98 levels over the
+  oaks' pixels, all on the ground below them). The page now holds the map as the game does: 0.001. Whether the game should
+  cast a bare crown's shadow through its summer leaves is a question for the game, left open below.
+- **The sets' centres.** The client builds its mid set about `lastCenter` and its near set about `lastNear`, which lag
+  the eye by up to `MID_MOVE` and `NEAR_MOVE`; the page built both about the eye. At `home_air` 14 species' sets
+  differed (the page's frame still matched, as it draws the client's near set; its mid set was its own). The dump now
+  carries both centres and the page builds about them: every species' sets equal at every pose.
+
+### The checks (2026-12-19)
+
+Every species, every tier: `PREP='{shadows:true,trees:"all",mid:true,far:"all",farCasters:true,close:true}'`,
+`WQ='trees=all&mid=draw&far=all&close=1'`, `trees.sh` at the five poses, on the client's own date (2026-12-19) and on
+`&date=07-15`. Sets: every species' near, mid and close sets equal the client's at every pose (15 at Lamar, 55 at home),
+and the far tier's records, drawn count and caster count are equal (Lamar 423,132 records; home 467,718). The trees'
+change over the pixels they touch (`treedelta.py`, levels of 255; signed is the mean of page minus game):
+
+| Pose | Date | Trees' pixels | Fallback: touched mad, over 8, signed | WebGPU: touched mad, over 8, signed, 8 x 8 blocks |
+|---|---|---|---|---|
+| home_air | Dec | 41 % | 0.008, 0.03 %, -0.001 | 1.93, 9.9 %, -0.007, 0.43 |
+| home_eye | Dec | 84 % | 0.007, 0.02 %, -0.001 | 2.97, 7.3 %, +0.002, 0.72 |
+| lamar_air | Dec | 20 % | 0.012, 0.03 %, 0.000 | 0.83, 2.6 %, +0.005, 0.15 |
+| lamar_eye | Dec | 38 % | 0.035, 0.11 %, +0.002 | 9.94, 21.6 %, +0.02, 1.76 |
+| lamar_high | Dec | 9 % | 0.019, 0.05 %, +0.001 | 1.07, 2.4 %, +0.04, 0.14 |
+| home_air | Jul | 44 % | 0.003, 0.01 %, 0.000 | 1.34, 6.5 %, +0.004, 0.32 |
+| home_eye | Jul | 83 % | 0.006, 0.02 %, +0.001 | 3.25, 8.8 %, -0.02, 0.76 |
+| lamar_air | Jul | 22 % | 0.093, 0.02 %, -0.07 | 0.52, 1.0 %, -0.02, 0.14 |
+| lamar_eye | Jul | 57 % | 1.04, 4.9 %, -0.77 | 8.73, 26.6 %, -0.72, 1.98 |
+| lamar_high | Jul | 8 % | 0.164, 0.03 %, -0.07 | 0.55, 0.4 %, +0.004, 0.11 |
+
+On the fallback every pose matches to a few hundredths except Lamar in July. There the frames *without* trees already
+differ: a sharp-edged region of the far valley and hills, 1-5 km off, is up to 19 levels brighter on the page (the
+cloud shadow's field), and the trees standing in it carry the difference. With the cloud shadows off on both
+(`OVR='{"cloudStrength":0}'`) `lamar_eye` in July matches: 0.000 without trees, 0.028 with every species (0.1 % over 8,
+signed 0.001). So it is the sky's state, below the tree code; open below. On WebGPU the differences are the two recorded
+classes, per-pixel grain on silhouettes (every pose) and on the close foliage's alpha to coverage (most at the eye poses),
+and they average out over 8 x 8 blocks; the signed means are within ±0.04 everywhere but the same July cloud patch.
+
+By feature, at `home_eye` in December on the fallback: the needle species alone (6) 0.001; the two oaks alone (two-sided
+light, one of them deciduous) 0.001 after the caster's map fix; every species 0.007.
+
+**The far tier, every species.** `far=all` is in every row above (its change is part of the trees'). On its own
+(`far.sh`, the frames with only the far sectors hidden): at `home_air` on `&date=07-15`, with 13 deciduous broadleaf
+trees in leaf and their season tint, the fallback 0.001 and WebGPU 0.66 (the edge class; 0.08 over 8 x 8 blocks).
+**The `NEEDLE` variant**: the ring compiles it where the hand-over's inner edge is nearer than `NEEDLE_ON` (1200 m),
+which the default 1500 m detail radius never gives. `prep({ radius: 900 })` sets the client's detail radius (its
+`detail` setting's lowest) and the page takes it from the state: the hand-over at 643.8 m on both, the page drawing
+`gpu far ring needle` (its ring's `defines` carry `NEEDLE`; the client's `Impostors.update` decides it from the same
+numbers). Every species' sets and the far records equal. At `lamar_high` the far tier's own change: fallback 0.005,
+WebGPU 0.94 (edge class, 98 % of the over-8 pixels on an edge); at `lamar_far` 0.012 and 0.51; the hand-over band
+(pixels both the mid canopies and the far tier change) 0.12 and 0.87 on the fallback, a few hundred pixels.
+
+**Time** (`times.sh`, every species and tier as above, the client's date; wall ms / with every cascade re-rendered,
+WebGPU's span in brackets, then the CPU slope; the WebGL client's figures from its own timer-query harness). The owner's
+Chrome was idle, but two other sessions' processes held a CPU core each (load average 5-11), so the CPU figures carry
+that; the GPU figures were steady between poses:
+
+| Pose | Draws, triangles | WebGL client | WebGPU | Fallback |
+|---|---|---|---|---|
+| lamar_air | 171, 17.0 M | 16.38 / 20.33, 0.60 | 16.34 (16.03) / 18.48, 1.61 | 17.88 / 20.55, 14.83 |
+| lamar_eye | 184, 16.6 M | 23.29 / 25.31, 0.68 | 20.36 (20.08) / 21.96, 1.58 | 21.48 / 26.20, 14.94 |
+| lamar_high | 153, 15.5 M | 14.34 / 16.49, 0.53 | 14.83 (14.56) / 15.82, 1.59 | 15.41 / 17.76, 13.76 |
+| home_air | 386, 9.7 M | 18.45 / 18.35, 2.49 | 14.66 (13.40) / 15.09, 6.16 | 33.68 / 36.94, 32.71 |
+| home_eye | 388, 9.8 M | 19.89 / 19.99, 2.74 | 14.36 (14.65) / 15.49, 6.48 | 35.08 / 37.73, 33.67 |
+
+On WebGPU the page is as fast as the game or faster at every pose (home's 55 species: 14.4-14.7 ms against 18.5-19.9).
+The fallback is bound by its CPU: about 0.087 ms a draw (three r186's WebGL2 backend of `WebGPURenderer`), so at home's
+386 draws its frame is the CPU's 33-35 ms. WebGPU's own CPU grows by about 0.016 ms a draw (1.6 ms for 170, 6.3 for 387).
+The draws are per species and tier, as in the game; batching species would be the page's lever, not the game's.
+
+**The game unchanged.** No WebGL-client module was edited in step 7 (`git diff` touches `client/src/gpu/` and
+`scratch/webgpu-port/` only); 506 tests pass. Side by side in `scratch/webgpu-port/captures/`: `step7_home_eye_dec_all_species.jpg`
+and `step7_lamar_eye_jul_all_species.jpg` (the game | WebGPU | the fallback), `step7_oak_caster_map_before_fix.jpg` (red:
+pixels only the game's oaks changed, their shadows, before the caster's map was held).
+
+**Open.** The cloud shadow at Lamar in July (above; the sky's, not the trees'). The close tier's leaf level. The game's
+bare-crown caster (a question for the game). Not checked: a walking body (the poses hold it), any tile but these two,
+and the squirrel's cut. Only one NEEDLE pose pair was run (Lamar, from high and from the far pose).
 
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 

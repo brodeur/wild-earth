@@ -11093,3 +11093,24 @@ docs/webgpu-port.md, "Module 4, step 7".
 Chosen: port each feature once in the page's card material, chosen from what the material carries (its userData and
 program key), so every species that uses a feature draws; no code names a species. Rejected: a species at a time (the
 broadleaf light alone serves 56 of the 70). The shrub field (shrubfield.js) is another module and stays out.
+
+## 2026-12-19: every planted species on the WebGPU page; the page's casters and sets follow the game's own timing
+
+Every species Lamar (15) and home (55) plant now draws on the WebGPU page at all four tiers with its shadow casters
+(`?trees=all`). The page's card material picks its light from what the material carries (needle, two-sided broadleaf,
+plain), shrubs take their whole-plant hand-over, and the mid tier draws cards with the distance thinning where a
+species has them; no code names a species. On the WebGL2 fallback the trees match the game to a few hundredths of a
+level at five poses on the game's own date and in July, except Lamar in July (below). On WebGPU the differences are the
+two recorded classes (edge pixels; the close foliage's alpha-to-coverage grain), with no colour shift.
+
+Two of the page's mismatches were the game's timing, and the page now copies it rather than the other way round:
+- The game's canopy shadow caster keeps the texture the canopy had when `Shadows` was built, before the season is
+  set; the page had read the live one. Chosen: copy the game (the page's job is to draw what the game draws). Left
+  open for Aaron: in winter a bare deciduous crown casts its summer leaves' shadow in the game. Changing it would
+  change the game's picture, so not done here.
+- The game's mid and near sets are built about centres that lag the eye; the dump now carries both, so the page
+  builds about them.
+
+Not decided, recorded: at Lamar on 15 July the page's cloud shadow over the far valley differs from the game's (the
+frames without any trees differ; with the cloud shadows off on both, everything matches). It belongs to the sky's
+port, not the trees. The close tier's leaf level is still not ported.

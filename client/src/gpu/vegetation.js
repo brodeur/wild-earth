@@ -126,67 +126,116 @@ const worldNormal = N => normalize(vec4(N, 0.0).mul(cameraViewMatrix).xyz);   //
 // lodPatch's dither: gl_FragCoord in GL's rows from the bottom (screenCoordinate counts from the top on both backends)
 export const ditherN = () => fract(float(52.9829189).mul(fract(dot(vec2(screenCoordinate.x, screenSize.y.sub(screenCoordinate.y)), vec2(0.06711056, 0.00583715)))));
 
-// ---- the near cards of a needle species (canopyMaterial 'near' + lodPatch near/inner + patchLambert), or with close the
-// close cards (canopyMaterial 'close' + lodPatch close with the leaf level's hand-over): as compiled the same program but
-// for the LOD (kept inside closeR + CLOSE_BAND of the close eye, the share vLodT; the near side gives up the rest), the
-// discard (pixels also given to the leaf level where the instance's leafHand flag is up, inside leafR), and alpha to
-// coverage (no OPAQUE: the output alpha is three's smoothstep(alphaTest, alphaTest + fwidth(a), a), discarded at 0).
+// ---- the card canopies (canopyMaterial with a map: the near cards, the close cards, and a species' mid cards) as compiled
+// for each tier and species, chosen from the client's own material rather than by species:
+// - tier 'near': canopyMaterial 'near' + lodPatch near/inner + patchLambert (the near/mid band and the inner hand-over
+//   to the close tier); 'close': canopyMaterial 'close' + lodPatch close with the leaf level's hand-over (kept inside
+//   closeR + CLOSE_BAND of the close eye; pixels given to the leaf level where the instance's leafHand flag is up, inside
+//   leafR) and alpha to coverage (no OPAQUE: the output alpha is three's smoothstep(alphaTest, alphaTest + fwidth(a), a),
+//   discarded at 0); 'mid': canopyMaterial 'mid' with lod.mid_canopy 'cards' + lodPatch mid with the fade (the near band's
+//   outer half and the far hand-over), the distance thinning by cardOff, the shimmer at full strength (the card flag) but
+//   no sway (only the whole crown's bow in a gale), a plain alpha test.
+// - the light, three models as treegen.js compiles them: the needle cards' (needleAux: the needle normal, wrap,
+//   translucency and scatter), the two-sided broadleaf leaf's (leafTrans: RE_Direct_TwoSided's sun through the back face
+//   and the hemisphere light on both faces, lightsTwoSided), or three's plain Lambert (scale foliage, wand cards). The
+//   normal is not turned for the back face (the client removed faceDirection from every card material).
+// - the per-plant tint and leaf rank (the `vary` block) when the species has color_var or leaf_on_var, else the card's rank.
+// - whole (a shrub's materials, lodPatch's `whole`): every hand-over keeps or gives up the whole plant by a hash of its root
+//   (vLodH) instead of the pixel dither, and the leaf level's share is taken at the root (vLodD).
 // The squirrel's cut (sqCutA.w > 0 while one climbs this tree) is not ported: 0 in every held frame
-const CANOPY_KEYS = new Set(['leafOn', 'leafVar', 'texScale', 'gain', 'needleAux', 'needleLight', 'needleScatterK', 'needleTint']);
-export function canopyNear(mat, spec, L, close = false) {
-  const U = mat.userData;
+const CANOPY_KEYS = new Set(['leafOn', 'leafVar', 'texScale', 'gain', 'needleAux', 'needleLight', 'needleScatterK', 'needleTint', 'leafTrans']);
+// lodPatch's whole-plant hash and distance to the close eye, at the instance's root (wholeV)
+function wholeLod(L, I, vLodH, vLodD) {
+  const o = I[3].xyz;
+  vLodH.assign(fract(sin(dot(floor(o.xz.mul(64.0)), vec2(12.9898, 78.233))).mul(43758.5453)));
+  vLodD.assign(distance(o, su(L.closeEye)));
+}
+// THIN_NEAR, THIN_MIN, THIN_GROW as the GLSL prints them (toFixed(1), (2), (2))
+const THIN = [300.0, 0.25, 0.6];
+export function canopyCards(mat, spec, L, tier = 'near') {
+  const U = mat.userData, close = tier === 'close', mid = tier === 'mid';
   for (const k of Object.keys(U)) if (!CANOPY_KEYS.has(k)) throw new Error(`gpu/vegetation: canopy uniform ${k} not ported`);
-  if (!U.needleAux) throw new Error('gpu/vegetation: only the needle canopy is ported');
-  const cv = spec.foliage.color_var || [0, 0];   // (treegen.js canopyMaterial's `vary`)
-  if (!(cv[0] || cv[1] || spec.foliage.leaf_on_var)) throw new Error('gpu/vegetation: only the varied canopy (color_var) is ported');
+  if (!mat.map) throw new Error('gpu/vegetation: canopyCards takes a card material (one with a map)');
+  const light = U.needleAux ? 'needle' : U.leafTrans ? 'two' : 'plain';
+  const key = mat.customProgramCacheKey(), whole = !!spec.shrub;
+  if (whole !== key.includes('-whole')) throw new Error(`gpu/vegetation: the whole-plant hand-over (${key}) disagrees with spec.shrub`);
+  if (key.includes('-thin') !== mid) throw new Error(`gpu/vegetation: the mid cards' thinning expected on the mid tier only (${key})`);
+  const cv = spec.foliage.color_var || [0, 0], vary = !!(cv[0] || cv[1] || spec.foliage.leaf_on_var);   // (treegen.js canopyMaterial's `vary`)
   const vUv = varyingProperty('vec2', 'vMapUv'), vColor = varyingProperty('vec3', 'vColor'), vNormal = varyingProperty('vec3', 'vNormal');
   const vView = varyingProperty('vec3', 'vViewPosition'), vAtmo = varyingProperty('vec3', 'vAtmoPos'), vLodT = varyingProperty('float', 'vLodT');
   const vRank = varyingProperty('float', 'vLeafRank'), vShim = varyingProperty('float', 'vShim'), vTint = varyingProperty('vec3', 'vPlantTint');
-  const vLeafH = varyingProperty('float', 'vLeafH');
+  const vLeafH = varyingProperty('float', 'vLeafH'), vLodH = varyingProperty('float', 'vLodH'), vLodD = varyingProperty('float', 'vLodD');
   if (close !== !!mat.alphaToCoverage) throw new Error('gpu/vegetation: alpha to coverage expected on the close cards only');
-  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = close ? 'gpu canopy close' : 'gpu canopy near';
+  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = `gpu canopy ${tier} ${light}${whole ? ' whole' : ''}`;
   m.alphaToCoverage = !!mat.alphaToCoverage;
   m.vertexNode = Fn(builder => {
     const { I, IM } = inst(builder);
     vUv.assign(uv()); vColor.assign(attribute('color', 'vec3'));
     vNormal.assign(viewNormal(I, attribute('normal', 'vec3')));
     const t = positionGeometry.toVar(), rank = attribute('leafRank', 'float');
-    const pH = plantHash(I[3].xyz).toVar();
-    const pV = float(1.0).add(float(+(2 * cv[0]).toFixed(4)).mul(pH.x.sub(0.5))), pS = float(+(2 * cv[1]).toFixed(4)).mul(pH.y.sub(0.5)).toVar();
-    vTint.assign(pV.mul(vec3(float(1.0).add(pS), 1.0, float(1.0).sub(pS))));
-    vRank.assign(mix(rank, pH.z, su(U.leafVar)));
-    vShim.assign(shimmerSway(I, IM, t, rank, 1));
+    if (mid) {   // the mid cards' thinning (every entry's geometry carries cardOff: portVegetation adds the GLSL's default where it has none)
+      const off = attribute('cardOff', 'vec4'), thinD = distance(I[3].xyz, cameraPosition);
+      const thinF = clamp(pow(float(THIN[0]).div(thinD), 1.5), THIN[1], 1.0).toVar();
+      const thinK = select(off.w.lessThanEqual(0.0), float(1.0), pow(thinF, -THIN[2]).mul(float(1.0).sub(smoothstep(thinF, thinF.add(0.08), off.w))));
+      t.addAssign(off.xyz.mul(thinK.sub(1.0)));
+    }
+    if (vary) {
+      const pH = plantHash(I[3].xyz).toVar();
+      const pV = float(1.0).add(float(+(2 * cv[0]).toFixed(4)).mul(pH.x.sub(0.5))), pS = float(+(2 * cv[1]).toFixed(4)).mul(pH.y.sub(0.5)).toVar();
+      vTint.assign(pV.mul(vec3(float(1.0).add(pS), 1.0, float(1.0).sub(pS))));
+      vRank.assign(mix(rank, pH.z, su(U.leafVar)));
+    } else vRank.assign(rank);
+    vShim.assign(shimmerSway(I, IM, t, rank, 1, mid));
     applySeat(L, I, t);
     const wp = IM.mul(vec4(t, 1.0)).toVar(), mv = cameraViewMatrix.mul(wp).toVar();
-    const lod = close ? lodClose(L, I) : lodNear(L, I, LOD_BAND, true);
+    if (whole) wholeLod(L, I, vLodH, vLodD);
+    const lod = close ? lodClose(L, I) : mid ? lodMid(L, I, LOD_BAND, true) : lodNear(L, I, LOD_BAND, true);
     if (close) vLeafH.assign(attribute('leafHand', 'float'));
     vLodT.assign(lod.T); vAtmo.assign(wp.xyz); vView.assign(mv.xyz.negate());
     return select(lod.collapse, OUTSIDE, cameraProjectionMatrix.mul(mv));
   })();
-  const diffuse = su(ref(mat, 'color')), map = st(ref(mat, 'map')), aux = st(U.needleAux);
-  const NL = su(U.needleLight), tint = su(U.needleTint);
+  const diffuse = su(ref(mat, 'color')), map = st(ref(mat, 'map'));
   m.outputNode = clientOutput(Fn(() => {
     Discard(vRank.greaterThanEqual(su(U.leafOn)));
+    const lodN = whole ? vLodH : ditherN();
     if (close) {
       const leafR = su(L.leafR);
-      Discard(ditherN().greaterThanEqual(min(vLodT, float(1.0).sub(vLeafH.mul(clamp(leafR.x.add(leafR.y).sub(length(vView)).div(leafR.y.mul(2.0)), 0.0, 1.0))))));
-    } else Discard(ditherN().lessThan(vLodT));
+      Discard(lodN.greaterThanEqual(min(vLodT, float(1.0).sub(vLeafH.mul(clamp(leafR.x.add(leafR.y).sub(whole ? vLodD : length(vView)).div(leafR.y.mul(2.0)), 0.0, 1.0))))));
+    } else if (mid) Discard(lodN.greaterThanEqual(vLodT));
+    else Discard(lodN.lessThan(vLodT));
     const tex = texture(map, vUv).toVar();
-    const rgb = diffuse.mul(tex.rgb).mul(vColor).mul(vTint).toVar(), a = tex.a.mul(float(1.0).sub(vShim.mul(0.5))).toVar();
+    const rgb = diffuse.mul(tex.rgb).mul(vColor).toVar(); if (vary) rgb.mulAssign(vTint);
+    const a = tex.a.mul(float(1.0).sub(vShim.mul(0.5))).toVar();
     const aT = su(ref(mat, 'alphaTest'));
     const alpha = close ? smoothstep(aT, aT.add(fwidth(a)), a).toVar() : float(1.0);
     if (close) Discard(alpha.equal(0.0)); else Discard(a.lessThan(aT));
-    const nd = needleNormal(normalize(vNormal), vView, vUv, aux, NL), N = nd.normal.toVar(), thin = nd.thin.toVar();
     const L0 = su(treeLights.sunView), C = su(atmo.sunLight), brdf = rgb.mul(RECIPROCAL_PI).toVar();
-    const dotNL = saturate(dot(N, L0).add(NL.y).div(float(1.0).add(NL.y)));
-    const back = saturate(dot(normalize(vView), L0).negate()).toVar(), b2 = back.mul(back).toVar();
-    const tr = NL.z.mul(thin).mul(back.mul(0.25).add(float(0.75).mul(b2).mul(b2)));
-    const direct = C.mul(brdf).mul(dotNL.add(tr.mul(tint))).toVar();
-    const scatter = C.mul(brdf).mul(su(U.needleScatterK).mul(b2).mul(thin.mul(0.65).add(0.35))).mul(mix(vec3(1.0), tint, 0.6));
-    const indirect = hemi(N).mul(brdf).toVar();
     const cl = cloudOnly(vAtmo).toVar();
-    direct.mulAssign(cl.mul(csmShadow(null, vAtmo, worldNormal(N), 1.5, 1.5, 1.0)));
-    indirect.addAssign(scatter.mul(cl));
+    let N, direct, indirect;
+    if (light === 'needle') {
+      const NL = su(U.needleLight), tint = su(U.needleTint);
+      const nd = needleNormal(normalize(vNormal), vView, vUv, st(U.needleAux), NL), thin = nd.thin.toVar(); N = nd.normal.toVar();
+      const dotNL = saturate(dot(N, L0).add(NL.y).div(float(1.0).add(NL.y)));
+      const back = saturate(dot(normalize(vView), L0).negate()).toVar(), b2 = back.mul(back).toVar();
+      const tr = NL.z.mul(thin).mul(back.mul(0.25).add(float(0.75).mul(b2).mul(b2)));
+      direct = C.mul(brdf).mul(dotNL.add(tr.mul(tint))).toVar();
+      const scatter = C.mul(brdf).mul(su(U.needleScatterK).mul(b2).mul(thin.mul(0.65).add(0.35))).mul(mix(vec3(1.0), tint, 0.6));
+      indirect = hemi(N).mul(brdf).toVar();
+      direct.mulAssign(cl.mul(csmShadow(null, vAtmo, worldNormal(N), 1.5, 1.5, 1.0)));
+      indirect.addAssign(scatter.mul(cl));
+    } else {
+      N = normalize(vNormal).toVar();
+      const dotNL = dot(N, L0).toVar();
+      if (light === 'two') {   // RE_Direct_TwoSided; the hemisphere at N and, through the leaf, at -N
+        const LT = su(U.leafTrans);
+        direct = C.mul(brdf).mul(saturate(dotNL).add(LT.mul(saturate(dotNL.negate())))).toVar();
+        indirect = hemi(N).add(LT.mul(hemi(N.negate()))).mul(brdf).toVar();
+      } else {   // RE_Direct_Lambert
+        direct = saturate(dotNL).mul(C).mul(brdf).toVar();
+        indirect = hemi(N).mul(brdf).toVar();
+      }
+      direct.mulAssign(cl.mul(csmShadow(null, vAtmo, worldNormal(N), 1.5, 1.5, 1.0)));
+    }
     const out = direct.add(indirect).toVar();
     const shL = lum(out).toVar(), shK = vShim.mul(clamp(lum(direct).div(max(shL, 1e-4)), 0.0, 1.0));
     out.assign(mix(out, vec3(1.0, 1.02, 0.94).mul(max(shL.mul(1.8), max(out.r, out.g))), shK));
@@ -194,6 +243,8 @@ export function canopyNear(mat, spec, L, close = false) {
   })());
   return m;
 }
+// the near and close cards (step 1 and 6's name)
+export const canopyNear = (mat, spec, L, close = false) => canopyCards(mat, spec, L, close ? 'close' : 'near');
 
 // ---- the close twigs (twigSway(trunkMaterial(patch)) + lodPatch close + patchLambert, as compiled): the cards' wood on the
 // close canopy's instances, plain vertex colour, swaying with the crown at its twigT share (crownSwayW at rank 0.5 with no
@@ -401,7 +452,9 @@ export function shadowNodeMaterials() {
       // leafOn as an object-group uniform, not su's renderGroup one: read in this fragment stage, a renderGroup uniform
       // cost about 4 ms of wall time over the three cascade renders on WebGPU (one Douglas-fir; docs/webgpu-port.md)
       const LO = src.userData.leafOn || { value: 1 }, leafOn = uniform(LO.value).onObjectUpdate(() => LO.value);
-      const map = src.map && 'ALPHA' in defines ? st(ref(src, 'map')) : null;
+      // the map as the game's caster holds it: { value: src.map } taken when Shadows is built, before the season's
+      // swap (a deciduous crown's winter twigs or season texture are not its caster's; docs/webgpu-port.md step 7)
+      const map = src.map && 'ALPHA' in defines ? st({ value: src.map }) : null;
       m.fragmentNode = Fn(() => {
         if (canopy) { Discard(vRank.greaterThanEqual(leafOn)); if (map) Discard(texture(map, vUv).a.lessThan(0.5)); }
         return vec4(1.0);
@@ -446,12 +499,26 @@ export function interleaved(geo) {
 // mid: 'draw' draws the mid tier too (canopyBlobs, trunkMid); 'casters' keeps the mid meshes visible (so shadows.js's ellipsoids for them cast) but out of the main camera's
 // layer (CASTER_LAYER), for checking the casters alone; null hides them with the rest.
 export const CASTER_LAYER = 31;
-export function portVegetation(veg, id, { mid = null, close = false } = {}) {
-  if (!veg.meshes[id]) throw new Error(`gpu/vegetation: ${id} is not planted`);
+// ids: one species id or a list of them (each must be planted). The mid trunk and the close twigs are one material each
+// for every species (the client's trunkMat.mid and twigMat); everything else is per species.
+// cardOff for a mid card geometry the client built without it: the GLSL reads the attribute's default, (0, 0, 0, 1),
+// for which the thinning moves nothing; an explicit attribute of that value gives the node material the same
+function withCardOff(geo) {
+  if (geo.attributes.cardOff) return geo;
+  const n = geo.attributes.position.count, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a[i * 4 + 3] = 1;
+  geo.setAttribute('cardOff', new THREE.BufferAttribute(a, 4)); return geo;
+}
+const midCanopy = (mat, spec, L) => mat.map ? canopyCards(mat, spec, L, 'mid') : canopyBlobs(mat, spec, L);
+export function portVegetation(veg, ids, { mid = null, close = false } = {}) {
+  ids = [].concat(ids);
+  for (const id of ids) if (!veg.meshes[id]) throw new Error(`gpu/vegetation: ${id} is not planted`);
   veg.group.updateMatrixWorld(true);
   const ident = new THREE.Matrix4();
+  const keep = new Set(), mats = {};
+  const mt = mid === 'draw' ? trunkMid(veg.trunkMat.mid, veg.lodU) : null, tw = close ? twigsClose(veg.twigMat, veg.lodU) : null;
+  for (const id of ids) {
   const canopy = canopyNear(veg.canopyMat[id].near, SPECIES[id], veg.lodU), trunk = trunkNear(veg.barkMat[id].near, veg.lodU);
-  const keep = new Set();
+  mats[id] = { canopy, trunk };
   for (const e of veg.meshes[id]) {
     for (const o of [e.near.canopy, e.near.trunk]) if (!o.matrixWorld.equals(ident)) throw new Error('gpu/vegetation: the near meshes must sit at the origin');
     for (const k of Object.keys(e.near.canopy.geometry.attributes)) if (!['position', 'normal', 'color', 'uv', 'leafRank', 'seatDc'].includes(k)) throw new Error(`gpu/vegetation: canopy attribute ${k} not ported`);
@@ -461,11 +528,12 @@ export function portVegetation(veg, id, { mid = null, close = false } = {}) {
     for (const a of [e.near.canopy.geometry.attributes.seatDc, e.near.trunk.geometry.attributes.seatDc, e.near.trunk.geometry.attributes.slopeN]) a?.setUsage(THREE.StaticDrawUsage);
   }
   if (mid === 'draw') {
-    const mc = canopyBlobs(veg.canopyMat[id].mid, SPECIES[id], veg.lodU), mt = trunkMid(veg.trunkMat.mid, veg.lodU);
+    const cm = veg.canopyMat[id].mid, mc = midCanopy(cm, SPECIES[id], veg.lodU); mats[id].mid = mc;
+    const allowed = cm.map ? ['position', 'normal', 'color', 'uv', 'leafRank', 'cardOff', 'seatDc'] : ['position', 'normal', 'color', 'uv', 'leafRank', 'seatDc'];
     for (const e of veg.meshes[id]) {
-      for (const k of Object.keys(e.mid.canopy.geometry.attributes)) if (!['position', 'normal', 'color', 'uv', 'leafRank', 'seatDc'].includes(k)) throw new Error(`gpu/vegetation: mid canopy attribute ${k} not ported`);
+      for (const k of Object.keys(e.mid.canopy.geometry.attributes)) if (!allowed.includes(k)) throw new Error(`gpu/vegetation: mid canopy attribute ${k} not ported`);
       e.mid.canopy.material = mc; e.mid.trunk.material = mt;
-      e.mid.canopy.geometry = interleaved(e.mid.canopy.geometry); e.mid.trunk.geometry = interleaved(e.mid.trunk.geometry);
+      e.mid.canopy.geometry = interleaved(cm.map ? withCardOff(e.mid.canopy.geometry) : e.mid.canopy.geometry); e.mid.trunk.geometry = interleaved(e.mid.trunk.geometry);
       keep.add(e.mid.canopy); keep.add(e.mid.trunk);
       e.mid.seat.setUsage(THREE.StaticDrawUsage);
     }
@@ -475,7 +543,7 @@ export function portVegetation(veg, id, { mid = null, close = false } = {}) {
   // client. The close set is the client's CPU code (Vegetation.updateClose / copyClose); the leaf level is not ported, so
   // no leafHand flag is ever raised on the page and the close cards keep their pixels inside leafR
   if (close) {
-    const cc = canopyNear(veg.canopyMat[id].close, SPECIES[id], veg.lodU, true), tw = twigsClose(veg.twigMat, veg.lodU);
+    const cc = canopyNear(veg.canopyMat[id].close, SPECIES[id], veg.lodU, true); mats[id].close = cc;
     for (const e of veg.meshes[id]) {
       const c = e.close;
       for (const k of Object.keys(c.canopy.geometry.attributes)) if (!['position', 'normal', 'color', 'uv', 'leafRank', 'seatDc', 'leafHand'].includes(k)) throw new Error(`gpu/vegetation: close canopy attribute ${k} not ported`);
@@ -491,9 +559,13 @@ export function portVegetation(veg, id, { mid = null, close = false } = {}) {
       for (const a of [c.seat, c.hand, c.lean]) a?.setUsage(THREE.StaticDrawUsage);
     }
   }
+  }
   const casterOnly = new Set();
-  if (mid === 'casters') for (const e of veg.meshes[id]) for (const o of [e.mid.canopy, e.mid.trunk]) { o.layers.set(CASTER_LAYER); casterOnly.add(o); }
+  if (mid === 'casters') for (const id of ids) for (const e of veg.meshes[id]) for (const o of [e.mid.canopy, e.mid.trunk]) { o.layers.set(CASTER_LAYER); casterOnly.add(o); }
+  // hidden: what the page does not draw; a mesh it draws keeps the visibility the client gives it (a bare crown's canopy
+  // stays hidden, as setLookSteps leaves it)
   const hide = () => veg.group.traverse(o => { if (o.isMesh && !keep.has(o) && !casterOnly.has(o)) o.visible = false; });
   hide();
-  return { canopy, trunk, keep, hide, casterOnly };
+  const first = mats[ids[0]];
+  return { canopy: first.canopy, trunk: first.trunk, mats, keep, hide, casterOnly };
 }
