@@ -435,7 +435,10 @@ browser stays the renderer.
      The shrub field's far and near programs merged 2026-12-19 (`?shrubs=1`): plants equal, the fallback exact, WebGPU zero-mean grain; the page's
      cloud shadow map was baked upside down and is fixed (Lamar in July now matches). Left of the shrub field: the twig shrubs (domes on the page
      until then), its shadow casters and AO. Aaron the same day: the WebGL client stays for browsers without WebGPU only while it costs nothing,
-     so the fallback's speed gates nothing. Next: the rest of the shrub field, then grass, rocks, water, animals.
+     so the fallback's speed gates nothing. The rest of the shrub field merged the same day: the twig shrubs (close meshes and pictures), its
+     shadow casters and contact AO; records equal, the fallback matched but for twig stems at a shadow edge (0.01 levels), WebGPU the same grain.
+     Grass begun (`?grass=1`): its stock taken and its season on the page by its own code; nothing of grass drawn yet. To time before the ship
+     gate: a dense twig-shrub pose, game against WebGPU. Next: grass's sward shells, card atlas, cards, blades and sheets, then rocks, water, animals.
 
 ## The acorn game, version two
 

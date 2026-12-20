@@ -242,7 +242,7 @@ const SHRUB_AO_VERT = por => /* glsl */`
     gl_Position = projectionMatrix * viewMatrix * vec4(iPos.xyz + vec3(position.x * R * 2.0, 0.0, -position.y * R * 2.0), 1.0);
   }`;
 // the ring's level: the core's integral, 2 pi int_0^1 (1 - d)^1.2 d dd = 2 pi B(2, 2.2) = 0.8925, over the ring's area, 3 pi
-const SHRUB_AO_RING = (2 * Math.PI * 0.14205) / (3 * Math.PI);
+export const SHRUB_AO_RING = (2 * Math.PI * 0.14205) / (3 * Math.PI);
 const SHRUB_AO_FRAG = /* glsl */`
   varying vec2 vQ; varying float vS;
   void main() {
@@ -266,7 +266,8 @@ const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 
 const OUTSIDE = new THREE.Matrix4().set(0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0, 1);
 
 export class Shadows {
-  // nodeMaterials: the WebGPU page's casters and AO discs (gpu/vegetation.js shadowNodeMaterials); the WebGL client passes none
+  // nodeMaterials: the WebGPU page's casters and AO discs (gpu/vegetation.js shadowNodeMaterials, gpu/shrubfield.js shrubShadowMaterials:
+  // clump(field, viewEye) and shrubAO(field, viewEye)); the WebGL client passes none
   constructor({ renderer, scene, tile, terrain, veg, raven, grass = null, far = null, nodeMaterials = null }) {
     this.renderer = renderer; this.mainScene = scene; this.tile = tile; this.veg = veg; this.raven = raven;
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false;
@@ -347,7 +348,7 @@ export class Shadows {
     this.clumpProxies = [];
     for (const f of [grass?.shrubs, grass?.clumps]) {
       if (!f?.mesh) continue;
-      const m = new THREE.ShaderMaterial({ vertexShader: CLUMP_VERT(f.clumpPorGLSL), fragmentShader: CLUMP_FRAG, colorWrite: false, side: THREE.DoubleSide,
+      const m = nodeMaterials?.clump?.(f, this.viewEye) || new THREE.ShaderMaterial({ vertexShader: CLUMP_VERT(f.clumpPorGLSL), fragmentShader: CLUMP_FRAG, colorWrite: false, side: THREE.DoubleSide,
         uniforms: { ...f.uniforms, sunDir: atmo.sunDir, viewEye: this.viewEye } });
       const p = this.add(new THREE.Mesh(f.mesh.geometry, m), f.mesh, L0 | L1);
       this.clumpProxies.push(p);
@@ -375,7 +376,7 @@ export class Shadows {
     // the shrub field's crowns (SHRUB_AO_VERT), sharing its instances
     const sf = grass?.shrubs;
     if (sf?.mesh && sf.clumpPorGLSL) {
-      const m = new THREE.ShaderMaterial({ vertexShader: SHRUB_AO_VERT(sf.clumpPorGLSL), fragmentShader: SHRUB_AO_FRAG,
+      const m = nodeMaterials?.shrubAO?.(sf, this.viewEye) || new THREE.ShaderMaterial({ vertexShader: SHRUB_AO_VERT(sf.clumpPorGLSL), fragmentShader: SHRUB_AO_FRAG,
         uniforms: { kParams: sf.uniforms.kParams, viewEye: this.viewEye },
         blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false });   // (summed: core and ring)
       const p = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);

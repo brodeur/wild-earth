@@ -11224,3 +11224,50 @@ step 1". Not re-run by me: Lamar and July.
 Next lane, in order: the twig shrubs (their close meshes, their pictures' bake, `twigPicture`), the shrub field's
 shadow casters and AO, then grass (module 7), which also brings the page its season. Following Aaron's call above, the
 lanes stop timing the fallback beyond one figure per module; it is a correctness check only.
+
+## 2026-12-19: the shrub field's twig shrubs, casters and contact AO on the WebGPU page
+
+Ported module 6's steps 2 and 3 (`client/src/gpu/shrubfield.js`, behind `?shrubs=1`): the twig shrubs' close meshes
+(`TWIG_VERT` / `TWIG_FRAG`) and their pictures in the far program (`twigPicture`), and the field's shadow casters and
+contact AO through `Shadows`' `nodeMaterials` seam. Chosen: the pictures baked by the client's own `TwigShrubs.bake` in
+a WebGL context of the page's own, as the far atlas is (the bake reads its targets back synchronously, which WebGPU
+cannot; the atlas is equal to the bit); rejected: a TSL copy of the bake with an async readback. Chosen: the twig
+meshes' cast shadow per fragment, as step 1's; it leaves the one fallback difference (`lamar_eye` in July, 0.006-0.026
+over the frame, on twig stems under a neighbour's shadow edge), to be closed by a per-vertex `textureLoad` compare.
+Found: the port's wind lean, written as a variable then added, compiled to other roundings than the GLSL's in-place
+`+=` and moved every thin stem by a sample (fallback 0.3 levels off); written as the GLSL writes it, equal. The
+harness now holds the dumped wind in the game's capture, and the page hides its twig meshes when it bakes no pictures.
+The client gains bare exports and two inert seams (`unchanged.sh`: max 1). Left for Aaron: nothing new.
+
+## 2026-12-19: grass's port ordered by its parts, the season first
+
+Took grass's stock (docs/webgpu-port.md, "Module 7, grass: the stock, taken first") before porting any of it. Chosen:
+the client's own `Grass` built on the page with node materials swapped in, in six parts: the season (which also gives
+the shrub field its free-run season), the sward shells, the card atlas, the cards with the tussocks' casters, the near
+blades and body tier, the sward sheets. The card atlas is baked in TSL on the page's renderer, not in a WebGL context
+of the page's own as the far atlas and the twig pictures are: the client keeps it on the GPU with GPU mipmaps, so the
+other context could hand it over only by reading back every level. Rejected: a readback per mip level (a CPU copy of
+about 22 MB of mips for every season change). Left for Aaron: nothing.
+
+## 2026-12-19: grass's season on the WebGPU page, by grass's own code
+
+Module 7, part 1: `?grass=1` builds the client's own `Grass` on the page (nothing of it drawn yet) and calls its
+`applyLook` for the date, so the page's season (palettes, `heightScale`, `heads`, `dry`, and the shrub field's foothill
+season from `dry`) is grass's own; the shrub field is then `grass.shrubs`. Chosen: the whole `Grass` built, not its
+season functions lifted out (they read the tile's species set, its own season curve and the measured colour, all of
+which `build` makes; lifting them would copy grass's CPU code). Rejected: keeping the bare `ShrubField` with values
+handed in. Checked: grass's 43 own uniforms equal to the game's at home and Lamar on both dates but for the per-frame
+fades the page does not update yet. Left for Aaron: nothing.
+
+## 2026-12-19: the shrub field's twig shrubs, casters and AO, and grass's season, merged; the orchestrator's check
+
+Merged to main with the lane's three commits (d6f4c0f, cba6b24, 3c4595f). Chosen: merge with the one fallback
+difference still open (twig stems at a neighbour's shadow edge, 0.006-0.026 levels at the lane's pose, 0.010 at mine),
+because the fallback is a correctness check only since Aaron's call of the same day, the difference has a written
+cause and remedy, and holding the merge would hold grass. Checked by me at Lamar in December over dense sagebrush
+(17,826 plants, 570 twig shrubs close): records, atlas and close sets equal on both page renderers; the fallback
+0.010 levels from the game; WebGPU the recorded grain at no shift of tone (the field 2.08 levels over the pixels it
+touches, signed -0.02). Not settled: WebGPU took 17.7 ms at that pose on a busy machine and the game was not timed
+there; the lane had WebGPU 1.1 ms behind the game at `lamar_eye` inside the noise. The ship gate is the start view at
+home, where WebGPU leads, but a dense twig-shrub pose is to be timed against the game before the gate is called.
+Rejected: timing the game in the pane (not to be trusted there). Left for Aaron: nothing new.
