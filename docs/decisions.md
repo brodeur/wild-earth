@@ -11488,3 +11488,14 @@ shadows, then the part rig and wings, the hero tier, the reptiles and snakes, th
 interleaved into one per-vertex and one per-instance buffer (every drawn path but the procedural one binds 9-13 buffers
 as three would bind them, over WebGPU's 8). Rejected: the page's own AI from a seed (it depends on time, the observer and
 the network), and bare geometry fed to the page (the client's models and constants are what is under test).
+
+## 2026-12-20: the animals' part 1, the skinned herds, on the WebGPU page
+
+`?animals=1` builds the client's own `Animals` on the page and draws its skinned tiers with vertex colours (and the far
+herds) on one node material per mesh (`gpu/animals.js`), the GLSL the client compiles for that model written out with the
+model's constants read from the model as the client writes them. Chosen: each mesh's attributes interleaved into one
+per-vertex and one per-instance buffer copied from the client's (three's would bind 9-13 against WebGPU's 8), rather than
+changing the client's geometry; the held frame carried by the game's instance arrays and live rows, checked by kinds,
+program keys, geometry sums and records on both sides; the camera moved to the nearest animal after the hold
+(`P.closeTo`), as herds wander and flee between loads. Accepted: WebGPU's outline and face-seam grain (no shift in the
+mean), the fallback's single seam pixels. Casters wait for part 2: the page forgets the meshes' queued casters.

@@ -17,7 +17,8 @@ next module's plan. Update it with every commit of the port.
 | 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"). Part 4 done: the cards and the tussocks' casters (`gpu/grassCards.js`, `&cards=0`): records equal at four poses on both dates, the fallback matched, WebGPU the alpha-to-coverage class; the atlas's own differences a sixth of WebGPU's over the cards ("Module 7, part 4"). Part 6 done: the sward sheets (`gpu/grassSheets.js`, `&sheets=0`): records equal at both home eye-level poses on both dates, the fallback the game's (exact where no body blade stands in front), WebGPU the alpha-to-coverage class, the sheets free on both renderers ("Module 7, part 6"). Module 7 is in whole. Part 5 done: the near blades and the body tier (`gpu/grassBlades.js`, `&blades=0`): records equal at four poses on both dates; the fallback's near tiers matched, its body ring off by a pixel on a share of blades, traced to grass's `sin` hash rounding apart under the two compilers (a smooth stand-in in both matches the silhouettes); WebGPU the edge class, ahead of the game with the blades at both eye-level grassland poses ("Module 7, part 5") |
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
-| 5, 10-11 | impostors (done with module 4's far tier), animals | Not started |
+| 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them. Next: their casters and planar shadows, then the part rig and wings ("Module 10, part 1") |
+| 5, 11 | impostors (done with module 4's far tier) | |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -701,7 +702,7 @@ patches at Lamar" above: stale fine-mesh holes and the cloud bake's origin, both
 casters now match on the fallback under a July sun as well. Douglas-fir's close tier is in (step 6, without its leaf
 level). Every planted species is in (step 7: Lamar's 15 and home's 55 at all four tiers, the far `NEEDLE` variant
 checked at a 900 m detail radius). The cloud shadow at Lamar in July is closed (the page's bake was mirrored in v, "The cloud shadow at Lamar in
-July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. The rocks (module 8) are in, every role and class with their casters. The water (module 9) is in whole: the ponds and pans, the streams and dry beds with their white water, and the falls (`?water=1`). Next: animals (the plan's order); the close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
+July"). The shrub field is in whole (module 6, steps 1-3: far and near programs, twig shrubs, casters and contact AO). The twig meshes' and the shells' cast shadow is per vertex, as the GLSL's, and the shrub field's speed is level with the game's on a quiet GPU ("Task 1"). Grass (module 7) is in whole, parts 1-6. The rocks (module 8) are in, every role and class with their casters. The water (module 9) is in whole: the ponds and pans, the streams and dry beds with their white water, and the falls (`?water=1`). The animals (module 10) are begun: the stock is taken and part 1 (the skinned herds with vertex colours, `?animals=1`) is in. Next: their casters (`animalDepthMaterial` through the `Shadows` seam) and the planar shadows, then the part rig and wings (the birds and small mammals), the procedural bodies, the hero tier, the reptiles and snakes, the silhouettes; the census's order after that. The close tier's leaf level (`leafMaterial`) stays open. For the game, not the port: a deciduous crown's shadow caster keeps the texture it
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
@@ -788,6 +789,84 @@ the start view and the low pass (the ship gate), the load's stalls, and memory w
 note measured that kind of copy at 3.5-7 ms on ANGLE; WebGPU's cost here is not measured); the start screen's frame rate
 on WebGPU (never timed); Safari's WebGPU (not tested on this machine); and how much of the ability overlays' look depends
 on WebGL-only blending or point sprites, which only porting each shows.
+
+## Module 10, part 1: the skinned herds (2026-12-20)
+
+**What is drawn.** `?animals=1` builds the client's own `Animals` on the page (`animals.js` unchanged: its species, the
+tile's stand-ins and herds, every drawn model by its own loaders, its tiers, far herds and hero pool) with a stub flight
+and the page's camera; its AI never runs. The skin path with vertex colours (`animalKind` 'skin': every tier of a
+skinned model without a map, and the far herds made from them) is drawn by `gpu/animals.js` `skinMaterial`, one node
+material per mesh, written from the GLSL `animalMaterial` compiles for it: `SKIN_DECL`/`SKIN_BODY` (four joints'
+matrices by `textureLoad` from the bone texture at two frames of the clip, the second clip blended in, the live row for
+`aClip.x < 0`, the antlers, the legs' stepping turn, the head's lead, the spine's bend), `DECAY_BODY` and `DECAY_FRAG`,
+the antlers' velvet, three's Lambert flat shaded (the face normal from the view position's derivatives), `patchLambert`'s
+cloud and cascaded shadow on the sun term and the aerial perspective, `selfLit` for the playable species, then
+`clientOutput`. The model's compiled-in constants (the clip table, ratio, head mask and neck, leg roles and their
+reference frame, the decay box, the antler pivots) are read from the client's model exactly as `skinDecl`, `antlerDecl`
+and `decayConsts` write them (`toFixed(4)`). Every other animal mesh (the hero tier, the part rig and wings, the
+procedural bodies, the planar shadows, the burrows) is hidden on the page and, in the held frame, in the game. Part 1
+casts nothing: the page forgets the casters the meshes queue (`forgetQueuedCasters`, before its `Shadows` is made) and
+the game's held caster scene keeps the terrain alone, as before.
+
+**Vertex buffers.** Each mesh's attributes the path reads are copied once into one interleaved per-vertex buffer
+(position, normal, colour, `skinIndex`, `skinWeight`, and `aAntler`, `aTine` with antlers) and its per-instance ones
+(`aAnim`, `aClip`, `aBend`, `aAnim2`) into one interleaved instanced buffer, refreshed from the client's attributes when
+their versions move (`portAnimals().sync()`), beside the matrix's four columns (`instanceColumns`): four buffers with
+three's position binding, where three would bind 9 to 13.
+
+**The held frame.** `state.js` `prep({ animals: true })` moves `Animals.group` into the held scene with the sky's two
+lights and hides every mesh of a path not ported; the dump carries per drawn mesh (shown, its material visible, a count)
+its kind, program key, geometry sums, far-herds slot, count and instance arrays, the live pose rows by bone texture and
+`SELF_LIT`; the page makes the far-herds meshes by the client's own `farMesh`, sets the arrays and rows, and checks
+(`__wg.animalCheck`): meshes and instances, kinds and program keys (every compiled-in constant of the model), geometry,
+records and live rows. `P.closeTo(re, d, h)` moves the held camera to the nearest drawn animal standing on the ground
+(the fine mesh, cascades and cloud map made again about it), so a pose does not depend on where the herds wandered;
+`P.apply` sets a dumped animals state into the game (for `unchanged.sh`). `animals.sh [pose...]`: both page backends,
+`compare.py` with and without the animals, `treedelta.py` on their change. Eye poses watch as a raven (`setObserver`),
+or the herds flee the coyote's body during the settle.
+
+**Records, fallback and WebGPU** (the animals' change: `treedelta.py`'s `diff_mad` over the frame and `touched_mad`
+over the pixels they touch; "interior": the mean difference over those pixels with all eight neighbours touched too,
+edges excluded). `animalCheck` read `same` for kinds, keys, geometry, records and live rows at every pose, both
+backends.
+
+| Pose | Date | Meshes, instances | Animals' pixels | Fallback: frame, touched, interior | WebGPU: frame, touched, interior |
+|---|---|---|---|---|---|
+| Lamar, air, 35 m from the nearest | 12-20 | 11, 578 | 1.5 % | 0.0005, 0.034, 0.019 | 0.075, 4.9, 2.6 |
+| Lamar, eye, 7 m from an elk | 12-20 | 13, 482 | 5.2 % | 0.007, 0.14, 0.074 | 0.098, 1.9, 1.2 |
+| Lamar, air | 07-15 | 8, 476 | 0.5 % | 0.0001, 0.018, 0.009 | 0.014, 2.6, 0.69 |
+| Lamar, eye | 07-15 | 8, 468 | 1.7 % | 0.0006, 0.035, 0.016 | 0.008, 0.46, 0.15 |
+| Home, air, 30 m from a deer | 12-20 | 7, 20 | 0.1 % | 0.0000, 0.034 | 0.004, 3.8 |
+| Home, eye, 7 m from a deer | 12-20 | 7, 31 | 1.5 % | 0.0003, 0.021 | 0.036, 2.5 |
+| Home, air | 07-15 | 7, 20 | 0.1 % | 0.0000, 0.022, 0.002 | 0.003, 2.9, 1.0 |
+| Home, eye | 07-15 | 7, 37 | 1.4 % | 0.001, 0.071, 0.057 | 0.072, 5.0, 2.5 |
+
+The fallback's differences are single pixels on the seams between faces (0.1-0.3 % of the animals' pixels over 8
+levels): the face normal from derivatives, with the world position composed in another order (the instance matrix
+applied by hand, then the view matrix, where three's GLSL multiplies `modelViewMatrix` by the instanced position); the
+mean is unchanged (signed -0.04 to +0.01). WebGPU's are the same seams and the outlines, wider: no colour shift (signed
+within ±0.2 levels), the same grain as the rocks' and trees' outlines (MSAA resolve and derivatives on 2x2 quads that
+straddle faces; WGSL's `dpdy` is negated by three, so the faces are not flipped). Close up (an elk at 7 m), WebGPU's
+interior is 1.2 levels with 5 % of pixels over 8, every one on a face seam (`a_lamar_eye`, side by side, checked by eye).
+
+**Fixed by the checks**: a burrowed rabbit was the nearest animal at home (0.25 m under the ground: nothing drawn), so
+`closeTo` takes only animals standing on the ground.
+
+**Time** (Lamar, the winter herds from the air, 35 m off and 25 m up: 21 draws and 0.44 M triangles with the animals,
+of them 11 draws and 0.25 M triangles the animals; 10 and 0.19 M without; main-pass wall, 16 frames a round, the median
+of 9 rounds; load 4.1-6.3, nothing else running): the game 8.18 ms with the animals and 7.58 without (+0.60), WebGPU
+7.79 and 7.26 (+0.53; `__wg.span` 7.64 and 7.20). WebGPU is 0.3-0.4 ms ahead of the game either way, and the animals
+cost it less. (On and off are two loads, each held from its own dump; the page's `bench` read 31 ms without the animals,
+its queue sum, which module 9 found is not a frame.)
+
+**The game unchanged**: no WebGL-client module is changed by part 1 (`client/src` outside `gpu/` untouched).
+`unchanged.sh` with `PREP={shadows:true,animals:true}` at Lamar (12 meshes, 478 animals held and applied by `P.apply` in
+both loads) reads 0 levels (max 0).
+
+**Not done in part 1**: the casters (`animalDepthMaterial` through the `Shadows` seam) and the planar shadows (part 2),
+the hero tier, the part rig and wings (the birds and small mammals), the procedural bodies, the reptiles and snakes, the
+silhouettes, the player's own body. A bird in flight and a rodent close (poses the brief names) draw on parts not yet
+ported, so part 1 has no such pose.
 
 ## Module 10, animals: the stock, taken first (2026-12-20)
 

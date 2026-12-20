@@ -16,7 +16,7 @@ import { syncShared } from './shared.js';
 import { groundMaterial } from './terrain.js';
 import { portMicro, microTargets } from './micro.js';
 import { SkyDomeGPU } from './sky.js';
-import { Shadows } from '../shadows.js';
+import { Shadows, forgetQueuedCasters } from '../shadows.js';
 import { shadowCoordinates, aoDiscMaterial, aoDiscGeometry } from './shadows.js';
 import { glMipped } from './diag.js';
 import { Vegetation, crownPlan, CLOSE_MOVE } from '../vegetation.js';
@@ -38,6 +38,9 @@ import { portRocks, rockShadowMaterials } from './rocks.js';
 import { rockSums, rockDiffer } from './rockSums.js';
 import { portWater } from './water.js';
 import { waterSums, waterDiffer, waterMeshes, WATER_PARTS } from './waterSums.js';
+import { Animals, SELF_LIT } from '../animals.js';
+import { portAnimals } from './animals.js';
+import { animalMeshes, animalKind, animalSums, liveSums, animalDiffer, modelOf, liveRows, geoSum, INST_ATTRS } from './animalSums.js';
 
 const P = new URLSearchParams(location.search);
 const OUT = P.get('out') === 'pass' ? 'pass' : 'material';
@@ -74,6 +77,9 @@ const ROCKS = P.get('rocks') === '1', ROCK_CASTERS = ROCKS && P.get('rkc') !== '
 // ?water=1 (module 9): the client's own Water (water.js: its ponds, streams, dry beds, white water walk and emergent rocks,
 // and its falls, waterfall.js) drawn on node materials (gpu/water.js); &ponds=0, &streams=0 (the ribbons and the dry beds),
 // &falls=0 leave a part out
+// the animals (module 10): the client's own Animals, its drawn meshes of the ported paths on node materials (part 1: the
+// skin path, vertex coloured); its AI never runs, the harness sets every drawn mesh to the game's state (applyState)
+const ANIMALS = P.get('animals') === '1', ANIMAL_KINDS = ['skin'];
 const WATER = P.get('water') === '1', WATER_ON = { ponds: P.get('ponds') !== '0', streams: P.get('streams') !== '0', falls: P.get('falls') !== '0' };
 const SHRUBS = P.get('shrubs') === '1' || GRASS, TWIGS = SHRUBS && P.get('twigs') !== '0', SHRUB_CASTERS = SHRUBS && P.get('shc') !== '0';
 const $status = document.getElementById('status');
@@ -162,6 +168,19 @@ async function main() {
     rocks = new Rocks(tile, scene, atmosphere); rockPort = portRocks(rocks);
     if (!ROCK_CASTERS) rocks.registerCasters = () => {};
   }
+  // the animals (before the Shadows: the casters their meshes queue are forgotten once every drawn model has loaded, as
+  // the held frame's casters are the terrain's and the trees'; part 2 takes them)
+  let animals = null, animalPort = null;
+  if (ANIMALS) {
+    status(`${backend}: animals…`);
+    animals = new Animals({ tile, scene, flight: {}, veg: veg || STUB_VEG(), atmosphere, camera: new THREE.PerspectiveCamera() });
+    await Promise.all(Object.values(animals.drawn).map(st => st.loading).filter(Boolean));   // (each resolves, a failed load too: the procedural model stays)
+    await new Promise(r => setTimeout(r, 0));   // setMesh's own continuation (its casters queued) after each load
+    forgetQueuedCasters();
+    animals.tagGroup.visible = false;
+    for (const { mesh } of Object.values(animalMeshes(animals))) mesh.visible = false;   // nothing drawn until a state is applied
+    animalPort = portAnimals(animals, { kinds: ANIMAL_KINDS });
+  }
   shadowCoordinates(renderer);
   // with the trees or the shrubs, the Shadows takes their casters and contact-AO discs as node materials (shadows.js's
   // nodeMaterials); the shrub field's through grass.shrubs, as the client's Shadows reaches it, and with the cards the
@@ -217,6 +236,7 @@ async function main() {
   const x = +(P.get('x') || tile.size / 2), z = +(P.get('z') || -tile.size / 2), agl = +(P.get('agl') || 150);
   camera.position.set(x, tile.heights.at(x, -z) + agl, z);
   camera.rotation.order = 'YXZ'; camera.rotation.set(+(P.get('pitch') || -0.15), +(P.get('yaw') || 0), 0);
+  if (animals) { animals.camera = camera; animals.camPos = camera.position; }
   if (veg) veg.update(x, z, true);
   if (far) far.update(camera, veg.radius);
   if (rocks) { camera.updateMatrixWorld(); rocks.update(camera); rockPort.sync(); }
@@ -246,12 +266,12 @@ async function main() {
     // (before the shadows: a caster whose instance arrays were replaced gets its new material)
     if (rockPort) rockPort.sync();
     sky.update(camera);
-    if (veg || rocks) syncInstances();
+    if (veg || rocks || animals) syncInstances();
     if (shadows && !state.held) shadows.update(camera);
     sync();
   };
   // before a render: the trees' instance buffers and lights, then every shared uniform
-  const sync = () => { if (veg || rocks) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (rockPort) rockPort.sync(); if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); if (grassPort) grassPort.sync(); if (cardPort) cardPort.sync(); if (bladePort) bladePort.sync(); if (sheetPort) sheetPort.sync(); syncShared(); };
+  const sync = () => { if (animalPort) animalPort.sync(); if (veg || rocks || animals) { syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera); } if (rockPort) rockPort.sync(); if (farPort) farPort.sync(); if (shrubPort) shrubPort.sync(); if (grassPort) grassPort.sync(); if (cardPort) cardPort.sync(); if (bladePort) bladePort.sync(); if (sheetPort) sheetPort.sync(); syncShared(); };
   const draw = () => renderer.render(scene, camera);
   function frame(now) {
     requestAnimationFrame(frame);
@@ -294,7 +314,7 @@ async function main() {
   // a uniform's value as state.js's dump writes it (numbers, vectors, arrays of them)
   const ser = v => v == null ? null : typeof v === 'number' ? v : Array.isArray(v) ? v.map(ser) : v.toArray ? v.toArray() : v;
   window.__wg = {
-    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort, sheetPort, rocks, rockPort, water, waterPort, waterRec,
+    renderer, scene, camera, terrain, atmosphere, sky, shadows, tile, backend, out: OUT, state, syncShared: sync, veg, port, far, farPort, shrubs, shrubPort, grass, grassPort, cardPort, bladePort, sheetPort, rocks, rockPort, water, waterPort, waterRec, animals, animalPort,
     // state from the WebGL client (scratch/webgpu-port/state.js dumpState): the camera, every shared uniform's value,
     // the dome's own and the exposure; the atmosphere then stops updating, so both draw the same inputs
     async applyState(s) {
@@ -556,6 +576,44 @@ async function main() {
           sync();
         }
       }
+      // the animals as the WebGL client's (state.js prep({ animals })): every far-herds mesh the client had made by its own
+      // farMesh, each drawn mesh of the ported paths set to the client's count and instance arrays and shown (every other
+      // mesh hidden), each skinned model's live pose rows, SELF_LIT; then the meshes' kinds, program keys (the model's
+      // constants), geometry and records against the client's (animalCheck)
+      this.animalCheck = null;
+      if (animals) {
+        animals.group.visible = !!s.animals;
+        if (s.animals) {
+          const D = s.animals, A = animals;
+          A.farT ||= { meshes: new Map(), acc: 0, used: new Set() };
+          for (const d of Object.values(D.meshes)) if (d.far != null) A.farMesh(d.far, d.n);
+          // a hero tier still loading on the page (hero.js heroPool is not awaited): wait for the kinds to agree
+          for (let n = 0; n < 300; n++) { const M = animalMeshes(A); if (Object.entries(D.meshes).every(([k, d]) => M[k] && animalKind(M[k].mesh) === d.kind)) break; await new Promise(r => setTimeout(r, 100)); }
+          const M = animalMeshes(A), missing = [], kinds = [], keys = [], geo = [];
+          for (const { mesh } of Object.values(M)) mesh.visible = false;
+          for (const [k, d] of Object.entries(D.meshes)) {
+            const e = M[k]; if (!e) { missing.push(k); continue; }
+            const m = e.mesh, src = m.userData.gpuSrcMaterial || m.material, key = src.customProgramCacheKey?.() || '';
+            if (animalKind(m) !== d.kind || key !== d.key) kinds.push([k, animalKind(m), d.kind, key === d.key ? 'key same' : 'key differs']);
+            const g = geoSum(m.geometry); if (JSON.stringify(g) !== JSON.stringify(d.g)) geo.push([k, g, d.g]);
+            if (m.count !== undefined && d.n > m.instanceMatrix.count) { missing.push(`${k}: ${d.n} over its cap ${m.instanceMatrix.count}`); continue; }
+            m.count = d.n; m.instanceMatrix.array.set(d.m); m.instanceMatrix.needsUpdate = true;
+            for (const a of INST_ATTRS) if (d[a]) { const at = m.geometry.attributes[a]; at.array.set(d[a]); at.needsUpdate = true; }
+            m.visible = true; keys.push(k);
+          }
+          // the live rows by bone texture (several species can share one clip texture)
+          const seen = new Set(), liveMiss = [];
+          for (const k of keys) { const md = modelOf(A, M[k].mesh), r = liveRows(md); if (!r || seen.has(md.live.tex)) continue; seen.add(md.live.tex);
+            const rows = D.live[md.live.tex.name]; if (!rows) { liveMiss.push(md.live.tex.name); continue; } r.set(rows); md.live.tex.needsUpdate = true; }
+          SELF_LIT.value = D.selfLit;
+          animalPort.swap();
+          this.animalCheck = { meshes: [keys.length, Object.keys(D.meshes).length], instances: [keys.reduce((a, k) => a + M[k].mesh.count, 0), Object.values(D.meshes).reduce((a, d) => a + d.n, 0)],
+            missing: missing.length ? missing : 'none', kinds: kinds.length ? kinds : 'same', geometry: geo.length ? geo : 'same',
+            records: animalDiffer(animalSums(A, keys), D.sums), live: liveMiss.length ? liveMiss : animalDiffer(liveSums(A, keys), D.liveSums),
+            ported: [...animalPort.made.values()].filter(Boolean).length };
+          sync();
+        }
+      }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); }
       return 'applied';
     },
@@ -570,6 +628,8 @@ async function main() {
     // the same held frame without the rocks (their casters with them: the shadows re-rendered without, then with them)
     noRocks() { if (!rocks) return this.capture(); const v = rocks.group.visible; rocks.group.visible = false; reshadow(); const r = this.capture(); rocks.group.visible = v; reshadow(); return r; },
     // the same held frame without the water, and without one part of it (ponds, streams, falls); it casts nothing
+    // the same held frame without the animals (they cast nothing yet)
+    noAnimals() { if (!animals) return this.capture(); const v = animals.group.visible; animals.group.visible = false; const r = this.capture(); animals.group.visible = v; return r; },
     noWater() { if (!waterPort) return this.capture(); const v = water.group.visible; water.group.visible = false; const r = this.capture(); water.group.visible = v; return r; },
     noWaterPart(part) { if (!waterPort) return this.capture(); const M = Object.entries(waterMeshes(water)).filter(([k, m]) => m && WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);
       M.forEach(m => { m.visible = false; }); const r = this.capture(); M.forEach((m, i) => { m.visible = v[i]; }); return r; },

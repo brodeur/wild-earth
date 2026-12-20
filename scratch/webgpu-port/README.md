@@ -109,3 +109,13 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   7.6 ms (K >= 2) and `wall` read 7.65. A lone frame on an idle GPU (K = 1) reads 11.2 by both, above its wall (8.7):
   the GPU's wake from idle is inside the pass. So `span` with K >= 2 is the GPU's frame, as `wall` is; `bench` grows
   with the queue (29.4 against 9.0 at module 8's densest pose was this) and is kept only to compare with old notes.
+- Animals (module 10): `prep({ animals: true })` puts the client's `Animals` group and the sky's two lights into the held
+  scene, the meshes of paths not ported hidden (`{ kinds: [...] }`; part 1 `skin`); the dump carries each drawn mesh's
+  kind, program key, geometry sums, far-herds slot, count and instance arrays, the live pose rows and `SELF_LIT`
+  (`client/src/gpu/animalSums.js`, imported by both sides), which the page (`?animals=1`) sets and checks
+  (`__wg.animalCheck`). `P.closeTo(re, d, h)` moves the held camera to the nearest drawn animal standing on the ground
+  (call it before the dump: `OVRJS`); `P.noAnimals()` / `__wg.noAnimals()`; `P.apply` sets a dumped animals state
+  (`unchanged.sh` with `PREP` carrying `animals`). `compare.sh` takes `PRE=` (an expression before the settle: leave the
+  animals channel, `__we.anet.leave()`, or the page can be a mirror of a stale host with no animals). `animals.sh
+  [pose...]`: `lamar_air`, `lamar_eye`, `lamar_jair`, `lamar_jeye` (July: run with `GLQ='&date=2026-07-15'`), `home_air`,
+  `home_eye`; both page backends, the frames with and without the animals and their change (`treedelta.py`).

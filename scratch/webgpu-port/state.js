@@ -116,6 +116,17 @@
       P.water = { parts: { ponds: g.ponds !== false, streams: g.streams !== false, falls: g.falls !== false }, visible: {}, S };
       for (const [k, m] of Object.entries(S.waterMeshes(Wt))) if (m) { P.water.visible[k] = m.visible; if (!P.water.parts[S.WATER_PARTS[k]]) m.visible = false; }
       P.scene.add(Wt.group); }
+    // the animals (o.animals, module 10: true for the ported paths, or { kinds: [...] }): their group into the held scene with
+    // the sky's two lights, every mesh of a path not ported hidden (its visibility recorded first) and the name tags out;
+    // the loop does not run Animals.update while held, so every count, instance array and live row holds. Leave the
+    // animals channel first (__we.anet.leave(): a stale connection can make this page a mirror with no animals) and let
+    // the AI run before prep
+    P.animals = null;
+    if (o.animals) { const A = W.animals, S = await import(new URL('src/gpu/animalSums.js', location.href).href), kinds = o.animals === true ? ['skin'] : o.animals.kinds;
+      P.animals = { kinds, S, visible: {}, M: await import(new URL('src/animals.js', location.href).href) };
+      for (const [k, { mesh }] of Object.entries(S.animalMeshes(A))) { P.animals.visible[k] = mesh.visible; if (!kinds.includes(S.animalKind(mesh))) mesh.visible = false; }
+      A.tagGroup.visible = false; P.scene.add(A.group);
+      if (W.sky.sun.parent !== P.scene) { P.scene.add(W.sky.sun); P.scene.add(W.sky.sun.target); P.scene.add(W.sky.hemi); } }
     P.shadows = !!o.shadows;
     if (P.shadows) {
       const S = window.__shadows, keep = p => p.userData.src?.parent === W.terrain.group || near.has(p.userData.src) || (!!P.mid && P.midMeshes?.has(p.userData.src)) || (!!o.farCasters && p.userData.src === W.far?.casterMesh)
@@ -176,8 +187,8 @@
     for (const [k, o] of Object.entries(W.sky.sky.material.uniforms)) { const v = ser(o.value); if (v !== undefined) sky[k] = v; }
     return { camera: { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, far: c.far, aspect: c.aspect },
       uniforms: u, sky, exposure: W.renderer.toneMappingExposure, size: [W.renderer.domElement.width, W.renderer.domElement.height],
-      trees: P.trees ? treeState(W) : null, water: P.water ? await waterState(W) : null, far: P.far ? await farState(W) : null, rocks: P.rocks ? await rockState(W) : null, shrubs: P.shrubs ? shrubState(W) : null, grass: P.grass ? grassState(W) : null,
-      lights: P.trees || P.rocks ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
+      trees: P.trees ? treeState(W) : null, water: P.water ? await waterState(W) : null, animals: P.animals ? animalState(W) : null, far: P.far ? await farState(W) : null, rocks: P.rocks ? await rockState(W) : null, shrubs: P.shrubs ? shrubState(W) : null, grass: P.grass ? grassState(W) : null,
+      lights: P.trees || P.rocks || P.animals ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
   // the trees' state: the vegetation's LOD and drape uniforms, the wind, the bark's weather, each species' material
@@ -246,6 +257,20 @@
     const R = W.rocks, { rockSums } = await import(new URL('src/gpu/rockSums.js', location.href).href), c = o => o && [o.x, o.y, o.z];
     return { near: c(R.nearCentre), far: c(R.farCentre), eye: R.casterMats.far.uniforms.rockEye.value.toArray(), meshes: rockSums(R), drawn: R.drawn(W.camera), casters: P.rocks.casters };
   };
+  // the animals' state: per drawn mesh of the ported paths (gpu/animalSums.js animalDrawn: shown, its material visible, a
+  // count) its kind, program key (the model's compiled-in constants), geometry's sums, its far-herds species slot, count and
+  // instance arrays (the matrix, aAnim, aAnim2, aClip, aBend over the count); each skinned model's live pose rows by bone
+  // texture; SELF_LIT; and the records' and live rows' sums, which the page checks after setting its own (animalCheck)
+  const animalState = W => {
+    const A = W.animals, S = P.animals.S, keys = S.animalDrawn(A, P.animals.kinds), M = S.animalMeshes(A), meshes = {}, live = {};
+    for (const k of keys) {
+      const m = M[k].mesh, n = m.count, d = { kind: S.animalKind(m), n, far: M[k].far, key: m.material.customProgramCacheKey?.() || '', g: S.geoSum(m.geometry), m: Array.from(m.instanceMatrix.array.subarray(0, n * 16)) };
+      for (const a of S.INST_ATTRS) { const at = m.geometry.attributes[a]; if (at?.isInstancedBufferAttribute) d[a] = Array.from(at.array.subarray(0, n * at.itemSize)); }
+      meshes[k] = d;
+      const md = S.modelOf(A, m), r = S.liveRows(md); if (r) live[md.live.tex.name] = Array.from(r);
+    }
+    return { kinds: P.animals.kinds, meshes, live, sums: S.animalSums(A, keys), liveSums: S.liveSums(A, keys), selfLit: P.animals.M.SELF_LIT.value, hidden: P.animals.visible };
+  };
   // the water's state: its uniforms (the base, every material's own, the falls'), season and meshes' visibility (the season's,
   // before prep hid any part), and its records: the game's water releases most arrays after their upload, so a second
   // Water is built from the tile here and summed before anything draws it (the same code on the same tile), and the live
@@ -286,6 +311,26 @@
   P.noBlades = () => { const G = we().grass; if (!P.grass?.blades) return P.capture(); const S = BLADE_SETS.map(k => G.sets[k]), v = S.map(s => s.mesh.visible);
     S.forEach(s => { s.mesh.visible = false; }); const r = P.capture(); S.forEach((s, i) => { s.mesh.visible = v[i]; }); return r; };
   // the same held frame without grass's sward sheets
+  // the held camera moved close to one animal (after prep({ animals }), before the dump): the nearest instance of a drawn mesh
+  // of the ported paths whose name matches re (a RegExp source; default any) standing on the ground, the camera d m from it on the side it came
+  // from, h m above its ground, looking at its middle; the fine mesh, the cascades and the cloud map made again about it
+  P.closeTo = (re = '', d = 6, h = 1.2) => {
+    const W = we(), A = W.animals, S = P.animals.S, M = S.animalMeshes(A), c = W.camera, rx = new RegExp(re);
+    let best = null;
+    for (const k of S.animalDrawn(A, P.animals.kinds)) { if (!rx.test(k)) continue; const m = M[k].mesh, a = m.instanceMatrix.array;
+      for (let i = 0; i < m.count; i++) { const x = a[i * 16 + 12], y = a[i * 16 + 13], z = a[i * 16 + 14], r = Math.hypot(x - c.position.x, z - c.position.z);
+        if (y < W.tile.heights.atXZ(x, z) - 0.05) continue;   // (one under the ground: a rabbit in its burrow)
+        if (!best || r < best.r) best = { k, i, x, y, z, r, s: Math.hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]) }; } }
+    if (!best) return 'no animal';
+    const dx = c.position.x - best.x, dz = c.position.z - best.z, l = Math.hypot(dx, dz) || 1, ex = best.x + dx / l * d, ez = best.z + dz / l * d;
+    c.position.set(ex, W.tile.heights.atXZ(ex, ez) + h, ez); c.lookAt(best.x, best.y + 0.5 * best.s, best.z); c.updateMatrixWorld(true);
+    const F = W.terrain.fine; if (F && !P.noFine) { if (F.cur) F.hole(F.cur, { x0: 0, x1: 0, n0: 0, n1: 0 }); F.cur = null; F.job = null; W.terrain.update(c.position.x, c.position.z); }
+    for (let i = 0; i < 8; i++) W.atmosphere.bakeClouds(W.renderer, c);
+    if (P.shadows) { const Sh = window.__shadows; Sh.force = true; Sh.update(c); Sh.update(c); Sh.force = false; }
+    return `close to ${best.k} #${best.i} at ${best.r.toFixed(1)} m`;
+  };
+  // the same held frame without the animals (they cast nothing yet)
+  P.noAnimals = () => { if (!P.animals) return P.capture(); const G = we().animals.group, v = G.visible; G.visible = false; const r = P.capture(); G.visible = v; return r; };
   // the same held frame without the water, and without one part of it ('ponds', 'streams', 'falls'); it casts nothing
   P.noWater = () => { const G = we().water.group; if (!P.water) return P.capture(); G.visible = false; const r = P.capture(); G.visible = true; return r; };
   P.noWaterPart = part => { if (!P.water) return P.capture(); const S = P.water.S, M = Object.entries(S.waterMeshes(we().water)).filter(([k, m]) => m && S.WATER_PARTS[k] === part).map(([, m]) => m), v = M.map(m => m.visible);
@@ -320,15 +365,31 @@
     for (const [k, v] of Object.entries(s.sky)) { const o = W.sky.sky.material.uniforms[k]; if (o) set(o, v); }
     W.renderer.toneMappingExposure = s.exposure;
     for (let i = 0; i < 8; i++) W.atmosphere.bakeClouds(W.renderer, c);
-    if (s.lights && (P.trees || P.rocks)) {   // the sky's two lights (the trees' Lambert reads them; the dump's uniforms do not carry them)
+    if (s.lights && (P.trees || P.rocks || P.animals)) {   // the sky's two lights (the trees' Lambert reads them; the dump's uniforms do not carry them)
       const { sun, hemi } = W.sky, L = s.lights; sun.color.fromArray(L.sun[0]); sun.intensity = L.sun[1]; sun.position.fromArray(L.sun[2]); sun.target.position.fromArray(L.sun[3]);
       sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); hemi.color.fromArray(L.hemi[0]); hemi.groundColor.fromArray(L.hemi[1]); hemi.intensity = L.hemi[2];
     }
     if (s.trees && P.trees) applyTrees(W, s.trees, set);
     if (s.rocks && P.rocks) applyRocks(W, s.rocks);
+    if (s.animals && P.animals) applyAnimals(W, s.animals);
     if (s.water && P.water) { const U = W.water.uniforms; set(U.uTime, s.water.u.uTime); set(U.fineRect, s.water.u.fineRect); set(U.fineBand, s.water.u.fineBand); }
     if (s.shadows && P.shadows) { const S = window.__shadows; S.force = true; S.update(c); S.update(c); S.force = false; }
     return 'applied';
+  };
+  // the animals' dumped state into this client (unchanged.sh with PREP animals; the page's applyState does the same): the
+  // far-herds meshes made, every mesh hidden, then each dumped mesh's count and instance arrays set and shown, the live rows
+  const applyAnimals = (W, D) => {
+    const A = W.animals, S = P.animals.S;
+    A.farT ||= { meshes: new Map(), acc: 0, used: new Set() };
+    for (const d of Object.values(D.meshes)) if (d.far != null) A.farMesh(d.far, d.n);
+    const M = S.animalMeshes(A);
+    for (const { mesh } of Object.values(M)) mesh.visible = false;
+    for (const [k, d] of Object.entries(D.meshes)) { const m = M[k]?.mesh; if (!m) continue;
+      m.count = d.n; m.instanceMatrix.array.set(d.m); m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.needsUpdate = true;
+      for (const a of S.INST_ATTRS) if (d[a]) { const at = m.geometry.attributes[a]; at.array.set(d[a]); at.clearUpdateRanges(); at.needsUpdate = true; }
+      m.visible = true;
+      const md = S.modelOf(A, m), r = S.liveRows(md); if (r && D.live[md.live.tex.name]) { r.set(D.live[md.live.tex.name]); md.live.tex.needsUpdate = true; } }
+    P.animals.M.SELF_LIT.value = D.selfLit;
   };
   // the trees' dumped state into this client (unchanged.sh with PREP trees): wind, bark weather, LOD uniforms (the near
   // sets re-chosen about the dumped eye), the materials' values, and the AO map about the camera. P.treeMats must be

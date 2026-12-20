@@ -7,6 +7,7 @@
 # WQ= more of the page's query, kept out of the capture names (WQ=mid=casters).
 # AGL= the height above ground for air (default 150). NOTIME=1 skips the timings (captures only).
 # SHT=1 also times the frame with the shadows' update before it (wall_c0: cascade 0 as in play; wall_all: all three).
+# PRE= an expression evaluated in the game before the settle (animals.sh).
 # OVR='{"k":v}' sets terrain uniforms first (both renderers, through the state), to find where a difference comes from.
 # Output: $OUT/<name>_{gl,wg}.txt (data URLs, in the scratchpad), the state JSON, and a line of JSON per renderer.
 H="$(cd "$(dirname "$0")/../quick-wins/harness" && pwd)"; HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$H"
@@ -23,6 +24,7 @@ if [ "${SKIPGL:-0}" != 1 ]; then
     ev "__we.setHour(10); __h.air($X,$Z,${AGL:-150},$Y)" >/dev/null
   fi
   [ -n "$HOUR" ] && ev "__we.setHour($HOUR)" >/dev/null   # HOUR=17.5: a low sun (long shadows)
+  [ -n "$PRE" ] && ev "$PRE" >/dev/null   # PRE=: an expression before the settle (animals.sh: leave the animals channel, so the page is the host)
   wait_s ${SETTLE:-25}
   $N cdp.mjs evalf "$HERE/state.js" >/dev/null
   PR=${PREP:-"{}"}; ev "__p.prep($PR)" >/dev/null; wait_s 0.5
