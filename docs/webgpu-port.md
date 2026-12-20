@@ -1376,6 +1376,52 @@ in the diff.
 - Time, WebGPU only, at that frame: 8.7 ms wall (span 8.1), CPU 0.48 ms a frame. The fallback and the client were not
   timed, and the second patch (July, `lamar_far`) and the home pose were not re-run.
 
+## Module 4, step 7: every planted species, the stock taken first (2026-12-19)
+
+Written before any of step 7's porting, so the work is ordered by feature, not by species. Read from the WebGL client
+itself (each tile loaded, `Vegetation`'s `ids` and meshes, each material's `customProgramCacheKey`, `userData` keys, map,
+alpha to coverage and side, each tier's mesh attributes: `scratch` inventory script, not kept).
+
+**What is planted.** `Vegetation` on Lamar (`utm12n_557_4964`) plants 15 species, on home (`utm10n_680_4280`) 55. They
+are not all trees: the woody shrubs (`spec.shrub`) are grown and drawn by the same tiers, with the same materials, and
+a shrub-tree (`multi_stem_shrub_tree`) is a tree to the code. "Every species" below is all of `Vegetation.ids`; the
+shrub *field* (`shrubfield.js`, the clump impostors) is a different module and stays out.
+
+- Lamar: Douglas-fir, whitebark, lodgepole and limber pine, subalpine fir, Engelmann spruce (needle trees); aspen
+  (broadleaf, deciduous); serviceberry, chokecherry (shrub-trees, deciduous); big sagebrush (evergreen shrub);
+  snowberry, Booth's willow, grouse whortleberry, Woods' rose, buffaloberry (deciduous shrubs).
+- Home: Douglas-fir, white fir, ponderosa, gray and sugar pine (needle trees); incense cedar (scale foliage); 21 broadleaf
+  trees and shrub-trees, 13 of them deciduous (blue, valley, black and interior live oaks, buckeye, the willows,
+  cottonwood, alder, sycamore, ash, walnut, maple, madrone, bay, toyon, elderberry, ...); 28 shrubs, among them
+  chamise (needle-type foliage drawn as plain wand cards).
+
+**The features, and which `canopyNear` / the mid and close materials had** (one row per feature; the count is species
+using it, Lamar + home):
+
+| Feature (where in the client) | Tiers | Species | On the page before step 7 |
+|---|---|---|---|
+| Needle cards: the aux texture, needle normal, wrap, translucency, scatter (`canopyMaterial` `aux`) | near, close | 6 + 5 | yes (Douglas-fir) |
+| Needle cards at the mid tier (the same, on `leaf-mid-...-thin-needle`) | mid | 3 + 3 | no |
+| Two-sided broadleaf light: `RE_Direct_TwoSided` (sun through the back face) and the hemisphere on both faces (`leafTrans`) | near, mid, close | 9 + 47 | no (refused: "only the needle canopy is ported") |
+| Plain cards: three's Lambert, no needle and no two-sided term (scale foliage, chamise's wands) | near, mid, close | 0 + 2 | no (refused) |
+| Per-plant tint and leaf-out rank (`vary`: `color_var`, `leaf_on_var`) | every canopy | all | yes (every species has `color_var`; a species without would compile `vLeafRank = leafRank` and no tint) |
+| Deciduous leaf-out and season colour: `leafOn`, `leafVar`, the material's colour, the season's or the winter-twig texture swapped into `map` (`applySeasonSteps`) | every canopy | 9 + 32 | read already (uniforms and `ref(mat, 'map')`), never exercised: Douglas-fir is evergreen |
+| The whole-plant hand-over (`lodPatch` `whole`, a shrub's: the hash of its root instead of the pixel dither at near/mid, near/close and close/leaf; the leaf share at the root) | near, mid, close | 7 + 28 | no |
+| Mid cards with the distance thinning (`leaf-mid-...-thin`, `cardOff`) | mid | 7 + 50 | no (`canopyBlobs` refused "mid cards") |
+| Mid cards whose geometry has no `cardOff` (the GLSL reads the attribute's default (0, 0, 0, 1): the thinning moves nothing) | mid | some entries (serviceberry, chokecherry, three shrubs at Lamar, six at home) | no |
+| Mid blobs (`mid_canopy: 'blobs'`) | mid | 3 + 2 (the firs and spruce) | yes |
+| Bark: `bark2` + `trunk-flex` with `barkSp` (every species' near trunk is the same program, its own textures) | near, close roots | all | yes |
+| The mid trunk (`trunk-lean`, one shared material) | mid | all | yes |
+| The close twigs (`twig-sway`, one shared material) | close | all | yes |
+| Surface roots (the near bark material on the close instances) | close | 2 + 17 | yes |
+| Shadow casters: near canopy (`CANOPY` + `ALPHA`, per species' `leafOn` and map), near trunk, mid ellipsoids, far ellipses | cascades | all | yes: `shadowNodeMaterials` has no per-species code |
+| The far impostors (per-species tint, leaf light and needle light are uniforms; `NEEDLE` variant) | far | every tree in the atlas | drawn with `?far=all`, never checked |
+| The squirrel's cut (`sq-cut`), the leaf level (`leafMaterial`) | close | all / most | no (out of step 7; the leaf level is the optional last step) |
+
+So the port needs, in this order: (1) the canopy cards' light as three models chosen from the material (needle, two-sided,
+plain); (2) the whole-plant hand-over in the near, mid and close LOD code; (3) the mid cards (map, alpha test, thinning,
+the three light models); (4) the page and the harness taking several species; then the checks, the far tier's included.
+
 ## Module 4: treegen and the vegetation, the plan (2026-12-19; written before step 1, kept as written: where step 1 found it wrong is above)
 
 Read: `vegetation.js` (906 lines), `treegen.js` (3921), the depth proxies in `shadows.js`; `impostors.js` (696) and

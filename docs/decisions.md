@@ -11081,3 +11081,15 @@ now; the look is to be judged when the game itself is put on the new renderer. N
 home pose, any timing but WebGPU's.
 
 Next in the plan's order: a second tree species (the broadleaf canopy), then the shrub field.
+
+## 2026-12-19: the WebGPU port's remaining species, ported by feature, not by species
+
+Before porting the rest of the trees, the stock was taken from the WebGL client itself: Lamar plants 15 species and home
+55, the woody shrubs included (they are grown and drawn by the same tiers and materials). Their canopies differ by a
+handful of features, not by species: three light models (needle, two-sided broadleaf, plain cards), the whole-plant
+hand-over that shrubs take instead of the pixel dither, and mid cards with the distance thinning. The table is in
+docs/webgpu-port.md, "Module 4, step 7".
+
+Chosen: port each feature once in the page's card material, chosen from what the material carries (its userData and
+program key), so every species that uses a feature draws; no code names a species. Rejected: a species at a time (the
+broadleaf light alone serves 56 of the 70). The shrub field (shrubfield.js) is another module and stays out.
