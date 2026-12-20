@@ -20,7 +20,7 @@ next module's plan. Update it with every commit of the port.
 | 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them ("Module 10, part 1"). Part 2 done: their casters through the caster seam (cascade 0, `&acast=0`) and the skin models' planar shadows (`&aplanar=0`); casters equal at seven poses, the fallback within 0.15 levels over their shadows, WebGPU within 0.9; the fallback's eye-level 0.5 levels traced to the herds' trails, which the game paints on the GPU alone (the harness paints them out; the page cannot paint them yet); time not measured (load 11). Part 3 done: the part rig, the wings and the procedural bodies with their casters and planar shadows (`&arig=0`); records equal at seven poses (a hawk in flight, from below, a rodent close), the fallback within 0.7 levels over the animals, WebGPU the outline grain; the planar shadows' WebGPU tone traced to the depth test against the ground ("Module 10, part 3"). Part 4: the hero pool's caster proxies found keeping the disposed pre-hero geometry (a game bug, recorded, not fixed); the hero tier not ported. Next: the hero tier, the reptiles and snakes, the silhouettes, the player's body ("Module 10, part 4") |
 | spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1"). Part 2 done: the post pass (`postMaterial`: the copy by `viewportTexture` inside the post render, `&post=0`): the fallback the game's to two levels, WebGPU adding nothing of its own; its copy about 0.5 ms on WebGPU (indicative, other lanes running) ("The spirit's view, part 2"). Waits on the animals lane: the playable species' layer-1 redraw beyond the skin path |
 | 5, 11 | impostors (done with module 4's far tier) | |
-| title | the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) | Stock taken ("The start screen: the stock, taken first"). Parts 1-4 done on a page of its own (`client/webgpu-title.html`, the client's `TitleScreen` with the stub hub): the globe, stars and dots (points as quads), the map and outlines, the relief, the rings (tracks, halo, beams, shadows, the wisp, the skin path's bodies through `gpu/animals.js`) on node materials; records, state and map pictures `same` on both backends at rest, hovered and chosen; the fallback the game's to 0.000-0.001 levels on average over the frame, WebGPU the edge and facet class; no WebGL-client line changed. Waits on the animals lane: the part rig, the procedural part bodies and the hero tier on the rings ("The start screen, parts 1-4") |
+| title | the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) | Stock taken ("The start screen: the stock, taken first"). Parts 1-4 done on a page of its own (`client/webgpu-title.html`, the client's `TitleScreen` with the stub hub): the globe, stars and dots (points as quads), the map and outlines, the relief, the rings (tracks, halo, beams, shadows, the wisp, the skin path's bodies through `gpu/animals.js`) on node materials; records, state and map pictures `same` on both backends at rest, hovered and chosen; the fallback the game's to 0.000-0.001 levels on average over the frame, WebGPU the edge and facet class; no WebGL-client line changed. Part 5 done: the rings' part-rig and procedural bodies through `gpu/animalParts.js` with the rings' fragment and the underwing light; home 76 of 83 bodies drawn, Lamar 70 of 74; the fallback the game's to 0.001 with the reptiles hidden, WebGPU the edge and facet class. Waits on the animals lane: the reptiles and snakes on the rings (7 at home, 4 at Lamar); no hero model draws on the rings ("The start screen, parts 1-5") |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -708,6 +708,57 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The start screen, part 5: the rings' part-rig and procedural bodies (2026-12-20)
+
+**The port** (`client/src/gpu/bodyRing.js`): the rings' bodies on the part rig (`rig`) and the procedural part bodies
+(`part`) now go through the same `portAnimals` stand-in as the skin path, with `kinds: ['skin', 'rig', 'part']`, so
+each gets `gpu/animalParts.js`'s `partMaterial` (read-only): ANIM_BODY with the wing rig, the colour variant and the
+underwing's vertex term, its constants read from what the ring's own material compiles (`compiledOf` runs its chain:
+`ringPatch`, `animalMaterial`, `PLAIN`). The page then replaces the material's `outputNode` with the rings' fragment,
+as for the skin path, and adds the underwing light where the program defines `ANIM_UNDERWING`: `RE_Direct_Underwing`
+for the ring scene's one directional light, onto the indirect term, times `underwingLight` (PLAIN's `cloudOnly` is 1).
+The skin path's three gaps, on the part path: (1) a missing `aAnim2` (a model without it) is the port's `(0, 0, 0, 1)`,
+GL's value for a missing attribute, and the part body reads no `aClip` or `aBend`; (2) the world matrix into the one
+instance and (3) the fade's `transparent` and `depthWrite` mirrored are the same `sync`, now for every ported body.
+
+**What still cannot be drawn on the rings**: the bodies whose path the animals' port has not reached, the reptiles and
+snakes (`RIG_REPTILE`, `RIG_SNAKE`; the amphibians stand in on the reptile rig). Home: 7 of 83 (western fence lizard,
+ensatina, western toad, Pacific chorus frog, southern alligator lizard, bullfrog, foothill yellow-legged frog); Lamar:
+4 of 74 (western toad, Columbia spotted frog, barred tiger salamander, the garter snake). No hero model is on the rings:
+`BodyRing.load` makes `animalMaterial(PLAIN, model)` without a map, so the hero tier never draws there. No antlered or
+player-head program came up. The page hides what it has no node material for and reports it (`check.ringPort`);
+`titleState.js` `hide('unported')` now hides by the same rule (`portedOnRings`: the skin path, or the part path's body
+without a define `animalParts.js` leaves out), and `kindOf` is `animalSums.js`'s `animalKind`, so the records tell
+`reptile` and `snake` from `rig`. `ringPort.rule` is `same` on both tiles and backends: the page's waiting list is the
+rule's. New parts for `PARTS=`: `skinbodies`, `rigbodies`, `partbodies` (one kind of the rings' bodies).
+
+**The check** (`title.sh chosen`, the bodies all in; `titleCheck` uniforms, records, state `same` and pictures `same
+(118)` on both backends, both tiles; frame figures `compare.py` mad (max), each kind's change `treedelta.py` diff_mad,
+touched_gt8, touched_signed):
+
+| Tile | Drawn on the page | Fallback, as the page is (nothing hidden) | Fallback, the reptiles hidden on both sides | WebGPU, the reptiles hidden |
+|---|---|---|---|---|
+| home `utm10n_680_4280` | 76 of 83 (60 rig, 10 skin, 6 part) | 0.069 (max 187: the 7 reptiles, nothing else) | 0.001 (max 14) | 0.197 (max 122; edges and facet seams) |
+| Lamar `utm12n_557_4964` | 70 of 74 (52 rig, 15 skin, 3 part) | 0.034 (max 186: the 4) | 0.001 (max 32) | 0.197 (max 152) |
+
+| Each kind's change | home fallback | home WebGPU | Lamar fallback | Lamar WebGPU |
+|---|---|---|---|---|
+| the skin bodies (1.6 %, 2.1 % of the frame) | 0.0001, 0, ~0 | 0.033, 0.10, +0.03 | 0.0001, 0, ~0 | 0.055, 0.13, +0.07 / +0.01 |
+| the rig bodies (2.7 %, 2.5 %) | 0.0002, 0, ~0 | 0.079, 0.15, +0.03 | 0.0002, 0.0001, ~0 | 0.083, 0.16, -0.03 |
+| the part bodies (0.5 %, 0.4 %) | 0.0000, 0, ~0 | 0.0055, 0.06, +0.05 | 0.0000, 0.0001, ~0 | 0.0052, 0.06, +0.02 |
+
+On the fallback the rig and part bodies are the game's (diff 0.0002 or less, single pixels); on WebGPU they show the
+skin bodies' facet-seam and edge class (part 4) with no shift. Run without `HIDE=unported`, a kind's change picks up the
+reptiles it uncovers in the game (Lamar's skin bodies read +0.58 signed on the fallback that way), so the kinds are
+isolated with the reptiles hidden. Capture: `scratch/webgpu-port/captures/title_home_chosen_rig.jpg` (game | WebGPU |
+difference, nothing hidden: the reptiles are the bright marks).
+
+**The game unchanged**: no WebGL-client line changed (`git diff` touches only `client/src/gpu/`).
+
+**Not done or not checked**: the reptiles and snakes (with the animals lane); the underwing light was not isolated
+(the rings' sun is above and the camera above, so it hardly lights a face; the fallback's match covers the term as drawn);
+`rest`, `hover` and `flight` not re-run (no body draws in the first two); no frame times.
 
 ## The start screen: the stock, taken first (2026-12-20)
 

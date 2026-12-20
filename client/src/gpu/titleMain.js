@@ -37,7 +37,6 @@ async function main() {
   const T = new TitleScreen({ root: document.getElementById('opening'), renderer, index, tileId: P.get('tile'), hub: 'stub', onSelect: null, onBegin: () => {} });
   // the ports, before the screen's first frame (its constructor asked for it; it runs after this task)
   syncs.push(portTitle(T), portMap(T), portRelief(T));
-  // not yet ported on the page: the rings draw nothing
   // the rings: ported when the screen makes them (its first choice); each body swapped before BodyRing.load compiles it
   let ring = null;
   const choose0 = T.choose.bind(T);
@@ -64,6 +63,12 @@ async function main() {
       await TS.applyTitle(T, D, renderer, ringOpts);
       this.check = TS.titleCheck(T, D, pre);
       this.check.pictures = await TS.picturesCheck(T, D);
+      // the rings' bodies the page has no node material for, against the rule both sides hide by ('unported')
+      if (T.ring) {
+        const all = [...T.ring.items.values()].filter(it => it.mesh), waiting = all.filter(it => it.mesh.userData.gpuWaiting);
+        const rule = all.filter(it => !TS.portedOnRings(it)), same = waiting.length === rule.length && waiting.every(it => rule.includes(it));
+        this.check.ringPort = { drawn: all.length - waiting.length, of: all.length, waiting: waiting.map(it => `${it.code} (${TS.kindOf(it)})`), rule: same ? 'same' : rule.map(it => it.code) };
+      }
       return 'applied';
     },
     draw() { TS.drawTitle(T, renderer); },

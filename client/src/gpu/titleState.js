@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { animalKind, compiledOf } from './animalSums.js';
 
 // The start screen held from one state (docs/webgpu-port.md, "The start screen"): imported by the game page (the
 // harness's scratch/webgpu-port/titleState.js) and by the port page (client/webgpu-title.html), so both hold, read,
@@ -6,7 +7,8 @@ import * as THREE from 'three';
 // bodies' codes as the screen holds them.
 // hold(T) / run(T): the screen's own loop and its player counts stopped (no-ops on the instance) and started again.
 // drawTitle(T, renderer): the frame's two renders as TitleScreen.frame and BodyRing.render make them, nothing updated.
-// hide(T, parts): parts ('stars', 'globe', 'dots', 'map', 'outlines', 'relief', 'ring') out of the frame; returns the undo.
+// hide(T, parts): parts ('stars', 'globe', 'dots', 'map', 'outlines', 'relief', 'ring', ...: PARTS; 'skinbodies', 'rigbodies',
+//   'partbodies' one kind of the rings' bodies) out of the frame; returns the undo.
 // titleState(T, renderer): the drawn state (the camera, every drawn object's transform, uniforms and arrays).
 // applyTitle(T, D, renderer): that state into another TitleScreen (async: the map's pictures and the relief are the
 //   page's own, made from the same files). titleSums(T) and titleCheck(T, D, pre): what the page holds against the dump.
@@ -41,7 +43,7 @@ export function drawTitle(T, r) {
   if (R && R.shown && R.renderer && !T._noRing) { r.autoClear = false; r.clearDepth(); r.render(R.scene, R.cam); }
   r.setClearColor(_cc, ca); r.autoClear = ac;
 }
-export const PARTS = ['stars', 'globe', 'dots', 'map', 'outlines', 'relief', 'ring', 'unported', 'bodies', 'wisp', 'beams'];
+export const PARTS = ['stars', 'globe', 'dots', 'map', 'outlines', 'relief', 'ring', 'unported', 'bodies', 'skinbodies', 'rigbodies', 'partbodies', 'wisp', 'beams'];
 export function hide(T, parts = []) {
   const undo = [], off = o => { if (!o) return; const v = o.visible; o.visible = false; undo.push(() => { o.visible = v; }); };
   for (const p of [].concat(parts).filter(Boolean)) {
@@ -49,8 +51,9 @@ export function hide(T, parts = []) {
     else if (p === 'map') off(T.map.root); else if (p === 'outlines') for (const pl of T.places) off(pl.outline.mesh);
     else if (p === 'relief') { off(T.relief.mesh); for (const m of T.relief.fading) off(m); }
     else if (p === 'ring') { const v = T._noRing; T._noRing = true; undo.push(() => { T._noRing = v; }); }
-    else if (p === 'unported') { for (const it of T.ring?.items.values() || []) if (it.mesh && kindOf(it) !== 'skin') off(it.mesh); }
+    else if (p === 'unported') { for (const it of T.ring?.items.values() || []) if (it.mesh && !portedOnRings(it)) off(it.mesh); }
     else if (p === 'bodies') { for (const it of T.ring?.items.values() || []) if (it.mesh) off(it.mesh); }
+    else if (/^(skin|rig|part)bodies$/.test(p)) { const k = p.slice(0, -6); for (const it of T.ring?.items.values() || []) if (it.mesh && kindOf(it) === k) off(it.mesh); }   // one kind's bodies
     else if (p === 'wisp') off(T.ring?.wisp.group);
     else if (p === 'beams') { for (const it of T.ring?.items.values() || []) { off(it.beam); off(it.shadow); } off(T.ring?.halo.mesh); for (const r of T.ring?.rings || []) off(r.track); }
     else throw new Error(`hide: no part ${p}`);
@@ -159,10 +162,18 @@ function reliefSums(R) {
 }
 // ---- the rings: the ring camera, the rings' turns and tracks, the halo, each body (its transforms, its flash and fade,
 // its animation arrays, its beam and shadow), the wisp (its arrays, its core, its mist texture's bytes: random per load)
-// The kind of each body's path: animalSums.js animalKind's rule on the client's material's program key (kept here so the
-// game page needs no import from the port's animals files)
-export const kindOf = it => { const mt = it.mesh?.userData?.gpuSrcMaterial || it.mat || it.mesh?.material, key = mt?.customProgramCacheKey?.() || '';
-  return !/\|animal\|/.test(key) ? 'other' : mt.map ? 'hero' : /\|s\d+\.\d{4}:/.test(key) ? 'skin' : it.mesh.geometry?.attributes.aPartW || it.mesh.geometry?.attributes.aAnim2 ? 'rig' : 'part'; };
+// The kind of each body's path: animalSums.js animalKind (the client's material's program key, and for the part rig the
+// defines it compiles: 'reptile' and 'snake' told from 'rig'); no import from the port's own materials, so the game page
+// can use it. portedOnRings(it): whether the page's port draws that body (gpu/bodyRing.js, through gpu/animals.js and
+// gpu/animalParts.js): the skin path, or the part path's body (ANIM_BODY) without a define its port leaves out
+// (animalParts.js NOT_PORTED, the same list). 'unported' hides the rest on both sides.
+export const kindOf = it => it.mesh ? animalKind(it.mesh) : 'other';
+const PART_LEFT = /#define (ANIM_SKIN|RIG_REPTILE|RIG_SNAKE|ANIM_ANTLER|PLAYER_HEAD|SN_PATH|HERO)\b/;
+export const portedOnRings = it => {
+  const k = kindOf(it); if (k === 'skin') return true; if (k !== 'rig' && k !== 'part') return false;
+  const vs = compiledOf(it.mesh.userData?.gpuSrcMaterial || it.mat)?.vs || '';
+  return (/\bANIM_BODY_MARK\b/.test(vs) || /int animPart = int\(aPart \+ 0\.5\);/.test(vs)) && !PART_LEFT.test(vs);
+};
 const wispState = w => !w.group.visible ? { visible: false } : { visible: true, rp: arr(w.rp), rc: arr(w.rc), mp: arr(w.mp), mc: arr(w.mc), ms: arr(w.ms), mr: arr(w.mr),
   uScale: w.mistMat.uniforms.uScale.value, core: { p: w.core.position.toArray(), s: w.core.scale.toArray(), c: w.core.material.color.toArray(), visible: w.core.visible } };
 const canvasOf = t => { const c = t?.image; return c?.getContext ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data : null; };

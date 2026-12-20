@@ -11625,3 +11625,12 @@ page really is, home's rings show 10 of 83 bodies, because the part rig reached 
 Next in the freed lane: the rings' part-rig and procedural bodies from `gpu/animalParts.js`, then the weather (rain
 and snow as instanced quads), which shares no file with the two lanes running. Rejected: handing the ring bodies to
 the animals lane (it is inside the hero tier and the reptiles; the rings only reuse what part 3 already exports).
+
+## 2026-12-20: the rings' part-rig bodies on WebGPU, the reptiles left with the animals lane
+
+The rings' part-rig and procedural bodies take `gpu/animalParts.js`'s `partMaterial` through the same `portAnimals`
+stand-in as the skin path, with the rings' own fragment (the underwing light added where the program has it). The
+reptiles and snakes on the rings (7 at home, 4 at Lamar) stay hidden on the page until the animals lane ports their
+paths; `hide('unported')` now follows the page's own rule (`portedOnRings`), so a comparison hides exactly what the page
+cannot draw, and the page reports its waiting list against that rule. Rejected: porting the reptile body here (it is
+the animals lane's file and work).
