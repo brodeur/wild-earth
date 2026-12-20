@@ -703,6 +703,10 @@
   // the games' overlays (docs/webgpu-port.md, "The games' overlays"): prep({ games: { dig, acorns, roads, first } }), each
   // true or its options, with the player in a body (load.sh: the coyote), each module driven by its own code to a state at
   // the held pose, its drawn objects moved into the held scene, the hooks that would change a held frame set aside
+  P.closeToLit = (re = '', d = 8, h = 1.2) => { const W = we(), S = W.sight, A = W.animals, rx = new RegExp(re), c = W.camera;
+    const hit = [...S.meshes].find(([k, m]) => m.visible && m.count && rx.test(A.speciesList()[k].one)); if (!hit) return 'none lit';
+    const [k, m] = hit, a = m.instanceMatrix.array, i = m.count - 1;   /* a highlight instance as Sight.draw left it */
+    c.position.set(a[i * 16 + 12] + 0.05, c.position.y, a[i * 16 + 14] + 0.05); return P.closeTo(re, d, h); };
   // (gpu/gamesState.js holdGame); the dump carries each one's draw state (gameState), which P.apply sets. P.noGame(name)
   // the same held frame without it. Nothing of it is logged or sent:
   // dig: a small system written into this page's world by the client's own applyEvent and drawEvent (as dispatch does,
@@ -717,7 +721,7 @@
   // sun's shadows, which prep rendered about the first eye). The x-ray pass is the client's own xray on the held scene.
   { const prep0 = P.prep, dump0 = P.dump, apply0 = P.apply, cap0 = P.capture, F = 1 / 30;
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const of = (W, k) => ({ dig: W.dig, acorns: W.acorns, roads: W.roads, first: P.firstHeld })[k];
+    const of = (W, k) => ({ dig: W.dig, acorns: W.acorns, roads: W.roads, first: P.firstHeld, highlights: W.sight })[k];
     const ahead = W => { const c = W.camera, f = c.getWorldDirection(c.position.clone()); f.y = 0; f.normalize(); return { c: c.position, f, r: { x: -f.z, z: f.x } }; };
     // the world made before the hold (the game's loop then runs the dig's own update: the ground's cut discs, the lights)
     const digBuild = async (W, g) => {
@@ -782,6 +786,11 @@
         for (let i = 0; i < 300; i++) for (const b of H.beams) b.update(F, W.camera);
         return `${H.beams.length} beams (${H.beams.map(b => b.mat.uniforms.uAmt.value.toFixed(3)).join(', ')})`;
       },
+      // (P.closeToLit(re, d, h): closeTo, from a highlighted instance of that species as Sight.draw left it)
+      // highlights: sight's highlighted bodies as the senses' sight prep left them (prep({ animals, senses: { sight },
+      // games: { highlights } }): Sight.draw's meshes, one a species, the intensity in each matrix's [0][3])
+      highlights: (W, S) => { P.scene.add(S.group); S.update = () => {};   /* held: the game's loop would re-test and clear them */ const on = [...S.meshes].filter(([, o]) => o.visible && o.count);
+        return on.length ? on.map(([k, o]) => `${o.count} ${W.animals.speciesList()[k].one}`).join(', ') : 'none lit'; },
       dig: (W, D, g, B) => {
         const Q = Object.create(D); Q.tun = { a: B.mid.id, b: B.mid.id, t: 1, prev: -1 }; Q.glowPass();   // the scent glow from the player's vole in the tunnel (glowPass's own search), and the trail a canid's nose sees
         D.roots.build({ x: B.mid.x, y: B.mid.y, z: B.mid.z }); D.roots.at = { x: B.mid.x, z: B.mid.z };

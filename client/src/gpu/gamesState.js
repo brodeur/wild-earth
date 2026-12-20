@@ -12,7 +12,7 @@
 // applyGame(name, m, D, ctx), holdGame(name, m), hideGame(name, m), gameSums(name, m), gameCheck(name, m, D, pre).
 // Nothing here names a place or a species; nothing is recorded: the state goes from the game page to the page, no further.
 
-export const GAMES = ['dig', 'acorns', 'roads', 'first'];
+export const GAMES = ['dig', 'acorns', 'roads', 'first', 'highlights'];
 const ser = v => v == null ? null : typeof v === 'number' || typeof v === 'boolean' ? +v : Array.isArray(v) ? v.map(ser) : v.isColor ? [v.r, v.g, v.b] : v.isTexture ? undefined : v.toArray ? v.toArray() : undefined;
 const set = (o, v) => {
   const c = o.value;
@@ -37,6 +37,7 @@ export function gameParts(name, m) {
       marks: { obj: m.marks, attrs: ['aFade'], inst: true } };
     case 'roads': return m.mesh ? { ribbon: { obj: m.mesh, attrs: [] } } : {};
     case 'first': return Object.fromEntries(m.beams.map((b, i) => [`beam${i}`, { obj: b.mesh, attrs: [] }]));
+    case 'highlights': return Object.fromEntries([...m.meshes].filter(([, o]) => o.visible && o.count > 0).map(([k, o]) => [`sp${k}`, { obj: o, attrs: ['aAnim', 'aAnim2', 'aClip', 'aBend'].filter(a => o.geometry.attributes[a]), inst: true, props: ['depthFunc'] }]));
     default: throw new Error(`games: no module ${name}`);
   }
 }
@@ -74,6 +75,7 @@ export function gameState(name, m, inputs = null) {
   }
   const extra = name === 'dig' ? digExtra(m) : name === 'first' ? { beams: m.beams.map(b => ({ height: b.height, radius: b.radius })) }
     : name === 'roads' ? { group: m.group.visible }
+    : name === 'highlights' ? { species: Object.fromEntries([...m.meshes.keys()].map(k => [`sp${k}`, { k, code: m.animals.speciesList()[k].code }])) }
     : name === 'acorns' ? { group: m.group.visible, food: m.food.visible, revealed: m.revealed, sprites: inputs?.sprites || [] } : {};
   return { parts: out, extra, sums: gameSums(name, m) };
 }
@@ -82,6 +84,11 @@ export function applyGame(name, m, D, ctx = {}) {
   if (name === 'first') { while (m.beams.length < D.extra.beams.length) { const b = D.extra.beams[m.beams.length]; m.beams.push(ctx.beam(b.height, b.radius)); } }
   if (name === 'dig') applyDig(m, D.extra, ctx);
   if (name === 'roads') m.group.visible = D.extra.group;
+  if (name === 'highlights') {   // the page's Sight makes each species' mesh by its own mesh(k) (from the page's drawn tier); the rest hidden
+    for (const o of m.meshes.values()) { o.visible = false; o.count = 0; }
+    for (const key of Object.keys(D.parts)) { const q = D.extra.species[key]; if (m.animals.speciesList()[q.k]?.code !== q.code) throw new Error(`highlights: species ${q.k} is not ${q.code} here`);
+      const o = m.mesh(q.k); if (o) { o.visible = true; o.count = D.parts[key].n; } }
+  }
   if (name === 'acorns') { m.group.visible = D.extra.group; m.food.visible = D.extra.food; m.revealed = D.extra.revealed; applySprites(m, D.extra.sprites, ctx); }
   for (const [k, p] of Object.entries(gameParts(name, m))) {
     const d = D.parts[k]; if (!d) { p.obj.visible = false; continue; }

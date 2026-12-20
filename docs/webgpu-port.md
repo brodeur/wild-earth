@@ -25,7 +25,7 @@ next module's plan. Update it with every commit of the port.
 | weather | rain and snow (`weather.js` `Precip`) | Done: the client's own `Precip` on the world page (`?weather=1`, `&wx=rain|snow` running free), its points as instanced quads on a node material (`gpu/weather.js`), held from one dump (`gpu/weatherState.js`, rain and snow forced through the client's own `Precip.update`); uniforms and records `same` at four poses (home and Lamar, eye level and from the air) in rain and snow; the fallback the game's to a few levels on single pixels, WebGPU the streaks' edge grain; the game unchanged at 0 levels. ANGLE on Metal draws a point whose centre is off the screen, so the quads clip nothing by the centre ("The weather: rain and snow on the page") |
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
-| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4) |
+| games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4); sight's highlighted bodies (`?highlights=1`, part 5) |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -881,6 +881,40 @@ height and radius, and the page makes its own from them.
 
 `gameCheck` same on both backends. Not checked: the beams' redraw over the spirit's view (layer 1: `spirit.js` draws it
 again; the page's spirit port draws layer 1, but no pose here has both).
+
+## The games' overlays, part 5: sight's highlighted bodies (2026-12-20)
+
+`?highlights=1` (with `?sight=1&animals=1`) gives the senses' `Sight` the page's `Animals`. `gpu/sight.js` (additions
+only) wraps its `mesh(k)`, so the clone the client makes of a species' drawn tier carries a node material,
+`highlightMaterial`. That material writes out the patched silhouette shader:
+- the body as the silhouette draws it (the skin's `skinBody` from `gpu/animals.js`, or the part rig's `partConsts` from
+  `gpu/animalParts.js`, chosen by the program's defines);
+- the intensity read from the instance matrix's element [0][3], and that element zeroed for the position;
+- the output `uSoul * (vSpot * gain)`, raw;
+- the client's material state (LessEqual depth, the polygon offset (-4, -8), additive).
+
+Each frame `syncBuffers` from `gpu/animals.js` copies the clone's instance attributes (Sight.draw's copies) into the
+body's interleaved buffer. Everything comes from the animals' exports, read only. The silhouette's attribute and state
+lists are not exported from `gpu/animalSil.js`, so they are repeated here (two lines). One export there would remove the
+repeat: `export const SIL_ATTRS = [...]` and `export const STATE = [...]` (the `const`s gain `export`). No line of the
+WebGL client changes.
+
+**The held state** (`state.js prep({ animals, senses: { sight }, games: { highlights } })`, `games.sh highlights`):
+- The animals are held as `animals.sh` holds them (the skinned and rigged kinds). The senses' sight driver runs and
+  holds every prey in view lit.
+- The game's own `Sight.update` is then held (its loop would re-test from the moved camera and clear them).
+- The dump carries each lit species' mesh: its instances, their animation attributes and the material.
+- On the page, the Sight's own `mesh(k)` makes the mesh from the page's drawn tier, and the dump fills it.
+- The camera goes 8 m (3 m for the quail) off a highlighted instance (`P.closeToLit`).
+
+| Pose (`OVRJS="__p.closeToLit('<species>',d,h)" SUF=_<s> ./games.sh highlights home_south`) | Covers | Its change, game / WebGPU / fallback (mean) | Change differs, WebGPU / fallback |
+|---|---|---|---|
+| deer (skin), `'deer',8,1.2` | 3.1% | 0.544 / 0.543 / 0.543 | 0.011 / 0.007 |
+| quail (part rig), `'quail',3,0.6` | 0.5% | 0.264 / 0.264 / 0.264 | 0.008 / 0.003 (the edges of the legs) |
+
+`gameCheck` same on both backends (five species, 52 instances: the quail, deer, buck, brush rabbit and vole). Not
+checked: a reptile's or a snake's highlight (no pose here lights one), the hero tier's highlight (`mesh(k)` clones
+tier 0).
 
 ## Module 10, part 8: the player's body, the held state (2026-12-20)
 

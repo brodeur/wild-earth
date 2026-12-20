@@ -114,7 +114,7 @@ const FRUIT = P.get('fruit') === '1';
 // the senses' overlays (docs/webgpu-port.md, "The senses' overlays"): ?scent=1, ?sniff=1, ?forage=1, ?quarry=1, ?sight=1, ?carrion=1 the client's own classes on node materials (gpu/scent.js, ...)
 const SENSES = ['scent', 'sniff', 'forage', 'quarry', 'sight', 'carrion'].filter(k => P.get(k) === '1');
 // the games' overlays (docs/webgpu-port.md, "The games' overlays"): ?dig=1, ?acorns=1, ?roads=1, ?first=1 the client's own classes on node materials (gpu/dig.js, ...)
-const GAMES = ['dig', 'acorns', 'roads', 'first'].filter(k => P.get(k) === '1');
+const GAMES = ['dig', 'acorns', 'roads', 'first', 'highlights'].filter(k => P.get(k) === '1');   // (highlights: sight's highlighted bodies, with ?sight=1&animals=1)
 // the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js);
 // ?release=1 static arrays released once uploaded (gpu/release.js; release=dry counts them, dropping none; release=manual on frameCheck alone)
 // ?ftimer=1 the frame's GPU time by timestamps (gpu/frameTimer.js; ftimer=scale feeds it to the client's adaptive RenderScale, &budget=);
@@ -1176,6 +1176,10 @@ async function main() {
       },
       roads: async () => { const [{ RoadsOverlay }, G] = await Promise.all([import('../roadsOverlay.js'), import('./roads.js')]);
         const m = new RoadsOverlay(tile, scene); G.portRoads(m); return { m, ctx: {} };
+      },
+      // sight's highlighted bodies: the senses' Sight given the page's Animals (its own mesh(k) then clones their drawn tiers)
+      highlights: async () => { const S = W.senses?.sight?.m; if (!S || !animals) throw new Error('?highlights=1 needs ?sight=1 and ?animals=1');
+        const G = await import('./sight.js'); S.animals = animals; return { m: S, ctx: {}, sync: G.portHighlights(S) };
       },
       first: async () => { const G = await import('./first.js'), Beam = G.beamClass(scene, tile);
         return { m: { beams: [] }, ctx: { beam: (h, r) => G.makeBeam(Beam, scene, h, r) } };

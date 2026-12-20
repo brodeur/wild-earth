@@ -5,19 +5,23 @@
 # (__p.noGame / __wg.noGame); the page's gameCheck (every part's sums, uniforms and material state against the game's; the
 # dig's regions too) is printed after each page, then compare.py on the frames and on the frames without it, treedelta.py
 # on the module's change and sensedelta.py on the frames over the pixels it touches, with it and without it.
-# module: dig, acorns, roads, first. OPT= the module's options in prep (state.js: the dig's '{xray:true}', its tunnel's
+# module: dig, acorns, roads, first, highlights (sight's highlighted bodies). OPT= the module's options in prep (state.js: the dig's '{xray:true}', its tunnel's
 # d, s, n, step, depth). The trees, grass, the shrub field, the rocks and the animals are out of both; the sun's shadows
 # on, cast by the terrain. GLQ='&date=2026-10-15' the game's date. NOTIME= (empty) also times (not while other lanes draw).
 # PORT 8797 and CDP_PORT 9391 by default (this lane's server and Chrome), OUT in the lane's scratch folder.
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 M=$1; shift
-case $M in dig|acorns|roads|first) ;; *) echo "games.sh: module dig, acorns, roads or first"; exit 1 ;; esac
+case $M in dig|acorns|roads|first|highlights) ;; *) echo "games.sh: module dig, acorns, roads, first or highlights"; exit 1 ;; esac
 export OUT=${OUT:-/private/tmp/claude-501/s/879391654986/scratchpad/lane-games/cmp} NOTIME=${NOTIME-1} PORT=${PORT:-8797} CDP_PORT=${CDP_PORT:-9391}
 # the dig with the micro patch on (the game's own ground: Carve meshes a mouth's patch against the drawn ground, and turned
 # off after, the terrain under the lip moves by millimetres and wins or loses it otherwise than in play)
 MICRO=; [ $M = dig ] && MICRO=micro:true,
 export PREP=${PREP:-"{shadows:true,$MICRO games:{$M:${OPT:-true}}}"} WQ=${WQ:-"trees=0&$M=1"}
 export GLX="__p.noGame('$M')" WGX="__wg.noGame('$M')" WGX2="JSON.stringify(__wg.gameCheck)"
+# sight's highlighted bodies: the animals held (the skinned and rigged kinds) and the senses' sight run at the pose, the
+# animals channel left first so the game runs their AI; the page with ?animals=1&sight=1
+if [ $M = highlights ]; then export PREP="{shadows:true,animals:{kinds:['skin','planar','rig','part','planarPart']},senses:{sight:true},games:{highlights:true}}" WQ="trees=0&animals=1&sight=1&highlights=1"
+  export PRE=${PRE-"__we.anet && __we.anet.leave && __we.anet.leave()"}; fi
 mkdir -p $OUT
 PY="arch -arm64 ../../.venv/bin/python"
 # a pose: tile, eye, x, z, yaw, name (the coyote's chase camera at eye level); SUF= a suffix for the names (another OPT)
