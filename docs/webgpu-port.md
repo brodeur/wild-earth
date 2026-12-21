@@ -1190,7 +1190,7 @@ the lane's server on 8797, `&net=0`; load average 6-8 (another lane's Chrome on 
 | 1 | `main.js` 974, 1041 | `window.__weTakeBody` / `__weJoinAs`, closures in the world's build scope (`context.scene`) | both | proposed below (main.js not edited) |
 | 2 | `animalNet.js` 83 | `window.__weAn` > AnimalNet > `animals` > Animals > `group.parent` > Scene | both | `leave()` deletes it when it is this net's, `join()` sets it again |
 | 3 | `title.js` 647 | `__weMp` > Hub > `handlers` Map > the closed screen's 'counts' handler > `this` TitleScreen > `onPoint` (main.js 568's arrival plan) > the build scope | both | the handler let go at close (`hub.on`'s own unsubscribe), `onPoint` cleared |
-| 4 | three r186.1 `RenderObjects._renderObjects`, `Geometries._geometryDisposeListeners` | `__weRenderer` > `_objects` > Set > RenderObject > `scene`, or a geometry's dispose closure > `renderObject`: 412 render objects of what the world had taken out of its scenes and not disposed (rock and animal casters put away, body parts, the wisp, the old title's stars on node forms) | entry | `gpu/game.js` `dropRenderObjects()` from `forget()`: every render object whose scene is not live (an open title's earth or ring, the world main.js holds now or the one ported) disposed, and each geometry no live render object draws |
+| 4 | three r186.1 `RenderObjects._renderObjects`, `Geometries._geometryDisposeListeners` | `__weRenderer` > `_objects` > Set > RenderObject > `scene`, or a geometry's dispose closure > `renderObject`: 412 render objects of what the world had taken out of its scenes and not disposed (rock and animal casters put away, body parts, the wisp, the old title's stars on node forms) | entry | `gpu/game.js` `dropRenderObjects()` from `forget()`: every render object disposed whose scene is not live (an open title's earth or ring, the scenes of the world main.js holds now or the one ported: its scene, shadow, AO, grass bake, spirit and cloud bake scenes) and whose object stands in no live scene (an object drawn by itself has three's one placeholder scene); each geometry no kept render object draws let go of in three's geometries (its dispose listener and record removed, not disposed: see "The picture after an Exit" below) |
 | 5 | three `MaterialNode.getCache`'s module Map | a `MaterialReferenceNode`'s `reference` > the last animal part material it was read for > its `setupPosition` closure > the mesh > Scene | entry | the cached nodes recorded (a wrap of `getCache`) and their `reference` cleared at the world's end (it is read again before any use) |
 | 6 | three `NodeBuilder._getBindGroup`'s module WeakMap by render context, or by the renderer | the renderer > Map > shared BindGroup > NodeUniformsGroup > a light's UniformNode > `object3d` HemisphereLight > Scene | entry | each context's shared groups kept under a stand-in key renewed at the world's end (`bgKeys`; shared within a world as before) |
 | 7 | `title.js` 332 | the page's `#opening` > its keydown/keyup listener `e => e.stopPropagation()` (sharing the constructor's context) > `this`, every closed screen; on the entry its `gpuPort.ring` port's materials > the bodies' InterleavedBuffers > GPU buffers (145 MB a world) | both (GPU on entry) | the stopper kept on the screen and removed at close; `gpu/game.js` drops a closed screen's `gpuPort` |
@@ -1199,7 +1199,9 @@ the lane's server on 8797, `&net=0`; load average 6-8 (another lane's Chrome on 
 Commits: the client modules apart (#2, #3 in one, #7 in another), the port and tools in their own. In `gpu/game.js`
 the changes are the module-level wraps above `renderer()` (`matRefs`, `bgKeys`), `titleSyncs` (the closed screen's
 port), `forget()` with the new `dropRenderObjects()`, and `port()`'s `forget(w)`; nothing in the compile path
-(`compileAsync`, `queued`, `G.later`).
+(`compileAsync`, `queued`, `G.later`). After the merge of the arrival lane (main 30f9a5e) its compile queue (`qFront`,
+`qBack`, entries holding a world until drained) does not show in the check: every world is finalized as before, so
+`forget()` leaves it alone. One change in `gpu/shared.js` (below).
 
 **Before and after, `play.mjs exit` (`&net=0`, 40 s a place; heap after five GCs; finalized of scene, terrain, veg,
 animals, and on the entry the port's world and ports):**
@@ -1217,6 +1219,43 @@ animals, and on the entry the port's world and ports):**
 295 MB and all five. The proof is the finalized list after the idle; the heap supports it. Device errors 0 and no
 note on every entry run; longest task 706-748 ms after against 528 before (the third Exit's title with the drop of the
 world's render objects; not traced further).
+
+After the picture fix (below), on main 30f9a5e merged in, the same runs (load average 14-22: another lane's Chrome):
+the entry 1175 / 1715 / 1285 / 1129 MB, worlds 0-1 finalized; with the proposal 1175 / 1707 / 1260 / **373**, all 18;
+device errors 0 and no note, longest task 585-750 ms. The game with the proposal 992 / 1574 / 1050 / **294**, all 12;
+without it the run's heap read 3067 MB already at home, before any Exit (the same 8 finalized as before; the heap figure
+of that one run not trusted).
+
+**The picture after an Exit (2026-12-21, after the orchestrator held the merge):** the orchestrator measured the
+entry's frame at `lamar_eye` 0.762 mean off b70ab32's on one dump and bisected to the bind-group key. Repeated (three
+runs a code), the 0.762 was the harness: the twig shrubs' skeleton (`scRef`) is set by the first plant a load draws, so
+b70ab32's own code gave either frame from load to load (1 of 4 runs the "new" one). `game.sh compare` now holds the
+twigs at the dump's state before capturing (`twighold.js`, `HOLDTWIGS=1` the default: the field's cache filled at the
+dump's camera, the variants built at the dump's skeletons, the pictures baked). With the twigs held, a place entered
+after an Exit (`FIRST=utm10n_680_4280 ./game.sh compare lamar_eye`: home through the start screen, Exit, then Lamar,
+the dump's pose; the same state held by the same dump and twig hold) showed a real change: 0.922 mean, largest 136, 3
+of 3 runs, the far sage band brownish. Probing a bad frame: disposing the shrub field's render objects and drawing
+again gave the right frame; the field's object bind group bound `F.twA` for both twig pictures (`twA`, `twB`) where a
+good frame bound each. three binds a texture node by its texture's uuid (`TextureNode.getUniformHash`), and `st()`
+gave every node whose object held nothing the one blank: built before the first bake (the pictures null), the far
+program got one binding for the two. Disposing the last world's render objects made the next place build that program
+afresh before its bake, where it had reused the first world's. Fix: each `st()` node gets a blank of its own. Also,
+geometries are let go of rather than disposed (dispose destroyed buffers a kept geometry, its CPU arrays dropped after
+upload by `release.js`, cannot upload again).
+
+Old (main's four changed client files and shared.js) against new, three runs a code, the twigs held, one dump (entry
+frame against entry frame, mean of 0-255 channels; within = the largest between a code's own runs):
+
+| pose | within new | within old | new against old (largest) |
+|---|---|---|---|
+| home_start | 0.000 | 0.000 | 0.000 (1) |
+| lamar_start | 0.000 | 0.000 | 0.000 (1) |
+| home_eye | 0.007 | 0.000 | 0.000-0.007 (67) |
+| lamar_eye | 0.028 | 0.000 | 0.000-0.028 (167) |
+| lamar_eye, after home and an Exit | 0.000 | 0.000 | 0.000 (59); before the fix 0.922 (136) |
+
+Against the game the entry stays where it was (lamar_eye 3.519). 30 runs, device errors 0. Play after the fix: both pages 13 steps, every frame looked at (the Exit step's frame black on both, as before), the entry 0 device errors and no note; unit tests 506, OK. The small spread at the eye
+poses is one speck of the far field, seen on the new code's runs only once in three.
 
 **main.js, proposed (not edited):** the two debugging handles set in `buildSteps` keep the last exited world until the
 next is built (bounded to one world; on the entry with it its GPU buffers, 232 MB at the third Exit's title):

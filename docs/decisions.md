@@ -12153,3 +12153,17 @@ world until the next is built: a four-line change is proposed, proved at run tim
 after three places and a third Exit the heap is 293 MB on the game (2759 before) and 392 MB on the entry (3242
 before), every world's scene, terrain, veg and animals finalized. Kept by choice: treegen.js's texture caches, which
 on the entry stay on the GPU between worlds (a page cache by species).
+
+The merge was held by the orchestrator: on its dump the entry page's frame at Lamar's eye pose differed from
+b70ab32's code by 0.76 mean, the bisect pointing at the bind-group key. Two things were found. The 0.76 itself was the
+harness: the twig shrubs' skeleton is set by the first plant a load draws, so b70ab32's own code gave either frame
+from one load to the next; `game.sh compare` now holds the twigs at the dump's state (`twighold.js`), and with it the
+four poses are the old code's frame on the new (largest mean 0.028, the old code's own spread). The check that would
+have caught a real change was missing: a place entered after an Exit. Added (`FIRST=` in game.sh compare), it showed
+one, 0.92 mean at Lamar's eye pose after home and an Exit, 3 of 3 runs: the far sage drew its twig pictures' coverage
+from the wrong texture. Cause: three binds texture nodes by their texture's uuid, and shared.js gave every node whose
+object held nothing the same blank, so a material built before the pictures were baked bound one texture for both;
+disposing the last world's render objects made the next place build the far program afresh, before its bake, where
+it had reused the first world's. Each node now gets a blank of its own (6 of 6 runs equal after, every pose 0.000-0.028
+against main), and the world's end lets go of geometries in three's tables without destroying them (a geometry the
+page keeps has dropped its CPU arrays after upload). The exited worlds are still all finalized.
