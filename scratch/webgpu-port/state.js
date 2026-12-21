@@ -833,3 +833,54 @@
   }
   return 'state ok';
 })()
+;(() => {
+  // the trees' last pieces (docs/webgpu-port.md, "The trees' last pieces"; client/src/gpu/treeLifeState.js, imported by
+  // both sides): prep({ closeLife, sqCut, dens }), each true or its options, after the module's own prep.
+  // closeLife (with trees): the client's own CloseLife.update run at the held eye (its tests reset), its group into the held
+  //   scene; the dump carries the eye, the month, the acorn world's granary counts and its sums. P.noLife().
+  // sqCut (the game in the squirrel, up a tree: treelife.sh puts it there by the client's own attachWood): the cut's four
+  //   values as the squirrel's own cutLeaves left them (LEAF_CUT); P.noCut() the same held frame with a.w 0.
+  // dens (with games: { dig: { xray: true } }): a den planned off the tunnel's middle by the client's own applyEvent and
+  //   drawEvent ('den', then 'denk' to `k`, default 0.35: nothing sent), the carve meshed again, the drawn regions into the
+  //   held scene; the plans' outlines by the client's own Dens.update and the silhouette by its own aim, on a stand-in whose
+  //   ground control is a tunneller with a den (found in DIGGERS by kind) in the tunnel, the mouse on the ground `sd` m
+  //   (default 1.2) along the tunnel from the den. P.noDens(). Nothing of it is logged or sent.
+  const P = window.__p, we = () => window.__we, prep0 = P.prep, dump0 = P.dump, wait = ms => new Promise(r => setTimeout(r, ms));
+  const densBuild = async (W, g) => {
+    const D = W.dig, M = await import(new URL('src/dig.js', location.href).href), T = P.THREE, B = D.xu.xrAt.value;
+    const ev = e => { if (!M.applyEvent(D.world, e)) throw new Error(`prep dens: the ${e.type} event was refused`); D.drawEvent(e); return e; };
+    const [code, spec] = Object.entries(M.DIGGERS).find(([, q]) => q.kind === 'tunnel' && q.den);
+    const nodes = D.world.nodes.filter(n => n.segs && !n.room && !n.den), at = nodes.sort((a, b) => Math.hypot(a.x - B.x, a.z - B.z) - Math.hypot(b.x - B.x, b.z - B.z))[0];
+    if (!at) throw new Error('prep dens: no tunnel node');
+    const c = W.camera.position, f = c.clone().sub(new T.Vector3(at.x, c.y, at.z)).normalize(), r = spec.den.r, off = g.off ?? 0.12;
+    const x = +(at.x + f.x * off).toFixed(4), z = +(at.z + f.z * off).toFixed(4), y = +(D.groundY(x, z) - spec.den.depth).toFixed(4), id = D.newId();
+    ev({ type: 'den', id, seg: D.newId(), at: at.id, x, y, z, r, ax: at.x, ay: at.y, az: at.z, ar: Math.min(at.r, 0.12) });
+    ev({ type: 'denk', id, k: g.k ?? 0.35 });
+    const C = D.carve, t0 = performance.now();
+    for (;;) { C.update(); const busy = C.dirty.size || C.busy.size || C.stale.size || C.seeds.size || [...C.regions.values()].some(R => R.dirty); if (!busy) break;
+      if (performance.now() - t0 > 60000) throw new Error('prep dens: the carve still meshing after 60 s'); await wait(30); }
+    D.visPass(); for (const q of P.gameS.drawnRegions(D)) { P.scene.add(q.mesh); P.scene.add(q.xmesh); }
+    // the stand-in: the player a tunneller in the tunnel at its node `at`, underground (the outlines show within 15 m of it)
+    const X = Object.create(D); X.gc = { on: true, mode: 'tunnel', code, flight: { pos: new T.Vector3(at.x, at.y, at.z), keys: new Set() }, say() {} }; X.tun = { a: at.id, b: at.id, t: 1, prev: -1 };
+    const Dn = Object.create(D.dens); Dn.dig = X; Dn.job = null; Dn.update();
+    // the silhouette: taken out (as press does, its id made now) and aimed at the ground `sd` m on from the den along the tunnel
+    const s2 = nodes.filter(n => n !== at).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z)), sd = g.sd ?? 1.2;
+    const q = s2.find(n => Math.hypot(n.x - at.x, n.z - at.z) >= sd) || s2[s2.length - 1], gp = new T.Vector3(q.x, D.groundY(q.x, q.z), q.z).project(W.camera);
+    Dn.placing = { ok: false, at: null, c: new T.Vector3(), r: spec.den.r, id: D.newId(), key: '' }; Dn.mouse = new T.Vector2(gp.x, gp.y); Dn.aim();
+    for (const m of [D.dens.sil, ...D.dens.outlines]) P.scene.add(m);
+    return `den ${id} off node ${at.id} (k ${g.k ?? 0.35}), ${D.dens.outlines.filter(m => m.visible).length} outlines, silhouette ${D.dens.sil.visible ? (Dn.placing.ok ? 'joining' : 'not joining') : 'not shown'}`;
+  };
+  P.prep = async (o = {}) => { P.life = P.cut = P.dens = null; const r = await prep0(o); const W = we(), out = [];
+    if (o.closeLife || o.sqCut || o.dens) P.tlS = await import(new URL('src/gpu/treeLifeState.js', location.href).href);
+    if (o.closeLife) { if (!P.trees) throw new Error('prep closeLife: needs trees'); const L = W.life, T = await import(new URL('src/terrain.js', location.href).href);
+      P.life = { L, eye: W.camera.position.clone(), month: (T.seasonState.date || new Date()).getMonth() }; const st = P.tlS.lifeHold(L, P.life.eye); P.scene.add(L.group);
+      out.push(`the close life (${st.granaries} granaries, ${st.holes} holes, ${st.acorns} acorns, ${st.galls} galls)`); }
+    if (o.sqCut) { P.cut = (await import(new URL('src/squirrelControl.js', location.href).href)).LEAF_CUT; out.push(`the cut (${JSON.stringify(P.tlS.cutState(P.cut).a.map(v => +v.toFixed(3)))})`); }
+    if (o.dens) { if (!P.games?.dig) throw new Error('prep dens: needs games: { dig }'); P.dens = W.dig.dens; out.push(await densBuild(W, o.dens === true ? {} : o.dens)); }
+    return r + (out.length ? ` with ${out.join('; ')}` : ''); };
+  P.dump = async () => { const s = await dump0(); if (P.life) s.closeLife = P.tlS.lifeState(P.life.L, P.life.eye, P.life.month); if (P.cut) s.sqCut = P.tlS.cutState(P.cut); if (P.dens) s.dens = P.tlS.densState(P.dens); return s; };
+  P.noLife = () => P.tlS.withoutLife(P.life.L, () => P.capture());
+  P.noCut = () => P.tlS.withoutCut(P.cut, () => P.capture());
+  P.noDens = () => P.tlS.withoutDens(P.dens, () => P.capture());
+  return 'tree life ok';
+})()

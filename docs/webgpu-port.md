@@ -27,6 +27,7 @@ next module's plan. Update it with every commit of the port.
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
 | whole | the whole page held in one frame against the game (`scratch/webgpu-port/whole.sh`) | Done ("The whole page in one frame", 2026-12-20): every module held at once from one dump, at the two start views (20 Dec and July) and an eye-level pose on each tile; every record `same` but two informational ones; the fallback within 0.002 of the game from the air, the rest at eye level the leaf level's and grass's; two litter-check faults fixed in `gpu/main.js`; no frame time (the GPU was shared) |
 | games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4); sight's highlighted bodies (`?highlights=1`, part 5); the carcass's body checked (`games.sh carcass`, part 6) |
+| treelife | the trees' last pieces: the close life (`closeLife.js`), the squirrel's cut (`squirrelControl.js` 'sq-cut'), the dens' wireframes (`digDen.js`) | Stock taken ("The trees' last pieces: the stock, taken first"). Part 1 done: the close life (`?closelife=1`, `gpu/treeLife.js` on `lambertNodeMaterial`), record `same`, both backends the game's but a pixel's rim on each 2 cm decal; part 2: the squirrel's cut (`?sqcut=1`, `gpu/cutTerm.js`, `gpu/squirrelCut.js` material swap: no trace in the WGSL when off), fallback 0.000 over 39.5 % of the frame, one WebGL-client line (`export` on `LEAF_CUT`); part 3: the dens' wireframes (`?dens=1` with `?dig=1`, node basic materials, three's line list), records `same`, one-pixel wire placement the difference |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -748,6 +749,35 @@ By eye each is the game's: the dig's mounds, glow and trail, the x-ray's tunnel 
 Not checked by me: the acorns' ring and full marker, the roads at eye level, the highlights on other kinds of body,
 the carcass's later stages, root bulbs, the dens' wireframes (not ported).
 
+### The orchestrator's check of the trees' last pieces (2026-12-20, at the merge)
+
+Two overlaps at the merge (this document's sections, the decisions' tail), both sides kept. One line of the WebGL
+client changed: `export` before `const LEAF_CUT` in `client/src/squirrelControl.js` (a bare export, the convention's
+allowance; the lane's `unchanged.sh` run is its proof, not repeated by me). Every changed module, `state.js` and
+`treelife.sh` pass the syntax check; the 506 unit tests pass on the staged merge. `treelife.sh` on my own Chrome at
+poses the lane did not use, one lane running. Records `same` on both backends at each:
+
+| Module, pose | Drawn | Share of the frame | Fallback (`gl=1`): over its pixels | WebGPU |
+|---|---|---|---|---|
+| close life, home, the stash tree nearest (4650, -5250), 15 October, `LOOK=0.9` | 3,493 holes, 2,443 acorns, 95 galls | 0.72 % | **4.7, 18 % over 8, max 179** | 5.3, 21 % |
+| the cut, home, a valley oak by (4650, -5250), 11 m up, 15 July (`SP='quercus_(douglasii|lobata|kelloggii)'`) | cutS 1, the camera 1.03 m from the squirrel | 22.7 % | 0.002, max 21 | 0.71, 3 % over 8 (the ground seen through the opening) |
+| dens, Lamar, at (2420, -7790), yaw 0.5, a den planned at k 0.35 | the silhouette's fill and wire, one outline | 0.25 % | 3.0, 15 % over 8, max 65 | 8.0 |
+
+- **The cut is the game's**, opening for opening (`captures/treelife_cut_valley_oak_jul_orchestrator.jpg`). With the
+  cut off the three shaders' hashes on my run are the lane's (near 2784414601, close 961362829, twigs 3177527574) with
+  and without `?sqcut=1`.
+- **The close life and the dens are in place and not exact on the fallback**, where every other module is. The holes sit
+  where the game's do; the difference is a ring at each decal's rim (`captures/treelife_closelife_fallback_orchestrator.jpg`),
+  4.7 levels over the module's pixels. The dens' difference is scattered pixels of the wire. Neither is explained: the
+  lane called both one-pixel edges, and an edge that differs between two WebGL2 draws of the same geometry has a cause
+  (the polygon offset's units for the decals, the wire's edge list or order for the dens, are the first to try). Small,
+  invisible in play, left open and listed.
+- **Three poses of mine did not count:** the cut in a Douglas-fir at Lamar and a gray pine at home in December (no
+  leaf between the lens and the squirrel: 2 to 4 pixels changed), and an aspen at Lamar (no tree with limbs within
+  200 m of the pose).
+
+Not checked by me: the cut on the near tier alone, on twigs, at Lamar; the galls in view; the den at other stages.
+
 ## The eye-level ground on WebGPU, traced (2026-12-20)
 
 **The cause.** ANGLE on Metal rasterises every WebGL draw upside down (GL's bottom-up rows in Metal's top-down
@@ -888,6 +918,178 @@ at (5125, -5040), yaw 0.7; Lamar at (5221, -4839), yaw 1.2. Whole frame against 
 
 Not re-run by me: the knock-outs, the standalone quad, `?gdiag=`, `?gvert=`, the whole frame under `?flipy=1` (the lane's
 own figures say the other modules' conventions are not reconciled under it: 5.1 and 3.6 at the start views).
+
+## The trees' last pieces: the stock, taken first (2026-12-20)
+
+Read from `client/src/closeLife.js`, `squirrelControl.js` (`leafCut`, `cutLeaves`, `attachWood`, `enterAt`), `digDen.js`,
+`dig.js` (`xray`, the `den` and `denk` events), `vegetation.js`, `treegen.js` (`chainShader`), `atmosphere.js`
+(`patchLambert`) and their callers in `client/src/main.js` (`new CloseLife` and `life.update(camera.position)` in the frame
+loop; `new SquirrelControl` per world, whose constructor chains the cut onto the world's vegetation; `dig.update`, which
+runs `dens.update`; `dig.xray(renderer)` after the world's draw).
+
+| Module | What it draws | When a player sees it | Objects, materials | Uniforms | Attributes | WebGL-only |
+|---|---|---|---|---|---|---|
+| `closeLife.js` `CloseLife` | the acorn woodpeckers' granary holes on the boles of the acorn game's stash trees (`animals.js` `isStashTree`: one oak in eight, not a sapling) within 25 m of the eye, an acorn's butt in a share of them by the month (and at least the acorn world's count for that oak); oak galls under the thinnest wood of the species `GALL_SP` lists, within 40 m | every body, always (nothing calls `set(false)`; `update` runs each frame from the camera, rebuilt every 4 m or when the near set, the month or the acorn world's granary counts change); only on tiles whose near set has the acorn game's oaks (`veg.oaks`: home's oak woodland; Lamar has none) | three `InstancedMesh`es (`holes`, `acorns`, `galls`), each on its own `MeshLambertMaterial({ vertexColors: true })` through `atmosphere.patchLambert` (the sun under the cloud and cascades, the hemisphere light, the haze); the holes and butts with polygon offset (-1, -4), front faces, opaque | none of its own: `patchLambert`'s (the atmosphere's, the cascades'), the scene's sun and hemisphere light | `position`, `normal`, `color` (per vertex); `instanceMatrix`, `instanceColor` (per hole, butt, gall) | only `patchLambert`'s `onBeforeCompile` (already ported once as `gpu/lambert.js` `lambertNodeMaterial`, for the raven); WebGPU's node material multiplies `instanceColor` into the diffuse colour as three's GLSL does (`setupDiffuseColor`, read in r186.1) |
+| `squirrelControl.js` `leafCut` ('sq-cut') | nothing of its own: a dissolve of the leaf and twig cards nearer the lens than the squirrel, within 0.85 of its distance round the lens and in a screen-space capsule from the squirrel to 1.4 m ahead along the way it faces | the player as the gray squirrel, in a tree: on the wood (perch.js), on the old trunk climb, out on a limb, at work from the trunk, in a leap and in a drop from the wood; eased in and out at 4/s (`cutLeaves`). Off for every other body (`LEAF_CUT.a.w = 0`) | a `chainShader` link on `veg.twigMat` (the close twigs, one material for every species) and on every species' `canopyMat[id].near` and `.close` (the near and close cards); chained once per world from the squirrel's constructor, so the game's tree programs carry it always, behind `if (sqCutA.w > 0.0)`. Not on the mid cards and blobs, the far impostors, the trunks and roots, the shrub field, grass, the shadow casters (depth materials: a cut leaf still shades) nor the leaf level (`veg.leafMat`, not in `leafCut`'s list: below) | `LEAF_CUT` (module-local in `squirrelControl.js`): `a` (vec4: the squirrel's middle in view space, w the strength), `b` (vec4: the point ahead, view space), `r` (vec4: 0.2, 0.11, 0.08 the capsule's two radii and edge, in tan units), `lens` (vec2: 0.85 x the squirrel's distance, half that) | none: `vViewPosition` and `gl_FragCoord` | `onBeforeCompile` (the chain); `gl_FragCoord` from the bottom (the port's `ditherN` already flips `screenCoordinate`); the port's canopy and twig node materials have no hook for it yet (their comments: "the squirrel's cut is not ported") |
+| `digDen.js` `Dens` (the dens' wireframes) | a den being placed: the chamber's own shape (`digRoom.js` `roomShape`, the `roomGrid` of 24 x 13 points) filled (`silFill`, opacity 0.22) and as a wire (`silWire`, 0.55), green where it would join a tunnel and red where it would not; the plans not yet dug out within 15 m of the body as wire outlines (up to 8, 0.18, the one being dug 0.38) | in play, not debugging: a tunneller with a den (`DIGGERS` kind `tunnel` with `den`: the vole and the brush rabbit) underground in a tunnel presses 1 (or the slot): the silhouette follows the mouse until a click places it (`aim`, each frame); the outlines while the underground view is in (`dig.xk > 0`) and a planned den is near (`update`). Both only in the x-ray pass (layer XR, `Dig.xray`) | per piece a `Mesh` on a `MeshBasicMaterial` (transparent, `depthTest` and `depthWrite` off, tone mapped by the canvas: ACES and the sRGB encode in the shader), `wireframe` on `silWire` and the outlines; layer XR only; renderOrder 8 (the silhouette) and 7 (the outlines) | the materials' `color` and `opacity` | `position` (dynamic: the grid written by `grid` when the shape's key changes), the index (`roomGridIndex`) | `wireframe`: three r186.1's WebGPU backend draws it as a line list from its own index (`getWireframeIndex`: each triangle's three edges, as WebGL's `updateWireframeAttribute`), so no `LineLoop` is involved; the output: a `MeshBasicMaterial` converted by three ends in the page's linear output, not the game's encode |
+
+**The leaf level and the cut.** `leafCut` collects `veg.twigMat` and each species' `canopyMat[id].near` and `.close`; the
+leaf level's material (`veg.leafMat[id]`, made by `treegen.js` `leafMaterial` beside them in `Vegetation.build`) is not
+among them and is not derived from them. The leaf level (2026-10-28) came three days after the cut (2026-10-25), and the
+squirrel's leaf radius is 36 m (`leafRadius` at its body scale, 0.1), so in play, in an evergreen crown or a deciduous one in
+leaf, the leaves round the squirrel are the leaf level's, which the cut does not dissolve; the close cards it does cut
+have given those pixels to the leaves (`leafHand`). It still cuts a bare deciduous crown (its leaf level is off:
+`leafMaterial` `userData.off`, the close twigs and bare cards carry the crown), the close cards past the leaf radius, and
+a crown whose leaves are not built yet or over the frame's budget. So the cut does not reach the leaf level in the game,
+and the port gives the leaf level none (whether the game should is Aaron's call: below, in the questions).
+
+**The near tier and the cut.** The near cards hand over to the close tier inside `CLOSE_R` (90 m) less its band (70 m) of
+the close eye and are collapsed there (`lodPatch`'s inner hand-over), and the cut acts only on fragments nearer the lens
+than the squirrel (a few metres), so in play the near tier's cut covers no pixel. It is ported all the same (the game
+compiles it) and held in the harness's near-only frame (the close tier out of both: `closeEye` far off, the near cards at
+every distance, as trees.sh holds them).
+
+**What a held frame needs, and how the harness gets it.**
+- The close life: the trees' held state as now (`prep({ trees, close })`: the near sets dumped, the close set rebuilt
+  about the close eye), then the client's own `CloseLife.update` at the held eye (its 4 m test reset), its group in the
+  held scene. The dump carries the eye, the month, the acorn world's granary counts and the three meshes' counts and
+  sums (matrices, colours). The page builds the client's own `CloseLife` on its own `Vegetation` (whose near set the
+  trees' apply sets to the game's) with a stand-in acorn game holding the dumped counts, runs its `update` at the dumped
+  eye and checks the sums. The pose: a granary tree found by the client's own data (`veg.oaks` and `isStashTree`, the
+  nearest to the start, no species in code), the body put a few metres from its bole facing it, in October (the acorns'
+  share is 0.7: most holes full).
+- The squirrel's cut: the game in the squirrel (`?as=squirrel`, `playable.js` `playAs` again with a longer timeout if it
+  gives up), put on a limb of the nearest climbable tree by the client's own code: the AI squirrels' limb list
+  (`animals.sqWood`: the limbs off the bole or main stem a squirrel goes out on) and the player's own
+  `squirrel.attachWood` (what the climb, a junction and the spirit's `enterAt` call), facing the trunk; its own update
+  then runs the camera (the tree camera, `crownClear`, `sightRound`) and `cutLeaves` eases the cut in. Held: the trees in
+  the held scene (the squirrel's own body is not: the page has none, and the cut is measured as the frame with it less
+  the frame without it on each side), `LEAF_CUT`'s four values dumped; the page sets them and its cut materials are put
+  on (below); "without" is the same frame with `a.w = 0` on both. A player reaches the state by walking at a trunk
+  (`trunkAhead`, mode `trunk`), climbing with W and taking the wood at the fork, or by the spirit entering an AI squirrel
+  in a tree (`enterAt`, `where: 'tree'`).
+- The dens: the dig's held state (`prep({ games: { dig: { xray: true } } })`, the games' lane's), then a den planned off
+  the tunnel's middle by the client's own `applyEvent` and `drawEvent` (`den` and a `denk` part-way: nothing sent), the
+  carve meshed again, the outlines by the client's own `Dens.update` and the silhouette by its own `aim` on a stand-in
+  whose ground control is a tunneller with a den in the tunnel (its code found in `DIGGERS` by kind, not by name), the
+  mouse on a point of ground over the tunnel. The dump carries each piece's visibility, transform, colour, opacity and
+  grid; the page puts them into its own `Dig`'s `Dens` (built by the games' block) and the client's own `xray` draws them.
+
+**Plan.** `client/src/gpu/treeLifeState.js` (both sides, no three import: the close life's, the cut's and the dens'
+state, apply and sums); `client/src/gpu/treeLife.js` (the page: the close life on `lambertNodeMaterial`, the dens on node
+materials ending in `clientOutput`, the cut's switch); the cut's term in `gpu/squirrelCut.js` and an option on
+`gpu/vegetation.js` `canopyCards` and `twigsClose`. The page's `?closelife=1`, `?sqcut=1`, `?dens=1` (with `?dig=1`) in one
+block of `gpu/main.js`; `state.js` `prep({ closeLife, sqCut, dens })` appended as one block; the harness
+`scratch/webgpu-port/treelife.sh <module> [pose]`. One WebGL-client line: `LEAF_CUT` exported from `squirrelControl.js`
+(a bare `export`), so the port reads the very `{ value }` objects the chain sets.
+
+## The trees' last pieces, part 1: the close life (2026-12-20)
+
+`?closelife=1` (with the trees, `?trees=...`) builds the client's own `CloseLife` on the page's `Vegetation`, with a
+stand-in acorn game holding the dumped granary counts, and `gpu/treeLife.js` `portCloseLife` puts its three instanced
+meshes on `gpu/lambert.js` `lambertNodeMaterial` (patched Lambert as a node material: three's instancing, the vertex and
+instance colours, the sun under the cloud and cascades, the hemisphere light, the haze) with the holes' and butts'
+polygon offset copied (WebGPU's depth bias). No new shader code: the raven's material served an instanced mesh unchanged.
+
+**The held state** (`gpu/treeLifeState.js`, both sides; `state.js` `prep({ trees: 'all', close: true, closeLife: true })`):
+the client's own `CloseLife.update` run at the held eye with its tests reset, its group in the held scene; the dump carries
+the eye, the month, the acorn world's granary counts and the sums of the three meshes (count, matrices, instance colours,
+geometry, material state). The page runs the same `update` at the dumped eye on its own near set (the trees' apply makes it
+the game's, the trees' record says so) and checks (`__wg.lifeCheck`: month, stats, every mesh `same`). The pose: the stash
+tree nearest the leaf level's home pose, found by the client's own `veg.oaks` and `isStashTree` (a blue oak there; no
+species in code), the body 2.5 m from its bole, 15 October (the month's share 0.7: most holes hold an acorn).
+
+| Pose (`treelife.sh closelife home`, 15 October) | Record (both) | Drawn | Share of the frame | Fallback: over its pixels (own.py), signed | WebGPU |
+|---|---|---|---|---|---|
+| the coyote's chase camera, the body 2.5 m from the bole | lifeCheck and trees `same` | 1 granary: 249 holes, 177 acorns, 68 galls | 0.025 % | 3.06, 15 % over 8, +0.14 +0.09 +0.06 | 6.5, 35 % over 8 |
+| the camera 0.9 m from the bole, 1.5 m up (`LOOK=0.9`) | same | the same | 0.29 % | 2.99, 18 % over 8, -0.28 +0.05 +0.25 | 3.30, 19 % over 8 |
+
+Every side-by-side looked at (`captures/treelife_closelife_home.jpg`: game, WebGPU, fallback, the two differences x4): the
+holes, their pale rims and the acorns in them are the game's on both backends; the difference is a ring at each decal's
+rim, the same on both backends (a pixel's edge on a 2 cm decal lying flush on a bark facet, where the polygon offset wins
+the tie), with no colour shift. Galls drawn but none in these views (they hang in the crown). Command lines:
+
+    ./treelife.sh closelife home
+    LOOK=0.9 SUF=_look ./treelife.sh closelife home
+
+No WebGL-client line changed for this part.
+
+## The trees' last pieces, part 2: the squirrel's cut (2026-12-20)
+
+`?sqcut=1` (with the trees) puts the client's `sq-cut` chain on the page: `gpu/cutTerm.js` `cutDiscard(vView, U)` is the
+GLSL term written out (the screen-space capsule from the lens to the squirrel and the lens sphere, both only nearer than the
+squirrel, the dithered discard on gl_FragCoord's rows from the bottom), reading the client's very `LEAF_CUT` objects
+(`su`); `gpu/vegetation.js` `canopyCards(..., { cut })` puts it first in the near and close cards' fragment and
+`twigsClose(..., { cut })` in the close twigs' (with a `vViewPosition` varying of its own, only then). The leaf level gets
+nothing: the game does not cut it (see the stock).
+
+**Costing nothing when off: a material swap, not a branch.** The materials `portVegetation` makes are left exactly as they
+were; `gpu/squirrelCut.js` `portCut` builds twins with the term (once, the first time the cut comes on) and, before each
+render of the page's scene, swaps them onto the near cards, the close cards and the close twigs while `LEAF_CUT.a.w > 0`
+and back when it falls to 0 (the squirrel's own `cutLeaves` eases it). Shown by the shaders the WebGPU backend compiles
+(`renderer.debug.getShaderAsync`, printed by `treelife.sh cut`): with the cut off, the near card's, the close card's and the
+twigs' WGSL hash the same as on the page without `?sqcut=1` (2784414601, 961362829, 3177527574; one dither each); with it on
+each gains the term (a second dither, about 2 KB).
+
+**The held state**: the game in the squirrel on a limb of a tree, by its own `attachWood` on the AI squirrels' limb list
+(`animals.sqWood`), its own update running the camera and the cut (cutS 1 after the settle); `state.js`
+`prep({ sqCut: true })` dumps `LEAF_CUT` (a, b, r, lens); the page puts them into its own objects and checks
+(`__wg.cutCheck`).
+
+| Pose (`treelife.sh cut home`, 20 December) | Record (both) | Share of the frame | Fallback: over its pixels (own.py) | WebGPU |
+|---|---|---|---|---|
+| `SP='quercus_(wislizeni\|chrysolepis\|agrifolia)' S=0.6 LIMB=2`: a canyon live oak, 14 m up, the camera 1.04 m behind; near and close tiers | cutCheck and trees `same` | 39.5 % | 0.000, 0 % over 8 | 0.100, 0.3 % over 8 |
+| the same with `NEAR=1` (the near tier alone, cards at every distance): an interior live oak's limb 4.8 m up | same | 0.11 % | 0.001, 0 % over 8 | 0.112, 0.4 % over 8 |
+
+Looked at (`captures/treelife_cut_home.jpg`: game, game without the cut, WebGPU, fallback; `captures/treelife_cut_near.jpg`:
+the near-only crop, game, WebGPU, fallback and the differences x4): the leaves in the lens are gone round the squirrel on
+both backends, dither for dither; the near-only pose's dithered near card is the game's. The WebGPU difference is the
+trees' own (branches), not the cut's. A bare deciduous crown (December, close twigs only, leaf level off) was tried twice
+(`SP='quercus_(douglasii|lobata)'`, two limbs): no twig lay between the lens and the squirrel, so the twigs' term is held
+only where it sits in the live oak's frame, not alone.
+
+**The trees after the term** (`PORT=8797 CDP_PORT=9391`): the leaf level at the blue oak, `GLQ='&date=2026-07-15' LEAVES=1
+ONLY=trees MODS=leaves TREE=quercus_douglasii:9 TAG=oak ./whole.sh home_leaf`: fallback 0.455, WebGPU 2.451 (were 0.45 and
+2.44); `./whole.sh home_start`: the frame fallback 0.001, WebGPU 0.051 (as they were), records `same` but the forbs' glow
+colour (not this lane's).
+
+**One WebGL-client line**: `client/src/squirrelControl.js` `export const LEAF_CUT = ...` (was `const`). The game unchanged:
+`unchanged.sh` (a copy pointed at port 8797) with that file swapped back, the home air view with terrain and sky, 0 levels;
+at the coyote's eye with the trees, 14 pixels differ by 1 level (13 by 1 with terrain and sky alone; nothing swapped, 1 by 1:
+the eye's noise floor).
+
+Command lines:
+
+    SP='quercus_(wislizeni|chrysolepis|agrifolia)' S=0.6 LIMB=2 ./treelife.sh cut home
+    SP='quercus_(wislizeni|chrysolepis|agrifolia)' S=0.6 LIMB=2 NEAR=1 ./treelife.sh cut home
+
+## The trees' last pieces, part 3: the dens' wireframes (2026-12-20)
+
+`?dens=1` (with `?dig=1`) takes the games' block's own `Dig`'s `Dens` (`digDen.js`, built by the client's class with the
+page's dig) and `gpu/treeLife.js` `portDens` puts its silhouette's fill and wire and its eight plan outlines on
+`MeshBasicNodeMaterial`s with the client's colour, opacity, blending, depth test and write, side and `wireframe` copied,
+and `clientOutput` after (the x-ray layer, its render order and the client's own `Dig.xray` pass draw them as the game
+does). WebGPU's wireframe is three's line list built from the triangles' edges (the client's index), so no line loop is
+involved; lines stay one pixel wide on both.
+
+**The held state**: `state.js` `prep({ games: { dig: { xray: true } }, dens: true })` holds the dig as `games.sh dig`
+does, then plans a den by the client's own events off the tunnel node nearest the x-ray's point (the first tunneller with a
+den in `DIGGERS`, found by its kind: `den` then `denk` to k 0.35; the tunnel re-meshed until idle), and runs the client's
+`Dens.update` and `aim` for a stand-in player in the tunnel (the mouse on a node 1.2 m along: the silhouette joining). The
+dump carries each part's geometry, colour, opacity, visibility and transform; the page writes them into its own
+(`__wg.densCheck`), and the dig's own record (`__wg.gameCheck`) is printed with it.
+
+| Pose (`treelife.sh dens home`, games.sh's `home_eye`, the underground view) | Records (both) | Drawn | Share of the frame | Fallback: over its pixels (own.py) | WebGPU |
+|---|---|---|---|---|---|
+| a den planned off node cu1pih.e at k 0.35; one plan outline; the silhouette joining | densCheck and the dig's `same` | silhouette fill and wire, one outline (1584 indices each) | 0.38 % | 3.38, 9 % over 8 (the frame without them 1.46 there) | 8.98, 36 % over 8 |
+
+Looked at (`captures/treelife_dens_home.jpg`: game, WebGPU, fallback, the differences x4): the den's wire dome below and the
+plan's ring at the tunnel are the game's on both backends; the difference is single wire pixels (a one-pixel line rasterised
+a pixel aside), more of them on WebGPU, where the dig's own glow under them carries the dig's known residue. Command line:
+
+    ./treelife.sh dens home
+
+No WebGL-client line changed for this part.
 
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 

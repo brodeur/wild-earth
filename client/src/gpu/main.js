@@ -119,6 +119,10 @@ const FRUIT = P.get('fruit') === '1';
 const SENSES = ['scent', 'sniff', 'forage', 'quarry', 'sight', 'carrion'].filter(k => P.get(k) === '1');
 // the games' overlays (docs/webgpu-port.md, "The games' overlays"): ?dig=1, ?acorns=1, ?roads=1, ?first=1 the client's own classes on node materials (gpu/dig.js, ...)
 const GAMES = ['dig', 'acorns', 'roads', 'first', 'highlights'].filter(k => P.get(k) === '1');   // (highlights: sight's highlighted bodies, with ?sight=1&animals=1)
+// the trees' last pieces (docs/webgpu-port.md, "The trees' last pieces"): ?closelife=1 the client's own CloseLife (closeLife.js) on node
+// materials (gpu/treeLife.js); ?sqcut=1 the squirrel's cut on the canopy and twig materials (gpu/squirrelCut.js); ?dens=1 (with
+// ?dig=1) the dig's dens (digDen.js: the silhouette and the plans' outlines) on node materials
+const CLOSELIFE = P.get('closelife') === '1', SQCUT = P.get('sqcut') === '1', DENS = P.get('dens') === '1';
 // the switch's plumbing (docs/webgpu-port.md, "The switch's plumbing"): ?trails=1 the herds' trails written into the ground data (gpu/trails.js);
 // ?release=1 static arrays released once uploaded (gpu/release.js; release=dry counts them, dropping none; release=manual on frameCheck alone)
 // ?ftimer=1 the frame's GPU time by timestamps (gpu/frameTimer.js; ftimer=scale feeds it to the client's adaptive RenderScale, &budget=);
@@ -1236,6 +1240,45 @@ async function main() {
     };
     W.noGame = k => GS.withoutGame(k, built[k].m, () => W.capture());
     W.games = built;
+  }
+  // ---- the trees' last pieces (docs/webgpu-port.md, "The trees' last pieces"), held from the game's state (gpu/treeLifeState.js):
+  // ?closelife=1 the client's own CloseLife on the page's Vegetation (its near set the trees' apply made the game's), a
+  // stand-in acorn game holding the dumped granary counts, its own update at the dumped eye, its three meshes on patched
+  // Lambert node materials (gpu/treeLife.js); lifeCheck. ?dens=1 (with ?dig=1) the games' block's Dig's own Dens on node
+  // materials, the dumped silhouette and outlines put in, drawn by the client's own xray; densCheck. ?sqcut=1 the squirrel's
+  // cut (gpu/squirrelCut.js): the dumped LEAF_CUT put into the client's own objects, and before each frame its switch puts
+  // the cut twins of the near cards, close cards and close twigs in while a.w > 0 (the materials without it otherwise);
+  // cutCheck. noLife, noDens, noCut
+  if (CLOSELIFE || SQCUT || DENS) {
+    const TL = await import('./treeLifeState.js'), TP = await import('./treeLife.js'), W = window.__wg, tl = W.treeLife = {};
+    if (CLOSELIFE) {
+      if (!veg) throw new Error('?closelife=1 needs the trees (?trees=...)');
+      const [{ CloseLife }, { seasonState }] = await Promise.all([import('../closeLife.js'), import('../terrain.js')]);
+      tl.life = new CloseLife({ scene, veg, atmosphere, acorns: { world: { granaries: {} } } }); tl.life.set(false); TP.portCloseLife(tl.life);
+      tl.month = () => (seasonState.date || new Date()).getMonth();
+    }
+    if (DENS) {
+      const D = W.games?.dig?.m; if (!D) throw new Error('?dens=1 needs ?dig=1');
+      tl.dens = D.dens; TP.portDens(tl.dens); for (const m of Object.values(TL.densParts(tl.dens))) m.visible = false;
+    }
+    if (SQCUT) {
+      if (!veg || !port) throw new Error('?sqcut=1 needs the trees (?trees=...)');
+      const [{ portCut }, { LEAF_CUT }] = await Promise.all([import('./squirrelCut.js'), import('../squirrelControl.js')]);
+      tl.cutU = LEAF_CUT; tl.cut = portCut(veg, port);
+      const render4 = renderer.render.bind(renderer);
+      renderer.render = (s, c) => { if (s === scene) tl.cut.sync(); return render4(s, c); };
+    }
+    const apply4 = W.applyState;
+    W.applyState = async function (s) {
+      const r = await apply4.call(this, s); this.lifeCheck = this.densCheck = this.cutCheck = null;
+      if (tl.cut) { if (s.sqCut) { TL.cutApply(tl.cutU, s.sqCut); this.cutCheck = TL.cutCheck(tl.cutU, s.sqCut); } else { tl.cutU.a.value.w = 0; this.cutCheck = 'none in the dump'; } tl.cut.sync(); }
+      if (tl.life) { if (s.closeLife && s.trees) { TL.lifeApply(tl.life, s.closeLife); this.lifeCheck = TL.lifeCheck(tl.life, s.closeLife, tl.month()); } else { tl.life.set(false); this.lifeCheck = 'none in the dump'; } }
+      if (tl.dens) { if (s.dens) { TL.densApply(tl.dens, s.dens); this.densCheck = TL.densCheck(tl.dens, s.dens); } else { for (const m of Object.values(TL.densParts(tl.dens))) m.visible = false; this.densCheck = 'none in the dump'; } }
+      sync(); return r;
+    };
+    W.noLife = () => TL.withoutLife(tl.life, () => W.capture());
+    W.noDens = () => TL.withoutDens(tl.dens, () => W.capture());
+    W.noCut = () => TL.withoutCut(tl.cutU, () => W.capture());
   }
   status(`${backend} (${OUT}) ${tile.id}: ready`);
   window.__wgReady = true;

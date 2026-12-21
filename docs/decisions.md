@@ -11867,3 +11867,36 @@ not touch it). A question for Aaron, not taken: take the ground's derivatives fr
 real remedy, steadier grain far from the tile's origin on any renderer; it changes the game's picture if done in the
 game). The micro patch's clip order is fixed (exact at Lamar on the fallback) and the patch is still unmatched at
 home (3.8 to 5.3 at my pose, run to run): open.
+
+## 2026-12-20: the trees' last pieces: the close life on the raven's material, the squirrel's cut by a material swap
+
+The close life (granaries' holes, acorns, galls) needed no new shader: `closeLife.js`'s own class runs on the page's
+Vegetation and its three instanced meshes take `lambertNodeMaterial` (the patched Lambert already ported for the raven),
+with the holes' polygon offset carried as WebGPU's depth bias. The squirrel's cut is the one place the port adds a term to
+the trees' materials, and it must cost nothing when off: the choice was a material swap, not a uniform branch. The
+materials the trees already had stay as they were (their WGSL hashes the same with `?sqcut=1` as without), and twins with
+the term go in only while `LEAF_CUT.a.w > 0`, built the first time the cut comes on. The cost is a pipeline build on the
+first climb and one `export` in `squirrelControl.js`, the lane's only WebGL-client line. The leaf level is left uncut
+because the game leaves it uncut (it came three days after the cut and was never added to its list), so in an evergreen
+or leafy crown the leaves of the leaf level still stand in the squirrel's view on both renderers: whether that is meant is
+Aaron's call.
+
+## 2026-12-20: the dens' wireframes ported after all: they show in play
+
+The games' lane left the dens' wireframes unported because no pose drew them. They do draw in play: a tunneller with a
+den, underground (key 1), sees its dens' silhouette, and the plans' outlines while the underground view is up. So they
+were ported: the client's own `Dens` on the page's dig, its materials as node basic materials with three's wireframe
+(a line list from the triangles' edges), held by a den planned through the client's own events. What is left of the
+census after this: the entry page behind the seam and the differences being traced.
+
+## 2026-12-20: the trees' last pieces merged; the census is ported but for the entry page
+
+Merged after my check (in `docs/webgpu-port.md`, "The orchestrator's check of the trees' last pieces"): the squirrel's
+cut exact on the fallback in a leafy crown of mine (0.002 over 23 % of the frame) and free when off (a material swap,
+the shaders' hashes unchanged); the close life and the dens' wireframes in place with small unexplained rims on the
+fallback (4.7 and 3.0 levels over well under 1 % of the frame), left open. One bare `export` added to
+`client/src/squirrelControl.js`. With this every row of the census ("What is left before the game can switch") is on
+the page except the entry page itself, which waits on the two-line seam in the game's `main.js` (Aaron's call).
+A question of the lane's for Aaron, not taken: the game never cuts the leaf level round the squirrel (the leaf level
+came after the cut), so leaf-level leaves stand in its view in a leafy crown on both renderers; fixing it changes the
+game's picture.
