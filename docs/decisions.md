@@ -11837,3 +11837,33 @@ not before: `export` on `SIL_ATTRS` and `STATE` in `gpu/animalSil.js` so `gpu/si
 is with the animals' residue lane now). What is left of the census after this: `closeLife.js`, the squirrel's cut,
 the dens' wireframes, the entry page behind the seam, and the differences being traced (the eye-level ground, the
 animals' WebGPU-only residues, the micro patch).
+
+## 2026-12-20: the eye-level ground on WebGPU traced to the raster's orientation; the micro patch's clip order fixed
+
+Traced in `docs/webgpu-port.md`, "The eye-level ground on WebGPU, traced". ANGLE on Metal draws every WebGL target
+upside down and Dawn upright, so the interpolated world position at a pixel differs by a float32 step or two; at eye
+level the ground's footprint terms (the sward's strokes, the gap ground) are screen derivatives of that 4-5 km
+coordinate and magnify it to 8 levels at home. A one-quad standalone case shows it (98.8 % of pixels differ upright, 0
+with WebGPU's clip y negated). Decided: the micro patch's clip position is built in the game's order
+(`projectionMatrix * viewMatrix * wp`), a mismatch of the port's own, which by the same mechanism made the fallback's
+unexplained micro-patch difference (Lamar 2.86 to 0.000). Not decided, left to the orchestrator and Aaron: whether the
+page draws its main pass upside down on WebGPU (`?flipy=1`, a prototype: bare ground 8.06 to 0.13 at home, no pass
+added, but every module that reads the screen's y or a derivative's sign must be inverted under it: the start views go
+to 5.1 and 3.6 as it stands), or the game takes its derivatives from a position near the origin (changes the game's
+picture), or the residue is accepted. Rejected: the earlier reading as the detail arrays' anisotropic sampling
+(`?daniso=` 1 to 16 does not move it) and any change of anisotropy or explicit gradients (they would not touch it).
+
+## 2026-12-20: the eye-level ground traced to the raster's direction; drawing upside down becomes the checking mode, not the default
+
+Merged after my check (in `docs/webgpu-port.md`, "The orchestrator's check of the ground's trace"). The WebGPU ground's
+difference at eye level is float32 rounding of the interpolated position, different because ANGLE rasterises upside
+down and Dawn upright; `?flipy=1` brings the bare ground to 0.006 to 0.024 at my poses. Decided: the upright page stays
+the default (what ships draws the same picture with other noise in it, and nobody will hold it against the WebGL
+client pixel by pixel), and `?flipy=1` is finished as the **checking mode**: the other modules' screen-y conventions
+reconciled under it, so that eye-level checks on WebGPU read to hundredths and stop hiding real differences behind
+"the ground under it". Rejected: making it the default now (every `dFdy` sign, `frontFacing`, the dither and the
+spirit's pass would carry a flip for the sake of matching noise); explicit gradients or another anisotropy (they do
+not touch it). A question for Aaron, not taken: take the ground's derivatives from a camera-relative position (the
+real remedy, steadier grain far from the tile's origin on any renderer; it changes the game's picture if done in the
+game). The micro patch's clip order is fixed (exact at Lamar on the fallback) and the patch is still unmatched at
+home (3.8 to 5.3 at my pose, run to run): open.

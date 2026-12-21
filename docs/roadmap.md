@@ -481,7 +481,8 @@ browser stays the renderer.
      carcass's body. The hooded snake, the whole page in one frame (`whole.sh`) and the trees' leaf level (`?close=1&leaves=1`) merged
      the same afternoon. Found at that merge: the bare ground at eye level is 8 levels from the game's on WebGPU (0.06 on the fallback),
      the largest difference left. The games' overlays merged that evening (`?dig=1`, `?acorns=1`, `?roads=1`, `?first=1`, `?highlights=1`, the carcass): every
-     overlay a player meets now draws on the page. Running: the eye-level ground; the animals' WebGPU-only residues. The ship gate's
+     overlay a player meets now draws on the page. The eye-level ground traced: float32 rounding that differs because ANGLE rasterises upside down (`?flipy=1` brings the bare ground
+     to 0.01); the micro patch's clip order fixed (exact at Lamar, still open at home). Running: the animals' WebGPU-only residues. The ship gate's
      frame, timed at last (a lane holding its drawing): home 16.2 ms on WebGPU against the game's 17.4, Lamar 14.5 to 15.6 against 12.3:
      the gate passes at home and not yet at Lamar.
 
