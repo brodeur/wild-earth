@@ -147,3 +147,11 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   `LEAVES=1` (`leaves_gl.js` settles the game's at its close eye into the held scene; the page's `&leaves=1` settles its
   own and checks, record `leaves`; module `leaves` left out in turn), `ONLY=trees` for the trees alone,
   `TREE=<species>:<metres>` (`treepose.js`) to stand that far from the nearest tree of that species, facing it.
+- The trees' last pieces (docs/webgpu-port.md, "The trees' last pieces"): `treelife.sh <closelife|cut|dens> [pose ...]`
+  holds the module in the game by its own code (`state.js` `prep({ closeLife | sqCut | dens })`), dumps, and applies the
+  dump to the page with its parameter (`?closelife=1`, `?sqcut=1`, `?dens=1` with `?dig=1`) on WebGPU and on `&gl=1`,
+  printing the page's check record and compare.py, treedelta.py, sensedelta.py and own.py over the module's change.
+  `closelife`: the stash tree nearest the pose (`D`, `PITCH`, `LOOK=<m>` the held camera that far from its bole);
+  `cut`: the squirrel on a limb (`SP=<species regex>`, `LIMB`, `S`, `SIGN`, `NEAR=1` the near tier alone, `LEAVES=1`),
+  then the cut's shaders off and on and on the page without `?sqcut=1` (`getShaderAsync` hashes); `dens`: the dig's
+  underground view with a den planned off the tunnel (`OPT='{k:0.6}'`). `PORT` 8797, `CDP_PORT` 9391 by default.

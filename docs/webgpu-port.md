@@ -27,7 +27,7 @@ next module's plan. Update it with every commit of the port.
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
 | whole | the whole page held in one frame against the game (`scratch/webgpu-port/whole.sh`) | Done ("The whole page in one frame", 2026-12-20): every module held at once from one dump, at the two start views (20 Dec and July) and an eye-level pose on each tile; every record `same` but two informational ones; the fallback within 0.002 of the game from the air, the rest at eye level the leaf level's and grass's; two litter-check faults fixed in `gpu/main.js`; no frame time (the GPU was shared) |
 | games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4); sight's highlighted bodies (`?highlights=1`, part 5); the carcass's body checked (`games.sh carcass`, part 6) |
-| treelife | the trees' last pieces: the close life (`closeLife.js`), the squirrel's cut (`squirrelControl.js` 'sq-cut'), the dens' wireframes (`digDen.js`) | Stock taken ("The trees' last pieces: the stock, taken first"). Part 1 done: the close life (`?closelife=1`, `gpu/treeLife.js` on `lambertNodeMaterial`), record `same`, both backends the game's but a pixel's rim on each 2 cm decal; part 2: the squirrel's cut (`?sqcut=1`, `gpu/cutTerm.js`, `gpu/squirrelCut.js` material swap: no trace in the WGSL when off), fallback 0.000 over 39.5 % of the frame, one WebGL-client line (`export` on `LEAF_CUT`) |
+| treelife | the trees' last pieces: the close life (`closeLife.js`), the squirrel's cut (`squirrelControl.js` 'sq-cut'), the dens' wireframes (`digDen.js`) | Stock taken ("The trees' last pieces: the stock, taken first"). Part 1 done: the close life (`?closelife=1`, `gpu/treeLife.js` on `lambertNodeMaterial`), record `same`, both backends the game's but a pixel's rim on each 2 cm decal; part 2: the squirrel's cut (`?sqcut=1`, `gpu/cutTerm.js`, `gpu/squirrelCut.js` material swap: no trace in the WGSL when off), fallback 0.000 over 39.5 % of the frame, one WebGL-client line (`export` on `LEAF_CUT`); part 3: the dens' wireframes (`?dens=1` with `?dig=1`, node basic materials, three's line list), records `same`, one-pixel wire placement the difference |
 
 **Deferred from step 2, the micro patch** (`terrain.js` `MicroPatch`, the relief under the body): its mesh is drawn with
 `MICRO_GLSL` and its relief is baked on the GPU into `WebGLRenderTarget`s with the renderer captured in the terrain
@@ -892,6 +892,34 @@ Command lines:
 
     SP='quercus_(wislizeni|chrysolepis|agrifolia)' S=0.6 LIMB=2 ./treelife.sh cut home
     SP='quercus_(wislizeni|chrysolepis|agrifolia)' S=0.6 LIMB=2 NEAR=1 ./treelife.sh cut home
+
+## The trees' last pieces, part 3: the dens' wireframes (2026-12-20)
+
+`?dens=1` (with `?dig=1`) takes the games' block's own `Dig`'s `Dens` (`digDen.js`, built by the client's class with the
+page's dig) and `gpu/treeLife.js` `portDens` puts its silhouette's fill and wire and its eight plan outlines on
+`MeshBasicNodeMaterial`s with the client's colour, opacity, blending, depth test and write, side and `wireframe` copied,
+and `clientOutput` after (the x-ray layer, its render order and the client's own `Dig.xray` pass draw them as the game
+does). WebGPU's wireframe is three's line list built from the triangles' edges (the client's index), so no line loop is
+involved; lines stay one pixel wide on both.
+
+**The held state**: `state.js` `prep({ games: { dig: { xray: true } }, dens: true })` holds the dig as `games.sh dig`
+does, then plans a den by the client's own events off the tunnel node nearest the x-ray's point (the first tunneller with a
+den in `DIGGERS`, found by its kind: `den` then `denk` to k 0.35; the tunnel re-meshed until idle), and runs the client's
+`Dens.update` and `aim` for a stand-in player in the tunnel (the mouse on a node 1.2 m along: the silhouette joining). The
+dump carries each part's geometry, colour, opacity, visibility and transform; the page writes them into its own
+(`__wg.densCheck`), and the dig's own record (`__wg.gameCheck`) is printed with it.
+
+| Pose (`treelife.sh dens home`, games.sh's `home_eye`, the underground view) | Records (both) | Drawn | Share of the frame | Fallback: over its pixels (own.py) | WebGPU |
+|---|---|---|---|---|---|
+| a den planned off node cu1pih.e at k 0.35; one plan outline; the silhouette joining | densCheck and the dig's `same` | silhouette fill and wire, one outline (1584 indices each) | 0.38 % | 3.38, 9 % over 8 (the frame without them 1.46 there) | 8.98, 36 % over 8 |
+
+Looked at (`captures/treelife_dens_home.jpg`: game, WebGPU, fallback, the differences x4): the den's wire dome below and the
+plan's ring at the tunnel are the game's on both backends; the difference is single wire pixels (a one-pixel line rasterised
+a pixel aside), more of them on WebGPU, where the dig's own glow under them carries the dig's known residue. Command line:
+
+    ./treelife.sh dens home
+
+No WebGL-client line changed for this part.
 
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 

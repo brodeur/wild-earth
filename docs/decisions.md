@@ -11850,3 +11850,11 @@ first climb and one `export` in `squirrelControl.js`, the lane's only WebGL-clie
 because the game leaves it uncut (it came three days after the cut and was never added to its list), so in an evergreen
 or leafy crown the leaves of the leaf level still stand in the squirrel's view on both renderers: whether that is meant is
 Aaron's call.
+
+## 2026-12-20: the dens' wireframes ported after all: they show in play
+
+The games' lane left the dens' wireframes unported because no pose drew them. They do draw in play: a tunneller with a
+den, underground (key 1), sees its dens' silhouette, and the plans' outlines while the underground view is up. So they
+were ported: the client's own `Dens` on the page's dig, its materials as node basic materials with three's wireframe
+(a line list from the triangles' edges), held by a den planned through the client's own events. What is left of the
+census after this: the entry page behind the seam and the differences being traced.
