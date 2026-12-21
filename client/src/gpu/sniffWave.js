@@ -61,6 +61,7 @@ export function portSniff(W) {
   lg.setAttribute('position', la);
   const line = new THREE.Line(lg, ringMaterial(W.ringMat)); line.frustumCulled = false; line.name = 'gpu sniff ring line';
   loop.userData.gpuSrcMaterial = W.ringMat; loop.material = NOTHING; loop.add(line); loop.userData.gpuLine = line;
+  loop.layers.disableAll();   // (the loop itself is never drawn: r186.1 logs an error for each LineLoop it meets; its child line keeps its own layer)
   let ver = -1;
   return () => {
     if (A.version !== ver) { ver = A.version; arr.set(A.array.subarray(0, n * 3)); arr.set(A.array.subarray(0, 3), n * 3); la.needsUpdate = true; }

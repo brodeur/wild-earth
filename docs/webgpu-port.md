@@ -1090,6 +1090,39 @@ twice. An empty array in place of `null` would not have helped this one: the dis
 empty all the same (not tried). It still matters for geometry (part b: three's WebGPU path reads `attribute.array`
 when it builds a pipeline); the entry's sweep already leaves empty arrays for what it drops itself.
 
+## The entry page: Lamar at eye level, measured (2026-12-20)
+
+With the two faults above fixed, `lamar_eye` reads 1.92 and 1.90 on two runs (from 6.03 and black). The near shrubs no
+longer differ whole: the difference left is edges, grass blades and twigs, spread over the field (the eye-level class).
+**Cause of the lane's darker shrubs**, inferred (not reproduced with the fix taken out): the same fault as the failed
+first draw. The harness drew a second time after the
+throw, and by then three had made the disposed twig atlas again as an empty GPU texture, bound to the shrub field's
+state: the twig shrubs' far pictures sampled nothing, so the plants past the twigs' hand-over drew dark. The lane's
+suspicion (the twigs baking with their own WebGL renderer) is not it: the bake is the game's own code on a WebGL
+context, its atlas the one the test page draws too.
+
+**The checking mode on the entry page.** It did not take `?flipy=1` (`gpu/flipy.js flipMainPass` was called only by
+the test page's `gpu/main.js`); it does now: `gpu/game.js renderer()` calls it after `init()` when the query has
+`flipy=1`, before any material is built. `game.sh compare` takes `EQ='&flipy=1'` for the entry's query. Not checked
+under the flip: the start screen and the rings (the test page's start screen never took it either), the input (the
+canvas is mirrored by CSS; it is a held-frame mode only).
+
+`OUT=<scratch>/cmpF SKIPGAME=1 EQ='&flipy=1' ./game.sh compare home_eye lamar_eye` (run B's dumps of the game, the
+entry loaded under the flip):
+
+| Pose | Upright, run A / run B | Flipped |
+|---|---|---|
+| home_eye | 1.67 / 1.96 | **0.17** |
+| lamar_eye | 1.92 / 1.90 | **0.72** |
+
+The test page at the orchestrator's merge of the checking mode read 0.33 (home, another eye pose) and 0.59 (Lamar, by
+the bison) flipped; 0.17 and 0.72 sit in that class (the grass, the forbs and the herd's outline, the checking mode's
+listed WebGPU-only differences).
+
+The test page at the same hour (`NOMODS= QS='- flipy=1' ./whole.sh` at the four poses) was started and stopped for the
+orchestrator's timing; not rerun yet. Its eye poses are not `game.sh`'s (it stands the body 14-16 m from the nearest
+herd animal), so its rows read beside these, not against them.
+
 ## The checking mode: the page drawn upside down (2026-12-20)
 
 `?flipy=1` is now the page's checking mode (the decision of 2026-12-20: the upright page stays the default). Under it

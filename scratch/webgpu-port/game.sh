@@ -7,11 +7,14 @@
 #         view, a body by ?as= (the coyote, as load.sh and player.sh choose it; playable.js playAs if ?as= gives up), walking
 #         (W held), the senses' keys (L, the sniff), the day's weather (rain forced into the weather's effects, as
 #         weather.sh does on the test page: no forecast fetched), the dig (Q held), and Exit to the start screen.
+#         GP=client/ plays the same steps on the WebGL game (its report then reads "no entry state").
 #   compare: the same held frame from the game (client/?...) and from the entry page, from one state the game dumps
 #         (state.js: prep, dump, then apply and capture on each side, as unchanged.sh does), compared by compare.py.
 #         Poses: home_start, lamar_start (the start view: the tile's centre, 150 m, north, pitch -0.08), home_eye and
 #         lamar_eye (the coyote's camera at whole.sh's eye poses). PREP= state.js prep's options (default: terrain, sky,
-#         shadows and every tree tier; the eye poses add the micro patch).
+#         shadows and every tree tier; the eye poses add the micro patch). EQ='&flipy=1': added to the entry's query
+#         (the checking mode). SKIPGAME=1 keeps the game's last dump and frame; XPRE=<file> is evaluated on the entry after
+#         the settle, XPOST=<expr> after its capture (watches while tracing).
 # Defaults: PORT 8795, CDP_PORT 9388, OUT this lane's scratch folder. Takes no frame times.
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"; H="$HERE/../quick-wins/harness"
 N=~/.nvm/versions/node/v24.13.0/bin/node; C="$H/cdp.mjs"; PY="arch -arm64 ../../.venv/bin/python"
@@ -26,7 +29,7 @@ png() { $PY -c "import base64,sys; d=open(sys.argv[1]).read(); open(sys.argv[2],
 # canvas is cleared once presented, and a callback of ours may run before or after the page's own in a frame); on the
 # start screen, the canvas read in the next frame's task
 NEXT="(async () => { await new Promise(r => setTimeout(r, 1500)); if (window.__weGpuState?.ports && window.__we && (!window.__weTitle || __weTitle.closed)) return __weGpu.capture(); return await new Promise(r => requestAnimationFrame(() => r(document.querySelector('canvas').toDataURL('image/png')))); })()"
-REPORT="(() => { const G = window.__weGpuState; if (!G) return 'no entry state'; const r = G.report(); return JSON.stringify({ shown: Object.entries(r).filter(([k, v]) => v.shown).map(([k, v]) => k + ' x' + v.shown), notes: [...G.unported].map(([k, v]) => k + ': ' + v.why).slice(0, 12), lost: G.lost, err: document.getElementById('status')?.textContent.startsWith('error') ? document.getElementById('status').textContent : null }); })()"
+REPORT="(() => { const G = window.__weGpuState; if (!G) return 'no entry state'; const r = G.report(); return JSON.stringify({ shown: Object.entries(r).filter(([k, v]) => v.shown).map(([k, v]) => k + ' x' + v.shown), notes: [...G.unported].map(([k, v]) => k + ' (' + v.object + '): ' + v.why).slice(0, 12), lost: G.lost, gpuErrors: G.gpuErrors?.n, gpuErrorFirst: G.gpuErrors?.first[0]?.msg.slice(0, 200), pipes: G.pipes && { states: G.pipes.states, made: G.pipes.made, madeMs: Math.round(G.pipes.madeMs), skipped: G.pipes.skipped }, err: document.getElementById('status')?.textContent.startsWith('error') ? document.getElementById('status').textContent : null }); })()"
 step() {   # step <nn_name> [expr before the frame]: run the expression (its value printed), wait, take the frame, print the report
   local NM=$1; shift
   [ -n "$1" ] && echo "  $(ev "$1" | head -c 400)"
@@ -45,10 +48,10 @@ play() {
   # its name and password random and never printed; the session cookie stays in the harness's own Chrome profile
   # (the viewer, 8781, only when asked: VIEWER_OK=1 puts the throwaway account in the main checkout's local hub)
   case "$PORT" in 8781) [ -n "$VIEWER_OK" ] || { echo "game.sh: not on the viewer's port (VIEWER_OK=1 to allow)"; exit 1; } ;; esac
-  $N "$C" nav "http://127.0.0.1:$PORT/client/webgpu-game.html?tile=$T" >/dev/null
+  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T" >/dev/null
   SIGNUP="(async () => { const a = new Uint8Array(12); crypto.getRandomValues(a); const hx = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); const r = await fetch('/api/hub/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 't' + hx.slice(0, 10), password: hx + hx }) }); return r.status; })()"
   r=$(ev "$SIGNUP"); echo "  sign-in on the local hub: $r"
-  $N "$C" nav "http://127.0.0.1:$PORT/client/webgpu-game.html?tile=$T" >/dev/null
+  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T" >/dev/null
   for i in $(seq 1 40); do r=$(ev "window.__weTitle ? __weTitle.phase : 'none'"); [ "$r" = lit ] || [ "$r" = list ] && break; pump 3; done
   step 01_title
   step 02_place "(__weTitle.choose('$T'), 'chose ' + __weTitle.sel)"
@@ -62,7 +65,7 @@ play() {
   key KeyX keydown >/dev/null; key KeyX keyup >/dev/null; pump 6
   step 06_spirit "JSON.stringify({ form: __we.playerSpecies || 'spirit', look: +__we.spirit.view.k.toFixed(2) })"
   # a body by ?as= (the coyote: the harness's usual), then walking, the senses, the weather, the dig
-  $N "$C" nav "http://127.0.0.1:$PORT/client/webgpu-game.html?tile=$T&skip=1&as=coyote" >/dev/null
+  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T&skip=1&as=coyote" >/dev/null
   for i in $(seq 1 30); do r=$(ev "!!(window.__we && __we.ground && __we.ground.on)"); [ "$r" = true ] && break; pump 3; done
   if [ "$r" != true ]; then echo "  ?as= gave up: playAs again, 5 min"
     ev "import(new URL('src/playable.js', location.href).href).then(m => m.playAs('coyote', { animals: __we.animals, spirit: __we.spirit, x: __we.flight.pos.x, z: __we.flight.pos.z, timeout: 300000 })).then(String)" >/dev/null
@@ -72,7 +75,7 @@ play() {
   hold KeyW 4
   step 08_walked "JSON.stringify(__we.flight.pos.toArray().map(v => Math.round(v)).length ? 'walked' : '')"
   key KeyL keydown >/dev/null; pump 0.4; key KeyL keyup >/dev/null; pump 1
-  step 09_sniff "JSON.stringify({ sniff: !!__we.sniffWave?.mesh?.visible })"
+  step 09_sniff "JSON.stringify({ sniff: !!__we.sniffWave?.mesh?.visible, ring: !!__we.sniffWave?.ring?.visible, wave: __we.sniffWave?.last || null, reach: __we.scent?.reach ?? null })"
   step 10_rain "(() => { const W = __we.weather; W.day = null; Object.assign(W.fx, { rain: 3, windMs: 2.8, gust: 1 }); return 'rain forced'; })()"
   ev "(() => { const W = __we.weather; W.fx.rain = 0; return 'dry'; })()" >/dev/null
   key KeyQ keydown >/dev/null; pump 6
@@ -90,10 +93,11 @@ compare() {
   for side in game entry; do
     [ $side = game ] && [ -n "$SKIPGAME" ] && [ -s "$OUT/${NAME}_gapply.js" ] && { echo "game: the last dump and frame kept (SKIPGAME)"; continue; }
     local PAGE=$([ $side = game ] && echo "client/" || echo "client/webgpu-game.html")
+    local Q=$([ $side = entry ] && echo "$EQ")
     $N "$HERE/clearcache.mjs" >/dev/null
-    if [ $V = eye ]; then $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1&as=coyote" >/dev/null
+    if [ $V = eye ]; then $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1&as=coyote$Q" >/dev/null
       for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.ground && __we.ground.on)"); [ "$r" = true ] && break; pump 3; done
-    else $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1" >/dev/null
+    else $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1$Q" >/dev/null
       for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.gpu && __we.gpu.stats().passes.main)"); [ "$r" = true ] && break; pump 3; done; fi
     $N "$C" evalf "$H/h.js" >/dev/null
     [ $side = entry ] && [ -n "$XPRE" ] && echo "entry pre: $($N "$C" evalf "$XPRE" | head -c 400)"

@@ -50,6 +50,7 @@ import { portTitle } from './title.js';
 import { portMap } from './mapGlobe.js';
 import { portRelief } from './relief.js';
 import { portRing } from './bodyRing.js';
+import { flipMainPass } from './flipy.js';
 
 const P = new URLSearchParams(location.search);
 const KINDS = ['skin', 'planar', 'rig', 'part', 'planarPart', 'hero', 'reptile', 'snake'];   // every path gpu/animals.js ports
@@ -103,6 +104,8 @@ const pin = (o, k, v) => Object.defineProperty(o, k, { get: () => v, set: () => 
 export async function renderer() {
   const r = G.renderer = new WebGPURenderer({ antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance', trackTimestamp: P.get('gpu') === '1' });
   await r.init();
+  // ?flipy=1: the checking mode (gpu/flipy.js), before any material is built; for held frames against the game only
+  if (P.get('flipy') === '1') flipMainPass(r);
   // the output: every node material ends in the game's own tone map and encode (gpu/output.js clientOutput), so the
   // renderer adds neither; main.js's ACES and sRGB assignments fall on the pins
   pin(r, 'toneMapping', THREE.NoToneMapping); pin(r, 'outputColorSpace', THREE.LinearSRGBColorSpace);
@@ -155,7 +158,34 @@ export async function renderer() {
     if (g && a !== g.index && !Object.values(g.attributes).includes(a)) { G.keptAttrs++; return null; }
     return del0(a);
   };
-  const tick = () => { G.dirty = true; requestAnimationFrame(tick); };
+  // What the frames do with pipelines (docs/webgpu-port.md, "The entry page: the load and the black stretch"): three
+  // builds a material's node state (its WGSL, in JS) and its pipeline on the first draw of a render object that
+  // compileAsync did not reach, the pipeline then made synchronously; a pipeline compileAsync started but not finished
+  // is not drawn (Pipelines.isReady false: the object is skipped, the frame drawn without it). Counted per frame drawn
+  // to the screen (G.pipes: totals, and up to 600 frames with any of it as [t ms, states built, their ms, pipelines made
+  // in the frame, their ms, draws skipped])
+  const PL = r._pipelines, ND = r._nodes, pipes = G.pipes = { states: 0, statesMs: 0, made: 0, madeMs: 0, skipped: 0, frames: [] };
+  let fr = null;
+  const frameOf = () => (fr ||= [Math.round(performance.now()), 0, 0, 0, 0, 0]);
+  const ngr = ND.getForRender.bind(ND);
+  ND.getForRender = (ro, useAsync) => {
+    const n0 = ND.nodeBuilderCache.size, t0 = performance.now(), out = ngr(ro, useAsync);
+    if (ND.nodeBuilderCache.size !== n0) { const ms = performance.now() - t0; pipes.states++; pipes.statesMs += ms; if (r._compilationPromises === null) { const f = frameOf(); f[1]++; f[2] += ms; } }
+    return out;
+  };
+  const pgr = PL.getForRender.bind(PL);
+  PL.getForRender = (ro, promises = null) => {
+    if (promises !== null || PL.get(ro).pipeline !== undefined) return pgr(ro, promises);
+    const t0 = performance.now(), out = pgr(ro, promises), ms = performance.now() - t0, f = frameOf();
+    pipes.made++; pipes.madeMs += ms; f[3]++; f[4] += ms;
+    return out;
+  };
+  const prd = PL.isReady.bind(PL);
+  PL.isReady = ro => { const ok = prd(ro); if (!ok && r._compilationPromises === null) { pipes.skipped++; frameOf()[5]++; } return ok; };
+  const tick = () => {
+    if (fr) { if (pipes.frames.length < 600) pipes.frames.push(fr.map(v => Math.round(v * 10) / 10)); fr = null; }
+    G.dirty = true; requestAnimationFrame(tick);
+  };
   requestAnimationFrame(tick);
   // the spirit's post pass reads the frame by viewportTexture inside its own render (gpu/spirit.js postMaterial): the
   // client's copy outside a render (r186.1's copyFramebufferToTexture fails there) is passed over
@@ -277,6 +307,7 @@ function note(o, mt, why) {
 // ---- the port of a built world (main.js, before its compile step)
 export async function port(w, renderer) {
   const m = w.m, H = w.handle, scene = w.scene, camera = H.camera, tile = w.tile, shadows = m.shadows;
+  performance.mark('we:gpu.port');   // (main.js marks its phases 'we:<phase>': the port runs from here to its 'we:compile')
   const syncs = [], ports = {};
   forget(); G.world = w;
   // the ground: its chunks, the fine mesh's attributes, the micro patch (its bakes and its mesh; gpu/micro.js)
