@@ -688,6 +688,9 @@ async function main() {
         }
       }
       if (s.shadows && shadows) { shadows.force = true; shadows.update(camera); sync(); shadows.update(camera); shadows.force = false; sync(); }
+      // one frame drawn and thrown away: the first WebGPU frame after the state differed from every later one on the
+      // skinned bodies near planar shadows (docs/webgpu-port.md, the animals' residues, 3); play never shows that frame
+      if (renderer.backend.isWebGPUBackend) { sync(); renderer.render(scene, camera); }
       return 'applied';
     },
     // the same held frame without the trees (their casters and AO discs out too: the shadows and AO map re-rendered)

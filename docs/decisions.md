@@ -11829,3 +11829,11 @@ draws WebGPU upright, so a body of a few pixels covers other samples; drawn upsi
 herds from 22.5 levels off the game to 0.66, and the fallback drawn so goes from 0 to 22.5. Decided: nothing in the
 animals' files changes for it; it is the frame-wide question the eye-level ground lane raised (`?flipy=1`). The same
 direction explains part of the planar shadows' fringe (10.5 to 6.4 at `home_pair` drawn upside down).
+
+Successive WebGPU captures of one held frame differed because the first WebGPU frame after `applyState` differs from
+every later one (0.2 % at `lamar_eye`, on the skinned bodies' cascade shadows, only while the planar meshes that share
+their geometry are drawn), and the harness's frames "with" a module were always that first frame. The later frames
+match the game's planar change (0.74 levels, the game's pixels; the first 7.2 and 3.7 times them) and are what play
+shows. Decided: the page's `applyState` draws one frame on WebGPU and drops it (`gpu/main.js`), so every capture is a
+later frame; the fallback is not touched. Rejected: reading the first frame as the page's picture. Left: the cause
+inside three or Dawn, not found after ruling out uniforms, buffers, textures, pipelines, shadow maps and time.
