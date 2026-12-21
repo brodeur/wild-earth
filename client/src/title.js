@@ -644,7 +644,7 @@ export class TitleScreen {
       this.config = await this.hub.config().catch(() => null);
       this.user = this.config ? await this.hub.me().catch(() => null) : null;
     })();
-    this.hub.on?.('counts', m => this.setCounts(m?.tiles || {}));
+    this.offCounts = this.hub.on?.('counts', m => this.setCounts(m?.tiles || {}));   // let go at close: a hub given from outside lives on, and held this screen and the world its onPoint closes over
     const tex = new THREE.TextureLoader().loadAsync(`./assets/earth/bmng_${String(new Date().getMonth() + 1).padStart(2, '0')}.jpg`)
       .then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy()); this.tex = t; this.earthU.map.value = t; this.renderer.initTexture(t); })
       .catch(e => console.warn('title: the earth texture did not load', e));
@@ -1419,6 +1419,7 @@ export class TitleScreen {
     removeEventListener('resize', this.onResize); clearTimeout(this.refitT);
     document.activeElement?.blur?.();
     if (this.hubParam && typeof this.hubParam === 'object') this.hub.watch?.(false); else this.hub?.close?.();   // a hub given from outside (multiplayer.js) lives on into the world
+    if (typeof this.offCounts === 'function') this.offCounts(); this.offCounts = null; this.onPoint = null;
     this.map.dispose(); this.relief?.dispose(); this.ring?.dispose(); this.ring = null;
     for (const p of this.places) p.outline.dispose();
     for (const o of [this.globe, this.dots, this.stars]) { o.geometry.dispose(); o.material.dispose(); }

@@ -92,6 +92,7 @@ export class AnimalNet {
   }
   async join(tile, season) {
     this.leave(); this.want = { tile, season };
+    if (typeof window !== 'undefined') window.__weAn = this;   // (leave lets go of the handle: a left world's net held its animals)
     const mode = await this.probe();
     if (this.want?.tile !== tile || this.want?.season !== season) return;
     if (mode === 'online') this.open();
@@ -100,6 +101,7 @@ export class AnimalNet {
     clearTimeout(this.timer); clearInterval(this.tickT); clearInterval(this.posT); this.tickT = this.posT = null; this.want = null;
     if (this.ws) { const ws = this.ws; this.ws = null; ws.onclose = null; try { ws.close(); } catch (e) { /* closing */ } }
     this.connected = false; this.setHost(true); this.members = []; this.centres.clear(); this.animals.setCentres?.([]);
+    if (typeof window !== 'undefined' && window.__weAn === this) delete window.__weAn;
   }
   open() {
     clearTimeout(this.timer);
