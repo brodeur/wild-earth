@@ -1030,6 +1030,90 @@ average about 6.
 - Not checked by me: the herd and hawk runs at Lamar, the walk across the chunk boundaries, the two seasons, the
   silhouettes' fix on a page (I read the lane's pair of captures only), a displayed window, a second player.
 
+## The exited world: what kept it (2026-12-21)
+
+The fault: a world left by Exit was never freed, on the WebGL game as well as the entry page (the play lane's item 5:
+nothing finalized after an Exit, a minute idle and a forced GC; the heap 1.0, 2.1, 2.9 GB on the game and 1.2, 2.5,
+3.3 GB on the entry over home, Lamar, home). Found by evidence: heap snapshots over CDP after the Exit and five GCs,
+and the retaining path from the root to an object tagged before the Exit (`__leakTag_<what>_<rand>` on the world's
+scene, terrain, veg, animals and the port's world). Tools in `scratch/webgpu-port/load/`: `leak.mjs` (home, Exit, a
+FinalizationRegistry polled for a minute, the GPU buffers and textures made before the Exit counted, `SNAP=1` a
+snapshot, `PRE=`/`POST=` a file evaluated before or after the Exit, `TAGBUF=n` tags a sample of the live buffers),
+`heappath.mjs` (reads a V8 snapshot without parsing it whole, marks what is reachable as V8 does: weak edges never, an
+ephemeron's value only when its key and its table both are, and prints the path the marking took; `--cut`,
+`--cutnode` to see the next retainer behind one, `--id`, `--hist`), `snap.mjs`, `cdpeval.mjs` (`--src` reads a script
+the page has parsed, three's own included, from the debugger). `play.mjs exit` now watches every world (labels
+suffixed 0, 1, 2), ends with a third Exit and a 20 s idle (`title3`), and takes `POST=`. Headless Chrome on CDP 9386,
+the lane's server on 8797, `&net=0`; load average 6-8 (another lane's Chrome on the machine).
+
+**The retainers, in the order the snapshots gave them:**
+
+| # | Where | What held what (the path, shortened) | Page | Fix |
+|---|-------|---------------------------------------|------|-----|
+| 1 | `main.js` 974, 1041 | `window.__weTakeBody` / `__weJoinAs`, closures in the world's build scope (`context.scene`) | both | proposed below (main.js not edited) |
+| 2 | `animalNet.js` 83 | `window.__weAn` > AnimalNet > `animals` > Animals > `group.parent` > Scene | both | `leave()` deletes it when it is this net's, `join()` sets it again |
+| 3 | `title.js` 647 | `__weMp` > Hub > `handlers` Map > the closed screen's 'counts' handler > `this` TitleScreen > `onPoint` (main.js 568's arrival plan) > the build scope | both | the handler let go at close (`hub.on`'s own unsubscribe), `onPoint` cleared |
+| 4 | three r186.1 `RenderObjects._renderObjects`, `Geometries._geometryDisposeListeners` | `__weRenderer` > `_objects` > Set > RenderObject > `scene`, or a geometry's dispose closure > `renderObject`: 412 render objects of what the world had taken out of its scenes and not disposed (rock and animal casters put away, body parts, the wisp, the old title's stars on node forms) | entry | `gpu/game.js` `dropRenderObjects()` from `forget()`: every render object whose scene is not live (an open title's earth or ring, the world main.js holds now or the one ported) disposed, and each geometry no live render object draws |
+| 5 | three `MaterialNode.getCache`'s module Map | a `MaterialReferenceNode`'s `reference` > the last animal part material it was read for > its `setupPosition` closure > the mesh > Scene | entry | the cached nodes recorded (a wrap of `getCache`) and their `reference` cleared at the world's end (it is read again before any use) |
+| 6 | three `NodeBuilder._getBindGroup`'s module WeakMap by render context, or by the renderer | the renderer > Map > shared BindGroup > NodeUniformsGroup > a light's UniformNode > `object3d` HemisphereLight > Scene | entry | each context's shared groups kept under a stand-in key renewed at the world's end (`bgKeys`; shared within a world as before) |
+| 7 | `title.js` 332 | the page's `#opening` > its keydown/keyup listener `e => e.stopPropagation()` (sharing the constructor's context) > `this`, every closed screen; on the entry its `gpuPort.ring` port's materials > the bodies' InterleavedBuffers > GPU buffers (145 MB a world) | both (GPU on entry) | the stopper kept on the screen and removed at close; `gpu/game.js` drops a closed screen's `gpuPort` |
+| 8 | `gpu/vegetation.js` 33 `INST` | a module Map from each instance-matrix attribute to its InstancedInterleavedBuffer (trees, rock and shadow casters), walked by every sync: every world's for the page's life | entry | `forgetInstances()` at the world's end |
+
+Commits: the client modules apart (#2, #3 in one, #7 in another), the port and tools in their own. In `gpu/game.js`
+the changes are the module-level wraps above `renderer()` (`matRefs`, `bgKeys`), `titleSyncs` (the closed screen's
+port), `forget()` with the new `dropRenderObjects()`, and `port()`'s `forget(w)`; nothing in the compile path
+(`compileAsync`, `queued`, `G.later`).
+
+**Before and after, `play.mjs exit` (`&net=0`, 40 s a place; heap after five GCs; finalized of scene, terrain, veg,
+animals, and on the entry the port's world and ports):**
+
+| | home | Lamar | home again | title (third Exit) |
+|---|---|---|---|---|
+| game, before | 995 MB | 2144, none finalized | 2839, none | 2759, none |
+| game, after | 990 | 1467, world 0 all 4 | 1059, worlds 0-1 | 980, worlds 0-1 (world 2 by main.js's globals) |
+| game, after + main.js proposal at run time | 987 | 1468, world 0 | 1060, worlds 0-1 | **293, worlds 0-2: all 12** |
+| entry, before | 1183 | 2468, only `gpu ports0` | 3317 | 3242; GPU buffers live from the exited worlds 253 + 169 + 252 MB |
+| entry, after | 1193 | 1650, world 0 all 6 | 1286, worlds 0-1 | 1128, worlds 0-1; world 2 held by main.js's globals (232 MB of its buffers) |
+| entry, after + main.js proposal | 1194 | 1759, world 0 | 1280, worlds 0-1 | **392, worlds 0-2: all 18**; buffers from the exited worlds 1.0, 1.7, 9.6 MB |
+
+`leak.mjs` (one Exit, a minute) agrees: the game 239-241 MB and all four finalized with the proposal, the entry
+295 MB and all five. The proof is the finalized list after the idle; the heap supports it. Device errors 0 and no
+note on every entry run; longest task 706-748 ms after against 528 before (the third Exit's title with the drop of the
+world's render objects; not traced further).
+
+**main.js, proposed (not edited):** the two debugging handles set in `buildSteps` keep the last exited world until the
+next is built (bounded to one world; on the entry with it its GPU buffers, 232 MB at the third Exit's title):
+
+- line 974 `  window.__weTakeBody = takeBody;   // debugging` becomes
+  `  window.__weTakeBody = w.takeBody = takeBody;   // debugging (let go at the teardown, disposeWorld)`
+- line 1041 `  window.__weJoinAs = joinAs;   // debugging` becomes `  window.__weJoinAs = w.joinAs = joinAs;   // debugging`
+- after line 242 (`  if (window.__we && window.__we === w.handle) delete window.__we;`) add
+  `  for (const [k, f] of [['__weTakeBody', w.takeBody], ['__weJoinAs', w.joinAs]]) if (f && window[k] === f) delete window[k];`
+- line 247 ends `... w.handle = null; w.enter = null;` and gains ` w.takeBody = w.joinAs = null;`
+
+Proved at run time: `POST=` a file deleting both handles after each Exit (the guard holds in every Exit path, since a
+world's teardown runs before the next is built), the rows "+ main.js proposal" above.
+
+**Play after the fixes:** `./game.sh play` and `GP=client/ ./game.sh play` (`&net=0`), 13 steps each, every frame
+looked at on a contact sheet; the entry 0 device errors and no note at any step. Picture A/B on one dump
+(`SKIPGAME=1 ./game.sh compare home_start lamar_start`, the port's files at HEAD against b70ab32's): the same frame
+at both poses (mean 0.0, largest channel difference 1 of 255), and against the game as before (home 0.10 mean, Lamar
+0.04), 0 device errors. Load average 7 to 18 during the runs (another lane's Chrome on the machine). Unit tests 506,
+OK.
+
+**Not done, or still held:**
+- treegen.js's module caches (`textures`, `barkCache`: bark and leaf textures by species, about 330 textures) stay on
+  the GPU on the entry after an Exit; on WebGL main.js's teardown disposes them through the materials (re-uploaded if
+  used again), on the entry the node materials hold them in nodes, so the teardown never meets them. A page cache,
+  bounded by the species seen, reused by the next world; not changed. three's per-texture `bindGroups` Set on such a
+  texture keeps the dead worlds' bind groups (small; not changed).
+- animals.js's static cast (`SPECIES` models) keeps its ported buffers (about 10 MB): the page's own.
+- Not looked for: other module-level maps of the port that the snapshots did not show holding a world (rocks.js and
+  fruit.js `COLS`, animalHero.js `SHELLS`, animalReptiles.js `PATHS`, shared.js `U`/`A`/`T`/`TABLES`); the
+  Brunei and other tiles; the network on for the full `exit` run (one Exit with the network on: all five finalized on
+  the entry, all four on the game); a displayed window; the `InvalidStateError: AudioContext is closed` exceptions (6
+  a run, before and after, both pages).
+
 ## The entry page: the stock, taken first (2026-12-20)
 
 The piece: `client/webgpu-game.html`, the game itself on the ported renderer, through the two-line seam in `main.js`

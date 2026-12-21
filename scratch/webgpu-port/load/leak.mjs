@@ -35,7 +35,7 @@ log('signup', await ev(`(async () => { const a = new Uint8Array(12); crypto.getR
 await send('Page.navigate', { url: `${base}?tile=${H}${QS}` }); await wait(1500);
 // the entry page: every GPU buffer made from here on watched (a WeakRef, its label, destroyed or not; play.mjs exit's way)
 if (page.includes('webgpu')) { await until(`window.__weGpuState?.renderer ? 1 : 0`, 60, 500); log('gpu watch', await ev(`(() => { const d = __weGpuState.renderer.backend.device, L = window.__gl = { refs: [] };
-  const f0 = d.createBuffer.bind(d); d.createBuffer = desc => { const o = f0(desc); const e = { w: new WeakRef(o), dead: false, bytes: desc.size || 0, world: window.__glWorld || 0, label: String(desc.label || '').slice(0, 60) }; const x0 = o.destroy.bind(o); o.destroy = () => { e.dead = true; return x0(); }; L.refs.push(e); return o; };
+  for (const [fn, kind] of [['createBuffer', 'buf'], ['createTexture', 'tex']]) { const f0 = d[fn].bind(d); d[fn] = desc => { const o = f0(desc); const e = { kind, w: new WeakRef(o), dead: false, bytes: desc.size?.width ? desc.size.width * (desc.size.height || 1) * 4 : (desc.size || 0), world: window.__glWorld || 0, label: String(desc.label || '').slice(0, 60) }; const x0 = o.destroy.bind(o); o.destroy = () => { e.dead = true; return x0(); }; L.refs.push(e); return o; }; }
   return 'watching'; })()`)); }
 await until(`window.__weTitle && (__weTitle.phase === 'lit' || __weTitle.phase === 'list') ? 1 : 0`, 120, 2000);
 log('choose', await ev(`(__weTitle.choose('${H}'), 'chose ' + __weTitle.sel)`));
@@ -63,9 +63,9 @@ for (let i = 0; i < 15; i++) {
 }
 // the GPU buffers made before the Exit (the title's and the world's) still live: by label, and TAGBUF=n tags n of them
 // (`__leakTag_buf<i>_<label>`) for the snapshot
-const gpu = await ev(`(() => { if (!window.__gl) return null; const by = {}; let n = 0, mb = 0; const tag = ${+(E.TAGBUF || 0)}; let t = 0;
-  for (const e of __gl.refs) { if (e.world !== 0 || e.dead) continue; const o = e.w.deref(); if (!o) continue; n++; mb += e.bytes / 1e6; const k = e.label.replace(/[0-9]+/g, '#') || '(none)'; const b = by[k] ||= [0, 0]; b[0]++; b[1] += e.bytes / 1e6;
-    if (t < tag && e.bytes > 4096 && Math.random() < 0.15) { o['__leakTag_buf' + t + '_' + k.replace(/[^a-z#]/gi, '')] = { buf: 1 }; t++; } }
+const gpu = await ev(`(() => { if (!window.__gl) return null; const by = {}; let n = 0, mb = 0; const tag = ${+(E.TAGBUF || 0)}, kind = '${E.TAGKIND || 'buf'}'; let t = 0;
+  for (const e of __gl.refs) { if (e.world !== 0 || e.dead) continue; const o = e.w.deref(); if (!o) continue; n++; mb += e.bytes / 1e6; const k = e.kind + ' ' + (e.label.replace(/[0-9]+/g, '#') || '(none)'); const b = by[k] ||= [0, 0]; b[0]++; b[1] += e.bytes / 1e6;
+    if (t < tag && e.kind === kind && e.bytes > 4096 && Math.random() < 0.3) { o['__leakTag_' + kind + t + '_' + k.replace(/[^a-z#]/gi, '')] = { buf: 1 }; t++; } }
   return { live: n, liveMB: +mb.toFixed(1), tagged: t, top: Object.entries(by).sort((x, y) => y[1][1] - x[1][1]).slice(0, 15).map(([k, v]) => k + ' x' + v[0] + ' ' + v[1].toFixed(1) + ' MB') }; })()`);
 log('gpu live from before the Exit', gpu);
 const res = { page, QS, last, gpu };

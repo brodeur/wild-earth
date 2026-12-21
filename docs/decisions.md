@@ -12110,3 +12110,17 @@ page (main.js holds the arrival while the animals that came after ready compile)
 freed, on the game as well (the heap grew by 1.3 and then 0.8 GB over the two later places). Aaron's black frame "with many models" was not
 reproduced in 229 animals in view; the faults that would have looked black or frozen to a player were all after an
 Exit, and those are fixed but for the arrival.
+
+## 2026-12-21: what kept an exited world, released
+
+A world left by Exit is now finalized on both pages, found by heap snapshot and retaining path rather than from the
+code (docs/webgpu-port.md, "The exited world: what kept it"). On the shared side, the smallest releases in the
+client's modules: the title screen's hub handler and its key stopper on `#opening` are removed at close, and
+`window.__weAn` is deleted by the net's `leave()`. On the entry page, three r186.1's renderer holds what WebGL keeps in
+WeakMaps: the port disposes every render object of a scene no longer live at the world's end, renews the key three's
+shared bind groups are cached under, clears its material property nodes' last reference, and empties the vegetation
+port's instance table. Two handles in main.js (`window.__weTakeBody`, `window.__weJoinAs`) still keep the last exited
+world until the next is built: a four-line change is proposed, proved at run time, and waits for Aaron's yes. With it,
+after three places and a third Exit the heap is 293 MB on the game (2759 before) and 392 MB on the entry (3242
+before), every world's scene, terrain, veg and animals finalized. Kept by choice: treegen.js's texture caches, which
+on the entry stay on the GPU between worlds (a page cache by species).
