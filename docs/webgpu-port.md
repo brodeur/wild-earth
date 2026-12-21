@@ -125,6 +125,11 @@ target and tone maps in an output pass (`?out=pass` on the page shows that mode)
 - `readRenderTargetPixelsAsync` of an RG half-float target returns an empty array on the WebGL2 backend.
 - Mipmaps: three's WebGPU mipmap pass and ANGLE/Metal's `glGenerateMipmap` differ by one level on some texels of the
   cloud noise (no simple CPU box filter reproduces the GL's: `scratch/webgpu-port/glmips.js`).
+- **A texture node made without a uv applies the texture's uv matrix to every fetch, and so does every clone of it**
+  (`TextureNode.clone` passes a null uv to the constructor, which sets `updateMatrix` from it): a mat3 uniform product per
+  fetch in the WGSL and a node update per draw. `gpu/shared.js` makes its nodes without it and keeps that in their clones
+  ("The speed lane"). A node whose value is swapped per draw by `onObjectUpdate` must keep the matrix (or another
+  uniform): `TextureNode.setup` sets its update type from those uniforms alone.
 - **A depth compare is fragment-only in three's builders, not in the languages.** `texture(depthTexture).compare(ref)`
   errors outside the fragment stage on both backends ("THREE.DepthTexture.compareFunction() does not support vertex
   shader"), but WGSL's `textureSampleCompareLevel` and GLSL ES 3's `texture(sampler2DShadow, vec3)` are both legal in a
@@ -716,6 +721,94 @@ July"). The shrub field is in whole (module 6, steps 1-3: far and near programs,
 had when `Shadows` was built (summer leaves), so a bare oak in December shadows the ground as if in leaf; the page copies
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
+
+## The speed lane: Lamar's start view (2026-12-21)
+
+The ship gate's frame (the start view: the tile's centre, 150 m up, north, pitch -0.08, every module on, the spirit's
+view) held and timed by `scratch/webgpu-port/whole.sh` (`NOTIME= NOMODS=`), my own server (8795) and headless Chrome
+(CDP 9388), no other lane drawing; two other processes on the machine held a CPU core each throughout (not ours), load
+average noted with each figure. Wall ms of the held frame (16 frames to the queue idle, median of 9 rounds). Tools in
+`scratch/webgpu-port/speed/`: `exp.sh` (the start view held on the game and the test page, then a suite of parts left
+out, each timed and its commands counted), `xp.js` (the parts by the client's own objects: trees by tier, the far tier,
+the shrub field's far and near programs and twigs, the animals by path, the spirit), `count.js` (draws, pipeline and
+bind-group sets, vertex buffers, queue writes and bytes on WebGPU; draws, programs and uniform calls on WebGL),
+`writes.js` (one frame's queue writes by the draw that made them), `passes.js` (one frame's render passes and their load
+and store ops), `spiritparts.js` (SpiritLook.render's steps by hand), `skinko.js`, `skinko2.js` (the skin path's vertex
+and fragment knocked out), `uvmat.js` (every drawn material's texture fetches through a uv matrix, read from its WGSL),
+`texident.js` (every texture the held scene reaches whose uv matrix is not the identity).
+
+### 1. The gap reproduced (before any change)
+
+| Run (load) | Lamar game | Lamar test page | Home game | Home test page |
+|---|---|---|---|---|
+| 1 (7.7-8.2) | 10.07 (9.82-10.43) | 11.61 (11.56-13.17) | 14.86 (14.67-15.35) | 14.14 (14.04-14.32) |
+| 2 (6.5-8.2) | 10.14 (9.80-10.64) | 11.53 (11.51-13.77) | 14.90 (14.81-14.96) | 16.07 (13.14-16.14) |
+| 3 (5.9-11.5) | 10.02 (9.69-10.66) | 11.55 (11.51-12.16) | 16.83 (14.99-17.23) | 13.79 (13.09-14.29) |
+
+The Lamar gap was 1.5 ms, not 2.5 (the game itself is 2 ms faster than on 2026-12-20, 10.1 against 11.9-12.3: the
+machine, not the code, as far as I can tell; the page's span, 11.26 ms, is its wall time: GPU-bound). Home's page is
+ahead or level.
+
+### 2. Split (Lamar, one held state, both sides; module cost = the frame less the frame without it)
+
+| Left out | Game | Page | Cost game / page |
+|---|---|---|---|
+| nothing | 10.02 | 11.53 | |
+| mid tier (trunks and blobs or cards) | 8.43 | 9.91 | 1.59 / 1.62 |
+| mid canopies | 8.75 | 10.13 | 1.27 / 1.40 |
+| mid trunks | 10.02 | 11.34 | 0.00 / 0.19 |
+| near tier | 9.76 | 11.27 | 0.26 / 0.26 |
+| close tier | 10.03 | 11.52 | none drawn from 150 m |
+| far tier (impostors) | 9.34 | 10.49 | 0.68 / 1.04 |
+| shrub field with twigs | 8.92 | 10.18 | 1.10 / 1.35 |
+| twig shrubs | 9.08 | 10.40 | 0.94 / 1.13 |
+| shrub far, near programs | 10.08, 10.11 | 11.40, 11.52 | ~0 / 0.13, 0 |
+| animals | 9.92 | 9.97 | 0.10 / 1.56 |
+| skin path | 9.59 | 10.33 | 0.43 / 1.20 |
+| part rig (birds) | 10.01 | 11.24 | 0.01 / 0.29 |
+| procedural parts, planar shadows, hero | ~0 | ~0 | |
+| the spirit's passes | 10.62 | 10.66 | -0.60 / 0.87 |
+| trees, shrubs and animals | 7.09 (the game's trees only partly hidden by this suite) | 6.52 | |
+
+Held, the frame renders no shadow cascade (cascade 0 is off above 110 m, the rest re-render on travel), so casters are
+not in it; the tree and animal casters were not split. CPU: the page's submit 3.24 ms a frame against the game's 1.76,
+but the frame is GPU-bound on both. Counts per frame, page: 224 draws, 176 pipeline sets, 412 bind groups, 814 vertex
+buffers, 55 queue writes of 136 KB (uniform buffers of the draws whose object uniforms change, and 75 KB of the spirit's
+dynamic attributes; the game uploads none in a held frame); game: 224 draws, 127 programs, 252 uniform calls.
+
+So the gap was in the animals (1.46 ms dearer, the skin path 0.77 of it), the far tier (0.36), the shrub field (0.25)
+and the mid tier (0.03 to 0.19). Without the animals, or without the spirit's passes, the two were level (9.97 against
+9.92; 10.66 against 10.62): the spirit's layer-1 redraw draws every playable animal a second time.
+
+### 3. What closed it
+
+**Three's uv matrix on every texture fetch (kept).** A TSL texture node made without a uv (`texture(tex)`, which is
+what `gpu/shared.js` `st` and the bone textures were) applies the texture's uv matrix to every fetch made from it, and
+r186.1's `TextureNode.clone` (which `texture(node, uv)`, `.sample`, `.grad`, `.level`, `.compare` and `textureLoad(node,
+...)` all call) builds the clone with a null uv, so the clone applies it too, whatever the node was set to. In the WGSL
+each fetch is `object.nodeUniformN * vec3(uv, 1)` (an integer texel coordinate is turned to float and back for it), with
+a mat3 uniform per fetch in the object's uniform buffer and a node update per draw on the CPU. `uvmat.js` counted them
+in the held frame: 18 a pixel in the ground, 3-5 in every tree material (the shadow taps), 60 a vertex in every skinned
+animal and its planar shadow (four joints, three texels, two frames), 20 in the sky, 7-10 in the water. The GLSL samples
+its uniforms' textures at the uv given. Fixed in `gpu/shared.js`: `st` nodes are made with `setUpdateMatrix(false)`, the
+bone textures too (`gpu/animals.js`), and `TextureNode.prototype.clone` is wrapped so that a clone of a node set so
+keeps it (a node three makes with the matrix is unchanged). Every texture the held scene reaches has the identity
+matrix (`texident.js`: 95 textures, none other), so nothing in the picture can move by it.
+- The trees' per-draw maps (`gpu/vegetation.js` `pt`) are left with the matrix: three's `TextureNode.setup` sets the
+  node's update type from its matrix and flip uniforms, so a node without either is never updated per draw and its
+  `onObjectUpdate` (the species' map swapped in for each draw) did not run: every species drew the first's map (the
+  first try did this: Lamar's start view 0.30 levels from the game against 0.10, home 0.78; caught by `whole.sh`).
+- Lamar's start view, test page: 11.53 -> 10.34 ms (same state, load 4.7-5.7) and 10.27 / 10.47 in `whole.sh` (load
+  6.1, 11.0); home 13.79-16.07 -> 12.49 / 12.61. The CPU submit 2.9 -> 2.3 ms.
+- Pictures (`whole.sh lamar_start home_start`, WebGPU and `gl=1`, the game's dump reused for the second): WebGPU 0.102
+  and 0.100 (before: 0.102 at Lamar), the fallback 0.001 and 0.003, every record `same` but the two informational ones.
+
+**Tried, no gain, not kept: the spirit's post quad merged into the layer-1 redraw's pass.** `passes.js` showed the
+look's frame as four render passes over the 4x multisampled canvas, each loading and storing colour and depth: the world,
+an empty pass (the post render's, ended at once by its `viewportTexture` copy), the post quad, the layer-1 redraw.
+`mergePost` (the canvas copied by a copy of our own between the renders, the quad drawn first in the redraw's pass, as
+a plain texture) made it two passes and changed nothing: 11.52 against 11.53 ms. The passes' loads and stores are not
+where the time goes on this GPU. Kept out of the tree (the patch in the lane's scratch notes only).
 
 ## The entry page: the stock, taken first (2026-12-20)
 
