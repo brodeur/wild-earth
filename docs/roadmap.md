@@ -491,7 +491,10 @@ browser stays the renderer.
      reads 8.2; it uncovers the grass, the forbs, the animals' outline and Lamar's water as the real WebGPU-only differences). The three differences left on the fallback are fixed and merged
      (the micro patch at home, the granary holes' rims, the dens' wire: each 0.00 at the poses that failed). The entry page is merged:
      `client/webgpu-game.html` plays the game itself on WebGPU (played on home and Lamar, start screen to Exit; unlinked, the game's default still WebGL).
-     Next: the texture asked for after its bytes were dropped, Lamar at eye level, then the speed lane.
+     The entry page's faults and load merged 2026-12-21 after Aaron played it: ready at 23 s at home against the game's 16 (it was 63-90 s and then a
+     frame of 20 s: three built each graph three times), the dropped atlas and Lamar's black frame fixed, 0 device errors through a Lamar play,
+     Lamar at eye level 1.84 from the game. Open on it: Lamar's load at 1.83x, a black frame in play nobody reproduced, the items of play not run
+     (a ring-picked body, a chunk walk, a season change, a second place). Next: the speed lane for Lamar's start view, alone on the GPU.
 
 ## The acorn game, version two
 

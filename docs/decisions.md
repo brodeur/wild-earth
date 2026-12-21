@@ -12024,3 +12024,35 @@ bytes were dropped (the harness's first held draw fails on it; Lamar at eye leve
 the WebGPU-only differences the checking mode lists. `game.sh play` runs on the viewer only with `VIEWER_OK=1`.
 Rejected: holding the merge until the eye-level figure is in (the page is reachable only by its address and changes
 nothing of the game).
+
+## 2026-12-20: the entry page's load fixed inside the port; three's graph cache worked around
+
+The entry page was ready at 55-90 s at home against the game's 16-22 s, then held a frame of 15-20 s, because three
+r186.1 built each material's node graph up to three times and once per species and per chunk. Fixed in
+`client/src/gpu` alone (no line of `main.js`): main.js's 1 x 1 upload render passed over on WebGPU, the trees' instance
+columns read by name so instanced chunks share a graph (the mesh's uuid left out of three's key for those materials),
+builds in flight shared, the trunk, casters and cards built once per kind with each species' values read per draw, and
+what three's compileAsync skips built after ready in the background, a draw whose graph or pipeline is new passed over
+for the frames it takes. Home ready 23.2 s (1.46x the game), Lamar 20.1 s (1.83x, 3.5 s of it the client's own model
+work the game runs after its ready). Chosen over waiting for three to fix its cache keys (the uuid rule is a TODO in
+three) or over a main.js seam (the coordinator's rule: none unless truly needed). Accepted cost: a newly shown thing
+(a level of detail, a body, a caster) appears a few frames late instead of in a long frame; `?nodefer=1` restores
+three's behaviour for measuring. Interleaved buffers are kept on the GPU when a geometry is disposed (three's WebGPU
+path never makes one again, and one is often shared: the sprites' quad, the trees' instance columns): a few bytes per
+geometry disposed, held until the page closes; chosen over destroying them later, which was tried and left the other
+sprites bound to the destroyed buffer.
+
+## 2026-12-21: the entry page's faults and load merged; a hidden tab of mine had been the animals' host
+
+Merged after Aaron's report of 2026-12-20 (a load five times the game's, a black screen after Start, no spirit
+animals). Measured before: the game ready at 21.7 s, the entry page at 63-90 s and then a frame of 19-20 s, three's
+node builder building each graph three times. Measured after, mine: 23.1 and 23.4 s against the game's 16.9 and 15.5
+at home, no task over 0.62 s after ready, the world drawn 1.2 s after ready; Lamar played through with 0 device
+errors; four poses against the game with every first draw a real frame (0.100, 0.083, 1.95, 1.84). The missing
+spirit animals were most likely not the renderer: the app's browser pane had the entry page open on home, hidden and
+drawing no frames, and it was the host of the tile's shared animals, so his page mirrored a host that was not
+running. Rule from it: after a check in the browser pane, leave the tab off the game (a hidden page that hosts a
+tile's animals starves every other page on that tile). Accepted with the merge: the fix patches three's private
+members for r186.1 and has to be read again at a three upgrade; a newly shown thing may appear a few frames late.
+Left open: Lamar's load at 1.83x (3.5 s of it the client's own model work, which only a `main.js` change moves:
+Aaron's call), a black frame in play that neither the lane nor I reproduced, the raven's still.

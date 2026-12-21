@@ -1022,6 +1022,311 @@ before it.
 errors the lane saw while a world builds (I did not read the device's error scope), frame times (the speed lane's
 work), a displayed window.
 
+## The entry page: the texture asked for after its bytes were dropped (2026-12-20)
+
+**The texture.** A watch on `WebGPUTextureUtils.updateTexture` for a texture whose image bytes are `null` caught one at
+every pose: a 2048 x 896 `DataTexture`, the twig shrubs' picture atlas (`TwigShrubs.bake`'s `twA`/`twB`), asked for by
+`Bindings._createBindings` for the shrub field's far mesh (`gpu shrubfield`) in the harness's held scene. Not the
+current atlas: the one the page baked first, which `state.js` prep's bake had replaced and disposed.
+
+**Who dropped its bytes, who asked again.** The page's first bake made atlas A; the first WebGPU draw uploaded it and
+`releaseTexture`'s `onUpdate` dropped its bytes (as it should). The harness's bake made B, set `twA.value = B`, and
+disposed A, which deletes three's record of it. The node materials read B from the next `syncShared` on. But three r186.1
+makes a render object's bind groups by cloning its node state's, and a cloned texture binding carries the texture the
+node held **when the state was built**; `_createBindings` uploads that texture first and only then lets the binding's
+`update()` move to the node's current one. The held scene is a new `Scene` (a new lights node, so new render objects on
+the cached state), and the state of the shrub field's material had been built while A was current: so A, disposed and
+without bytes, was made again and `writeTexture` was handed `null` (`Overload resolution failed`); the frame threw, and
+A's new GPU texture stayed empty. Not a `needsUpdate` (a setter watch saw none), not a new version (A was at 1).
+
+**Play reaches the broken state.** Without the harness, as the coyote at home, one re-bake of the twigs (what
+`bakeNew` does when a twig species is first seen while walking) leaves the shrub field's cached state holding the
+disposed atlas with no bytes (`nodeBuilderCache`: `tmpl 49460072 data:null`, the node on the new one). Any render object
+made later on that state throws its frame. In the steps I played (walking, the sniff, the dig, two hours, rain) none was
+made for the shrub field, so I saw no failed frame in play; the harness's held scene is one such maker, and stale
+templates are common on the page (29 counted in that short play, all the cascades' double-buffered targets, harmless
+because those keep their storage). So the fault is the page's, fixed in the entry: `gpu/game.js` `renderer()` wraps
+`renderer._bindings._createBindings` to point each texture binding at its node's current texture before the groups are
+made. The harness's two work-rounds are gone: the retry of a failed draw (a throw is now reported as a failure) and the
+atlases' `onUpdate = null` (no atlas is uploaded twice now).
+
+**Lamar's black frame, a second fault.** With the texture fixed, `lamar_eye` still came out wholly black, with no
+exception. The device's own errors (now counted by the page: `__weGpuState.gpuErrors`, `uncapturederror`) showed
+978 `[Buffer] used in submit while destroyed` over the hold, every submit of the main pass refused. A hook on
+`GPUBuffer.destroy` installed before the page loads (CDP `Page.addScriptToEvaluateOnNewDocument`) found the buffer
+(39,680 bytes: a 620-instance `instanceMatrix`) destroyed at load by `hero.js swap` disposing a herd's pre-hero
+geometry. Three's geometry disposal on WebGPU destroys every attribute the geometry holds **and every attribute its
+render objects were drawn with that it no longer holds** (`Geometries` `onDispose`, its "node attributes" loop): the
+InstancedMesh's own `instanceMatrix` (and `instanceColor`), and the instance attributes `swap` moved onto the hero
+geometry. The mesh lives on with the hero geometry and draws them; WebGL would upload them again, WebGPU refuses the
+submit. The fix, in the entry: `gpu/game.js` marks the geometry being disposed (a wrap of
+`BufferGeometry.prototype.dispose`, the entry page only) and its renderer's attribute disposal destroys only what that
+geometry still holds itself; the rest stays with its mesh (as on WebGL, where a geometry's dispose leaves them; freed
+with their objects). 60 attributes kept at Lamar's load (`keptAttrs`). After it: 0 device errors over the whole hold at
+all four poses, twice.
+
+Whether play hits the black frame I could not show: the four hero species' pools are swapped at Lamar's load in play
+too (`heroSettings.log`: bison, grizzly, puma, wolf), so the buffers are destroyed in play, but my server's page
+mirrored another host's animals (one animal, the player) and no herd came near, and one bison forced onto hero tier 0
+drew without an error with the fix turned off. The harness's state draws the game's own bison herd on those tiers.
+Treat it as reachable when a hero species' herd comes into range; unproven.
+
+**The figures** (`CDP_PORT=9388 PORT=8795 OUT=<scratch> ./game.sh compare home_start lamar_start home_eye lamar_eye`,
+twice, the evening of 20 December; the first draw succeeded at every pose, no retry; 0 device errors on the entry):
+
+| Pose | Before (the orchestrator's) | Run A | Run B |
+|---|---|---|---|
+| home_start | 0.051 | 0.051 | 0.051 |
+| lamar_start | 0.085 | 0.037 | 0.037 |
+| home_eye | 1.91 | 1.67 | 1.96 |
+| lamar_eye | black | **1.92** | **1.90** |
+
+Lamar from the air falls from 0.085 to the test page's 0.037: the harness's retry drew with the disposed atlas made
+again empty, so the twig shrubs' pictures were blank in the old figure (the lane's 0.085 too).
+
+**For Aaron, the `null` question.** Nothing here needed `gpuRelease.js` changed. The atlas's bytes were `null`
+because three asked for a disposed texture, not because the drop is wrong; with the binding fixed nothing is uploaded
+twice. An empty array in place of `null` would not have helped this one: the disposed atlas would have been made again
+empty all the same (not tried). It still matters for geometry (part b: three's WebGPU path reads `attribute.array`
+when it builds a pipeline); the entry's sweep already leaves empty arrays for what it drops itself.
+
+## The entry page: Lamar at eye level, measured (2026-12-20)
+
+With the two faults above fixed, `lamar_eye` reads 1.92 and 1.90 on two runs (from 6.03 and black). The near shrubs no
+longer differ whole: the difference left is edges, grass blades and twigs, spread over the field (the eye-level class).
+**Cause of the lane's darker shrubs**, inferred (not reproduced with the fix taken out): the same fault as the failed
+first draw. The harness drew a second time after the
+throw, and by then three had made the disposed twig atlas again as an empty GPU texture, bound to the shrub field's
+state: the twig shrubs' far pictures sampled nothing, so the plants past the twigs' hand-over drew dark. The lane's
+suspicion (the twigs baking with their own WebGL renderer) is not it: the bake is the game's own code on a WebGL
+context, its atlas the one the test page draws too.
+
+**The checking mode on the entry page.** It did not take `?flipy=1` (`gpu/flipy.js flipMainPass` was called only by
+the test page's `gpu/main.js`); it does now: `gpu/game.js renderer()` calls it after `init()` when the query has
+`flipy=1`, before any material is built. `game.sh compare` takes `EQ='&flipy=1'` for the entry's query. Not checked
+under the flip: the start screen and the rings (the test page's start screen never took it either), the input (the
+canvas is mirrored by CSS; it is a held-frame mode only).
+
+`OUT=<scratch>/cmpF SKIPGAME=1 EQ='&flipy=1' ./game.sh compare home_eye lamar_eye` (run B's dumps of the game, the
+entry loaded under the flip):
+
+| Pose | Upright, run A / run B | Flipped |
+|---|---|---|
+| home_eye | 1.67 / 1.96 | **0.17** |
+| lamar_eye | 1.92 / 1.90 | **0.72** |
+
+The test page at the orchestrator's merge of the checking mode read 0.33 (home, another eye pose) and 0.59 (Lamar, by
+the bison) flipped; 0.17 and 0.72 sit in that class (the grass, the forbs and the herd's outline, the checking mode's
+listed WebGPU-only differences).
+
+The test page at the same hour (`NOMODS= QS='- flipy=1' ./whole.sh` at the four poses) was started and stopped for the
+orchestrator's timing; not rerun yet. Its eye poses are not `game.sh`'s (it stands the body 14-16 m from the nearest
+herd animal), so its rows read beside these, not against them.
+
+## The entry page: the load and the black stretch (2026-12-20)
+
+The orchestrator measured the entry ready at 63-90 s against the game's 21.7 s (home, `?skip=1&as=hawk`), then a black
+frame and one task of 19-20 s, and found the cost in three's JS node builder, the same graphs built three times. All
+of it is fixed inside `client/src/gpu` (no line of `main.js`). The tools are in `scratch/webgpu-port/load/`
+(`loadtime.mjs`, `prof.mjs` + `profread.py`, `sheet.py`, `jay.mjs` from the orchestrator; `first.mjs` and `cast.mjs`
+new; `before/` the orchestrator's two `result.json`; its 19 MB CPU profile is not kept).
+
+**Why three built each graph again.** A watch on `Nodes.getForRender` logging each cache miss with its key's parts (a
+scratch script, not kept) gave 2,472 builds to ready + 30 s at home, and five causes:
+
+1. **The upload step.** main.js renders each part of the scene once into a 1 x 1 scissor with every other part
+   hidden, the sun and sky lights among them, so WebGL uploads buffers a task at a time. On WebGPU it uploads nothing
+   ahead, and the hidden lights change every render object's key (the lights node is in it): every material was built
+   again without lights (the upload's 11 s), and a third time with them in the first frame (the 15.7 s task). The
+   entry passes that render over (`r.render`: the world's scene, the screen, a scissor of 1 x 1).
+2. **Instanced meshes keyed by uuid.** `RenderObject.getMaterialCacheKey` adds the mesh's uuid for an InstancedMesh,
+   since three's instancing binds the mesh's own buffer in the graph. The ported trees bind theirs by hand
+   (`instanceColumns`), so each of 107 chunks' trunks, crowns and casters had its own build. Now the columns come by
+   name (`gpuInst0-3`, attributes set on the geometry over the same buffer: `gpu/vegetation.js namedInst`), and on a
+   material marked `userData.gpuNamedInst` whose mesh's geometry carries its own, the entry leaves the uuid out
+   (`gpu/game.js`, a wrap of the render object's prototype). A geometry drawn with two meshes' matrices keeps the
+   first's, and the second keeps its uuid.
+3. **Async builds not shared while in flight.** `compileAsync` caches a node state only when its build ends, so every
+   render object with the same key met meanwhile built it again (the 107 casters with one key: 107 builds). The entry
+   makes a render object whose key is being built wait for that build (`ND.getForRender`).
+4. **One graph per species.** A node's cache key is its id, so materials share a build only when they share node
+   objects: the 55 species at home built 55 trunks, 55 casters and some 150 card crowns. The near trunk, the near
+   casters and the cards (near, mid, close, every light and the squirrel's cut) are now built once per kind
+   (`sharedOf`), their species' values read per draw from the drawn material's `userData.gpuSrc` (object-group
+   uniforms and textures set by `onObjectUpdate`: `pu`, `pt`). The rest (rocks, sprites, animals) are not shared yet.
+5. **What three does not compile.** compileAsync builds only what is shown and in the camera's frustum; the rest
+   (hidden tiers, the close crowns) built synchronously in its first frame. Compiling it with the load made the load
+   16 s longer, so the entry compiles during the load only what is shown and in view (as main.js asks), queues the
+   rest and compiles it whole after ready, an object at a time; and a draw after ready whose graph is not built (or
+   whose pipeline is new) is passed over in that frame and built in the background, one build at a time, the pipeline
+   made by `createRenderPipelineAsync` (as three's `getForRenderDeferred` does). Never the ground, the sky or the water,
+   and only in the world's scene and its shadow passes. `?nodefer=1` restores three's way for the measure.
+
+Also: `animalKind` keeps its answer per material (its RegExp tests on the compiled text were 1.1 s of a load).
+
+**Figures** (`CDP_PORT=9388`, my server on 8795, `cd scratch/webgpu-port/load; node loadtime.mjs
+"http://127.0.0.1:8795/<page>?skip=1&tile=<tile>&as=hawk" <out> 30`; ready = the `we:ready` mark, ms):
+
+| | Game (WebGL) | Entry before | Entry after |
+|---|---|---|---|
+| home ready | 15,889 (the orchestrator's: 21,656) | 54,729 (orchestrator: 63-90 s) | **23,234** (1.46x) |
+| home, longest task after ready | 409 | 19-20 s | **739** (the first frame) |
+| home, compile step (`compile` to `textures`) | 261 | 20.6 s | 6.3 s |
+| Lamar ready | 10,971 | not measured before | **20,059** (1.83x) |
+| Lamar, longest task after ready | 413 | | 589 |
+
+Steps on the way, home: the upload's render passed over 54.7 s to 37.9 s; out-of-view compiles after ready 37.7 s (but a
+2.3 s task after it); uuid out of the key 33.7 s; builds shared in flight 28.1 s (a 1 s frame left); deferred draws and
+async pipelines 28.1 s with no task over 636 ms; the shared trunk and casters 25.7 s; the shared cards 23.2 s. Node
+states built to ready + 30 s: 2,472 misses before, 863 builds after.
+
+**Lamar's 1.83x.** The CPU profile (`node prof.mjs ... profL.json 5; python3 profread.py profL.json gpu.port:compile`)
+puts 3.5 s of the 5.1 s between the port and the compile step in `animalModels.js eatReach` (its `solve` and `turn`),
+the client's own work on each animal model as it loads. The game runs the same work after its ready (a CPU profile of
+the game at Lamar: 2.9 s of `eatReach` between 11.7 s and 16 s, after ready at 11.7 s); the entry's port waits for
+two pipelines (the micro patch's bakes) while the models arrive, so it pays it before. Without it Lamar would be near
+16.5 s (1.5x). Not changed: the work is the client's, and its order is main.js's.
+
+**The black stretch (item B).** The black after ready is the game's own: `html.arriving` and `#enterFade` hold black
+over an entry until "a few frames have been drawn with nothing left compiling" (main.js `stepEntry`). A screencast of
+every presented frame (`node cast.mjs <url> <out> 5`) at home: the game black from ready to +2.10 s, the picture at
++2.35 s; the entry black to +1.84 s, the picture at +2.35 s. Before the fix the first frame was the 15.7 s build task,
+so the black stood through it. The first frame itself is still a 600-740 ms task on the entry (the post pass and the
+rest of the screen's first draw; the game's is 210-310 ms).
+
+**Checked against the game** after all of it (`OUT=<scratch>/cmpC ./game.sh compare home_start lamar_start home_eye
+lamar_eye`, 0 device errors at every pose): 0.049, 0.037, 1.631, 1.898 (runs A and B before: 0.051/0.051,
+0.037/0.037, 1.669/1.957, 1.923/1.898).
+
+**Not done.** The rocks, the sprites (44 builds), the animals' casters and 28 `MeshPhongMaterial`s (what those are not
+looked at) still build per material. The deferral makes a newly shown thing appear a few frames late; how late, in
+play, is not measured. The jay and hawk flights (item D) follow.
+
+## The entry page: the spirit's view, the flights and the note in play (2026-12-20)
+
+**The black species picture (item C) is the asset.** The near bar's pictures are `<img>` elements (nearBar.js,
+stills.js), the same file and the same CSS on both pages; nothing of the renderer is in them. The black bird beside the
+count in the orchestrator's capture is `client/assets/opening/corvus_corax.webp` itself: a raven still whose wings are
+drawn as two dark slabs (and the darkest of the 132 stills, mean brightness 22 under its alpha; the crow's is 13). The
+game shows the same picture wherever a raven is near. Moved near the page's animals on the entry, the bar showed the
+vole's still, brown, with its count. **For Aaron:** the raven's still looks broken (pipeline/stills.py's output).
+
+**The spirit's view at a held state.** `home_start` (the spirit's view from 150 m) reads 0.049 against the game, its
+row means 0.00-0.07: at one state the frame is neither darker nor greener at the horizon; the orchestrator's pair was
+two live frames (other hours or weather). Near an animal (`ALT=15 PITCH=-0.25 ./game.sh compare home_souls`, the
+spirit 50 m from the first listed animal) the pages read 1.23 (edges of branches; the camera stood inside a crown, the
+animal behind it, so the souls and glows were not in the frame: not compared yet).
+
+**The flights (item D)** (`node load/fly.mjs <url> <out> 180 [bird]`: W held, steered every 4 s toward the nearest
+listed animal, a screenshot and the build counters every 0.5 s; home):
+
+| | Hawk (`?as=hawk`) | Jay (playAs 5 s after ready) |
+|---|---|---|
+| ready | 23.2 s | 23.7 s |
+| tasks over 500 ms after ready | the first frame, 601 ms | the first frame, 606 ms |
+| dark frames (mean under 30) | 1, at ready +0.8 s (the entry's fade) | 1, at ready +0.8 s |
+| in a body | never: spirit all 3 minutes | at ready +12.8 s |
+| draws deferred / pipelines made async | 383 / 233 | 612 / 383 |
+| device errors | 0 | 0 |
+
+Built in play, by material: the rocks' casters and pictures (78 + 40 + 18 + 14 builds as the jay flew), 45 sprites, 28
+`MeshPhongMaterial`, the grass bakes; none of it in a frame (all deferred). **`?as=hawk` staying the spirit:** the
+page was a mirror of the hub's animals (`__we.animals.mirror` true, 0-6 animals listed, as in every run on my server
+today) and no hawk was listed; the game's own log in the orchestrator's run says the same (`playAs: no hawk found`). It
+is the animals the page has, not the renderer: in a run where the page held the animals (the first-frames run above)
+`?as=hawk` was the hawk by ready +0.65 s (the first sample). Why one tab on my server is a mirror is not traced (memory: another tab on the
+tile may be the host).
+
+**The note that stood through play (item 5).** `MeshLambertMaterial: animal path without a node form here` was made 1.2 s
+after ready for a mesh with no parent: not in any scene, never drawn (a model's mesh met by the sweep before it was
+placed). A note now holds a WeakRef to its object and is dropped once the object is in no scene (`pruneNotes`, every
+120 frames; what it dropped in `__weGpuState.prunedNotes`), and a loose animal ported later drops its note by the key it
+was made under (the old key was rebuilt from the material, by then the node form's, and never matched).
+
+(The note can still show in the step it was made in, as in `game.sh play`'s `04_start`; it is gone by the next.)
+
+**The device's errors in play (item 4).** None at home, on any compare pose, any load timing or either flight. At Lamar
+`game.sh play utm12n_557_4964` counted them after Start: 0 to the ring, then 2-8 at Start, 26-152 in the flight in and
+86-454 in the spirit's view, all `[Buffer (unlabeled)] used in submit while destroyed`, and none once in a body. A watch
+on `GPUBuffer.destroy` and the passes' `setVertexBuffer` (scratch, not kept) found one buffer: 80 bytes, vertex slot 0,
+drawn with the transparents, destroyed by a `BufferGeometry.dispose` through three's attribute disposal: the interleaved
+quad three's `Sprite` shares among every sprite. One sprite's geometry disposed destroys it under all the others. On
+WebGL the next draw makes the buffer again; three's WebGPU path makes an interleaved attribute's buffer once only
+(`Geometries.updateAttribute` keeps it in `attributeCall` for good) and looks at a render object's geometry only on a
+full refresh, so the destroyed buffer stays bound to every sprite after (on WebGPU the sprites so drawn are dropped
+from the frame by the device: play could hit it wherever main.js disposes a sprite while others draw). Destroying it
+later, after the task, with its entry cleared, was tried and was not enough (the other sprites' render objects never
+looked again). The entry now keeps an interleaved attribute's buffer when a geometry is disposed, as it keeps the node
+attributes (`disposing`): Lamar's play reads 0 at every step. The cost is a few bytes a geometry disposed, kept on the
+GPU until the page closes (the trees' instance columns by name are interleaved views too, and are now also kept when
+a geometry is disposed; what that holds across a world switch is not measured). The five errors seen while a world builds in the earlier
+session are taken to be this and the two draw faults; not proven one by one.
+
+**The sniff and the dig at Lamar (item 3)**, on the entry and on the game (`GP=client/`), the same steps
+(`game.sh play utm12n_557_4964`): the same report on both, the sniff's ring drawn and its wave empty (`n 0, prey 0,
+reach 160`), the dig not playing (`plays false, pits 0, regions 6, mode ground`: the coyote on the harness's spot has no
+dig there, on both). The pictures are not a pair: a live play, with the hour, the weather and the coyote's spot its own
+on each (the entry in a grey haze, the game under broken cloud), so they say only that each page drew its frame. A
+held compare of the sniff (state.js does not hold the sense's wave) is not done.
+
+**The compare after these** (`./game.sh compare home_start lamar_start home_eye lamar_eye`, twice; 0 device errors),
+with the test page (`NOMODS= QS='- flipy=1' ./whole.sh <pose>`, upright, then flipped) beside them:
+
+| Pose | entry, run D | entry, run E | test page | test page flipped |
+|---|---|---|---|---|
+| home_start | 0.052 | 0.052 | 0.051 | 0.013 |
+| lamar_start | 0.086 | 0.086 | 0.040 | 0.007 |
+| home_eye | 1.377 | 2.188 | 1.627 | 0.095 |
+| lamar_eye | 1.821 | 1.851 | 4.724 | 1.384 |
+
+`lamar_start` read 0.037 on the entry at the load-time commit; the same commit's `game.js` put back reads 0.086 now
+(and f4f8053's 0.084), so the rise is in the held state of this run (tree crowns' edges from above), not in the entry's
+code since. `home_eye` moves by 0.8 between two runs of the same code (the live herd near the camera).
+
+### The orchestrator's check of the entry page's faults and load (2026-12-21, at the merge)
+
+What started it: Aaron played the entry page in his own Chrome on 2026-12-20 and reported that loading and compiling
+took about five times the game's, that the screen stayed black after Start and went black again on embodying a bird
+and "when there are too many models on the screen" (each time it recovered), and that in spirit mode he could not see
+the spirit animals. Measured before the fix on main c027942 (home, `?skip=1&as=hawk`, my headless Chrome, the
+`we:<phase>` marks): the game ready at 21.7 s, the entry page at 63-90 s over three runs, then one black frame held
+through a single main-thread task of 19-20 s. A CPU profile put it in three's node builder (JavaScript, not the GPU's
+compile), the same graphs built in the compile step (14 s), again in the upload step (11 s) and a third time inside
+the first frame (16 s). Those numbers and the profile went to the lane (`scratch/webgpu-port/load/before/`).
+
+After the merge, mine (506 tests pass; the four changed modules and the load tools syntax-checked):
+
+- **Load, home, `?skip=1&as=scrubjay`, twice each, alternating:** the game ready at 16.9 and 15.5 s, the entry page
+  at 23.1 and 23.4 s (1.4-1.5x). Longest task after ready on the entry page 0.59 and 0.62 s (the game's 0.41). The
+  first screenshot, 1.2 s after ready, is the drawn world (mean 162 of 255; it was 1.8 and stayed so for 20 s). The
+  jay embodied about 7 s after ready. No device error, no note left standing.
+- **Lamar played** (`VIEWER_OK=1 ./game.sh play utm12n_557_4964`): all 13 steps drew, 0 device errors at every step
+  (the lane counted up to 454 a step before its sprite-quad fix), no note. The sniff's wave empty and the dig not
+  played, as the lane found the game does there too; I did not run the game's side.
+- **Compared with the game, one held state each** (`./game.sh compare`): home_start 0.100, lamar_start 0.083,
+  home_eye 1.95, lamar_eye 1.84, every first draw a real frame, 0 device errors, nothing left on a GLSL material.
+  Lamar at eye level therefore has a figure (it was a black frame). home_start read 0.052 for the lane and 0.051 for
+  me a day earlier; this run's held frame has a dozen souls and their pictures low in the view (the page held the
+  herd this time), and the difference image shows only thin edges, no missing object.
+- **The spirit animals.** The black shapes in my first capture are the raven's own still
+  (`client/assets/opening/corvus_corax.webp`: dark, its wings two slabs), the same file on both pages, as the lane
+  found: not a renderer fault. What Aaron most likely saw is mine: the app's browser pane still had the entry page
+  open on home from my check the evening before (`__we.animals.mirror` false, 543 animals), hidden, so it drew no
+  frames, and it was the host of that tile's shared animals. Every other page on the tile, his included, mirrored a
+  host that was not running. I moved that tab off the game. With it gone, the spirit's view from 14 m by an animal
+  shows the same picture and count on both pages, and the held home_start frame shows the souls and their pictures on
+  both. I could not check his own tab. The lane's `?as=hawk` staying a spirit has the same cause.
+- **The test page after the shared `vegetation.js` change** (`NOMODS= ./whole.sh home_start lamar_start`): home 0.100
+  on WebGPU and 0.003 on the fallback, Lamar 0.040 and 0.001. Home's 0.100 is the entry page's own figure in the same
+  hour, so it is this run's held state and not the change.
+- **Not reproduced, not checked:** a black frame in play after the start (110 s as a perched jay before the fix: none;
+  the lane's two 3-minute flights after it: one dark frame each, the entry fade). A draw whose graph is new is now
+  passed over for the frames its build takes, so a body or a level of detail can appear a few frames late: not
+  measured how late. A displayed
+  window, a second player, a ring-picked body started as that body, a season change, Exit to a second place.
+
+The fix reaches into three's private members (`_objects`, `_bindings`, `_attributes`, `_nodes`, `_pipelines`,
+`_renderObjectDirect`) from `gpu/game.js` alone: it holds for r186.1 and must be read again at any three upgrade.
 
 ## The checking mode: the page drawn upside down (2026-12-20)
 

@@ -1,0 +1,680 @@
+{
+ "url": "http://127.0.0.1:8781/client/?tile=utm10n_680_4280&skip=1&as=hawk",
+ "ready": 21656,
+ "result": {
+  "marks": [
+   [
+    "loadTile",
+    210
+   ],
+   [
+    "afterTile",
+    689
+   ],
+   [
+    "atmosphere",
+    711
+   ],
+   [
+    "weather",
+    1025
+   ],
+   [
+    "terrain",
+    1026
+   ],
+   [
+    "sky",
+    2058
+   ],
+   [
+    "vegetation",
+    2059
+   ],
+   [
+    "impostors",
+    10875
+   ],
+   [
+    "grass",
+    11760
+   ],
+   [
+    "water",
+    12377
+   ],
+   [
+    "rocks",
+    12527
+   ],
+   [
+    "roads+flight",
+    12583
+   ],
+   [
+    "shadows",
+    12625
+   ],
+   [
+    "crownPlan",
+    12634
+   ],
+   [
+    "impostors.crowns",
+    12939
+   ],
+   [
+    "veg.update",
+    13253
+   ],
+   [
+    "hud",
+    13288
+   ],
+   [
+    "places",
+    13294
+   ],
+   [
+    "arrival",
+    13306
+   ],
+   [
+    "texture",
+    13307
+   ],
+   [
+    "season",
+    14597
+   ],
+   [
+    "applySeason",
+    16270
+   ],
+   [
+    "acorns",
+    16272
+   ],
+   [
+    "identify",
+    16275
+   ],
+   [
+    "animals",
+    16275
+   ],
+   [
+    "controls",
+    16345
+   ],
+   [
+    "rocks.warm",
+    16364
+   ],
+   [
+    "compile",
+    16750
+   ],
+   [
+    "textures",
+    16999
+   ],
+   [
+    "compile.wait",
+    17224
+   ],
+   [
+    "upload",
+    20342
+   ],
+   [
+    "compiled",
+    21656
+   ],
+   [
+    "ready",
+    21656
+   ],
+   [
+    "frame0",
+    21659
+   ],
+   [
+    "frame1",
+    22075
+   ],
+   [
+    "frame2",
+    22133
+   ]
+  ],
+  "long": [
+   [
+    18452,
+    413
+   ],
+   [
+    21659,
+    412
+   ]
+  ],
+  "gaps": [
+   [
+    709,
+    316
+   ],
+   [
+    15066,
+    337
+   ],
+   [
+    18102,
+    341
+   ],
+   [
+    18443,
+    422
+   ],
+   [
+    21659,
+    416
+   ],
+   [
+    22893,
+    358
+   ]
+  ],
+  "frames": 736,
+  "now": 36016,
+  "hour": null,
+  "gpu": false,
+  "unported": null,
+  "lost": null,
+  "gpuErr": 0,
+  "gpuErrFirst": [],
+  "ground": false,
+  "code": null
+ },
+ "logs": [
+  [
+   1797829499519,
+   "warning",
+   "cornus_sericea: wood uses 1020 of 1300 near triangles; foliage gets 90 cards"
+  ],
+  [
+   1797829499588,
+   "warning",
+   "rubus_ursinus: wood uses 912 of 1300 near triangles; foliage gets 19 cards"
+  ],
+  [
+   1797829500071,
+   "warning",
+   "arctostaphylos_patula: wood uses 984 of 1200 near triangles; foliage gets 108 cards"
+  ],
+  [
+   1797829501277,
+   "warning",
+   "quercus_vacciniifolia: wood uses 936 of 1300 near triangles; foliage gets 182 cards"
+  ],
+  [
+   1797829501346,
+   "warning",
+   "rubus_parviflorus: wood uses 1320 of 1300 near triangles; foliage gets 12 cards"
+  ],
+  [
+   1797829579049,
+   "warning",
+   "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ],
+  [
+   1797829579509,
+   "warning",
+   "symphoricarpos_albus: wood uses 1188 of 1300 near triangles; foliage gets 30 cards"
+  ],
+  [
+   1797829579511,
+   "warning",
+   "symphoricarpos_albus: wood uses 918 of 1300 near triangles; foliage gets 30 cards"
+  ],
+  [
+   1797829579515,
+   "warning",
+   "ribes_roezlii: wood uses 720 of 950 near triangles; foliage gets 30 cards"
+  ],
+  [
+   1797829579516,
+   "warning",
+   "ribes_roezlii: wood uses 888 of 950 near triangles; foliage gets 30 cards"
+  ],
+  [
+   1797829639114,
+   "warning",
+   "playAs: no hawk found"
+  ],
+  [
+   1797829488957,
+   "log:error",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  [
+   1797829505176,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505205,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505218,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505295,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505304,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505312,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505338,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505346,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505353,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505361,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505370,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505381,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505389,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505397,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505405,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505412,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505419,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505426,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505433,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505439,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505447,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505475,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505495,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505520,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505571,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505581,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505599,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505615,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505623,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505632,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505713,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505726,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505746,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505755,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505767,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829505789,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829566705,
+   "log:warning",
+   "Calling [RenderPassEncoder (unlabeled)].Draw with an index count of 0 is unusual."
+  ],
+  [
+   1797829574090,
+   "log:warning",
+   "Calling [RenderPassEncoder (unlabeled)].Draw with a vertex count of 0 is unusual."
+  ],
+  [
+   1797829705158,
+   "warning",
+   "cornus_sericea: wood uses 1020 of 1300 near triangles; foliage gets 90 cards"
+  ],
+  [
+   1797829705241,
+   "warning",
+   "rubus_ursinus: wood uses 912 of 1300 near triangles; foliage gets 19 cards"
+  ],
+  [
+   1797829705858,
+   "warning",
+   "arctostaphylos_patula: wood uses 984 of 1200 near triangles; foliage gets 108 cards"
+  ],
+  [
+   1797829707322,
+   "warning",
+   "quercus_vacciniifolia: wood uses 936 of 1300 near triangles; foliage gets 182 cards"
+  ],
+  [
+   1797829707405,
+   "warning",
+   "rubus_parviflorus: wood uses 1320 of 1300 near triangles; foliage gets 12 cards"
+  ],
+  [
+   1797829711938,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829711969,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829711985,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712101,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712111,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712131,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712184,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712202,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712215,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712232,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712243,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712268,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712286,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712301,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712316,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712326,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712351,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712364,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712386,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712400,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712411,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712470,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712484,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712498,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712537,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712552,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712563,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712583,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712602,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712618,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712679,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712701,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712711,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712731,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712751,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829712761,
+   "log:warning",
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  [
+   1797829718309,
+   "warning",
+   "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+  ],
+  [
+   1797829718936,
+   "warning",
+   "ribes_roezlii: wood uses 720 of 950 near triangles; foliage gets 30 cards"
+  ],
+  [
+   1797829718937,
+   "warning",
+   "ribes_roezlii: wood uses 888 of 950 near triangles; foliage gets 30 cards"
+  ],
+  [
+   1797829718939,
+   "warning",
+   "symphoricarpos_albus: wood uses 1188 of 1300 near triangles; foliage gets 30 cards"
+  ],
+  [
+   1797829718940,
+   "warning",
+   "symphoricarpos_albus: wood uses 918 of 1300 near triangles; foliage gets 30 cards"
+  ]
+ ]
+}

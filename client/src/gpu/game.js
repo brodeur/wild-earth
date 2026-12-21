@@ -13,7 +13,7 @@ import { syncShared } from './shared.js';
 import { portTerrain, portSkyDome, portSpiritControl, portSpiritWisp, portPrecip } from './portWorld.js';
 import { groundMaterial } from './terrain.js';
 import { portMicro, microTargets } from './micro.js';
-import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
+import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights, namedInst } from './vegetation.js';
 import { portLeaves } from './leaves.js';
 import { portFar, farCasterMaterial } from './impostors.js';
 import { portShrubs, shrubShadowMaterials } from './shrubfield.js';
@@ -50,6 +50,7 @@ import { portTitle } from './title.js';
 import { portMap } from './mapGlobe.js';
 import { portRelief } from './relief.js';
 import { portRing } from './bodyRing.js';
+import { flipMainPass } from './flipy.js';
 
 const P = new URLSearchParams(location.search);
 const KINDS = ['skin', 'planar', 'rig', 'part', 'planarPart', 'hero', 'reptile', 'snake'];   // every path gpu/animals.js ports
@@ -61,6 +62,7 @@ const G = {
   renderer: null, world: null, ports: null, titles: new Set(), dirty: true, inSpirit: false,
   unported: new Map(),   // material type + name -> what was left on a material WebGPURenderer cannot draw as the game does
   lost: null,
+  keptAttrs: 0,   // attributes a disposed geometry's render objects drew but it no longer holds, kept on the GPU (renderer())
 };
 window.__weGpuState = G;   // debugging and the harness (scratch/webgpu-port/game.sh): no position or player state in it
 
@@ -88,6 +90,13 @@ const titleSyncs = () => {
   }
 };
 
+// the geometry being disposed now (BufferGeometry.dispose), for the renderer's attribute disposal (renderer())
+let disposing = null;
+{
+  const BG = THREE.BufferGeometry.prototype, dis0 = BG.dispose;
+  BG.dispose = function () { const prev = disposing; disposing = this; try { return dis0.call(this); } finally { disposing = prev; } };
+}
+
 // a property the renderer must keep at one value whatever main.js sets (the page's output: the materials' own transform)
 const pin = (o, k, v) => Object.defineProperty(o, k, { get: () => v, set: () => {}, configurable: true });
 
@@ -95,6 +104,8 @@ const pin = (o, k, v) => Object.defineProperty(o, k, { get: () => v, set: () => 
 export async function renderer() {
   const r = G.renderer = new WebGPURenderer({ antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance', trackTimestamp: P.get('gpu') === '1' });
   await r.init();
+  // ?flipy=1: the checking mode (gpu/flipy.js), before any material is built; for held frames against the game only
+  if (P.get('flipy') === '1') flipMainPass(r);
   // the output: every node material ends in the game's own tone map and encode (gpu/output.js clientOutput), so the
   // renderer adds neither; main.js's ACES and sRGB assignments fall on the pins
   pin(r, 'toneMapping', THREE.NoToneMapping); pin(r, 'outputColorSpace', THREE.LinearSRGBColorSpace);
@@ -113,14 +124,125 @@ export async function renderer() {
   // every render: the shared uniforms (gpu/shared.js) and, once a frame and at each draw of the world to the screen,
   // every port's sync; the start screen's syncs while it is open
   const render0 = r.render.bind(r);
+  const sc = new THREE.Vector4();
   r.render = (scene, camera) => {
-    if (G.ports && !G.world.scene) forget();   // (main.js disposeWorld has emptied the world: back on the start screen)
+    // main.js's upload step (each part of the scene rendered once into a 1 x 1 scissor with its counts 0 and every other
+    // part hidden, the sun and sky lights among them, so WebGL uploads the part's buffers a task at a time): on WebGPU it
+    // uploads nothing ahead (buffers go up at the first real draw either way) and the hidden lights change every render
+    // object's cache key, so three built every material's graph again without lights and then a third time, with them,
+    // in the first frame (docs/webgpu-port.md, "The entry page: the load and the black stretch"). Passed over
+    if (G.ports && scene === G.world?.scene && r.getRenderTarget() === null && r.getScissorTest() && r.getScissor(sc).z <= 1 && sc.w <= 1) return;
+    if (G.ports && !G.world.scene) forget();
+    if (G.ports && G.world.ready && !G.world.gpuLater) { G.world.gpuLater = true; G.compileLater(G.world); }   // (main.js disposeWorld has emptied the world: back on the start screen)
     if (G.ports && (G.dirty || (scene === G.world.scene && !G.inSpirit && r.getRenderTarget() === null))) { G.dirty = false; frameSync(); }
     if (G.titles.size) titleSyncs();
     syncShared();
     return render0(scene, camera);
   };
-  const tick = () => { G.dirty = true; requestAnimationFrame(tick); };
+  // a render object's bind groups are cloned from its node state's, whose texture bindings hold the texture each node
+  // held when the state was built; three uploads that texture before the binding's own update moves it to the node's
+  // current one. A shared texture replaced and disposed since (the twig shrubs' atlases at each re-bake, TwigShrubs.bake
+  // on a twig species first seen) has lost its bytes to releaseTexture, so the upload of the old one throws in writeTexture
+  // and the frame is lost (docs/webgpu-port.md, "The entry page: the texture asked for after its bytes were dropped").
+  // Each texture binding is pointed at its node's texture before the groups are made
+  // three keys an instanced mesh's node graph by the mesh's uuid (RenderObject.getMaterialCacheKey), so each chunk's
+  // trunks, crowns and their casters built the same graph again: on a material whose instance columns come by name from
+  // the geometry (userData.gpuNamedInst: gpu/vegetation.js namedInst), and a mesh whose geometry carries its own, the
+  // uuid is left out and the meshes share one build (docs/webgpu-port.md, "The entry page: the load and the black stretch")
+  const OB = r._objects, cro0 = OB.createRenderObject.bind(OB);
+  OB.createRenderObject = (...a) => {
+    const ro = cro0(...a), P = Object.getPrototypeOf(ro);
+    if (!P.gpuShared) {
+      P.gpuShared = true;
+      const k0 = P.getMaterialCacheKey;
+      P.getMaterialCacheKey = function () {
+        const o = this.object;
+        if (!o?.isInstancedMesh || !this.material?.userData?.gpuNamedInst || !namedInst(o, this.geometry)) return k0.call(this);
+        const c = o.count;
+        o.isInstancedMesh = false; o.count = 1;
+        try { return k0.call(this); } finally { o.isInstancedMesh = true; o.count = c; }
+      };
+    }
+    OB.createRenderObject = cro0;
+    return ro;
+  };
+  const B = r._bindings, cb0 = B._createBindings.bind(B);
+  B._createBindings = bindings => {
+    for (const g of bindings) for (const b of g.bindings) {
+      const v = b.isSampledTexture ? b.textureNode?.value : null;
+      if (v && b.texture !== v) b.texture = v;
+    }
+    return cb0(bindings);
+  };
+  // A disposed geometry's GPU buffers, three destroys at once: every attribute the geometry holds, and every attribute
+  // its render objects were last drawn with that it no longer holds (an InstancedMesh's instanceMatrix and instanceColor,
+  // an attribute moved to another geometry). hero.js swap gives a herd's mesh the hero geometry, moving its instance
+  // attributes (aAnim, ...) over, and disposes the old one: the mesh's own instanceMatrix and the moved attributes are
+  // destroyed under the live mesh, which goes on drawing them. WebGL uploads such an attribute again; on WebGPU every later
+  // submit that draws it is refused and the frame is black (docs/webgpu-port.md, "The entry page: Lamar's black frame").
+  // So of a disposed geometry only what it holds itself is destroyed; the rest stays with the mesh, as on WebGL, where a geometry's dispose leaves them
+  const At = r._attributes, del0 = At.delete.bind(At);
+  At.delete = a => {
+    const g = disposing;
+    if (g && a !== g.index && !Object.values(g.attributes).includes(a)) { G.keptAttrs++; return null; }
+    // An interleaved buffer: often shared by more than the geometry disposed (three's sprite quad, 80 bytes, is one
+    // geometry module-wide; the trees' instance columns by name, vegetation.js namedInst, are views of one buffer; drawn with the transparents after Start at Lamar: "[Buffer] used in submit while destroyed", 26-454
+    // device errors a step). WebGL makes a buffer again at its next draw; three's WebGPU path makes an interleaved
+    // attribute's buffer once only (Geometries.updateAttribute) and looks at the geometry only on a full refresh, so the
+    // destroyed one stays bound. Kept, as the node attributes above are (a buffer of a few bytes a geometry)
+    if (g && a.isInterleavedBufferAttribute) { G.keptAttrs++; return null; }
+    return del0(a);
+  };
+  // What the frames do with pipelines (docs/webgpu-port.md, "The entry page: the load and the black stretch"): three
+  // builds a material's node state (its WGSL, in JS) and its pipeline on the first draw of a render object that
+  // compileAsync did not reach, the pipeline then made synchronously; a pipeline compileAsync started but not finished
+  // is not drawn (Pipelines.isReady false: the object is skipped, the frame drawn without it). Counted per frame drawn
+  // to the screen (G.pipes: totals, and up to 600 frames with any of it as [t ms, states built, their ms, pipelines made
+  // in the frame, their ms, draws skipped])
+  const PL = r._pipelines, ND = r._nodes, pipes = G.pipes = { states: 0, statesMs: 0, made: 0, madeMs: 0, skipped: 0, frames: [], byName: {} };
+  let fr = null;
+  const frameOf = () => (fr ||= [Math.round(performance.now()), 0, 0, 0, 0, 0]);
+  const ngr = ND.getForRender.bind(ND);
+  // three's async build (compileAsync) puts a node state in its cache only when the build ends, so every render object
+  // with the same key that compileAsync meets meanwhile builds it again (107 chunks' casters, each its own 18 ms): a
+  // render object whose key is being built waits for that build and shares its state
+  const building = new Map();
+  ND.getForRender = (ro, useAsync) => {
+    if (useAsync) {
+      const d = ND.get(ro);
+      if (d.nodeBuilderState === undefined) {
+        const key = ND.getForRenderCacheKey(ro);
+        if (ND.nodeBuilderCache.get(key) === undefined) {
+          const p = building.get(key);
+          if (p) return p.then(st => { if (d.nodeBuilderState === undefined) { st.usedTimes++; d.nodeBuilderState = st; } return d.nodeBuilderState; });
+          const q = ngr(ro, true);
+          if (q?.then) {
+            building.set(key, q); q.then(() => building.delete(key), () => building.delete(key)); pipes.states++;
+            const n = ro.material?.name || ro.material?.type; pipes.byName[n] = (pipes.byName[n] || 0) + 1;
+          }
+          return q;
+        }
+      }
+    }
+    const n0 = ND.nodeBuilderCache.size, t0 = performance.now(), out = ngr(ro, useAsync);
+    if (ND.nodeBuilderCache.size !== n0) { const ms = performance.now() - t0; pipes.states++; pipes.statesMs += ms; if (r._compilationPromises === null) { const f = frameOf(); f[1]++; f[2] += ms; } }
+    return out;
+  };
+  const pgr = PL.getForRender.bind(PL);
+  PL.getForRender = (ro, promises = null) => {
+    if (promises !== null || PL.get(ro).pipeline !== undefined) return pgr(ro, promises);
+    const t0 = performance.now(), out = pgr(ro, promises), ms = performance.now() - t0, f = frameOf();
+    pipes.made++; pipes.madeMs += ms; f[3]++; f[4] += ms;
+    return out;
+  };
+  const prd = PL.isReady.bind(PL);
+  PL.isReady = ro => { const ok = prd(ro); if (!ok && r._compilationPromises === null) { pipes.skipped++; frameOf()[5]++; } return ok; };
+  let ticks = 0;
+  const tick = () => {
+    if (++ticks % 120 === 0) pruneNotes();
+    if (fr) { if (pipes.frames.length < 600) pipes.frames.push(fr.map(v => Math.round(v * 10) / 10)); fr = null; }
+    G.dirty = true; requestAnimationFrame(tick);
+  };
   requestAnimationFrame(tick);
   // the spirit's post pass reads the frame by viewportTexture inside its own render (gpu/spirit.js postMaterial): the
   // client's copy outside a render (r186.1's copyFramebufferToTexture fails there) is passed over
@@ -132,7 +254,96 @@ export async function renderer() {
     for (const T of G.titles) T.gpuPort.ring?.swapItems();
     G.ports?.shrubs?.sync();   // (a twig species' meshes made since the last frame: on the twig node material first)
     if (G.ports && o !== G.world.scene) o.traverse?.(x => { leftover(x); if (x.material?.isShaderMaterial) note(x, x.material, 'compiled while still GLSL'); });
-    return compile0(o, camera, scene);
+    // Three's compileAsync builds a material's graph (its WGSL, in JS: some 18 ms each) only for what is shown and in the
+    // camera's frustum; the rest it skips, and their first draw builds them inside a frame. While a world loads (main.js's
+    // compile step and the shadows' precompile, before w.ready), what is shown and in the frustum is compiled now, as
+    // main.js asks; the rest waits (compiled with it, the hidden tiers in the frustum made the load 16 s longer), and once
+    // the world is ready it is compiled whole (shown or not, wherever it stands) an object at a time in the background
+    // (three's build yields between the stages of each) (docs/webgpu-port.md, "The entry page: the load and the black stretch")
+    if (o?.isScene || !o?.traverse) return compile0(o, camera, scene);
+    const W = G.world;
+    if (W && !W.ready) {
+      if (inView(o, camera)) return compile0(o, camera, scene);
+      G.later.push([o, camera, scene, r.getRenderTarget()]); return Promise.resolve();
+    }
+    return compileWhole(o, camera, scene);
+  };
+  const inView = (o, camera) => {
+    for (let x = o; x; x = x.parent) if (!x.visible) return false;
+    if (!o.frustumCulled || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return true;
+    camera.updateMatrixWorld(); PS.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    FR.setFromProjectionMatrix(PS, camera.coordinateSystem, camera.reversedDepth);
+    return FR.intersectsObject(o);
+  };
+  // o and everything under it built: the frustum and the visibility flags set aside while three projects it (synchronously,
+  // before its first await) and put back at once
+  const compileWhole = (o, camera, scene) => {
+    const flags = [];
+    o.traverse(x => { if (x.frustumCulled || !x.visible) { flags.push([x, x.frustumCulled, x.visible]); x.frustumCulled = false; x.visible = true; } });
+    try { return compile0(o, camera, scene); } finally { for (const [x, f, v] of flags) { x.frustumCulled = f; x.visible = v; } }
+  };
+  const PS = new THREE.Matrix4(), FR = new THREE.Frustum();
+  G.later = [];
+  // the world's waiting compiles, after it is ready: one object at a time, each into the render target it was asked for
+  G.compileLater = async w => {
+    const list = G.later; G.later = [];
+    G.laterLeft = list.length;
+    for (const [o, camera, scene, rt] of list) {
+      if (G.world !== w) return;
+      G.laterLeft--;
+      let p;
+      const prev = r.getRenderTarget();
+      try { r.setRenderTarget(rt); p = compileWhole(o, camera, scene); } catch (e) { p = null; } finally { r.setRenderTarget(prev); }
+      try { await p; } catch (e) { /* (an object since disposed: its build is three's to drop) */ }
+      await new Promise(res => setTimeout(res, 0));
+    }
+  };
+  // A draw in a frame whose graph is not built (a level of detail first shown, a body or a caster new to the world) is
+  // passed over in that frame and its graph built in the background, as three's own getForRenderDeferred does: drawn a
+  // few frames late instead of a frame of a second or more (docs/webgpu-port.md, "The entry page: the load and the black
+  // stretch"). Only once the world is ready, only the world's scene and its shadow passes, and never the ground, the
+  // sky or the water (a post pass is in a scene of its own): their absence would be a hole in the frame
+  // (one build at a time: each build's first stage runs before it yields, and a frame's hundred started at once were a
+  // task of 1.3 s)
+  const buildQ = [];
+  let pumping = false;
+  const pump = async () => {
+    if (pumping) return;
+    pumping = true;
+    try {
+      while (buildQ.length) {
+        const [ro, d] = buildQ.shift();
+        if (d.nodeBuilderState === undefined) try { await ND.getForRender(ro, true); } catch (e) { /* (a render object since disposed) */ }
+        d.gpuQueued = false;
+      }
+    } finally { pumping = false; }
+  };
+  const rod0 = r._renderObjectDirect, KEEP = /^(ground|sky|gpu water)/;
+  G.deferred = 0;
+  const NODEFER = P.get('nodefer') === '1';   // (?nodefer=1: built in the frame, as three does, for the measure)
+  const deferOK = (material, scene) => {
+    const W = G.world, S = W?.m?.shadows;
+    return !NODEFER && !!W?.ready && r._compilationPromises === null && !KEEP.test(material.name) && (scene === W.scene || scene === S?.scene || scene === S?.ao?.scene);
+  };
+  r._renderObjectDirect = function (object, material, scene, camera, lightsNode, group, clippingContext, passId) {
+    if (deferOK(material, scene)) {
+      const ro = this._objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId);
+      const d = ND.get(ro);
+      if (d.nodeBuilderState === undefined && ND.nodeBuilderCache.get(ND.getForRenderCacheKey(ro)) === undefined) {
+        if (!d.gpuQueued) { d.gpuQueued = true; buildQ.push([ro, d]); pump(); }
+        G.deferred++;
+        return;
+      }
+    }
+    return rod0.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId);
+  };
+  // and its pipeline made as compileAsync makes one (createRenderPipelineAsync), the draw passed over until it is ready
+  // (made in the frame, the GPU's compile of a hundred new pipelines held the frames for seconds)
+  const pur0 = PL.updateForRender.bind(PL);
+  G.asyncPipes = 0;
+  PL.updateForRender = ro => {
+    if (PL.get(ro).pipeline === undefined && deferOK(ro.material, ro.scene)) { PL.getForRender(ro, []); G.asyncPipes++; return; }
+    return pur0(ro);
   };
   // the device lost (three does not report a destroyed one: docs/webgpu-port.md, part c): main.js's own listener holds
   // the frames and says so, then the page reloads on the same tile and day (the place within it is not carried)
@@ -146,6 +357,13 @@ export async function renderer() {
     setTimeout(() => location.replace(`${location.pathname}?${q}`), 1500);
   });
   addEventListener('pagehide', () => { G.leaving = true; });
+  // the device's own errors (a validation error drops that submit's frame: three reports none of them), counted, the
+  // first few kept by their message (WebGPU's, naming the buffer or pipeline; no position, nothing sent)
+  G.gpuErrors = { n: 0, first: [] };
+  r.backend.device.addEventListener('uncapturederror', e => {
+    G.gpuErrors.n++;
+    if (G.gpuErrors.first.length < 8) G.gpuErrors.first.push({ at: Math.round(performance.now()), msg: String(e.error?.message).slice(0, 400) });
+  });
   return r;
 }
 
@@ -205,7 +423,10 @@ function portTags(mod) {
 function looseAnimal(o, A) {
   for (let p = o; p; p = p.parent) if (p === A.A.group) return;
   A.roots.add(o);
-  if (!A.material(o)) { if (!o.userData.gpuWaiting) note(o, o.material, 'animal path without a node form here'); o.userData.gpuWaiting = true; return; }
+  if (!A.material(o)) { if (!o.userData.gpuWaiting) o.userData.gpuWaiting = note(o, o.material, 'animal path without a node form here'); return; }
+  // (a mesh met before its model was known, ported since: its note goes, by the key it was made under; the material's
+  // type and name now are the node form's)
+  if (typeof o.userData.gpuWaiting === 'string') { G.unported.delete(o.userData.gpuWaiting); delete o.userData.gpuWaiting; }
   A.casters.delete(o);
   for (const p of G.world.m.shadows?.casters.get(o) || []) { const mat = A.caster(o, p); if (mat) p.material = mat; }
 }
@@ -229,12 +450,24 @@ G.report = () => {
 };
 function note(o, mt, why) {
   const k = `${mt.type} ${mt.name || o.name || ''}`.trim();
-  if (!G.unported.has(k)) G.unported.set(k, { why, object: o.name || o.type, at: Math.round(performance.now()) });
+  if (!G.unported.has(k)) G.unported.set(k, { why, object: o.name || o.type, parent: o.parent ? o.parent.name || o.parent.type : null, at: Math.round(performance.now()), ref: new WeakRef(o) });
+  return k;
+}
+// a note whose object has left every scene since (a body put down, a model swapped) is dropped: it no longer stands in
+// play (docs/webgpu-port.md, "The entry page: the note that stood through play")
+G.prunedNotes = [];
+function pruneNotes() {
+  for (const [k, v] of G.unported) {
+    const o = v.ref?.deref(); if (!v.ref) continue;
+    let r = o; while (r?.parent) r = r.parent;
+    if (!o || !r?.isScene) { G.unported.delete(k); if (G.prunedNotes.length < 20) G.prunedNotes.push([k, v.why, v.object, v.parent, v.at, Math.round(performance.now())]); }
+  }
 }
 
 // ---- the port of a built world (main.js, before its compile step)
 export async function port(w, renderer) {
   const m = w.m, H = w.handle, scene = w.scene, camera = H.camera, tile = w.tile, shadows = m.shadows;
+  performance.mark('we:gpu.port');   // (main.js marks its phases 'we:<phase>': the port runs from here to its 'we:compile')
   const syncs = [], ports = {};
   forget(); G.world = w;
   // the ground: its chunks, the fine mesh's attributes, the micro patch (its bakes and its mesh; gpu/micro.js)
@@ -347,7 +580,7 @@ function latePlayers(w, A) {
     for (const [mesh, model] of [b ? [b.mesh, b.model] : null, b?.hero?.shell ? [b.hero.shell, b.model] : null, c.ground?.isMesh && c.groundModel ? [c.ground, c.groundModel] : null].filter(Boolean)) {
       if (!mesh || playerPorted.has(mesh)) continue;
       A.models.set(mesh, model); A.roots.add(mesh);
-      if (A.made.has(mesh) && !A.made.get(mesh)) { A.made.delete(mesh); delete mesh.userData.gpuWaiting; G.unported.delete(`${mesh.material.type} ${mesh.material.name || mesh.name || ''}`.trim()); }   // (the sweep met it before its model was known)
+      if (A.made.has(mesh) && !A.made.get(mesh)) { A.made.delete(mesh); G.unported.delete(typeof mesh.userData.gpuWaiting === 'string' ? mesh.userData.gpuWaiting : `${mesh.material.type} ${mesh.material.name || mesh.name || ''}`.trim()); delete mesh.userData.gpuWaiting; }   // (the sweep met it before its model was known)
       if (!A.material(mesh)) note(mesh, mesh.material, 'player body path not ported');
       A.casters.delete(mesh);
       const S = w.m.shadows;
