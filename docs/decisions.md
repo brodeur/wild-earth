@@ -11909,3 +11909,13 @@ WebGPU, the animals 0.9 and 1.7, the shrub field 0.8 and 1.3; the ground and the
 gate's Lamar frame is worked on as a speed lane of its own, run alone (no other lane drawing), trees first; not
 started while three lanes are tracing differences. Rejected: reading the gap as contention (three readings agree,
 and the game's time did not move).
+
+## 2026-12-20: the WebGPU seam added to the game's main.js (Aaron: "Add the seam")
+
+Two lines in `client/src/main.js`: the renderer comes from `window.__weGpu.renderer()` when an entry page has set
+`window.__weGpu`, and the built world is handed to `window.__weGpu.port(w, renderer)` before the shader warm-up. On
+`index.html` nothing sets it, so the game runs as before; shown by the same held frame before and after at three
+poses (0 levels; 1 level at most with the trees' wind). Next: `client/webgpu-game.html`, the entry page that sets it,
+so the game itself can be played on the ported renderer behind its own address; the game's default stays WebGL until
+Aaron says otherwise. Rejected: a query parameter on `index.html` (it would put WebGPU code on the game's own page
+before it is proven) and a copy of `main.js` for the entry page (two game loops to keep alike).

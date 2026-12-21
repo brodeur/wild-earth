@@ -368,7 +368,9 @@ async function main() {
   let reselect = null;   // the opening screen's select, for a world built again after a lost context (below)
   if (pending && !tileId) tileId = await builtTileFor(pending);   // null -> loader picks the first tile
 
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: true });   // stencil: the herd silhouettes mask out the herd's own bodies (herdSilhouette.js)
+  // __weGpu: a WebGPU entry page's renderer (client/webgpu-game.html sets it before this module loads); absent on
+  // index.html, where this is the same constructor call as before (docs/webgpu-port.md, "The game's seam")
+  renderer = window.__weGpu ? await window.__weGpu.renderer() : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: true });   // stencil: the herd silhouettes mask out the herd's own bodies (herdSilhouette.js)
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   document.body.prepend(renderer.domElement);
@@ -1056,6 +1058,8 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
   // the world in one task of seconds): each mesh through renderer.compileAsync, a slice at a time, so the driver
   // compiles them in parallel while the opening screen keeps responding; then the textures are uploaded, one per
   // task. The first frame then only draws.
+  // A WebGPU entry page puts the built world on node materials first (absent on index.html: one falsy read).
+  if (window.__weGpu) await window.__weGpu.port(w, renderer);
   await w.next('compile');
   status('compiling shaders…');
   {

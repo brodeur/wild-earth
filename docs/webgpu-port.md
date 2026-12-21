@@ -2402,6 +2402,25 @@ Status table; a `ShaderMaterial` or a patched material on `WebGPURenderer` does 
   (part d's stall), the JS heap (part b), and `disposeGpu`'s `gl.deleteTexture` (never reached: nothing is banded on
   WebGPU).
 
+### The game's seam, added (2026-12-20, on Aaron's yes)
+
+Aaron said "Add the seam" on 2026-12-20. The two lines proposed above are now in `client/src/main.js`, each under a
+comment line of its own:
+
+```js
+  renderer = window.__weGpu ? await window.__weGpu.renderer() : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: true });
+  ...
+  if (window.__weGpu) await window.__weGpu.port(w, renderer);
+  await w.next('compile');
+```
+
+Nothing sets `window.__weGpu` yet: `client/index.html` never will, and the entry page that does
+(`client/webgpu-game.html`) is the next lane. The game's picture before and after the edit, the same held frame from
+each (`unchanged.sh`, a temporary copy pointed at the viewer, deleted after): home from 150 m, 0 levels at every pixel;
+home at a coyote's eye with every tree tier (`PREP='{shadows:true,trees:"all"}'`), mean 0.000, the largest single
+difference 1 level (that pose's own floor: the wind between two loads); Lamar at eye level, 0 at every pixel. The
+module passes the ES-module syntax check and the 506 unit tests pass.
+
 ### The orchestrator's check of the switch's plumbing (2026-12-20, at the merge)
 
 Four overlaps at the merge (the Status table, this document's sections, the harness README, and `state.js`, where two
