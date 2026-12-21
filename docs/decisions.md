@@ -11919,3 +11919,16 @@ poses (0 levels; 1 level at most with the trees' wind). Next: `client/webgpu-gam
 so the game itself can be played on the ported renderer behind its own address; the game's default stays WebGL until
 Aaron says otherwise. Rejected: a query parameter on `index.html` (it would put WebGPU code on the game's own page
 before it is proven) and a copy of `main.js` for the entry page (two game loops to keep alike).
+
+## 2026-12-20: the game plays on WebGPU behind client/webgpu-game.html
+
+The entry page sets `window.__weGpu` for the seam in `main.js` and loads the game unchanged: start screen, a place, the
+bodies' ring, Start and the flight in, the spirit's view, a body, walking, the sniff, rain, the dig and Exit all draw
+with no exception and nothing left on a material WebGPU cannot draw (`scratch/webgpu-port/game.sh play`). Against the
+game from one dumped state the frames sit at the test page's own figures from the air at both tiles and at eye level
+at home; Lamar at eye level is 2 levels worse than the test page (the near shrubs), left open. Decided: every piece of
+the port is applied from the entry side, by the test page's own port functions (the terrain's swap moved into
+`gpu/portWorld.js` so both pages call it, the test page's frames unchanged) and by import-map swaps of `shadows.js`,
+`impostors.js` and `gpuTimer.js`; no further line in `main.js` or any WebGL-client file was needed. Rejected: porting
+inside the game's modules (each would carry WebGPU code on `index.html`). The page is linked from nowhere; the game's
+default stays WebGL until Aaron says otherwise.

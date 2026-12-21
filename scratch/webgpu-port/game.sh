@@ -98,6 +98,10 @@ compare() {
     if [ $V = eye ]; then ev "__h.eye($X,$Z,$Y)" >/dev/null; else ev "__we.setHour(10); __h.air($X,$Z,150,$Y); setInterval(() => { __we.flight.pitch = -0.08; }, 10)" >/dev/null; fi
     pump ${SETTLE:-$([ $V = eye ] && echo 10 || echo 20)}
     $N "$C" evalf "$HERE/state.js" >/dev/null
+    # (state.js prep bakes the twig shrubs' pictures with the page's renderer: on the entry page the twigs' own bake
+    # renderer, the WebGL one the entry gave them, as the game's own bakes there use; the atlases keep their bytes: on this
+    # page a later draw uploads them again after the first upload dropped them, docs/webgpu-port.md "The entry page")
+    [ $side = entry ] && ev "(() => { const T = __we.grass.shrubs?.twigs; if (!T) return 'no twigs'; const b = T.bake.bind(T); T.bake = r => { const out = b(r?.isWebGPURenderer ? T.renderer : r); for (const t of T.atlas || []) if (t.isTexture) t.onUpdate = null; return out; }; return 'twig bake'; })()" >/dev/null
     echo "$side prep: $(ev "__p.prep($PR)" | head -c 300)"; ev "__p.loadTreeMats()" >/dev/null
     if [ $side = game ]; then evo "$OUT/${NAME}_gstate.json" "__p.dump().then(JSON.stringify)"
       { printf '(__p.apply('; cat "$OUT/${NAME}_gstate.json"; printf '), __p.capture())'; } > "$OUT/${NAME}_gapply.js"
@@ -106,6 +110,9 @@ compare() {
       LEFT="(() => { const n = {}; __p.scene.traverse(o => { for (const m of [o.material].flat()) if (m && !m.isNodeMaterial && (o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.visible && m.colorWrite !== false) n[m.type + ' ' + (m.name || o.name)] = (n[m.type + ' ' + (m.name || o.name)] || 0) + 1; }); return JSON.stringify(n); })()"
       r=$(ev "$LEFT" | head -c 600); echo "entry left on a GLSL material in the held scene: $r"; fi
     $N "$C" evalf "$OUT/${NAME}_gapply.js" > "$OUT/${NAME}_$side.txt"
+    # (the entry's first draw of the held scene can fail once: a texture uploaded and its bytes dropped is bound anew,
+    # docs/webgpu-port.md "The entry page"; the second draw is the frame)
+    if [ $side = entry ] && head -c 4 "$OUT/${NAME}_$side.txt" | grep -q EXC; then echo "entry: first draw failed ($(head -c 120 "$OUT/${NAME}_$side.txt" | tr '\n' ' ')), drawn again"; $N "$C" evalf "$OUT/${NAME}_gapply.js" > "$OUT/${NAME}_$side.txt"; fi
   done
   echo "-- $NAME: the entry page (WebGPU) against the game (WebGL), one dumped state"
   $PY compare.py "$OUT/${NAME}_game.txt" "$OUT/${NAME}_entry.txt" "$OUT/${NAME}_cmp"

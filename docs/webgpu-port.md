@@ -811,6 +811,99 @@ the module for a WebGPU form), **port** (a port exists in `client/src/gpu/`, nam
 **What no line of the stock needs**: no line in `main.js` or any WebGL-client file beyond the seam. Every gap above is
 filled from the entry side (the renderer's own instance, the import map, a prototype or instance wrap).
 
+## The entry page: the game itself on WebGPU (2026-12-20)
+
+`client/webgpu-game.html` is `index.html`'s markup and styles with an import map that adds `three/webgpu` and
+`three/tsl` and swaps three modules (`./src/shadows.js` to `gpu/gameShadows.js`, `./src/impostors.js` to
+`gpu/gameImpostors.js`, `./src/gpuTimer.js` to `gpu/gameTimer.js`; each a subclass or stand-in importing the original
+by `?orig`, every other export the original's). Its one script, `gpu/gameEntry.js`, asks for a WebGPU adapter; without
+one it goes to `index.html` with the same query. With one it sets `window.__weGpu` (`gpu/game.js`'s `renderer`, `port`
+and the seams the swapped modules call) and imports the game's own `main.js`. It is `noindex` and linked from nowhere.
+
+What `gpu/game.js` does (nothing in `main.js` or any WebGL-client file changed beyond the seam already there):
+
+- `renderer()`: a `WebGPURenderer` (antialias, stencil, timestamps with `?gpu=1`), with what `main.js` and the title
+  read of a `WebGLRenderer` filled in (the stock's shims), a render wrapper (the shared uniforms before every render;
+  once a frame, and before each draw of the world to the screen, every port's sync), the spirit's framebuffer copy
+  passed over, `compileAsync` porting what is new before compiling it, and the device's loss (three never reports it)
+  turned into `main.js`'s own context-loss path and a reload on the same tile.
+- `port(w, renderer)`: the test page's own port functions on the game's instances, module by module (terrain, micro
+  patch, sky and cloud bake, trees at every tier with the leaf level and the squirrel's cut, far impostors, shrub field
+  and twigs, grass, rocks, water, animals of every kind with their casters, forbs, emergents, litter, fruit, the
+  spirit's view and wisps, precipitation, the senses' overlays, the dig, acorns, roads, close life, dens, name tags,
+  the raven, the trails' paint). The test page's terrain block moved into `gpu/portWorld.js portTerrain`, which both
+  pages call (`whole.sh home_start lamar_start` with `NOMODS=` after the move: home 0.051 WebGPU / 0.001 fallback,
+  Lamar 0.037 / 0.000, as before).
+- What the game makes later is ported as it appears: the player's body (and its hero shell, the raven's ground body)
+  through the animals' port, the herd silhouettes, the first session's beacons, the other players' wisps, close-life
+  meshes whose instance arrays were replaced (a new material: WebGPU binds the array a material was built with), the
+  rocks' caster proxies after a grown set (`shadowSynced`, after `Shadows.sync`), the twig meshes of a newly seen
+  species (before `compileAsync`), and a sweep each second for any leftover built-in material (`G.report()` lists what
+  is drawn on a material WebGPU cannot draw as the game does; empty at every step of the play below).
+- A never-drawn stand-in node material (the points drawn as quads) keeps the GLSL material's `uniforms` object, cloned
+  per object first: `sight.js` writes `marks.points.material.uniforms` every frame, and without them the frame threw and
+  the player's body never moved.
+
+### Played (scratch/webgpu-port/game.sh play)
+
+`PORT=8795 CDP_PORT=9388 ./game.sh play` on home (`utm10n_680_4280`), a frame per step from the game's own
+`drawWorld` (`__weGpu.capture`). The page builds a place's world only for a signed-in player (`title.js build`: a
+visitor's choice builds nothing), so the harness signs up a throwaway test account on the dev server's own hub at
+127.0.0.1 (random name and password, never printed). Every step drew, with no exception and nothing reported:
+
+| Step | What drew |
+|---|---|
+| start screen | the globe, places, stars |
+| a place chosen | the globe flown to it, the relief tile, the bodies' rings (83 bodies) |
+| a body picked on the ring, then the spirit again | the picked body's ring swung to the front |
+| Start, the flight in | the world under the spirit's veil, the wisp |
+| the spirit's view | the haze of the spirit's look, as the game's (the comparison below) |
+| a body by `?as=coyote` | the coyote on its node material, trees, shrubs, forbs, rocks, ground |
+| walking (W) | the body moved and the frame with it |
+| the sniff (L) | the sniff's marks |
+| the day's weather (rain forced into the weather's effects) | rain streaks |
+| the dig (Q held) | the coyote's pit |
+| Exit to main screen | the black of the hand-over, then the start screen again |
+
+Keepers: `scratch/webgpu-port/captures/entry_play_home.jpg` (the steps in order) and `entry_vs_game_<pose>.jpg` (game,
+entry, difference x8).
+
+### Compared with the game (scratch/webgpu-port/game.sh compare)
+
+The same held frame from the game (`client/?skip=1&tile=T&gpu=1`, WebGL) and from the entry page, from one state the
+game dumps (`state.js` prep with every module, `dump`, then `apply` and capture on each side; on the entry the
+capture draws the held scene through its own renderer, the spirit's passes included from the air):
+
+`PORT=8795 CDP_PORT=9388 ./game.sh compare home_start lamar_start home_eye lamar_eye`
+
+| pose | entry page against the game | the test page against the game (`NOMODS= ./whole.sh`, same day) | where the rest is |
+|---|---|---|---|
+| home_start | 0.049 (gt8 0.04 %) | 0.051 | the trees' few edge pixels, as the test page |
+| lamar_start | 0.085 (gt8 0.31 %) | 0.037 (0.085 in the orchestrator's December row) | the trees, the shrubs' and rocks' edges |
+| home_eye | 1.27 (gt8 6.0 %) | 1.62 | edges everywhere (grass, forbs, the emergents' stalks): the eye-level class |
+| lamar_eye | 6.03 (gt8 22.8 %) | 4.04 | the near shrubs: some lit bright in the game and darker on the entry, the grass's edges |
+
+The air frames and home at eye level sit at the test page's own figures. Lamar at eye level is 2 levels worse than the
+test page's: the near shrubs differ whole (bright in the game, darker here), which points at the twig shrubs' pictures
+or their close meshes as the entry bakes them (the twigs' own WebGL renderer, the atlases' bytes kept by the harness);
+not traced.
+
+Two things on the entry page the harness works round, both in its own state, not the play: `state.js` prep bakes the
+twig shrubs' pictures with the page's renderer (the entry hands that bake the twigs' own WebGL bake renderer, as the
+game's bakes there use), and the entry's first draw of the held scene can fail once with a `writeTexture` of a
+texture whose bytes `releaseTexture` dropped after its first upload and which is bound anew (the twig atlases); the
+harness draws again. Not traced further.
+
+### Not done, not checked
+
+- Lamar at eye level, the near shrubs (above).
+- Once while a world builds, five validation errors of a rock set's caster bound to a smaller instance array than its
+  count (one frame's submit dropped); none in steady play (60 s walking). The rocks' caster remake after
+  `Shadows.sync` closed the steady case; the build-time one is left.
+- The title's ring body started as the body (the play picks one on the ring and starts as the spirit; `?as=` gives
+  the body); other tiles than home played; Lamar played; frame times (none taken); a real window (the play is
+  headless); multiplayer with a second player.
+
 ### The orchestrator's check of the games' overlays (2026-12-20, at the merge)
 
 Three overlaps at the merge (the Status table, this document's sections, the decisions' tail) and one in `gpu/main.js`
