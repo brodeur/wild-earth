@@ -1167,6 +1167,186 @@ average about 6.
 - Not checked by me: the herd and hawk runs at Lamar, the walk across the chunk boundaries, the two seasons, the
   silhouettes' fix on a page (I read the lane's pair of captures only), a displayed window, a second player.
 
+## The exited world: what kept it (2026-12-21)
+
+The fault: a world left by Exit was never freed, on the WebGL game as well as the entry page (the play lane's item 5:
+nothing finalized after an Exit, a minute idle and a forced GC; the heap 1.0, 2.1, 2.9 GB on the game and 1.2, 2.5,
+3.3 GB on the entry over home, Lamar, home). Found by evidence: heap snapshots over CDP after the Exit and five GCs,
+and the retaining path from the root to an object tagged before the Exit (`__leakTag_<what>_<rand>` on the world's
+scene, terrain, veg, animals and the port's world). Tools in `scratch/webgpu-port/load/`: `leak.mjs` (home, Exit, a
+FinalizationRegistry polled for a minute, the GPU buffers and textures made before the Exit counted, `SNAP=1` a
+snapshot, `PRE=`/`POST=` a file evaluated before or after the Exit, `TAGBUF=n` tags a sample of the live buffers),
+`heappath.mjs` (reads a V8 snapshot without parsing it whole, marks what is reachable as V8 does: weak edges never, an
+ephemeron's value only when its key and its table both are, and prints the path the marking took; `--cut`,
+`--cutnode` to see the next retainer behind one, `--id`, `--hist`), `snap.mjs`, `cdpeval.mjs` (`--src` reads a script
+the page has parsed, three's own included, from the debugger). `play.mjs exit` now watches every world (labels
+suffixed 0, 1, 2), ends with a third Exit and a 20 s idle (`title3`), and takes `POST=`. Headless Chrome on CDP 9386,
+the lane's server on 8797, `&net=0`; load average 6-8 (another lane's Chrome on the machine).
+
+**The retainers, in the order the snapshots gave them:**
+
+| # | Where | What held what (the path, shortened) | Page | Fix |
+|---|-------|---------------------------------------|------|-----|
+| 1 | `main.js` 974, 1041 | `window.__weTakeBody` / `__weJoinAs`, closures in the world's build scope (`context.scene`) | both | proposed below (main.js not edited) |
+| 2 | `animalNet.js` 83 | `window.__weAn` > AnimalNet > `animals` > Animals > `group.parent` > Scene | both | `leave()` deletes it when it is this net's, `join()` sets it again |
+| 3 | `title.js` 647 | `__weMp` > Hub > `handlers` Map > the closed screen's 'counts' handler > `this` TitleScreen > `onPoint` (main.js 568's arrival plan) > the build scope | both | the handler let go at close (`hub.on`'s own unsubscribe), `onPoint` cleared |
+| 4 | three r186.1 `RenderObjects._renderObjects`, `Geometries._geometryDisposeListeners` | `__weRenderer` > `_objects` > Set > RenderObject > `scene`, or a geometry's dispose closure > `renderObject`: 412 render objects of what the world had taken out of its scenes and not disposed (rock and animal casters put away, body parts, the wisp, the old title's stars on node forms) | entry | `gpu/game.js` `dropRenderObjects()` from `forget()`: every render object disposed whose scene is not live (an open title's earth or ring, the scenes of the world main.js holds now or the one ported: its scene, shadow, AO, grass bake, spirit and cloud bake scenes) and whose object stands in no live scene (an object drawn by itself has three's one placeholder scene); each geometry no kept render object draws let go of in three's geometries (its dispose listener and record removed, not disposed: see "The picture after an Exit" below) |
+| 5 | three `MaterialNode.getCache`'s module Map | a `MaterialReferenceNode`'s `reference` > the last animal part material it was read for > its `setupPosition` closure > the mesh > Scene | entry | the cached nodes recorded (a wrap of `getCache`) and their `reference` cleared at the world's end (it is read again before any use) |
+| 6 | three `NodeBuilder._getBindGroup`'s module WeakMap by render context, or by the renderer | the renderer > Map > shared BindGroup > NodeUniformsGroup > a light's UniformNode > `object3d` HemisphereLight > Scene | entry | each context's shared groups kept under a stand-in key renewed at the world's end (`bgKeys`; shared within a world as before) |
+| 7 | `title.js` 332 | the page's `#opening` > its keydown/keyup listener `e => e.stopPropagation()` (sharing the constructor's context) > `this`, every closed screen; on the entry its `gpuPort.ring` port's materials > the bodies' InterleavedBuffers > GPU buffers (145 MB a world) | both (GPU on entry) | the stopper kept on the screen and removed at close; `gpu/game.js` drops a closed screen's `gpuPort` |
+| 8 | `gpu/vegetation.js` 33 `INST` | a module Map from each instance-matrix attribute to its InstancedInterleavedBuffer (trees, rock and shadow casters), walked by every sync: every world's for the page's life | entry | `forgetInstances()` at the world's end |
+
+Commits: the client modules apart (#2, #3 in one, #7 in another), the port and tools in their own. In `gpu/game.js`
+the changes are the module-level wraps above `renderer()` (`matRefs`, `bgKeys`), `titleSyncs` (the closed screen's
+port), `forget()` with the new `dropRenderObjects()`, and `port()`'s `forget(w)`; nothing in the compile path
+(`compileAsync`, `queued`, `G.later`). After the merge of the arrival lane (main 30f9a5e) its compile queue (`qFront`,
+`qBack`, entries holding a world until drained) does not show in the check: every world is finalized as before, so
+`forget()` leaves it alone. One change in `gpu/shared.js` (below).
+
+**Before and after, `play.mjs exit` (`&net=0`, 40 s a place; heap after five GCs; finalized of scene, terrain, veg,
+animals, and on the entry the port's world and ports):**
+
+| | home | Lamar | home again | title (third Exit) |
+|---|---|---|---|---|
+| game, before | 995 MB | 2144, none finalized | 2839, none | 2759, none |
+| game, after | 990 | 1467, world 0 all 4 | 1059, worlds 0-1 | 980, worlds 0-1 (world 2 by main.js's globals) |
+| game, after + main.js proposal at run time | 987 | 1468, world 0 | 1060, worlds 0-1 | **293, worlds 0-2: all 12** |
+| entry, before | 1183 | 2468, only `gpu ports0` | 3317 | 3242; GPU buffers live from the exited worlds 253 + 169 + 252 MB |
+| entry, after | 1193 | 1650, world 0 all 6 | 1286, worlds 0-1 | 1128, worlds 0-1; world 2 held by main.js's globals (232 MB of its buffers) |
+| entry, after + main.js proposal | 1194 | 1759, world 0 | 1280, worlds 0-1 | **392, worlds 0-2: all 18**; buffers from the exited worlds 1.0, 1.7, 9.6 MB |
+
+`leak.mjs` (one Exit, a minute) agrees: the game 239-241 MB and all four finalized with the proposal, the entry
+295 MB and all five. The proof is the finalized list after the idle; the heap supports it. Device errors 0 and no
+note on every entry run; longest task 706-748 ms after against 528 before (the third Exit's title with the drop of the
+world's render objects; not traced further).
+
+After the picture fix (below), on main 30f9a5e merged in, the same runs (load average 14-22: another lane's Chrome):
+the entry 1175 / 1715 / 1285 / 1129 MB, worlds 0-1 finalized; with the proposal 1175 / 1707 / 1260 / **373**, all 18;
+device errors 0 and no note, longest task 585-750 ms. The game with the proposal 992 / 1574 / 1050 / **294**, all 12;
+without it the run's heap read 3067 MB already at home, before any Exit (the same 8 finalized as before; the heap figure
+of that one run not trusted).
+
+**The picture after an Exit (2026-12-21, after the orchestrator held the merge):** the orchestrator measured the
+entry's frame at `lamar_eye` 0.762 mean off b70ab32's on one dump and bisected to the bind-group key. Repeated (three
+runs a code), the 0.762 was the harness: the twig shrubs' skeleton (`scRef`) is set by the first plant a load draws, so
+b70ab32's own code gave either frame from load to load (1 of 4 runs the "new" one). `game.sh compare` now holds the
+twigs at the dump's state before capturing (`twighold.js`, `HOLDTWIGS=1` the default: the field's cache filled at the
+dump's camera, the variants built at the dump's skeletons, the pictures baked). With the twigs held, a place entered
+after an Exit (`FIRST=utm10n_680_4280 ./game.sh compare lamar_eye`: home through the start screen, Exit, then Lamar,
+the dump's pose; the same state held by the same dump and twig hold) showed a real change: 0.922 mean, largest 136, 3
+of 3 runs, the far sage band brownish. Probing a bad frame: disposing the shrub field's render objects and drawing
+again gave the right frame; the field's object bind group bound `F.twA` for both twig pictures (`twA`, `twB`) where a
+good frame bound each. three binds a texture node by its texture's uuid (`TextureNode.getUniformHash`), and `st()`
+gave every node whose object held nothing the one blank: built before the first bake (the pictures null), the far
+program got one binding for the two. Disposing the last world's render objects made the next place build that program
+afresh before its bake, where it had reused the first world's. Fix: each `st()` node gets a blank of its own. Also,
+geometries are let go of rather than disposed (dispose destroyed buffers a kept geometry, its CPU arrays dropped after
+upload by `release.js`, cannot upload again).
+
+Old (main's four changed client files and shared.js) against new, three runs a code, the twigs held, one dump (entry
+frame against entry frame, mean of 0-255 channels; within = the largest between a code's own runs):
+
+| pose | within new | within old | new against old (largest) |
+|---|---|---|---|
+| home_start | 0.000 | 0.000 | 0.000 (1) |
+| lamar_start | 0.000 | 0.000 | 0.000 (1) |
+| home_eye | 0.007 | 0.000 | 0.000-0.007 (67) |
+| lamar_eye | 0.028 | 0.000 | 0.000-0.028 (167) |
+| lamar_eye, after home and an Exit | 0.000 | 0.000 | 0.000 (59); before the fix 0.922 (136) |
+
+Against the game the entry stays where it was (lamar_eye 3.519). 30 runs, device errors 0. Play after the fix: both pages 13 steps, every frame looked at (the Exit step's frame black on both, as before), the entry 0 device errors and no note; unit tests 506, OK. The small spread at the eye
+poses is one speck of the far field, seen on the new code's runs only once in three.
+
+**main.js, proposed (not edited):** the two debugging handles set in `buildSteps` keep the last exited world until the
+next is built (bounded to one world; on the entry with it its GPU buffers, 232 MB at the third Exit's title):
+
+- line 974 `  window.__weTakeBody = takeBody;   // debugging` becomes
+  `  window.__weTakeBody = w.takeBody = takeBody;   // debugging (let go at the teardown, disposeWorld)`
+- line 1041 `  window.__weJoinAs = joinAs;   // debugging` becomes `  window.__weJoinAs = w.joinAs = joinAs;   // debugging`
+- after line 242 (`  if (window.__we && window.__we === w.handle) delete window.__we;`) add
+  `  for (const [k, f] of [['__weTakeBody', w.takeBody], ['__weJoinAs', w.joinAs]]) if (f && window[k] === f) delete window[k];`
+- line 247 ends `... w.handle = null; w.enter = null;` and gains ` w.takeBody = w.joinAs = null;`
+
+Proved at run time: `POST=` a file deleting both handles after each Exit (the guard holds in every Exit path, since a
+world's teardown runs before the next is built), the rows "+ main.js proposal" above.
+
+**Play after the fixes:** `./game.sh play` and `GP=client/ ./game.sh play` (`&net=0`), 13 steps each, every frame
+looked at on a contact sheet; the entry 0 device errors and no note at any step. Picture A/B on one dump
+(`SKIPGAME=1 ./game.sh compare home_start lamar_start`, the port's files at HEAD against b70ab32's): the same frame
+at both poses (mean 0.0, largest channel difference 1 of 255), and against the game as before (home 0.10 mean, Lamar
+0.04), 0 device errors. Load average 7 to 18 during the runs (another lane's Chrome on the machine). Unit tests 506,
+OK.
+
+**Not done, or still held:**
+- treegen.js's module caches (`textures`, `barkCache`: bark and leaf textures by species, about 330 textures) stay on
+  the GPU on the entry after an Exit; on WebGL main.js's teardown disposes them through the materials (re-uploaded if
+  used again), on the entry the node materials hold them in nodes, so the teardown never meets them. A page cache,
+  bounded by the species seen, reused by the next world; not changed. three's per-texture `bindGroups` Set on such a
+  texture keeps the dead worlds' bind groups (small; not changed).
+- animals.js's static cast (`SPECIES` models) keeps its ported buffers (about 10 MB): the page's own.
+- Not looked for: other module-level maps of the port that the snapshots did not show holding a world (rocks.js and
+  fruit.js `COLS`, animalHero.js `SHELLS`, animalReptiles.js `PATHS`, shared.js `U`/`A`/`T`/`TABLES`); the
+  Brunei and other tiles; the network on for the full `exit` run (one Exit with the network on: all five finalized on
+  the entry, all four on the game); a displayed window; the `InvalidStateError: AudioContext is closed` exceptions (6
+  a run, before and after, both pages).
+
+### The orchestrator's check of the leak lane (2026-12-21, at the merge)
+
+The merge staged on main (the lane's branch at 3ec8031, main 30f9a5e merged in), served by the viewer (8781), my own
+headless Chrome (CDP 9390), `&net=0` on every run, load average 7-16.
+
+- The five client modules, the five load tools and `twighold.js` pass the ES-module syntax check, `game.sh` passes
+  `bash -n`. The unit tests: 506 of 506 on main.
+- The change read: `main.js` and `index.html` are 30f9a5e's. Two files of the shared client change (`title.js`: the
+  key stopper on `#opening`, the hub's `counts` handler and `onPoint` let go at close; `animalNet.js`: the window
+  handle set at `join()` and deleted at `leave()`), neither in what is drawn. The rest is `gpu/game.js`,
+  `gpu/shared.js` and `gpu/vegetation.js`.
+- Exit and two more places (`play.mjs exit`, 40 s a place; home, Lamar, home again, then the title after a third Exit):
+
+  | run | heap, MB | finalized | black at each arrival, ms | longest task, ms |
+  |---|---|---|---|---|
+  | entry | 1167 / 1698 / 1264 / 1108 | worlds 0 and 1 whole; of world 2 the port's `ports` alone | 499 / 459 / 387 | 757 |
+  | entry, the main.js proposal applied at run time | 1173 / 1682 / 1261 / 372 | all 18 | 416 / 456 / 506 | 625 |
+  | game | 994 / 1580 / 1045 / 964 | worlds 0 and 1 whole; world 2 held | 413 / 281 / 264 | 545 |
+  | entry on 30f9a5e's client files, the same hour | (not comparable, below) | each world's `ports` alone | 406 / 524 / 764 | 1538 |
+
+  The proposal was applied by a file of my own given as `POST=` (the two handles deleted from `window` after each
+  Exit), not by an edit. The first world's GPU buffers on the entry: 376 MB live at home, 1 MB (98 buffers) after its
+  Exit. Every run: 0 device errors, no note left, 19 dark sampled frames, all on the title's steps but one at the
+  change into Lamar (on the game's run too). The entry's sheets looked at (frames 48-191): Lamar and the second home
+  drawn from the first sampled frame. The old code's run read 3229 MB at home before any Exit, as the lane's one game
+  run did (3067): a heap figure of a run that follows other pages in one browser is not to be set beside another's;
+  what the old code holds is the arrival check's 1183 / 2529 / 3413 above and the finalized column here. Six
+  `AudioContext is closed` exceptions a run on both pages, as before.
+- A play at home (`game.sh play`): 13 steps, 0 device errors, no note at any step, the frames looked at on a sheet
+  (the Exit step's frame black, as before).
+- The picture, old code (30f9a5e's five client files) against new, entry frame against entry frame on one dump, the
+  twigs held, each code twice and the dump's own run beside them: `home_start` 0.000 (largest channel 1),
+  `lamar_start` 0.000 (1), `home_eye` 0.000-0.007 (64; the old code's own two runs 0.007 apart), `lamar_eye`
+  0.000-0.023 (190; the old code's own two runs 0.023 apart, the new code's 0.000). Against the game on both codes:
+  0.099, 0.079, 2.11-2.12, 4.82-4.83. 0 device errors on every run.
+- `lamar_eye` with the twigs not held (`HOLDTWIGS=0`), three loads a code: three frames between the six loads, two
+  of them met on both codes (two new loads and one old the same to 0.000; one new and one old the same to 0.000,
+  1.08 from the first), the third on one old load (0.33 and 1.40 from the others). So the load-to-load spread is the
+  twigs' on either code, as the lane found, and my bisect at the held merge was wrong: it read that spread, on two
+  runs, as the bind-group key's doing. The key's wrap stays as the lane wrote it.
+- `lamar_eye` as the page's second world (`FIRST=utm10n_680_4280`: home through the start screen, Exit, Lamar): five
+  runs on the new code and two on the old, all the same frame (0.000-0.001, largest 75 against the direct load's).
+  The lane's code before its fix (519b533's `game.js` and `shared.js`), two runs: one 1.057 off (largest 143, 5.6%
+  of pixels over 8), one equal. The check sees the fault; here the fault showed in one run of two (the lane: 3 of 3).
+- Found, not traced: after an Exit a few things draw later than on the old code. The longest unbroken wait of a
+  deferred draw is 12 and 13 frames (1.13 and 1.24 s: the spirit and its core, three animals' planar shadows, the
+  vulture's two tiers, the acorns of the close life) on the new code's two runs, 6 frames (0.75 s) on the old code's
+  run the same hour and 6 (0.49 s) at the arrival check. None left skipped at the end. My reading, not checked: the
+  first world's programs go with its render objects, and the next place builds them again.
+- An incident in the lane, not in the code merged: its first second-world mode typed Lamar's coordinates in the
+  Location box; the lane's own server (its worktree, port 8797) mapped them to an unbuilt tile (`utm12n_550_4970`)
+  and began a build, which asked Planetary Computer and then USGS for imagery (a tile's bounds, nothing of a player).
+  The lane stopped it, deleted the tile folder in its worktree and restored its `tiles/index.json`. Main's `tiles/`
+  never had it. `FIRST=` goes through the start screen instead.
+- Not checked: the first-session hold, a group join, the network on, a displayed window, a second player, other
+  tiles.
+
 ## The entry page: the stock, taken first (2026-12-20)
 
 The piece: `client/webgpu-game.html`, the game itself on the ported renderer, through the two-line seam in `main.js`

@@ -329,7 +329,8 @@ export class TitleScreen {
       if (e.type === 'keydown' && e.key === 'Escape' && this.sel && !e.target?.closest?.('input, textarea, #social, #chat, #invite, #invitePick')) this.back();   // the X's key
       if (!e.target?.closest?.('#opening, #social, #chat, #invite, #invitePick')) e.stopImmediatePropagation();
     };
-    for (const ev of ['keydown', 'keyup']) { addEventListener(ev, this.guard, true); root.addEventListener(ev, e => e.stopPropagation()); }
+    this.rootStop = e => e.stopPropagation();   // (removed at close: the page's #opening outlives the screen, and held it)
+    for (const ev of ['keydown', 'keyup']) { addEventListener(ev, this.guard, true); root.addEventListener(ev, this.rootStop); }
     // a resize (a phone turned, a window dragged) re-frames the chosen tile, when it is still in view: the framing's height
     // is the pose's (chosenPose), not kept up each frame as the centring is
     this.onResize = () => { clearTimeout(this.refitT); this.refitT = setTimeout(() => this.refit(), 250); };
@@ -644,7 +645,7 @@ export class TitleScreen {
       this.config = await this.hub.config().catch(() => null);
       this.user = this.config ? await this.hub.me().catch(() => null) : null;
     })();
-    this.hub.on?.('counts', m => this.setCounts(m?.tiles || {}));
+    this.offCounts = this.hub.on?.('counts', m => this.setCounts(m?.tiles || {}));   // let go at close: a hub given from outside lives on, and held this screen and the world its onPoint closes over
     const tex = new THREE.TextureLoader().loadAsync(`./assets/earth/bmng_${String(new Date().getMonth() + 1).padStart(2, '0')}.jpg`)
       .then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy()); this.tex = t; this.earthU.map.value = t; this.renderer.initTexture(t); })
       .catch(e => console.warn('title: the earth texture did not load', e));
@@ -1415,10 +1416,11 @@ export class TitleScreen {
     document.documentElement.classList.remove('tt-panels', 'tt-side');
     document.documentElement.style.removeProperty('--we-fl'); document.documentElement.style.removeProperty('--we-fr');
     this.geo.cancel();
-    for (const ev of ['keydown', 'keyup']) removeEventListener(ev, this.guard, true);
+    for (const ev of ['keydown', 'keyup']) { removeEventListener(ev, this.guard, true); this.root.removeEventListener(ev, this.rootStop); }
     removeEventListener('resize', this.onResize); clearTimeout(this.refitT);
     document.activeElement?.blur?.();
     if (this.hubParam && typeof this.hubParam === 'object') this.hub.watch?.(false); else this.hub?.close?.();   // a hub given from outside (multiplayer.js) lives on into the world
+    if (typeof this.offCounts === 'function') this.offCounts(); this.offCounts = null; this.onPoint = null;
     this.map.dispose(); this.relief?.dispose(); this.ring?.dispose(); this.ring = null;
     for (const p of this.places) p.outline.dispose();
     for (const o of [this.globe, this.dots, this.stars]) { o.geometry.dispose(); o.material.dispose(); }

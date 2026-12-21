@@ -98,7 +98,31 @@ compare() {
     local PAGE=$([ $side = game ] && echo "client/" || echo "client/webgpu-game.html")
     local Q=$([ $side = entry ] && echo "$EQ")$CQ
     $N "$HERE/clearcache.mjs" >/dev/null
-    if [ $V = eye ]; then $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1&as=coyote$Q" >/dev/null
+    if [ $V = eye ] && [ -n "$FIRST" ] && [ $side = entry ]; then
+      # FIRST=<tile>: the entry's world is the page's second, entered after an Exit as a player enters it: the start
+      # screen (a throwaway account on this server's own local hub, as play's), $FIRST chosen and begun in the spirit,
+      # Exit (main.js exitToTitle: the first world torn down, gpu/game.js forget), $T chosen and begun, then the coyote
+      # (playable.js playAs); the game's dump is applied after as ever. No Location box: its lookup can start a tile build
+      $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?tile=$FIRST&gpu=1$Q" >/dev/null
+      SIGNUP="(async () => { const a = new Uint8Array(12); crypto.getRandomValues(a); const hx = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); const r = await fetch('/api/hub/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 't' + hx.slice(0, 10), password: hx + hx }) }); return r.status; })()"
+      echo "sign-in on the local hub: $(ev "$SIGNUP")"
+      for pl in $FIRST $T; do
+        [ $pl = $FIRST ] && $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?tile=$FIRST&gpu=1$Q" >/dev/null
+        for i in $(seq 1 40); do r=$(ev "window.__weTitle && !__weTitle.closed ? __weTitle.phase : 'none'"); [ "$r" = lit ] || [ "$r" = list ] && break; pump 3; done
+        ev "__weTitle.choose('$pl')" >/dev/null
+        for i in $(seq 1 20); do r=$(ev "!!(__weTitle.ring && __weTitle.ring.items.size)"); [ "$r" = true ] && break; pump 2; done
+        ev "__weTitle.ring.select('spirit')" >/dev/null
+        for i in $(seq 1 60); do r=$(ev "!!__weTitle.ready"); [ "$r" = true ] && break; pump 3; done
+        ev "__weTitle.begin()" >/dev/null
+        for i in $(seq 1 100); do r=$(ev "!!(window.__we && __we.tile.id === '$pl' && window.__weGpuState && __weGpuState.ports && (!window.__weTitle || __weTitle.closed))"); [ "$r" = true ] && break; pump 3; done
+        pump 6
+        WX="JSON.stringify({ tile: __we.tile.id, dropped: __weGpuState.dropped || null })"; r=$(ev "$WX"); echo "world $pl: $r"
+        [ $pl = $FIRST ] && ev "(document.getElementById('exitBtn').click(), 'exit')" >/dev/null && pump 4
+      done
+      ev "import(new URL('src/playable.js', location.href).href).then(m => m.playAs('coyote', { animals: __we.animals, spirit: __we.spirit, x: __we.flight.pos.x, z: __we.flight.pos.z, timeout: 300000 })).then(String)" >/dev/null
+      for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.ground && __we.ground.on)"); [ "$r" = true ] && break; pump 3; done
+      WX="JSON.stringify({ tile: __we.tile.id, on: __we.ground.on, dropped: __weGpuState.dropped || null })"; r=$(ev "$WX"); echo "second world: $r"
+    elif [ $V = eye ]; then $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1&as=coyote$Q" >/dev/null
       for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.ground && __we.ground.on)"); [ "$r" = true ] && break; pump 3; done
     else $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1$Q" >/dev/null
       for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.gpu && __we.gpu.stats().passes.main)"); [ "$r" = true ] && break; pump 3; done; fi
@@ -117,7 +141,12 @@ compare() {
     else   # the entry's capture: the held scene through the entry's renderer, every port synced first (state.js's own reads GL state)
       ev "__p.capture = () => { const W = __we, R = W.renderer; if (__p.windT) { const U = W.terrain.uniforms; U.time.value = __p.windT[0]; U.windDir.value.copy(__p.windT[1]); U.windStrength.value = __p.windT[2]; } __weGpuState.dirty = true; R.setRenderTarget(null); if (__p.spirit) W.spirit.render(R, __p.scene, W.camera); else R.render(__p.scene, W.camera); return R.domElement.toDataURL('image/png'); }; 'entry capture'" >/dev/null
       LEFT="(() => { const n = {}; __p.scene.traverse(o => { for (const m of [o.material].flat()) if (m && !m.isNodeMaterial && (o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.visible && m.colorWrite !== false) n[m.type + ' ' + (m.name || o.name)] = (n[m.type + ' ' + (m.name || o.name)] || 0) + 1; }); return JSON.stringify(n); })()"
-      r=$(ev "$LEFT" | head -c 600); echo "entry left on a GLSL material in the held scene: $r"; fi
+      r=$(ev "$LEFT" | head -c 600); echo "entry left on a GLSL material in the held scene: $r"
+      # the twig shrubs' skeletons as the game's dump built them (twighold.js: built for the first plant a load draws, they
+      # differ between loads); HOLDTWIGS=0 leaves the page's own
+      if [ "${HOLDTWIGS:-1}" != 0 ]; then $N "$C" evalf "$HERE/twighold.js" >/dev/null
+        { printf '__p.holdTwigs('; cat "$OUT/${NAME}_gstate.json"; printf ')'; } > "$OUT/${NAME}_hold.js"
+        echo "entry twigs held at the dump: $($N "$C" evalf "$OUT/${NAME}_hold.js" | head -c 400)"; fi; fi
     $N "$C" evalf "$OUT/${NAME}_gapply.js" > "$OUT/${NAME}_$side.txt"
     [ $side = entry ] && echo "entry device errors (validation, all load long): $(ev "JSON.stringify(__weGpuState.gpuErrors ? { n: __weGpuState.gpuErrors.n, first: __weGpuState.gpuErrors.first.slice(0, 2).map(e => e.msg.slice(0, 160)) } : 'none read')")"
     [ $side = entry ] && [ -n "$XPOST" ] && echo "entry post: $(ev "$XPOST" | head -c 3000)"

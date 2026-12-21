@@ -12139,3 +12139,53 @@ the evidence. The rule taken from it: a lane's picture check is entry frame agai
 on one dump, each code more than once, at the eye poses as well as the start views. Waiting for Aaron: whether main.js
 may let go of `window.__weTakeBody` and `window.__weJoinAs` at teardown (the leak lane's four-line proposal, which
 frees the last exited world).
+
+## 2026-12-21: what kept an exited world, released
+
+A world left by Exit is now finalized on both pages, found by heap snapshot and retaining path rather than from the
+code (docs/webgpu-port.md, "The exited world: what kept it"). On the shared side, the smallest releases in the
+client's modules: the title screen's hub handler and its key stopper on `#opening` are removed at close, and
+`window.__weAn` is deleted by the net's `leave()`. On the entry page, three r186.1's renderer holds what WebGL keeps in
+WeakMaps: the port disposes every render object of a scene no longer live at the world's end, renews the key three's
+shared bind groups are cached under, clears its material property nodes' last reference, and empties the vegetation
+port's instance table. Two handles in main.js (`window.__weTakeBody`, `window.__weJoinAs`) still keep the last exited
+world until the next is built: a four-line change is proposed, proved at run time, and waits for Aaron's yes. With it,
+after three places and a third Exit the heap is 293 MB on the game (2759 before) and 392 MB on the entry (3242
+before), every world's scene, terrain, veg and animals finalized. Kept by choice: treegen.js's texture caches, which
+on the entry stay on the GPU between worlds (a page cache by species).
+
+The merge was held by the orchestrator: on its dump the entry page's frame at Lamar's eye pose differed from
+b70ab32's code by 0.76 mean, the bisect pointing at the bind-group key. Two things were found. The 0.76 itself was the
+harness: the twig shrubs' skeleton is set by the first plant a load draws, so b70ab32's own code gave either frame
+from one load to the next; `game.sh compare` now holds the twigs at the dump's state (`twighold.js`), and with it the
+four poses are the old code's frame on the new (largest mean 0.028, the old code's own spread). The check that would
+have caught a real change was missing: a place entered after an Exit. Added (`FIRST=` in game.sh compare), it showed
+one, 0.92 mean at Lamar's eye pose after home and an Exit, 3 of 3 runs: the far sage drew its twig pictures' coverage
+from the wrong texture. Cause: three binds texture nodes by their texture's uuid, and shared.js gave every node whose
+object held nothing the same blank, so a material built before the pictures were baked bound one texture for both;
+disposing the last world's render objects made the next place build the far program afresh, before its bake, where
+it had reused the first world's. Each node now gets a blank of its own (6 of 6 runs equal after, every pose 0.000-0.028
+against main), and the world's end lets go of geometries in three's tables without destroying them (a geometry the
+page keeps has dropped its CPU arrays after upload). The exited worlds are still all finalized.
+
+## 2026-12-21: the leak lane merged after a second check; the orchestrator's bisect corrected
+
+The leak lane is merged. My check at the merge (docs/webgpu-port.md, "The orchestrator's check of the leak lane"):
+506 tests; home, Exit, Lamar, Exit, home, Exit on both pages with every world but the last finalized (the entry's heap
+1167 / 1698 / 1264 MB where the old code held 1183 / 2529 / 3413), and with the main.js proposal applied at run time
+all 18 finalized and 372 MB at the title; the black at an arrival 387-506 ms; 0 device errors; the entry's frame old
+code against new the same at the four poses with the twigs held (0.000-0.023, the old code's own spread) and at
+Lamar's eye pose entered after an Exit (five runs new, two old, 0.000-0.001), where the lane's code before its fix
+was 1.06 off in one run of two.
+
+Two things recorded against myself. The bisect that held the first merge was wrong: with the twigs not held, three
+loads a code gave three frames between them, two met on both codes, so the 0.76 was the twig skeletons' load-to-load
+spread and not the bind-group key. The hold was still right to make (the lane's code then did draw a second world's
+far sage wrong, which neither of us had looked at), but for a reason I had not found. The rule gains a clause: a
+picture difference is a code's only once each code's own spread at that pose, over three or more loads, is smaller.
+
+Left open: after an Exit a few draws (the spirit, some animal tiers) wait up to 1.2 s for their programs where the
+old code's waited up to 0.75 s (not traced); main.js's two debugging handles still hold the last exited world until
+the next is built (the four-line proposal waits for Aaron's yes). An incident in the lane's worktree is recorded with
+the check: a Location box lookup began a build of an unbuilt tile, which asked Planetary Computer and USGS for
+imagery before the lane stopped it; nothing of it reached main.
