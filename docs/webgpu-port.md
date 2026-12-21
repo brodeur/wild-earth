@@ -735,7 +735,8 @@ bind-group sets, vertex buffers, queue writes and bytes on WebGPU; draws, progra
 `writes.js` (one frame's queue writes by the draw that made them), `passes.js` (one frame's render passes and their load
 and store ops), `spiritparts.js` (SpiritLook.render's steps by hand), `skinko.js`, `skinko2.js` (the skin path's vertex
 and fragment knocked out), `uvmat.js` (every drawn material's texture fetches through a uv matrix, read from its WGSL),
-`texident.js` (every texture the held scene reaches whose uv matrix is not the identity).
+`texident.js` (every texture the held scene reaches whose uv matrix is not the identity). `heldprof.mjs`: a CDP CPU profile of N
+held frames. `game.sh compare` takes `TIME='<suite>'` to time the held frame on the game and the entry page after the capture.
 
 ### 1. The gap reproduced (before any change)
 
@@ -808,7 +809,75 @@ look's frame as four render passes over the 4x multisampled canvas, each loading
 an empty pass (the post render's, ended at once by its `viewportTexture` copy), the post quad, the layer-1 redraw.
 `mergePost` (the canvas copied by a copy of our own between the renders, the quad drawn first in the redraw's pass, as
 a plain texture) made it two passes and changed nothing: 11.52 against 11.53 ms. The passes' loads and stores are not
-where the time goes on this GPU. Kept out of the tree (the patch in the lane's scratch notes only).
+where the time goes on this GPU. Not kept (the change was as described here: about 60 lines in `gpu/spirit.js`).
+
+**Tried, slower, not kept: the far trees' cast shadow per vertex.** The far tier takes its single cascade tap per
+fragment at the tree's point (the GLSL takes it per vertex); `gpu/shadows.js` anyStage now allows it in the vertex
+stage, so it was moved there (V.sun times the tap, the fragment's product dropped). Two A/B rounds on one held state:
+10.36 / 10.38 ms before, 10.53 / 10.54 after (the far tier's cost 1.09 -> 1.25). The quads' four vertices each take
+the tap where most far trees cover a handful of pixels, so the vertex tap costs more than it saves. Reverted.
+
+### 4. After: the split again (Lamar, one held state, load 6.0-7.7)
+
+| Left out | Game | Page | Cost game / page |
+|---|---|---|---|
+| nothing | 10.13 | 10.40 | |
+| far tier | 9.39 | 9.30 | 0.74 / 1.10 |
+| mid tier | 8.77 | 8.50 | 1.36 / 1.90 |
+| mid canopies | 8.94 | 8.77 | 1.19 / 1.63 |
+| near tier | 9.94 | 10.34 | 0.19 / 0.06 |
+| shrub field with twigs | 9.14 | 8.88 | 0.99 / 1.52 |
+| twig shrubs | 9.15 | 9.09 | 0.98 / 1.31 |
+| animals | 9.39 | 9.18 | 0.74 / 1.22 |
+| skin path | 9.70 | 9.51 | 0.43 / 0.89 |
+| part rig | 9.89 | 10.10 | 0.24 / 0.30 |
+| the spirit's passes | 10.64 | 9.81 | -0.51 / 0.59 |
+
+The game's figures spread 0.3-0.6 ms (min to max) where the page's spread 0.1, so a module's cost on the game is good to
+about 0.3 ms. Each of the far tier, the mid canopies, the shrub field and the animals costs the page 0.4-0.5 ms more than
+the game, and the whole frame only 0.27 more: the rest of the page's frame (the ground, the sky, the water, the spirit's
+passes) is cheaper than the game's by about as much. The costs do not add (the GPU overlaps them), so this is no ledger.
+
+CPU, a CDP profile of 300 held frames on each side (`speed/heldprof.mjs`, count.js's hooks in both): the frame's call
+2.56 ms on the game (three.module.js 1.47, three.core.js 0.67, the GL calls 0.38) and 3.23 on the page
+(three.webgpu.js 2.17, three.core.js 0.49, the WebGPU calls 0.53; `_renderObjectDirect` 0.33, `updateGroup` 0.22,
+`updateNumber` 0.17, `getAttributes` 0.14). The frame is GPU-bound on both (10 ms of GPU to 3 of CPU), so the CPU's
+0.7 ms more on WebGPU is not in the gate.
+
+### 5. The gate after (three runs, the start view, wall ms median (min-max), load average in brackets)
+
+| | Lamar | Home |
+|---|---|---|
+| game, whole.sh | 10.06 (9.88-10.56) [5.9]; 10.32 (9.84-10.64) [6.1]; 10.14 (9.87-10.56) [6.2] | 15.00 (14.80-16.46) [5.5]; 14.88 (14.68-16.36) [10.2]; 14.82 (14.70-16.52) [7.0] |
+| test page | 10.27 (10.22-11.85) [6.1]; 10.32 (10.26-11.97) [6.1]; 10.39 (10.25-12.31) [7.3] | 12.49 (12.48-12.54) [6.7]; 15.26 (12.56-16.14) [10.0]; 15.73 (12.56-18.53) [8.6] |
+| game, game.sh | 10.06 (9.75-10.54) [5.5]; 10.03 (9.78-10.33) [8.7]; 9.98 (9.82-10.38) [7.9] | 14.78 (14.64-14.92) [5.9]; 14.81 (14.69-15.06) [7.6]; 14.90 (14.76-15.07) [6.9] |
+| entry page | 10.41 (10.38-10.51) [6.2]; 10.37 (10.36-10.45) [8.5]; 10.40 (10.38-10.45) [6.4] | 12.60 (12.58-12.68) [6.1]; 12.66 (12.59-12.69) [7.2]; 12.62 (12.57-12.72) [7.5] |
+
+Lamar: the test page 0.0-0.25 ms behind the game of its own run, the entry page 0.34-0.42 behind (from 1.5 behind on
+the test page). Home: both ahead by 2.2 ms; the test page's second and third runs went bimodal (min 12.56, the median
+over 15: the load was 8.6-10 then, and the page's span stayed 12.0), the entry page did not.
+Eye level, timed by the same compare: home_eye 22.76 / 22.82 on the entry against the game's 28.54 / 29.24, lamar_eye
+16.53 against 21.04.
+
+### 6. The picture
+
+`whole.sh lamar_start home_start` (WebGPU, then `gl=1`): 0.102 and 0.100; the fallback 0.001 and 0.003; every record
+`same` but the two informational ones (the forbs' glowCol, the fruit's key). `game.sh compare` (the entry against the
+game): lamar_start 0.102, 0.105, 0.105; home_start 0.101, 0.100, 0.100; home_eye 2.08, 2.16; lamar_eye 1.92; 0 device
+errors at each. These are above the brief's 0.085 (lamar_start), 2.0 (home_eye) and 1.9 (lamar_eye), but not by this
+change: the entry page drawn from the same game dump with the code before it (main dd211aa's `shared.js` and
+`animals.js`) reads the same, lamar_start 0.105 and 0.105, home_eye 2.075 and 2.075, lamar_eye 1.932 and 1.907 (the
+last varies run to run on either code). The figures moved between 2026-12-20 and today on both codes; the game's dump
+is of today's date and sun, which I take to be the reason but did not test.
+
+### 7. What remains
+
+At Lamar's start view the WebGPU frame is 0.0-0.4 ms behind the WebGL game's (10.3-10.4 against 10.0-10.3): the far
+tier, the mid canopies, the shrub field and the skinned animals each cost the GPU 0.4-0.5 ms more on WebGPU, most of it
+won back elsewhere. Not traced further: what in those four programs is dearer in the WGSL (three's node output against
+the GLSL: the varyings packed into vec4s, the bounds checks WGSL adds to array indexing, the uniform reads from buffers
+rather than registers are the candidates, none measured). The skin path was 0.7 ms vertex and 0.35 fragment before the
+fix; the uv matrices were most of the vertex share.
 
 ## The entry page: the stock, taken first (2026-12-20)
 

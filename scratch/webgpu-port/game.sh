@@ -15,7 +15,7 @@
 #         shadows and every tree tier; the eye poses add the micro patch). EQ='&flipy=1': added to the entry's query
 #         (the checking mode). SKIPGAME=1 keeps the game's last dump and frame; XPRE=<file> is evaluated on the entry after
 #         the settle, XPOST=<expr> after its capture (watches while tracing).
-# Defaults: PORT 8795, CDP_PORT 9388, OUT this lane's scratch folder. Takes no frame times.
+# Defaults: PORT 8795, CDP_PORT 9388, OUT this lane's scratch folder. Takes no frame times unless TIME= is set (above).
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"; H="$HERE/../quick-wins/harness"
 N=~/.nvm/versions/node/v24.13.0/bin/node; C="$H/cdp.mjs"; PY="arch -arm64 ../../.venv/bin/python"
 export PORT=${PORT:-8795} CDP_PORT=${CDP_PORT:-9388}
@@ -118,6 +118,9 @@ compare() {
     $N "$C" evalf "$OUT/${NAME}_gapply.js" > "$OUT/${NAME}_$side.txt"
     [ $side = entry ] && echo "entry device errors (validation, all load long): $(ev "JSON.stringify(__weGpuState.gpuErrors ? { n: __weGpuState.gpuErrors.n, first: __weGpuState.gpuErrors.first.slice(0, 2).map(e => e.msg.slice(0, 160)) } : 'none read')")"
     [ $side = entry ] && [ -n "$XPOST" ] && echo "entry post: $(ev "$XPOST" | head -c 3000)"
+    # TIME='<suite>' (speed/xp.js): the held frame timed on each side after its capture, from the same applied state
+    if [ -n "$TIME" ]; then $N "$C" evalf "$HERE/speed/count.js" >/dev/null; echo "$side xp: $($N "$C" evalf "$HERE/speed/xp.js")"
+      echo "$side time: $(ev "__xp.suite($TIME, ${TIMEOPT:-{}}).then(JSON.stringify)" | head -c 2000) load $(sysctl -n vm.loadavg)"; fi
     # (a draw that throws is a fault, never drawn again: docs/webgpu-port.md, "The entry page: the texture asked for
     # after its bytes were dropped")
     if head -c 4 "$OUT/${NAME}_$side.txt" | grep -q EXC; then echo "$side: THE DRAW FAILED: $(head -c 300 "$OUT/${NAME}_$side.txt" | tr '\n' ' ')"; fi
