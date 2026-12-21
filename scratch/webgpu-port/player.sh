@@ -49,7 +49,7 @@ for k in "$@"; do v=P_$k; set -- ${!v}; T=$1; AS=$2; X=$3; Z=$4; Y=$5; NAME=$6; 
   PX="${HEAD:+__we.flight.headYaw.value = $HEAD; }__p.prep({ shadows: true, animals: { kinds: $KINDS }, player: true })"; r=$(ev "$PX"); echo "  game: $r"   # (bash 3.2 brace-expands such a literal inside \$( ))
   (cd "$H" && $N cdp.mjs evalo $OUT/${NAME}_state.json "__p.dump().then(JSON.stringify)" >/dev/null
     $N cdp.mjs evalo $OUT/${NAME}_gl.txt "__p.capture()" >/dev/null; $N cdp.mjs evalo $OUT/${NAME}_glx.txt "__p.noPlayer()" >/dev/null)
-  for Q in "" gl=1; do sfx=$( [ -n "$Q" ] && echo _gl1 )
+  for Q in "" gl=1 $XQ; do sfx=$( [ -n "$Q" ] && echo "_${Q//[=&]/}" )   # XQ='flipy=1': more page loads, each its own query (files _flipy1)
     SKIPGL=1 NOTIME=1 GLQ="$GQ" WQ="trees=0&animals=1" WGX='__wg.noPlayer()' WGX2='JSON.stringify(__wg.animalCheck.player)' "$HERE/compare.sh" $T eye $X $Z $Y $NAME $Q 2>&1 | grep -v '^applied\|"load"'
     echo "  page${Q:+ $Q} record: $(head -c 1200 $OUT/${NAME}_wgx2$sfx.txt)"
     echo "  frame: $(cd "$HERE" && $PY compare.py $OUT/${NAME}_gl.txt $OUT/${NAME}_wg$sfx.txt $OUT/${NAME}$sfx 2>&1 | tail -1)"
