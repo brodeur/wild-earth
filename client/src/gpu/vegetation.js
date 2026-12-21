@@ -100,6 +100,9 @@ const ref = (o, k) => { let m = refs.get(o); if (!m) refs.set(o, m = {}); return
 // value (a texture null shows the blank)
 const srcOf = f => f.material.userData.gpuSrc;
 const pu = (first, get) => uniform(get(first)).onObjectUpdate(f => get(srcOf(f)));
+// (left with three's uv transform: TextureNode.setup sets its update type from the matrix and flip uniforms, so a node
+// without them is never updated per draw and onObjectUpdate's swap of the species' map would not run; docs/webgpu-port.md,
+// "The speed lane")
 const pt = (first, get) => texture(get(first) || blank()).onObjectUpdate(f => get(srcOf(f)) || blank());
 const shared = new WeakMap();   // L or U: { key: built graph }
 const sharedOf = (o, key, make) => { let e = shared.get(o); if (!e) shared.set(o, e = new Map()); let g = e.get(key); if (!g) e.set(key, g = make()); return g; };

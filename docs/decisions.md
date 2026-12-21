@@ -12056,3 +12056,32 @@ tile's animals starves every other page on that tile). Accepted with the merge: 
 members for r186.1 and has to be read again at a three upgrade; a newly shown thing may appear a few frames late.
 Left open: Lamar's load at 1.83x (3.5 s of it the client's own model work, which only a `main.js` change moves:
 Aaron's call), a black frame in play that neither the lane nor I reproduced, the raven's still.
+
+## 2026-12-21: the speed lane at Lamar's start view: three's uv matrix taken out of the port's texture fetches
+
+The gap at Lamar's start view had shrunk to 1.5 ms (the game 10.0-10.1 ms, the test page 11.5-11.6) before any change.
+Split by module, the WebGPU side's excess was in the skinned animals (1.2 ms against the game's 0.4), the far tier,
+the shrub field and the mid canopies. The cause found and fixed: a TSL texture node made without a uv applies the
+texture's uv matrix to every fetch, and three r186.1 rebuilds that in every clone (texture(node, uv), textureLoad of a
+node), so the bone fetches of every skinned vertex (60), the ground's (18) and the sky's (20) each did a mat3 product
+and a per-draw node update. `gpu/shared.js` now makes its texture nodes without it and keeps that in their clones
+(every texture in the held scene has the identity matrix, so the picture cannot move). After, three runs: Lamar
+10.3-10.4 on the test page and 10.37-10.41 on the entry page against the game's 10.0-10.3; home 12.5-12.7 against
+14.8-15.0. Rejected, measured: the spirit's post quad merged into one render pass (no change) and the far trees' shadow
+tap per vertex (0.16 ms slower). Left: 0.0-0.4 ms at Lamar, spread over four programs, not traced to a cause. The
+picture figures at lamar_start (0.105) and the eye poses (2.08-2.16, 1.91-1.93) are above the brief's thresholds on the
+old code too with today's dump; why they moved since 2026-12-20 is untested.
+
+## 2026-12-21: the speed lane merged; Lamar's start view within 0.3 ms of the game
+
+Merged after my own check (docs/webgpu-port.md, "The orchestrator's check of the speed lane"): 506 tests, the test
+page 0.097 / 0.001 at Lamar and 0.100 / 0.002 at home, the entry page against the game at four poses with the frame
+timed on each side (Lamar's start view 10.41 ms against 10.09, home 12.72 against 14.86, lamar_eye 16.61 against 21.16,
+home_eye 23.11 against 35.46; pictures 0.099, 0.100, 1.63, 1.79; 0 device errors), and a play of 13 steps at home with
+0 device errors. Accepted with it: one more patch of three's own members (`TextureNode.prototype.clone`), to be read
+again at a three upgrade. The picture thresholds given to the lane (0.085 at lamar_start, 2.0 and 1.9 at the eye poses)
+were figures of one held state, not limits of the code: the lane showed the old code reads the same on the same dump,
+and my run at the merge reads 0.099, 1.79 and 1.63. From now a lane's picture check is an A/B on one dump (before and
+after), not a fixed figure. Left for Aaron: whether 0.0-0.4 ms behind at Lamar's start view, with the other three poses
+ahead, passes the ship gate ("at least as fast as the game on the start view"); it is inside the game's own run-to-run
+spread (0.3-0.6 ms) but it is not ahead.

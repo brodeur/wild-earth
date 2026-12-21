@@ -494,7 +494,10 @@ browser stays the renderer.
      The entry page's faults and load merged 2026-12-21 after Aaron played it: ready at 23 s at home against the game's 16 (it was 63-90 s and then a
      frame of 20 s: three built each graph three times), the dropped atlas and Lamar's black frame fixed, 0 device errors through a Lamar play,
      Lamar at eye level 1.84 from the game. Open on it: Lamar's load at 1.83x, a black frame in play nobody reproduced, the items of play not run
-     (a ring-picked body, a chunk walk, a season change, a second place). Next: the speed lane for Lamar's start view, alone on the GPU.
+     (a start as a ring-picked body, a chunk walk, a season change, a second place). The speed lane (2026-12-21, merged): three's uv matrix taken out of the port's
+     texture fetches; Lamar's start view 10.4 ms on the entry page against the game's 10.1 (was 1.5-2.5 behind), home 12.7 against 14.9,
+     both eye poses ahead. Left: 0.3 ms at Lamar over four programs, untraced. Next: Aaron's call on whether that passes the ship gate
+     and on the switch of the default; the play items not run.
 
 ## The acorn game, version two
 

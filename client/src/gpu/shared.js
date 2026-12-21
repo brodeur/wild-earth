@@ -1,5 +1,18 @@
 import * as THREE from 'three';
 import { uniform, uniformArray, texture, int, renderGroup } from 'three/tsl';
+import { TextureNode } from 'three/webgpu';
+
+// three r186.1's TextureNode.clone (every texture(node, uv), .sample, .grad, .level, .compare, textureLoad of a node makes
+// one) builds the clone with a null uv, so it applies the texture's uv matrix again whatever the node it is made from was
+// set to; a node set without it (setUpdateMatrix(false): st below, the trees' per-draw maps, the bone textures) keeps
+// that in its clones here. A node three made with the matrix is unchanged (docs/webgpu-port.md, "The speed lane")
+{
+  const P = TextureNode.prototype, clone0 = P.clone;
+  if (!P.gpuKeepsMatrix) {
+    P.gpuKeepsMatrix = true;
+    P.clone = function () { const n = clone0.call(this); if (this.updateMatrix === false && n.updateMatrix === true) n.setUpdateMatrix(false); return n; };
+  }
+}
 
 // The two-renderer convention (docs/webgpu-port.md): every module keeps its CPU side and its `{ value }` uniform objects
 // where they are (atmosphere.js `uniforms`, wind.js `windUniforms`, terrain.js `groundUniforms`, ...), shared by both
@@ -53,9 +66,13 @@ export function blank(kind = '2d') {
 // later does not change that. So a node starts on a filterable blank whenever the object holds a Nearest one then
 // (groundDetail.js's 1x1 stand-ins), and sync swaps the object's texture in.
 const nearest = t => t && t.minFilter === THREE.NearestFilter && t.magFilter === THREE.NearestFilter;
+// The node is made without three's uv transform (setUpdateMatrix(false)): a texture node made with no uv applies the
+// texture's matrix (offset, repeat) to every fetch made from it, a mat3 uniform times vec3(uv, 1) per tap in the WGSL and a
+// node update per draw on the CPU, where the GLSL samples its uniforms' textures at the uv it is given (docs/webgpu-port.md,
+// "The speed lane": 18 such products a ground pixel, 60 a skinned vertex)
 export function st(obj, kind = '2d') {
   let e = T.get(obj);
-  if (!e) { const v = obj.value; e = { node: texture(v && !nearest(v) ? v : blank(kind)), kind }; T.set(obj, e); }
+  if (!e) { const v = obj.value; e = { node: texture(v && !nearest(v) ? v : blank(kind)).setUpdateMatrix(false), kind }; T.set(obj, e); }
   return e.node;
 }
 // Many small `{ value: [...] }` arrays packed into one uniform array of vec4 (WebGPU allows 12 uniform buffers a shader

@@ -102,7 +102,7 @@ export function skinConsts(model) {
   const g = model.geometry || model.tiers?.[0]; let dc = [0, 0.2, 0], dhz = 0.5, dhy = 0.2;   // decayConsts
   if (g) { if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (b && isFinite(b.min.x) && isFinite(b.max.x)) { dc = [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]; dhz = Math.max(0.02, (b.max.z - b.min.z) / 2); dhy = Math.max(0.01, (b.max.y - b.min.y) / 2); } }
   return {
-    bones: texture(sk.tex), ratio: f4(sk.ratio), L,
+    bones: texture(sk.tex).setUpdateMatrix(false), ratio: f4(sk.ratio), L,   // (texelFetch: no uv transform, gpu/shared.js st)
     clips: uniformArray(sk.table.map(c => new THREE.Vector4(+c.first.toFixed(1), +c.count.toFixed(1), c.loop ? 1 : 0, 0)), 'vec4'),
     headArr: sk.head && nJ ? uniformArray(Array.from({ length: nJ }, (_, j) => hs.has(j) ? 1 : 0), 'float') : null,
     neck: sk.head && nJ ? vec3(...sk.head.pivot.map(f4)) : null,
