@@ -778,6 +778,64 @@ poses the lane did not use, one lane running. Records `same` on both backends at
 
 Not checked by me: the cut on the near tier alone, on twigs, at Lamar; the galls in view; the den at other stages.
 
+## Three differences on the fallback, traced (2026-12-20)
+
+The three modules the orchestrator found inexact on the WebGL2 fallback (`?gl=1`), where every other module matches the
+game. Each had a cause in the port or the harness; none in the WebGL client, whose files are untouched. Own lane: server
+8797, Chrome 9391, two other lanes drawing; no frame times.
+
+### 1. The micro patch at home: two causes, the patch's material nodes and the relief bake's rounding
+
+**The causes.** (a) The patch's material nodes (`MicroPatch.node`: the four amplitudes and the fall line on a 1 m
+lattice) take the duff under the near crowns as litter (`tile.closeDuff`), and `tile.closeDuff` exists only once
+`Litter.update` has run `buildCrowns`, which it does only while the litter shows (a body under scale 0.6). The game at a
+coyote's or raven's eye has never shown its litter, so its patch has no duff; the page's own `Litter` (`?litter=1`,
+drawn at scale 0.39 from the first frame) built crowns, so the page's rebuild of the patch in `applyState` put duff into
+the nodes under the oaks: 484 of the nodes at the orchestrator's home pose, up to 4.2 cm of amplitude. Whether the page's
+crowns existed when `applyState` built the patch depended on how many frames it had run: the two runs' 3.76 and 5.3.
+And `MicroPatch.run` copies a node from the patch before wherever it covers the same world node, so a game's nodes in
+general carry the inputs of whichever patch first made them: no fresh build can be relied on to reproduce them. (b) Once
+the nodes matched, a second, smaller difference showed at a pose of mine: the page's relief bake (`gpu/micro.js`) differed
+from the game's in the last bits of 5,897 of 9,409 texels (max 4.3e-7 m), enough to flip a vertex's raised height by one
+float32 step (3e-5 m at 470 m) in a few triangles, which the ground's footprint terms turn into speckle over just those
+triangles (a sharp-edged parallelogram near the bottom of the frame). The TSL wrote two products in another order than
+`MICRO_GLSL`: `M.x * pl.x + M.y * pl.y` for `dot(M.xy, pl)`, and `r0 * r0 * 0.52` for `0.52 * r0 * r0` (and `r1`'s).
+
+**Evidence.** The patch's nodes read back from the game and compared with the page's own build of the same patch
+(`__wg.microCheck`): at (5125, -5040) 484 nodes differ, max 0.0418; base heights, normals, origin and node count the
+same. On the game, a fresh `run` of its patch with and without `tile.closeDuff` both equal its nodes, and
+`tile.closeDuff` is undefined after `prep` (its litter never updated). Lamar's pose has no oaks within reach: nodes
+`same`, 0.000 before and after. The bakes read back from both renderers (the page's rows bottom-up, as three stores a
+render target on GL): relief texels differing 5,897 -> 1,554 after the reorder, max 4.3e-7 -> 1.5e-8 m.
+
+**The change.** `state.js` dumps the patch's nodes (`microNodes`: the node array and sums of the base heights and
+normals); `gpu/main.js` `applyState` builds the patch as before, records its own nodes against the game's
+(`__wg.microCheck`, printed by `whole.sh` with `MICRO=1`) and draws the game's. `gpu/micro.js` writes the two products
+in the GLSL's order (`dot`; `0.52 * r0 * r0`). Three more reorders tried (the smoothsteps' `3 - 2f`) changed no bit and
+were left out. The remaining 1,554 last-bit texels (1.5e-8 m) move nothing at the poses below.
+
+| Pose (July, every module hidden, the patch on) | Fallback before | Fallback after | WebGPU after (for the record) |
+|---|---|---|---|
+| home (5125, -5040), yaw 0.7 (the orchestrator's) | 5.30, 24 % over 8, max 134 (nodes the page's own) | **0.000**, max 1 | 0.683 |
+| home (4650, -5250), yaw 1.0 (mine; nodes `same` there) | 0.153, 0.37 % over 8, max 93 | **0.061** (the pose without the patch: 0.051) | 7.79 |
+| home (4704, -5192), yaw 0 (mine) | | 0.029, max 76 | 7.08 |
+| Lamar (5221, -4839), yaw 1.2 | 0.000 | **0.000**, max 2 | 1.06 |
+| `home_start`, every module, December | 0.001 | **0.001** | 0.051 |
+
+The "before" at home is the same game frame with the page given the state without the nodes (a fresh page); at (4650,
+-5250) it is the run before the bake's reorder. The 0.051-0.061 left at (4650, -5250) is that pose's own difference with
+the patch off as well (single pixels, not the patch). WebGPU's figures carry the eye-level ground's raster difference
+(traced below). Command lines (from `scratch/webgpu-port`, `PORT=8797 CDP_PORT=9391`, the lane's `OUT`):
+
+    MICRO=1 GLQ='&date=2026-07-15' TAG=mic NOMODS= HIDE='trees,shrubs,grass,rocks,water,animals,forbs,emergents,litter,fruit,weather' P_h1="utm10n_680_4280 eye 5125 -5040 0.7 w_o_h1" ./whole.sh h1
+    (the same with P_h2="utm10n_680_4280 eye 4650 -5250 1.0 w_o_h2", P_h3="utm10n_680_4280 eye 4704 -5192 0 w_o_h3", P_l1="utm12n_557_4964 eye 5221 -4839 1.2 w_o_l1")
+    NOMODS= ./whole.sh home_start
+
+**For the game, not the port (Aaron's call):** the micro relief's duff depends on whether the litter has shown since the
+near set last changed. A small body (under 0.6) gets duff hummocks under the oaks; a larger body that never played small
+does not, and one that played small keeps the crowns of when it last did (litter's `update` returns before
+`buildCrowns` while hidden), until the patch's nodes are made again elsewhere.
+
 ## The eye-level ground on WebGPU, traced (2026-12-20)
 
 **The cause.** ANGLE on Metal rasterises every WebGL draw upside down (GL's bottom-up rows in Metal's top-down

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { NodeMaterial } from 'three/webgpu';
 import {
-  Fn, If, Return, select, vec2, vec4, float, int, uint, ivec2, uvec2, abs, max, min, clamp, floor, length, atan,
+  Fn, If, Return, select, vec2, vec4, float, int, uint, ivec2, uvec2, abs, max, min, clamp, floor, length, atan, dot,
   texture, textureLoad, positionGeometry, screenCoordinate,
 } from 'three/tsl';
 import { microUniforms, MICRO_M, MICRO_FRAMES, MICRO_NODES, MICRO_CELLS, MICRO_NRM } from '../terrain.js';
@@ -51,7 +51,7 @@ const mcHash = Fn(([i]) => {
 // WGSL, 'unresolved value NodeBuffer_...')
 const mcNoise = (k, pl) => {
   const M = MM.element(k).toVar(), A = AA.element(k).toVar();   // k: a JS number or an int node
-  const u = vec2(M.x.mul(pl.x).add(M.y.mul(pl.y)), M.z.mul(pl.x).add(M.w.mul(pl.y))).add(A.zw).toVar();
+  const u = vec2(dot(M.xy, pl), dot(M.zw, pl)).add(A.zw).toVar();   // dot, as the GLSL's (its own rounding)
   const fl = floor(u).toVar(), f = u.sub(fl).toVar();
   const i = ivec2(fl).add(ivec2(A.xy)).toVar();
   f.assign(f.mul(f).mul(f.mul(-2.0).add(3.0)));
@@ -87,7 +87,7 @@ export function microLib() {
       const n3 = select(Fade.y.greaterThan(0.0), mcNoise(int(3), pl), float(0.0)).toVar();
       const nt = select(Fade.z.greaterThan(0.0), mcNoise(int(4), pl), float(0.0)).toVar();
       const r0 = abs(n0.mul(2.0).sub(1.0)).oneMinus().toVar(), r1 = abs(n1.mul(2.0).sub(1.0)).oneMinus().toVar(), r2 = abs(n2.mul(2.0).sub(1.0)).oneMinus();
-      const rock = r0.mul(r0).mul(0.52).add(r1.mul(r1).mul(0.28)).add(Fade.x.mul(0.13).mul(r2)).add(Fade.y.mul(0.07).mul(n3));
+      const rock = float(0.52).mul(r0).mul(r0).add(float(0.28).mul(r1).mul(r1)).add(Fade.x.mul(0.13).mul(r2)).add(Fade.y.mul(0.07).mul(n3));
       const grav = n0.mul(0.2).add(n1.mul(0.3)).add(Fade.x.mul(0.3).mul(n2)).add(Fade.y.mul(0.2).mul(n3));
       const tt = clamp(nt.sub(0.35).div(0.4), 0.0, 1.0).toVar();
       const thatch = Fade.z.mul(tt).mul(tt).mul(tt.mul(-2.0).add(3.0)).mul(n0.mul(0.45).add(0.55)).add(Fade.x.mul(0.12).mul(n2));

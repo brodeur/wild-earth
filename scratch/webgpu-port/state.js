@@ -207,6 +207,13 @@
       lights: P.trees || P.rocks || P.animals ? { sun: [W.sky.sun.color.toArray(), W.sky.sun.intensity, W.sky.sun.position.toArray(), W.sky.sun.target.position.toArray()], hemi: [W.sky.hemi.color.toArray(), W.sky.hemi.groundColor.toArray(), W.sky.hemi.intensity] } : null,
       pr: W.renderer.getPixelRatio(), date: T.seasonState.date ? T.seasonState.date.toISOString() : null, noFine: !!P.noFine, shadows: !!P.shadows, towers: P.towers || null, ao: P.ao || null, micro: P.micro ? (W.terrain.micro?.cur ? { cx: W.terrain.micro.cur.cx, cn: W.terrain.micro.cur.cn, L: W.terrain.micro.L } : true) : false };
   };
+  // the micro patch's material nodes as the game holds them (MicroPatch.run copies a node from the patch before when it
+  // covered the same world node, so a node keeps the inputs of the patch that first made it: the duff under the near
+  // crowns as litter.js had them then), and sums of the surface beneath and its normals; the page checks its own against
+  // them and draws the game's nodes (gpu/main.js applyState; docs/webgpu-port.md, "Three differences on the fallback")
+  P.microNodes = () => { const J = we().terrain.micro?.cur; if (!J) return null;
+    return { mat: Array.from(J.mat), base: sum(J.base, J.base.length), nrm: sum(J.nrm, J.nrm.length), Ox: J.Ox, On: J.On, nNodes: J.nNodes }; };
+  { const dump0 = P.dump; P.dump = async () => { const s = await dump0(); if (s.micro && typeof s.micro === 'object') s.micro.nodes = P.microNodes(); return s; }; }
   // the trees' state: the vegetation's LOD and drape uniforms, the wind, the bark's weather, each species' material
   // values (canopy and trunk near) and near sets (matrices, drape and slope per instance, so the page can check its own
   // against them and draw the same), and the contact-AO map's centre
