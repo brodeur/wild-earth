@@ -12111,6 +12111,35 @@ freed, on the game as well (the heap grew by 1.3 and then 0.8 GB over the two la
 reproduced in 229 animals in view; the faults that would have looked black or frozen to a player were all after an
 Exit, and those are fixed but for the arrival.
 
+## 2026-12-21: the arrival after an Exit no longer black on the entry page, with no change to main.js
+
+The entry page's arrival at a second or third place was black 3.3-4.1 s where the game's is 0.3-0.6 s
+(docs/webgpu-port.md, "The arrival after an Exit"). Measured in the page: main.js's gate waited on hundreds of
+compiles the port had queued behind the start screen, and 235 of the 256 pending at Lamar's arrival were of objects
+that draw nothing yet (the animals' tiers and casters with no instances); on WebGL such a compile settles at once from
+three's program cache, on WebGPU each is a node build. Aaron had allowed an edit of main.js's arrival gate for this
+("Yes, edit main.js"), but it was not needed: the port now compiles an object that draws nothing after the compiles of
+what draws, one a task as before, and hands main.js a settled promise for it, so the gate waits only on what the first
+frames draw. After: 373-484 ms at all three places on the entry page (the game 262-606 on the same runs), no dark
+frame but the fade's first, no task over 581 ms after the first place, 0 device errors, deferred draws no later than
+before (worst 10 frames). A first form, which sent those objects to the background list, was rejected: draws up to
+6.7 s late. Left: why the animals arrive after ready in later worlds is not proven (each world loads its models afresh);
+the first session's hold and a group's join were not played (their code is untouched).
+
+## 2026-12-21: the arrival lane merged; the leak lane's merge held
+
+The arrival lane is merged after my own check (docs/webgpu-port.md, "The orchestrator's check of the arrival lane"):
+the black at an arrival after an Exit is 370-542 ms on the entry page against the game's 259-496 on the same run, with
+the fix in `gpu/game.js` alone. Aaron had said "Yes, edit main.js" for this; the edit was not needed and was not made,
+and that yes is not carried over to anything else. The same day the leak lane's merge was staged, checked and backed
+out: it frees the exited worlds, but its wrap of three's `NodeBuilder._getBindGroup` changes the entry page's frame at
+Lamar's eye pose (0.762 mean levels on one dump, the old code three times identical, the new three times identical,
+bisected to that wrap alone), which its own A/B, on the two start views only, did not show. The lane has it back with
+the evidence. The rule taken from it: a lane's picture check is entry frame against entry frame, old code against new
+on one dump, each code more than once, at the eye poses as well as the start views. Waiting for Aaron: whether main.js
+may let go of `window.__weTakeBody` and `window.__weJoinAs` at teardown (the leak lane's four-line proposal, which
+frees the last exited world).
+
 ## 2026-12-21: what kept an exited world, released
 
 A world left by Exit is now finalized on both pages, found by heap snapshot and retaining path rather than from the

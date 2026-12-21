@@ -499,6 +499,7 @@ browser stays the renderer.
      both eye poses ahead. Left: 0.3 ms at Lamar over four programs, untraced. Next: Aaron's call on whether that passes the ship gate
      and on the switch of the default; the play items not run.
      The play items run (2026-12-21, merged after the orchestrator's own Exit play and compare): a ring-picked start, many animals at Lamar, a chunk walk, two seasons, Exit and a second place; fixed the herd silhouettes left GLSL, the ground invalid and a frame of 7-11 s in every place after an Exit; open: a 3-4 s black arrival after an Exit, the exited world kept (on the game too), the owner's black frame not reproduced.
+     The arrival after an Exit (2026-12-21): no longer black on the entry page (373-484 ms at every place, the game 262-606), in `gpu/game.js` alone (compiles of what draws nothing yet are not waited on); main.js unchanged. Merged 2026-12-21 after the orchestrator's check (the entry 370-542 ms, the game 259-496; the picture unchanged old code against new). The leak lane's merge is held: one of its fixes changes the picture at Lamar's eye pose.
      The exited world released (2026-12-21): eight retainers found by heap snapshot (two in main.js, proposed; three in title.js and animalNet.js; four in three's WebGPU renderer and the port), every world finalized after Exit on both pages with the proposal applied at run time (heap after three places and an Exit 293 MB on the game, 392 on the entry, from 2759 and 3242).
 
 ## The acorn game, version two

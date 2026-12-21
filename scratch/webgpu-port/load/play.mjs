@@ -15,7 +15,8 @@
 //          renderer-side objects counted at each step; POST=<file.js> evaluated after each Exit
 // Extra query: QS= appended to the page's query (e.g. '&nodefer=1', '&date=2026-07-15'). A screenshot every 0.5 s with
 // the page's counters (no position kept: the terrain chunk index and the metres walked only); result.json with the rows,
-// the long tasks over 250 ms, the device's errors, the notes, the deferral's lateness (late.js) on the entry.
+// the long tasks over 250 ms, the device's errors, the notes, the deferral's lateness (late.js) on the entry, and each
+// arrival's black measured in the page (arrive.js: res.arr).
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +42,8 @@ const ev = async expr => { const r = await send('Runtime.evaluate', { expression
 const wait = ms => ev(`new Promise(r => setTimeout(() => r(1), ${ms}))`);
 await send('Page.enable'); await send('Runtime.enable');
 const pre = `window.__lt = { long: [] }; try { new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lt.long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}`;
-const scr = await send('Page.addScriptToEvaluateOnNewDocument', { source: pre });
+// arrive.js (the black at each arrival, measured in the page) on both pages, before the page's own scripts
+const scr = await send('Page.addScriptToEvaluateOnNewDocument', { source: pre + '\n' + readFileSync(`${HERE}/arrive.js`, 'utf8') });
 const nav = async url => { await send('Page.navigate', { url }); await wait(1500); };
 const base = `http://127.0.0.1:${SP}/${page}`;
 const until = async (expr, s = 300, step = 1000) => { for (let i = 0; i < s * 1000 / step; i++) { const v = await ev(expr); if (v && !String(v).startsWith('EXC')) return v; await wait(step); } return null; };
@@ -217,6 +219,8 @@ if (scen === 'ring') {
   await wait(6000); await send('HeapProfiler.collectGarbage');
   for (let i = 0; i < 15; i++) { await wait(4000); const v = await ev(`JSON.stringify({ freed: __fin.freed, heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6) })`); note('poll ' + i, v); if (JSON.parse(v).freed.length >= 4) break; }
 }
+{ const v = await ev(`window.__arr ? JSON.stringify(__arr.sum()) : 'null'`); try { res.arr = JSON.parse(v || 'null'); } catch (e) { res.arr = null; console.log('arr failed', String(v).slice(0, 400)); } }
+console.log('arr', JSON.stringify((res.arr || []).map(a => { const { frames, ...x } = a; return x; })));
 res.late = ENTRY ? await ev(`window.__late ? JSON.stringify(__late.sum()) : null`) : null;
 res.end = JSON.parse(await ev(`JSON.stringify({ long: __lt.long.filter(x => x[1] > 250), gpuErr: window.__weGpuState?.gpuErrors ?? null, notes: window.__weGpuState ? [...__weGpuState.unported].map(([k, v]) => k + ': ' + v.why + ' (' + v.object + ') @' + v.at) : null, lost: window.__weGpuState?.lost ?? null, marks: performance.getEntriesByType('mark').filter(m => m.name.startsWith('we:')).map(m => [m.name.slice(3), Math.round(m.startTime)]).slice(-12) })`) || '{}');
 writeFileSync(`${out}/result.json`, JSON.stringify({ ...res, rows, logs }, null, 1));
