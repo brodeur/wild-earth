@@ -716,6 +716,101 @@ had when `Shadows` was built (summer leaves), so a bare oak in December shadows 
 this, and whether the game should is Aaron's call. The mid and far tiers' numbers at Lamar from the air and from high
 taken before the terrain fix are superseded by step 7's.
 
+## The entry page: the stock, taken first (2026-12-20)
+
+The piece: `client/webgpu-game.html`, the game itself on the ported renderer, through the two-line seam in `main.js`
+(`window.__weGpu.renderer()` at the renderer's construction, `window.__weGpu.port(w, renderer)` before the compile
+step). Before any code, everything `main.js` does with the renderer from its construction to the first frame and in
+the loop, and what the modules it builds do with it, each marked: **as is** (works on `WebGPURenderer` unchanged),
+**shim** (the entry fills in what `WebGLRenderer` has and `WebGPURenderer` lacks), **map** (the entry's import map swaps
+the module for a WebGPU form), **port** (a port exists in `client/src/gpu/`, named) or **none** (no port exists).
+
+**Construction and the page (main.js 371-430)**
+
+| What | Where | Mark |
+|---|---|---|
+| `new WebGLRenderer({ antialias, powerPreference, stencil: true })` | 373 | the seam: `WebGPURenderer({ antialias, stencil: true, alpha: false })`, `await init()` (`gpu/game.js renderer()`) |
+| `setPixelRatio`, `setSize`, `domElement`, `getSize`, `getPixelRatio`, `getDrawingBufferSize` | 374, 426, title, weather, spirit, renderScale | as is |
+| `toneMapping = ACESFilmicToneMapping`, `outputColorSpace = SRGBColorSpace` | 375 | shim: pinned to `NoToneMapping` / `LinearSRGBColorSpace` (the node materials end in `gpu/output.js clientOutput`); a getter/setter pair on the instance, so `main.js`'s assignment falls on it |
+| `toneMappingExposure` (SkyDome.update each frame) | sky.js 27 | as is (`clientOutput` reads three's `toneMappingExposure` node) |
+| `webglcontextlost` / `webglcontextrestored` listeners | 386-395 | shim: three does not report a destroyed device; the entry listens to `device.lost`, dispatches `webglcontextlost` (main.js holds the frames and says so), then reloads on the same tile and query (part c's rebuild; the place within the tile and the day beyond `?date=` are not carried) |
+| `renderer.domElement.focus`, `.after(fade)`, `addEventListener` | 412-414, 774 | as is |
+| peek cross-fade: `drawImage(renderer.domElement)` in the render's task | 805-807 | as is in principle (a WebGPU canvas is readable in the task that drew it); not checked |
+| `setClearColor`, `clear` (switchWorld, exit) | 309, 330 | as is |
+| `RenderScale(renderer)`: `getPixelRatio`, `setPixelRatio` | 342, renderScale.js | as is |
+| `GpuTimer(renderer)`: `getContext()`, `EXT_disjoint_timer_query_webgl2`, fences, `renderer.info` | 344, gpuTimer.js | map: `gpu/gameTimer.js` (the same calls over `gpu/frameTimer.js`'s timestamps; `passes` carry draw calls, the frame its GPU time) |
+| `window.__weRenderer` | 378 | as is |
+
+**Opening screen (title.js, mapGlobe.js, relief, bodyRing.js; arrival.js's card screen with `?cards=1`)**
+
+| What | Where | Mark |
+|---|---|---|
+| `TitleScreen`'s globe, atmosphere, stars, map, relief: GLSL ShaderMaterials | title.js, mapGlobe.js | port: `gpu/title.js portTitle`, `gpu/mapGlobe.js portMap`, `gpu/relief.js portRelief`, applied before the screen's first frame (the entry wraps `TitleScreen.prototype.frame`) |
+| `renderer.capabilities.getMaxAnisotropy()` | title.js 649, mapGlobe.js 80 | shim: `capabilities = { getMaxAnisotropy: () => renderer.getMaxAnisotropy() }` (as `gpu/titleMain.js`) |
+| the body rings (`BodyRing`): skinned and part bodies on patched materials, its own `compileAsync` | bodyRing.js 197, 377 | port: `gpu/bodyRing.js portRing` when a place is chosen (the entry wraps `choose`), `swapItems()` before each `compileAsync` |
+| the ring's Wisp | bodyRing.js 260 | port: inside `portRing` |
+| `OpeningScreen` (`?cards=1`) | arrival.js | none (not the default screen; not looked at) |
+
+**Building a world (buildSteps, main.js 505-1056)**
+
+| What | Where | Mark |
+|---|---|---|
+| `Weather` → `Precip`: `renderer.getContext().getParameter(ALIASED_POINT_SIZE_RANGE)` in its constructor, before the seam | weather.js 375 | shim: the canvas context answers the one query with `[1, 511]` (the GLSL's own clamp; `gpu/weather.js GL_POINT_RANGE`) |
+| Precip's `Points` (`gl_PointSize`) | weather.js | port: `gpu/weather.js precipQuads` (through `gpu/portWorld.js portPrecip`) |
+| `Terrain`: chunk ShaderMaterials, fine mesh, micro patch (its material's `onBeforeRender` hands it the renderer) | terrain.js | port: `gpu/terrain.js groundMaterial` (through `gpu/portWorld.js portTerrain`, also the test page's now), `gpu/micro.js portMicro` |
+| `terrain.uploadSteps(renderer)`: banded uploads | 593, gpuUpload.js | as is: `canBand` reads `getContext().texStorage2D`, absent on a GPUCanvasContext, so nothing is banded (part d: the two large images upload whole) |
+| `SkyDome`: the Preetham dome's ShaderMaterial; `Atmosphere.bakeClouds` renders a GLSL bake | sky.js, atmosphere.js 415 | port: `gpu/sky.js skyMaterial` and `CloudBake` (through `portSkyDome`: `atmosphere.bakeClouds` and `atmosphere.cloudBake` on the instance become the node bake's) |
+| `Vegetation`: every tier's materials | vegetation.js, treegen.js | port: `gpu/vegetation.js portVegetation` (all planted species, `mid: 'draw'`, `close: true`), `gpu/leaves.js portLeaves` |
+| `Impostors.build(renderer)`: the far atlas baked with the page's renderer (GLSL programs, `readRenderTargetPixels`) | 530, impostorBake.js | map: `gpu/gameImpostors.js` bakes in a WebGL context of its own (`build(null)`, as the test page) and answers `casterMaterial` with `gpu/impostors.js farCasterMaterial`; port: `gpu/impostors.js portFar` |
+| `far.uploadSteps(renderer)` | 1080 | as is (nothing banded) |
+| `Grass`: shells, cards, blades, sheets; its bake (`grass.bake(renderer)`, GLSL) and `precompileBake` | grass.js | port: `gpu/grass.js portGrass` (its bake: `gpu/grassBake.js`), `portCards`, `portBlades`, `portSheets` |
+| the shrub field (twig bake `readRenderTargetPixels` on its renderer) | shrubfield.js 1720 | port: `gpu/shrubfield.js portShrubs` with a WebGL context of the entry's own for the twig bake |
+| `Forbs`, `Emergents`, `Litter`, `Fruit` | | port: `portForbs`, `portEmergents`, `portLitter`, `portFruit` |
+| `Water` | water.js | port: `gpu/water.js portWater` |
+| `Rocks` (MeshPhong, patched) and their casters | rocks.js | port: `gpu/rocks.js portRocks`, `rockShadowMaterials` (the casters' seam) |
+| `RavenFlight(renderer.domElement)` | 542 | as is |
+| the player's `Raven` (patched Lambert) | raven.js | port: `gpu/lambert.js portLambert` |
+| `Shadows({ renderer, ... })`: cascade targets cleared with the renderer, GLSL depth, clump and AO materials, cascade cameras | 546, shadows.js | map: `gpu/gameShadows.js` passes `nodeMaterials` (`shadowNodeMaterials`, `shrubShadowMaterials`, and a casters' seam that answers once the rocks' and animals' ports exist), puts the cascade cameras in the renderer's coordinates; the casters added before the port are added again through the seam |
+| `Animals` (every path), `animals.renderer`, `paintTrails` (a raw GL program into the ground data texture) | 680, animals.js 3718 | port: `gpu/animals.js portAnimals` (all eight kinds); `gpu/trails.js TrailWriter` + `paintTrails` in place of the instance's `paintTrails` (the game's 2 s timer kept) |
+| `herdSilhouette.js` (stencil) | groundControl.js 308 | port: `gpu/animalSil.js silhouetteMaterial` per species mesh as it is made; `stencil: true` on the renderer |
+| the player's body (GroundControl/FlierControl `meshFor`, the woodpecker's and squirrel's own) | | port: through the animals' port (model registered, mesh a root of the caster seam), as `gpu/player.js` does on the test page |
+| `AcornGame`, `CloseLife`, `Dig` (+ dens, roots), `RoadsOverlay` | | port: `portAcorns`, `portCloseLife`, `portDig`, `portDens`, `portRoads` |
+| `Identify` and the animals' name tags (SpriteMaterials handed out by `tagMaterial`) | identify.js, animals.js | port: `gpu/acorns.js spriteNodeMaterial`, via the entry's wrap of `tagMaterial` |
+| `Scent`, `SniffWave`, `Forage`, `Quarry`, `Sight` (+ highlights), `Carrion` | | port: `portScent`, `portSniff`, `portForage`, `portQuarry`, `portSight`, `portHighlights`, `portCarrion` |
+| the squirrel's cut (`chainShader` on the near and close canopies) | squirrelControl.js 1324 | port: `gpu/squirrelCut.js portCut` |
+| `SpiritControl({ renderer })`: SpiritLook (veil, post pass with `copyFramebufferToTexture`, glow, columns), Wisp, SoulPool | 758, spirit.js | port: `gpu/spirit.js`'s materials and `portWisp` (through `gpu/portWorld.js portSpiritControl`); shim: `copyFramebufferToTexture` passes over `spirit.view.post.tex` (the post quad reads the frame by `viewportTexture`; r186.1's copy fails outside a render) |
+| `RemotePlayers({ renderer })`: one Wisp per slot | 763, players.js | port: `portWisp` per slot (`gpu/portWorld.js portSpiritWisp`) |
+| `FirstSession`'s beacons (Beam: a ShaderMaterial) | firstSession.js 96 | port: `gpu/first.js beamMaterial`, as each is made |
+| `SpeedBlur`, `Combat`, `Pilot`, `NearBar`, `Needs`, `Hunt`, `SoundCues`, `Abilities`, `MiniMap`, `Arrival` | | as is (DOM or no draw of their own) |
+| `rocks.warm`, the warm-up block (`terrain.update`, `veg.update`, `far.update`, `grass.update`, `rocks.update`) | 1044-1055 | as is (CPU) |
+
+**The compile step and the first frame (main.js 1063-1127)**
+
+| What | Where | Mark |
+|---|---|---|
+| `renderer.compileAsync(o, camera, scene)` per drawable | 1072 | as is (WebGPU builds the pipelines; a frustum-culled object is skipped by three, so its pipeline is built on its first draw instead) |
+| `shadows.precompile`, `grass.precompileBake(renderer)`, the spirit's post scene, the cloud bake scene (`setRenderTarget` + `compileAsync`) | 1073-1078 | as is (on the ported materials) |
+| `renderer.initTexture(t)` per texture | 1084 | as is |
+| `renderer.info.programs` (first use of each program) | 1089, 1160 | shim: an empty list (WebGPU has no programs to first-use) |
+| `renderer.properties.get(x).currentProgram` (the upload units) | 1102 | shim: `properties.get` returns `{}` (no program: the units' wait loop has nothing to wait on) |
+| the upload units: `getViewport`, `getScissor`, `getScissorTest`, `setViewport/Scissor` 1x1, `render` | 1098-1124 | as is |
+| `disposeGpu`: `getContext()`, `gl.deleteTexture` for banded textures, `renderer.renderLists.dispose()` | 250-273 | shim: `renderLists.dispose` a no-op (three's WebGPU lists are per scene and go with it); `deleteTexture` is not reached (nothing banded) |
+
+**The frame (main.js 1157-1270)**
+
+| What | Where | Mark |
+|---|---|---|
+| `firstUse()` over `renderer.info.programs` | 1160 | shim (empty) |
+| `compileNew()`: `compileAsync` on new drawables, `shadows.compileNew` | 1167-1173 | as is; the entry ports what is new as it is handed to `compileAsync` |
+| `gpu?.frameStart/begin/end/frameEnd`, `rscale.apply/adapt(now, gpu.lastFrameMs)` | 1180-1252 | map (`gpu/gameTimer.js`); with `?gpu=1` the renderer tracks timestamps, so the adaptive scale gets the frame's GPU time; without it `lastFrameMs` stays null |
+| `shadows.update(camera)`: renders into the cascade targets and the AO target | | as is (on the node materials) |
+| `drawWorld`: `spirit.render` (three renders, `autoClear`, `copyFramebufferToTexture`), `dig.xray` (`clearDepth`, a layer render) | 1179 | as is, with the copy shim; before the frame's renders every port's sync (the entry's render wrapper) and `syncShared` before each render |
+| object and material `onBeforeRender` hooks reached at run time (grass's renderer hook, terrain's micro hook, hero fur shells, roads, scent, sight, impostors, shrubfield) | | as is where they only set state (WebGPURenderer calls `onBeforeRender`); the terrain's and hero's are replaced by their ports' own |
+| the scene's `onBeforeCompile`-patched built-in materials not named above | | the entry's sweep: a patched Lambert by `gpu/lambert.js lambertNodeMaterial`, a plain Lambert by `gpu/dig.js plainLambert`, a plain MeshBasic by `gpu/acorns.js basicNodeMaterial`, a mapped Sprite by `spriteNodeMaterial`; anything else listed by `__weGpuState.report()` |
+
+**What no line of the stock needs**: no line in `main.js` or any WebGL-client file beyond the seam. Every gap above is
+filled from the entry side (the renderer's own instance, the import map, a prototype or instance wrap).
+
 ### The orchestrator's check of the games' overlays (2026-12-20, at the merge)
 
 Three overlaps at the merge (the Status table, this document's sections, the decisions' tail) and one in `gpu/main.js`
