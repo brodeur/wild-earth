@@ -329,7 +329,8 @@ export class TitleScreen {
       if (e.type === 'keydown' && e.key === 'Escape' && this.sel && !e.target?.closest?.('input, textarea, #social, #chat, #invite, #invitePick')) this.back();   // the X's key
       if (!e.target?.closest?.('#opening, #social, #chat, #invite, #invitePick')) e.stopImmediatePropagation();
     };
-    for (const ev of ['keydown', 'keyup']) { addEventListener(ev, this.guard, true); root.addEventListener(ev, e => e.stopPropagation()); }
+    this.rootStop = e => e.stopPropagation();   // (removed at close: the page's #opening outlives the screen, and held it)
+    for (const ev of ['keydown', 'keyup']) { addEventListener(ev, this.guard, true); root.addEventListener(ev, this.rootStop); }
     // a resize (a phone turned, a window dragged) re-frames the chosen tile, when it is still in view: the framing's height
     // is the pose's (chosenPose), not kept up each frame as the centring is
     this.onResize = () => { clearTimeout(this.refitT); this.refitT = setTimeout(() => this.refit(), 250); };
@@ -1415,7 +1416,7 @@ export class TitleScreen {
     document.documentElement.classList.remove('tt-panels', 'tt-side');
     document.documentElement.style.removeProperty('--we-fl'); document.documentElement.style.removeProperty('--we-fr');
     this.geo.cancel();
-    for (const ev of ['keydown', 'keyup']) removeEventListener(ev, this.guard, true);
+    for (const ev of ['keydown', 'keyup']) { removeEventListener(ev, this.guard, true); this.root.removeEventListener(ev, this.rootStop); }
     removeEventListener('resize', this.onResize); clearTimeout(this.refitT);
     document.activeElement?.blur?.();
     if (this.hubParam && typeof this.hubParam === 'object') this.hub.watch?.(false); else this.hub?.close?.();   // a hub given from outside (multiplayer.js) lives on into the world
