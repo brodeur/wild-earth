@@ -12085,3 +12085,28 @@ and my run at the merge reads 0.099, 1.79 and 1.63. From now a lane's picture ch
 after), not a fixed figure. Left for Aaron: whether 0.0-0.4 ms behind at Lamar's start view, with the other three poses
 ahead, passes the ship gate ("at least as fast as the game on the start view"); it is inside the game's own run-to-run
 spread (0.3-0.6 ms) but it is not ahead.
+
+## 2026-12-21: the entry page's play items, run
+
+The play items nobody had run on `client/webgpu-game.html` were played against the WebGL game (docs/webgpu-port.md,
+"The entry page: the play not yet run"). Three faults fixed in the port, each by its rule, none naming a species: the
+late ports search the world's controllers as well as its modules (the herd silhouettes had stayed GLSL); a Nearest
+texture put into a shared texture node is counted filterable by three's builder, so a material built in a later world
+keeps its sampler (the ground's pipeline was invalid in every place after an Exit); and after a world is ready the
+compiles main.js asks for go as at the load, in view one a task and the rest to the background compile (a frame of
+7-11 s at each later place). The entry's frames are unchanged on one dump at both start views (mad 0.000). Left open,
+with their causes written: a 3-4 s black arrival after an Exit (main.js's arrival gate waits on the in-view animals,
+which in later worlds arrive after ready; main.js not changed); the exited world is never freed, on the game as well as
+the entry (a shared-side retainer, `window.__weAn` one of them); the owner's black frame was not reproduced.
+
+## 2026-12-21: the play lane merged; two things left for Aaron
+
+Merged after my own check (docs/webgpu-port.md, "The orchestrator's check of the play lane"): home, Exit, Lamar, Exit,
+home on the entry page with 0 device errors and no task over 529 ms; a start at Lamar in a body picked on the ring; the
+four-pose compare (0.099, 0.092, 2.20, 1.73). Accepted with it: a third patch of three's own members
+(`WGSLNodeBuilder.prototype.isUnfilterable`). Confirmed still open, and left because both are in the WebGL client's
+files, which a lane may not edit without Aaron's yes: the arrival after an Exit is black for about 3 s on the entry
+page (main.js holds the arrival while the animals that came after ready compile), and a world left by Exit is never
+freed, on the game as well (the heap grew by 1.3 and then 0.8 GB over the two later places). Aaron's black frame "with many models" was not
+reproduced in 229 animals in view; the faults that would have looked black or frozen to a player were all after an
+Exit, and those are fixed but for the arrival.
