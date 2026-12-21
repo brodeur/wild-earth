@@ -8,6 +8,7 @@ import {
 } from 'three/tsl';
 import { SpiritControl } from '../spirit.js';
 import { su } from './shared.js';
+import { clipDirect, clipOffset } from './flipy.js';
 import { clientOutput } from './output.js';
 import { atmoLobe } from './atmosphere.js';
 
@@ -51,7 +52,7 @@ export function veilMaterial(src) {
 export function postMaterial(src, fb) {
   const u = src.uniforms, m = keep(new NodeMaterial(), src);
   m.depthTest = false; m.depthWrite = false;
-  m.vertexNode = vec4(positionGeometry.xy, 0.0, 1.0);
+  m.vertexNode = clipDirect(vec4(positionGeometry.xy, 0.0, 1.0));   // (mirrored under ?flipy=1, gpu/flipy.js)
   m.fragmentNode = Fn(() => {
     const uWarm = live(u.uWarm), uContrast = live(u.uContrast);
     const c = viewportTexture(screenUV, null, fb).rgb.toVar();   // (the quad's vUv is the pixel's centre: screenUV, the same on both backends)
@@ -160,7 +161,7 @@ export function mistMaterial(src) {
     vCol.assign(attribute('iCol', 'vec3').mul(smoothstep(0.6, 2.0, d))); vRot.assign(attribute('iRot', 'float'));
     const size = min(attribute('iSize', 'float').mul(live(u.uScale)).div(max(d, 0.05)), 480.0);
     const clip = cameraProjectionMatrix.mul(mv).toVar(), k = positionGeometry.xy;
-    clip.xy.addAssign(k.mul(size).div(screenSize).mul(clip.w));
+    clip.xy.addAssign(clipOffset(k).mul(size).div(screenSize).mul(clip.w));
     vPc.assign(vec2(float(0.5).add(float(0.5).mul(k.x)), float(0.5).sub(float(0.5).mul(k.y))));
     return clip;
   })();

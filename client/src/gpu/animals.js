@@ -3,8 +3,9 @@ import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, float, int, ivec2, ivec4, vec3, vec4, mat3, mat4, bufferAttribute, instancedBufferAttribute, varyingProperty, uniformArray, texture, textureLoad,
   cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionLocal, normalize, dot, cross, abs, max, min, clamp, mix, smoothstep, step, floor, cos, sin,
-  saturate, dFdx, dFdy, select,
+  saturate, dFdx, select,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { uniforms as atmo } from '../atmosphere.js';
 import { SELF_LIT } from '../animals.js';
 import { su } from './shared.js';

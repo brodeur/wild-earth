@@ -3,8 +3,9 @@ import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   Fn, Discard, float, vec2, vec3, vec4, mat4, attribute, varyingProperty, positionGeometry, positionLocal, modelWorldMatrix, cameraPosition,
   cameraProjectionMatrix, cameraViewMatrix, texture, normalize, dot, cross, max, min, clamp, mix, smoothstep, distance, select, saturate,
-  sin, atan, dFdx, dFdy, frontFacing,
+  sin, atan, dFdx, frontFacing,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { uniforms as atmo } from '../atmosphere.js';
 import { su, st } from './shared.js';
 import { clientOutput } from './output.js';

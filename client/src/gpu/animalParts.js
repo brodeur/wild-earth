@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, float, int, vec3, vec4, mat4, varyingProperty, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionLocal,
-  normalize, dot, cross, max, min, clamp, mix, smoothstep, step, floor, cos, sin, abs, saturate, dFdx, dFdy, select, length,
+  normalize, dot, cross, max, min, clamp, mix, smoothstep, step, floor, cos, sin, abs, saturate, dFdx, select, length,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { uniforms as atmo } from '../atmosphere.js';
 import { SELF_LIT } from '../animals.js';
 import { underwingLight } from '../animalModels.js';

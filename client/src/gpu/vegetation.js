@@ -3,8 +3,9 @@ import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Discard, float, vec2, vec3, vec4, mat3, mat4, attribute, uniform, uv, varyingProperty, instancedBufferAttribute,
   positionGeometry, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, screenCoordinate, screenSize, texture,
-  normalize, dot, max, min, clamp, mix, smoothstep, distance, length, fract, sin, floor, pow, select, saturate, dFdx, dFdy, fwidth, renderGroup, frontFacing,
+  normalize, dot, max, min, clamp, mix, smoothstep, distance, length, fract, sin, floor, pow, select, saturate, dFdx, fwidth, renderGroup, frontFacing,
 } from 'three/tsl';
+import { dFdy, glFragY } from './flipy.js';
 import { uniforms as atmo } from '../atmosphere.js';
 import { LOD_BAND, CLOSE_BAND, handover } from '../vegetation.js';
 import { barkUniforms } from '../treegen.js';
@@ -124,8 +125,8 @@ const OUTSIDE = vec4(2.0, 2.0, 2.0, 1.0);
 const lum = c => dot(c, vec3(0.2126, 0.7152, 0.0722));
 const hemi = N => mix(su(atmo.ambientGround), su(atmo.ambientSky), dot(N, su(treeLights.upView)).mul(0.5).add(0.5));
 const worldNormal = N => normalize(vec4(N, 0.0).mul(cameraViewMatrix).xyz);   // transformNormalByInverseViewMatrix
-// lodPatch's dither: gl_FragCoord in GL's rows from the bottom (screenCoordinate counts from the top on both backends)
-export const ditherN = () => fract(float(52.9829189).mul(fract(dot(vec2(screenCoordinate.x, screenSize.y.sub(screenCoordinate.y)), vec2(0.06711056, 0.00583715)))));
+// lodPatch's dither: gl_FragCoord in GL's rows from the bottom (gpu/flipy.js glFragY: upright and under ?flipy=1)
+export const ditherN = () => fract(float(52.9829189).mul(fract(dot(vec2(screenCoordinate.x, glFragY()), vec2(0.06711056, 0.00583715)))));
 
 // ---- the card canopies (canopyMaterial with a map: the near cards, the close cards, and a species' mid cards) as compiled
 // for each tier and species, chosen from the client's own material rather than by species:

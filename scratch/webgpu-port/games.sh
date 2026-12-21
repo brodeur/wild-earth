@@ -13,6 +13,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 M=$1; shift
 case $M in dig|acorns|roads|first|highlights|carcass) ;; *) echo "games.sh: module dig, acorns, roads, first, highlights or carcass"; exit 1 ;; esac
 export OUT=${OUT:-/private/tmp/claude-501/s/879391654986/scratchpad/lane-games/cmp} NOTIME=${NOTIME-1} PORT=${PORT:-8797} CDP_PORT=${CDP_PORT:-9391}
+# XQ='flipy=1 flipy=1&gl=1': more page loads after the two, each its own query (files _flipy1, _flipy1gl1); REUSE=1 runs only those,
+# on the dump and game frames already in OUT (docs/webgpu-port.md, "The checking mode").
 # the dig with the micro patch on (the game's own ground: Carve meshes a mouth's patch against the drawn ground, and turned
 # off after, the terrain under the lip moves by millimetres and wins or loses it otherwise than in play)
 MICRO=; [ $M = dig ] && MICRO=micro:true,
@@ -36,9 +38,10 @@ if [ $M = carcass ]; then export PREP="{shadows:true,animals:{kinds:['skin','pla
 mkdir -p $OUT
 PY="arch -arm64 ../../.venv/bin/python"
 # a pose: tile, eye, x, z, yaw, name (the coyote's chase camera at eye level); SUF= a suffix for the names (another OPT)
-run() { n=${6}_$M$SUF; ./compare.sh $1 $2 $3 $4 $5 $n 2>&1 | grep -v "^applied"; echo "game: $(grep -o "\"note\":\"[^\"]*\"" $OUT/${n}_state.json | tail -1)"; echo "check: $(head -c 2500 $OUT/${n}_wgx2.txt)"
-  SKIPGL=1 ./compare.sh $1 $2 $3 $4 $5 $n gl=1 2>&1 | grep -v "^applied"; echo "check (gl=1): $(head -c 2500 $OUT/${n}_wgx2_gl1.txt)"
-  for r in "" _gl1; do echo "page$r: frame | without the module; its change:"
+run() { n=${6}_$M$SUF; [ -z "$REUSE" ] && { ./compare.sh $1 $2 $3 $4 $5 $n 2>&1 | grep -v "^applied"; echo "game: $(grep -o "\"note\":\"[^\"]*\"" $OUT/${n}_state.json | tail -1)"; echo "check: $(head -c 2500 $OUT/${n}_wgx2.txt)"
+  SKIPGL=1 ./compare.sh $1 $2 $3 $4 $5 $n gl=1 2>&1 | grep -v "^applied"; echo "check (gl=1): $(head -c 2500 $OUT/${n}_wgx2_gl1.txt)"; }
+  for q in $XQ; do SKIPGL=1 ./compare.sh $1 $2 $3 $4 $5 $n $q 2>&1 | grep -v "^applied"; echo "check ($q): $(head -c 2500 $OUT/${n}_wgx2_${q//[=&]/}.txt)"; done
+  for r in "" _gl1 $(for q in $XQ; do printf ' _%s' "${q//[=&]/}"; done); do echo "page$r: frame | without the module; its change:"
     $PY compare.py $OUT/${n}_gl.txt $OUT/${n}_wg$r.txt $OUT/${n}$r 2>&1 | tail -1; $PY compare.py $OUT/${n}_glx.txt $OUT/${n}_wgx$r.txt $OUT/${n}${r}_no 2>&1 | tail -1
     $PY treedelta.py $OUT/${n}_gl.txt $OUT/${n}_glx.txt $OUT/${n}_wg$r.txt $OUT/${n}_wgx$r.txt; $PY sensedelta.py $OUT/${n}_gl.txt $OUT/${n}_glx.txt $OUT/${n}_wg$r.txt $OUT/${n}_wgx$r.txt; done; }
 # home's start (the coyote's chase camera), looking north and south; Lamar's start

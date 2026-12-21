@@ -487,8 +487,9 @@ browser stays the renderer.
      the first WebGPU frame after a state is wrong and the harness drops it). The ship gate's
      frame, timed at last (a lane holding its drawing): home 16.2 ms on WebGPU against the game's 17.4, Lamar 14.5 to 15.6 against 12.3:
      the gate passes at home and not yet at Lamar. Lamar's 2.5 ms are the trees (1.5), the animals (0.8) and the shrub field (0.5): a speed lane to
-     come, alone on the GPU. Running: the entry page, the checking mode (`?flipy=1` across every module) and three
-     differences left on the fallback (the micro patch at home, the granary holes' rims, the dens' wire).
+     come, alone on the GPU. The checking mode merged (`?flipy=1` across every module: home's eye-level frame 0.33 from the game where upright
+     reads 8.2; it uncovers the grass, the forbs, the animals' outline and Lamar's water as the real WebGPU-only differences). Running: the entry page;
+     three differences left on the fallback (the micro patch at home, the granary holes' rims, the dens' wire) wait for their merge.
 
 ## The acorn game, version two
 

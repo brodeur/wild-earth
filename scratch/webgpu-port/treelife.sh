@@ -22,6 +22,7 @@
 # GLQ the game's query (closelife: &date=2026-10-15 by default; cut: none, 20 December), HOUR, SETTLE, OPT (the prep's
 # module options, e.g. '{k:0.6}' for the den's progress). No frame times are taken.
 # PORT 8797, CDP_PORT 9391 and OUT this lane's scratch folder by default.
+# XQ='flipy=1': more page loads after the two, each its own query (files _flipy1; docs/webgpu-port.md, "The checking mode").
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"; H="$HERE/../quick-wins/harness"
 M=$1; shift
 case $M in closelife|cut|dens) ;; *) echo "treelife.sh: module closelife, cut or dens"; exit 1 ;; esac
@@ -47,12 +48,12 @@ CUTPOSE="(() => { const W = __we, S = W.squirrel, b = W.flight.pos, rx = new Reg
   return 'no tree with limbs within 200 m'; })()"
 run_page() {   # tile x z yaw name WQ RECORD-expressions...
   local T=$1 X=$2 Z=$3 Y=$4 NAME=$5 Q0=$6 WGX=$7 R2=$8 R3=$9
-  for Q in "" gl=1; do local sfx=$( [ -n "$Q" ] && echo _gl1 )
+  for Q in "" gl=1 $XQ; do local sfx=$( [ -n "$Q" ] && echo "_${Q//[=&]/}" )
     SKIPGL=1 GLQ="$GLQ" WQ="$Q0" WGX="$WGX" WGX2="$R2" WGX3="$R3" ./compare.sh $T eye $X $Z $Y $NAME $Q 2>&1 | grep -v '^applied\|"load"'
     echo "  page${Q:+ $Q} record: $(head -c 2500 $OUT/${NAME}_wgx2$sfx.txt)"
     [ -n "$R3" ] && echo "  page${Q:+ $Q} second record: $(head -c 1500 $OUT/${NAME}_wgx3$sfx.txt)"
   done
-  for r in "" _gl1; do echo "  page${r:- (WebGPU)}: the frame | without the module; its change; over its pixels with | without; over the game's own changed pixels"
+  for r in "" _gl1 $(for q in $XQ; do printf ' _%s' "${q//[=&]/}"; done); do echo "  page${r:- (WebGPU)}: the frame | without the module; its change; over its pixels with | without; over the game's own changed pixels"
     echo "    $($PY compare.py $OUT/${NAME}_gl.txt $OUT/${NAME}_wg$r.txt $OUT/${NAME}$r 2>&1 | tail -1)"
     echo "    $($PY compare.py $OUT/${NAME}_glx.txt $OUT/${NAME}_wgx$r.txt $OUT/${NAME}${r}_no 2>&1 | tail -1)"
     echo "    $($PY treedelta.py $OUT/${NAME}_gl.txt $OUT/${NAME}_glx.txt $OUT/${NAME}_wg$r.txt $OUT/${NAME}_wgx$r.txt)"

@@ -1,7 +1,8 @@
 import {
   Fn, If, Loop, Break, float, vec2, vec3, vec4, mat3, abs, min, max, pow, clamp, step, mix, smoothstep, sin, fract, floor, dot,
-  cross, length, normalize, sqrt, acos, select, dFdx, dFdy, texture, cameraPosition,
+  cross, length, normalize, sqrt, acos, select, dFdx, texture, cameraPosition,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { windUniforms } from '../wind.js';
 import { CROWN_SWAY, CROWN_FLEX, WIND_TIERS, SLOPE_BEND_M, ROOT_LOD, BARK_HEX, BARK_POM } from '../treegen.js';
 import { su } from './shared.js';

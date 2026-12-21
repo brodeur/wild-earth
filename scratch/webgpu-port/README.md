@@ -155,3 +155,13 @@ Runs in the quick-wins harness's Chrome (`../quick-wins/harness/chrome.sh`, CDP 
   `cut`: the squirrel on a limb (`SP=<species regex>`, `LIMB`, `S`, `SIGN`, `NEAR=1` the near tier alone, `LEAVES=1`),
   then the cut's shaders off and on and on the page without `?sqcut=1` (`getShaderAsync` hashes); `dens`: the dig's
   underground view with a den planned off the tunnel (`OPT='{k:0.6}'`). `PORT` 8797, `CDP_PORT` 9391 by default.
+
+**Checking under the flip** (docs/webgpu-port.md, "The checking mode: the page drawn upside down"). Add `flipy=1` to the
+page's query and WebGPU rasterises the canvas pass as ANGLE does, so its frame reads against the game's to hundredths at
+eye level; the fallback ignores it. `whole.sh` takes `QS='- flipy=1 gl=1'` (one page load per query, files suffixed
+`_flipy1`; `PTAG=` appended), and `REUSE=1` keeps the game's dump and frames from an earlier run of the same pose, so
+pages before and after a change are held from one state; `games.sh` and `senses.sh` take `XQ='flipy=1'` (and `REUSE=1`
+for the extra pages alone), `treelife.sh` and `player.sh` `XQ='flipy=1'`. A module that reads the screen's y takes its
+sign from `gpu/flipy.js` (`dFdy`, `glFragY`, `clipOffset`, `clipDirect`), never from its own test of the parameter; prove
+an upright change left the shaders alone with `shaderhash.sh <name> <tile> <query> <out>` on a whole.sh dump before
+and after (grass's and the shrub field's eight programs vary from load to load: compare their text, `__shaderText`).

@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   Fn, Discard, select, float, vec2, vec3, vec4, attribute, varyingProperty, positionGeometry, positionLocal, cameraPosition,
-  cameraProjectionMatrix, cameraViewMatrix, texture, max, clamp, mix, smoothstep, fract, pow, dot, length, normalize, log2, dFdx, dFdy, If,
+  cameraProjectionMatrix, cameraViewMatrix, texture, max, clamp, mix, smoothstep, fract, pow, dot, length, normalize, log2, dFdx, If,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { IMP, SHEET } from '../grass.js';
 import { su } from './shared.js';
 import { clientOutput } from './output.js';

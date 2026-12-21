@@ -11955,3 +11955,27 @@ WebGPU where it read 0.037 in the afternoon: shown not to be this merge (two con
 without it), left as the held state's weather, not hunted. Accepted: the first WebGPU frame after a state is dropped
 by the harness; its cause inside the library is not found. Rejected: a lane to hunt that cause now (play never shows
 the frame; the speed lane and the entry page come first).
+
+## 2026-12-20: the checking mode finished: one sign in gpu/flipy.js, chosen at load, no term in the upright shaders
+
+`?flipy=1` now draws every module the WebGPU page has, seen upside down as ANGLE draws it (in `docs/webgpu-port.md`,
+"The checking mode: the page drawn upside down"): the start views come to 0.010 and 0.013 levels from the game where
+upright they are 0.085 and 0.052, and home's eye level to 0.48 where it is 3.0 (the fallback 0.31). Decided: the flip's
+sign lives in `gpu/flipy.js` alone (`FLIPY`, set when the flip is installed on the WebGPU backend, before any material is
+built), and modules reach it through four helpers (`dFdy`, `glFragY`, `clipOffset`, `clipDirect`) that build the very
+node the module built before when the page is upright. Rejected: a uniform or a constant multiplied into each term (it
+would put a term into every upright shader; with helpers the upright page's WGSL is unchanged, shown by a hash over all
+646 materials), and flipping `frontFacing` or `side` in the modules (the flip already reverses the canvas pipelines'
+front face, so both keep their meaning). Every `dFdy` goes through the helper, also where its sign cancels, so the rule
+has no exceptions to remember. The animals' two files take the same one-line edit by a patch once their lane merges.
+What the flip left are findings, not faults of the flip: grass (2.2 against the fallback's 0.7-1.1), forbs, a herd's
+outline and the water at Lamar; the default stays upright.
+
+## 2026-12-20: the checking mode merged; the orchestrator's check
+
+Merged with the lane's animals patch applied. `?flipy=1` is how eye-level WebGPU figures are read from now on (my home
+pose: 8.2 upright, 0.33 under the flip, the fallback 0.18); the upright page is what ships and its shaders are
+unchanged (646 materials, one hash, against the previous commit). Rejected again: the flipped drawing as the default
+(a CSS-mirrored canvas and a reversed front face under every future module, to match rounding noise). The differences
+the mode uncovers (grass, forbs, the animals' outline, Lamar's water) are the port's real WebGPU-only list; they wait
+behind the entry page and the speed lane.

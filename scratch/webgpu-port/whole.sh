@@ -21,6 +21,9 @@
 #           close eye into the held scene and dumps its choice, the page takes &leaves=1 and checks its own (record `leaves`),
 #           and `leaves` is one of the modules left out in turn (the pool hidden and every hand flag 0 on both sides).
 #   TAG=<word>: appended to the files' names (a pose's date is: _20260715); TPITCH= the body's look pitch with TREE.
+#   QS='- flipy=1 gl=1': the page's loads, one query each ('-' none; default '- gl=1'), files suffixed by the query
+#           (_flipy1, _gl1, _flipy1gl1); PTAG=<word> appended to the page's suffixes; REUSE=1 keeps the game's dump and
+#           frames from an earlier run of the same pose and tag, so pages before and after a change read one held state.
 #   ONLY=trees: the prep and the page's parameters for the trees alone (with LEAVES=1, the leaf level's own check).
 #   TREE=<species>:<metres> at eye level: the body moved to stand that far from the nearest planted tree of that species
 #           (within 300 m of x, z), facing its crown (the species named in the pose, not in code).
@@ -51,7 +54,8 @@ run() {
   local PREP="{shadows:true,micro:$([ -n "$MICRO" ] && echo true || echo false),trees:'all',mid:true,far:'all',farCasters:true,close:true,shrubs:true,shrubCasters:true,grass:{shells:true,cards:true,blades:true,sheets:true},rocks:true,rockCasters:true,water:true,animals:{kinds:$KINDS},forbs:true,emergents:true,litter:true,fruit:true,weather:true,trails:true,spirit:$SP}"
   [ "$ONLY" = trees ] && PREP=$PREP0
   local Q0=$WQ0; [ "$ONLY" = trees ] && Q0="trees=all&mid=draw&far=all&close=1"; [ -n "$LEAVES" ] && Q0="$Q0&leaves=1"
-  # the game
+  # the game (REUSE=1: kept from an earlier run of the same pose and tag when its dump and frames are there)
+  if [ -n "$REUSE" ] && [ -f "$OUT/${NAME}_state.json" ] && [ -f "$OUT/${NAME}_gl.txt" ]; then echo "game: reused $OUT/${NAME}_state.json"; else
   if [ "$V" = eye ]; then (cd "$H" && ./load.sh $T "$GLQ" >/dev/null); ev "__h.eye($X,$Z,$Y)" >/dev/null; ev "$EYEPRE" >/dev/null
     [ -n "$BODY" ] && ev "import(new URL('src/bodyScale.js', location.href).href).then(m => m.setBodyScale('$BODY'))" >/dev/null
     local AN=${ANIMAL-$A}; [ -n "$TREE" ] && AN=
@@ -77,10 +81,11 @@ run() {
   evo "$OUT/${NAME}_gl.txt" "__p.capture()"
   for m in $MS; do evo "$OUT/${NAME}_gl_no$m.txt" "$([ $m = leaves ] && echo '__p.noLeaves()' || echo "__p.whole.without('$m')")"; done
   [ -z "$NOTIME" ] && echo "game time: $(ev '__p.whole.wall().then(JSON.stringify)') load $(uptime | sed 's/.*averages: //')"
+  fi
   # the page, on WebGPU and on its fallback
   local DQ=$(printf '%s' "$GLQ" | grep -o 'date=[^&]*')
   { printf '__wg.applyState('; cat "$OUT/${NAME}_state.json"; printf ')'; } > "$OUT/${NAME}_apply.js"
-  for q in "" gl=1; do local S=${q:+_gl1}
+  for q in ${QS:-- gl=1}; do [ "$q" = - ] && q=; local S=${q:+_$(printf %s "$q" | tr -d "=&")}; S="$S$PTAG"
     $N "$C" nav "http://127.0.0.1:$PORT/client/webgpu.html?tile=$T&$Q0$SQ${DQ:+&$DQ}${WQ:+&$WQ}${q:+&$q}" >/dev/null
     for i in $(seq 1 150); do r=$(ev "window.__wgReady ? 'ready' : window.__wgError ? 'ERR' : 'no'"); [ "$r" != no ] && break; wait_s 2; done
     [ "$r" = ERR ] && { echo "page$S: $(ev '__wgError' | head -c 1500)"; continue; }
@@ -95,7 +100,7 @@ run() {
     for m in $MS; do evo "$OUT/${NAME}_wg${S}_no$m.txt" "$([ $m = leaves ] && echo '__wg.noLeaves()' || echo "__wg.whole.without('$m')")"; done
     [ -z "$NOTIME" ] && echo "page$S time: wall $(ev '__wg.wall().then(JSON.stringify)')$([ -z "$S" ] && echo ", span $(ev '__wg.span().then(JSON.stringify)')") load $(uptime | sed 's/.*averages: //')"
   done
-  for S in "" _gl1; do echo "-- page${S:- (WebGPU)} against the game: the frame, then per module the frame without it and its change"
+  for q in ${QS:-- gl=1}; do [ "$q" = - ] && q=; S=${q:+_$(printf %s "$q" | tr -d "=&")}; S="$S$PTAG"; echo "-- page${S:- (WebGPU)} against the game: the frame, then per module the frame without it and its change"
     [ -f "$OUT/${NAME}_wg$S.txt" ] && $PY whole.py "$OUT" "$NAME" "$S" $MS; done
 }
 # Poses: tile, air|eye, x, z, yaw, name, height for air (x and z c: the tile's centre, as flight.reset puts the spirit)

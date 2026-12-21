@@ -26,6 +26,7 @@ next module's plan. Update it with every commit of the port.
 | plumbing | the switch's plumbing (`main.js`'s renderer, loss, warm-up, `gpuTimer`, `gpuUpload`, `gpuRelease`, the trails) | Stock taken ("The switch's plumbing: the stock, taken first"). On the page, each behind a parameter: the trail writer (`gpu/trails.js`, `?trails=1`, level 0 the game's to the byte), the release sweep (`gpu/release.js`, `?release=1`, 27.7 MB at Lamar all freed, an empty array in place of gpuRelease's null), the frame timer (`gpu/frameTimer.js`, `?ftimer=1`, its `busy` within 10% of the wall, feeds `RenderScale`) and device loss (`?devloss=1`, the reload rebuild), the load's uploads measured (`?upload=1`: the two images need banding). The seam in `main.js` proposed, not built ("part 3"): Aaron's call |
 | senses | the senses' overlays (`scent.js`, `sniffWave.js`, `forage.js`, `quarry.js`, `sight.js`, `carrion.js`) | Stock taken ("The senses' overlays: the stock, taken first"). Part 1 done: the smell wisps (`gpu/scent.js`, `?scent=1`, points as quads) and the sniff's wave (`gpu/sniffWave.js`, `?sniff=1`, the ring's `LineLoop` as a closed `Line`), the client's own classes held from the game's draw state (`gpu/sensesState.js`); `senseCheck` `same` at two poses each, the fallback the game's to a level, WebGPU the game's but for the ground's grain under the wisps ("part 1"). Part 2 done: forage's halos, the quarry ring, sight's marks and spikes, carrion's halos and bones (`gpu/forage.js`, `quarry.js`, `sight.js`, `carrion.js`), `same` at every pose ("part 2"); sight's highlighted bodies wait on the animals' port |
 | whole | the whole page held in one frame against the game (`scratch/webgpu-port/whole.sh`) | Done ("The whole page in one frame", 2026-12-20): every module held at once from one dump, at the two start views (20 Dec and July) and an eye-level pose on each tile; every record `same` but two informational ones; the fallback within 0.002 of the game from the air, the rest at eye level the leaf level's and grass's; two litter-check faults fixed in `gpu/main.js`; no frame time (the GPU was shared) |
+| flipy | the checking mode (`?flipy=1`: the canvas pass rasterised upside down as ANGLE does; `gpu/flipy.js`) | Done for every module, the animals included since the merge ("The checking mode: the page drawn upside down", 2026-12-20): the flip's sign from `gpu/flipy.js` alone through four helpers, the upright WGSL unchanged (646 materials' hash equal to main's); the start views 0.010-0.013 from the game on WebGPU, home's eye 0.48 (the fallback 0.31); the animals' two files by `scratch/webgpu-port/flipy-animals.patch`, after their lane merges; grass, forbs, water and the herds left as findings |
 | games | the games' overlays (`dig.js`, `digCarve.js`, `digRoots.js`, `acorns.js`, `roadsOverlay.js`, `firstSession.js`) | Stock taken ("The games' overlays: the stock, taken first"); the dig and its underground view on the page (`?dig=1`, part 1); the acorns and stashes (`?acorns=1`, part 2); the ghost roads (`?roads=1`, part 3); the first session's beams (`?first=1`, part 4); sight's highlighted bodies (`?highlights=1`, part 5); the carcass's body checked (`games.sh carcass`, part 6) |
 | treelife | the trees' last pieces: the close life (`closeLife.js`), the squirrel's cut (`squirrelControl.js` 'sq-cut'), the dens' wireframes (`digDen.js`) | Stock taken ("The trees' last pieces: the stock, taken first"). Part 1 done: the close life (`?closelife=1`, `gpu/treeLife.js` on `lambertNodeMaterial`), record `same`, both backends the game's but a pixel's rim on each 2 cm decal; part 2: the squirrel's cut (`?sqcut=1`, `gpu/cutTerm.js`, `gpu/squirrelCut.js` material swap: no trace in the WGSL when off), fallback 0.000 over 39.5 % of the frame, one WebGL-client line (`export` on `LEAF_CUT`); part 3: the dens' wireframes (`?dens=1` with `?dig=1`, node basic materials, three's line list), records `same`, one-pixel wire placement the difference |
 
@@ -777,6 +778,180 @@ poses the lane did not use, one lane running. Records `same` on both backends at
   200 m of the pose).
 
 Not checked by me: the cut on the near tier alone, on twigs, at Lamar; the galls in view; the den at other stages.
+
+## The checking mode: the page drawn upside down (2026-12-20)
+
+`?flipy=1` is now the page's checking mode (the decision of 2026-12-20: the upright page stays the default). Under it
+the WebGPU backend rasterises the canvas pass upside down as ANGLE does, and every module draws what it draws upright,
+seen flipped, so that WebGPU's frame reads against the game's to hundredths and real differences stop hiding under the
+ground's float32 noise. The WebGL2 fallback never takes the flip.
+
+**One sign, from one place.** `gpu/flipy.js` exports `FLIPY` (1 upright, -1 flipped), set once by `flipMainPass` on the
+WebGPU backend, after `renderer.init()` and before any material is built. Modules do not multiply by it (a multiply
+by a uniform or a constant 1 would put a term into the upright WGSL); each term that reads the screen's y goes through a
+helper that builds the module's very node when `FLIPY` is 1 and its mirror when it is -1:
+
+| Helper | Upright (unchanged) | Flipped | Used by |
+|---|---|---|---|
+| `dFdy(x)` | TSL's `dFdy(x)` | its negation | every `dFdy` of `vegetation.js`, `treegen.js`, `leaves.js`, `impostors.js`, `grassCards.js`, `grassSheets.js`, `shrubfield.js`, `rocks.js`, `litter.js`, `terrain.js` (and, by the patch below, `animals.js`, `animalParts.js`) |
+| `glFragY()` | `screenSize.y - screenCoordinate.y` | `screenCoordinate.y` | the trees' dither (`ditherN`: the trees, the leaf level, the impostors, grass's cards and sheets, the shrub field, rocks, forbs, emergents), the squirrel's cut (`cutTerm.js`) |
+| `clipOffset(k)` | `k` | `(k.x, -k.y)` | a point's quad offset in clip space: the spirit's mist, the smell wisps and sight's marks (`scent.js` `quadCorner`) |
+| `clipDirect(p)` | `p` | `p * (1, -1, 1, 1)` | a clip position written without the camera's projection: the spirit's post quad, the x-ray's fade (`dig.js`) |
+
+Every `dFdy` is wrapped, also where the sign cancels (the rocks' bump, the needles' cotangent frame: there the
+negation changes no bit) or does not matter (the lengths and gradients of the grass and shrub lookups), so the rule
+is one rule. Not changed, because the flip leaves them right: `frontFacing` and `side` (`flipMainPass` reverses the
+canvas pipelines' front face, so both mean what they mean upright), the spirit's `viewportTexture(screenUV)` (the copy
+and its lookup are both in the framebuffer's rows), the weather's streaks (their segment and quad are built in one clip
+frame), the sky and the veil, and every render target (cascades, bakes, `micro.js`'s relief: drawn upright, read by
+texel). The fault the first figures showed was mostly culling: a quad offset or a full-screen quad written outside the
+projection kept its winding while the front face was reversed, so the spirit's post pass, the x-ray's fade and the
+point quads were culled under the flip; the trees' dither and the flat normals (leaf level, litter, the animals'
+FLAT_SHADED) took the other sign.
+
+**The table.** WebGPU against the game, the module's change over its pixels (`whole.py`'s `change.mad`, the whole frame
+for the frame rows); "before" is main at d16b65a under `?flipy=1`, "after" this change, from one held dump per pose
+(`REUSE=1`: the game held once, the page loaded under each query); "fallback" is `gl=1` before and `flipy=1&gl=1` after,
+equal in every row.
+
+| Module | Pose | Upright | Flipped before | Flipped after | Fallback |
+|---|---|---|---|---|---|
+| whole frame | home_start, 20 Dec | 0.052 | 5.15 | **0.013** | 0.002 |
+| spirit (post pass, veil, glows) | home_start | 0.01 | 5.14 | **0.002** | 0.000 |
+| trees (dither) | home_start | 0.28 | 0.87 | **0.06** | 0.01 |
+| shrubs | home_start | 0.48 | 0.99 | **0.11** | 0.01 |
+| whole frame | lamar_start, 20 Dec | 0.085 | 7.23 | **0.010** | 0.001 |
+| spirit | lamar_start | 0.01 | 7.06 | **0.002** | 0.000 |
+| trees | lamar_start | 1.53 | 3.42 | **0.15** | 0.00 |
+| shrubs | lamar_start | 4.90 | 40.5 | **0.08** | 0.00 |
+| rocks | lamar_start | 3.06 | 7.19 | **0.59** | 0.43 |
+| water | lamar_start | 0.16 | 5.58 | **0.07** | 0.00 |
+| whole frame | home_eye, July, leaf level on | 3.03 | 6.27 | **0.48** | 0.31 |
+| trees (near, mid, close cards) | home_eye | 3.25 (74 %) | 8.19 | **0.57** | 0.39 |
+| leaf level | home_eye | 4.83 (25 %) | 18.7 | **1.11** | 1.06 |
+| shrubs | home_eye | 4.42 (3.4 %) | 9.93 | **0.48** | 0.44 |
+| grass | home_eye | 10.5 (7 %) | 9.05 | 2.18 | 0.69 |
+| forbs | home_eye | 4.98 (20 %) | 3.99 | **0.52** | 0.18 |
+| animals (patch applied) | home_eye | 11.6 (few px) | 8.43 | **0.38** | 0.03 |
+| whole frame | lamar_eye, July, leaf level on | 3.98 | 1.26 | **0.90** | 0.37 |
+| shrubs | lamar_eye | 6.74 (41 %) | 2.49 | **1.65** | 1.89 |
+| grass | lamar_eye | 9.54 (37 %) | 3.16 | 2.26 | 1.07 |
+| forbs | lamar_eye | 8.27 (5.7 %) | 2.25 | 1.93 | 0.92 |
+| trees | lamar_eye | 1.29 | 0.38 | **0.23** | 0.02 |
+| rocks | lamar_eye | 1.93 | 0.59 | **0.41** | 0.22 |
+| water | lamar_eye | 3.68 (0.1 %) | 1.67 | 1.24 | 0.04 |
+| animals (patch applied) | lamar_eye | 5.96 (0.1 %) | 8.69 | 1.14 | 0.04 |
+| weather | lamar_eye | 1.69 | 0.78 | 0.71 | 0.20 |
+| smell wisps (`senses.sh scent`) | home, eye at (4704, -5192) | 3.49 (frame 3.13) | 116.7 (not drawn) | **0.17** (frame 0.027) | 0.17 (frame 0.022) |
+| sight's marks and spikes | the same | 0.19 | 20.8 (half drawn) | **0.07** | 0.07 |
+| the dig with the x-ray (`games.sh dig`, `OPT='{xray:true}'`) | Lamar, eye at (5221, -4839) | 0.60 (whole frame) | 41.5 (the fade culled) | **0.017** | 0.003 |
+| the squirrel's cut (`treelife.sh cut`, a black oak, July) | home | 0.63 (frame 0.35) | not run | **0.025** (frame 0.074) | 0.000 |
+| the player's body, coyote (`player.sh home_coyote`, patch applied) | home | 1.00 | not run | **0.34** | 0.20 |
+| the player's body, ground squirrel (`player.sh home_rodent`) | home | 2.42 | 37.5 without the patch | **0.95** with it | 0.85 |
+
+The emergents, litter, fruit and the leaf level draw nothing at lamar_eye (their rows there are the moving pixel
+below), the rocks, water, litter, fruit, emergents and weather nothing at home_eye; grass nothing from the air.
+
+Command lines (`CDP_PORT=9392 PORT=8798`, `OUT` the lane's scratch folder; "before" with `git checkout d16b65a --
+client/src/gpu`, "after" on this branch with the animals' patch applied):
+
+    QS='- gl=1 flipy=1' PTAG=_pre ./whole.sh home_start lamar_start
+    GLQ='&date=2026-07-15' LEAVES=1 QS='- gl=1 flipy=1' PTAG=_pre ./whole.sh home_eye lamar_eye
+    REUSE=1 QS='flipy=1 - flipy=1&gl=1' PTAG=_post ./whole.sh home_start lamar_start
+    GLQ='&date=2026-07-15' LEAVES=1 REUSE=1 QS='flipy=1 - flipy=1&gl=1' PTAG=_post ./whole.sh home_eye lamar_eye
+    XQ='flipy=1' ./senses.sh scent home_eye; XQ='flipy=1' ./senses.sh sight home_eye; OPT='{xray:true}' XQ='flipy=1' ./games.sh dig lamar_eye
+    (before: REUSE=1 XQ='flipy=1&pre=1' with the same three)
+    SP='quercus_(douglasii|lobata|kelloggii)' GLQ='&date=2026-07-15' XQ='flipy=1' ./treelife.sh cut home
+    XQ='flipy=1' ./player.sh home_coyote home_rodent
+    (the animals without the patch: GLQ='&date=2026-07-15' LEAVES=1 REUSE=1 QS='flipy=1' PTAG=_nopatch MODS=animals ./whole.sh lamar_eye home_eye)
+
+**The upright page is unchanged.** (1) Frames: from one dump, the upright page before and after is the same frame to
+the bit at home_eye and lamar_start; at home_start 21 pixels (max 3) and lamar_eye 6 pixels (max 2) differ, the one
+moving thing that differs between any two WebGPU captures of a held frame ("The whole page in one frame"); the
+fallback before and after (`gl=1` against `flipy=1&gl=1`) the same to the bit at three poses, 59 pixels at lamar_eye
+(the same moving thing). (2) Shaders: `shaderhash.sh` hashes the WGSL of one object of every material on the whole page
+(646 materials under 390 names at home_start, with the spirit, a dump applied so the lazily built ones exist; a uniform
+buffer's name carries a node id that counts the nodes made before it, so `NodeBuffer_<id>` is normalised). Main's page
+and this branch's upright page give the same hash over all 646, 2463156450, on one load each: the ground, every
+canopy, the grass blades, every animal material among them. Eight materials (grass's body, near, cards and sheets, the
+shrub field's two programs, the twig shrubs) hash differently from one load to the next of the same code even
+normalised, so a second upright load of this branch differed from main in those eight and in nothing else; their WGSL
+text, diffed between main's load and this branch's, differs only in the buffer ids. With `?flipy=1` 318 of the 390
+names change, as they should. `treelife.sh cut` prints the canopy hashes of the orchestrator's check unchanged (near
+2784414601, close 961362829, twigs 3177527574).
+
+### Findings: what the flip uncovered
+
+With the ground's noise gone, what is left on WebGPU at eye level is its own. None was hunted beyond its figure
+(game, WebGPU flipped, their difference: `captures/flipy_home_eye_jul.jpg`, `captures/flipy_lamar_eye_jul.jpg`):
+
+- **Grass: 2.2 levels over its pixels where the fallback has 0.7 (home) and 1.1 (Lamar).** The difference is on the far
+  tussocks' cards and on the thin near blades' edges. Candidates: the card atlas, baked on WebGPU into a render target
+  (upright: its level 0 differs from the game's on 1.7-2.3 % of texels, "Module 7, part 3"), and alpha to coverage on
+  the blades. The fallback's own 0.7-1.1 is the body ring's `sin` hash ("Module 7, part 5").
+- **Forbs: 1.9 against 0.9 at Lamar, 0.5 against 0.2 at home.** Alpha-to-coverage edges by the picture.
+- **The animals: 1.1 against 0.04 at Lamar** (0.1 % of the frame: the herd's outline and its planar shadows' tone,
+  part 3's depth-test reading). 0.4 at home.
+- **Water at Lamar: 1.2 against 0.04** over 0.04 % of the frame: module 9's recorded WebGPU ripple class.
+- **The trees at home: 0.57 against 0.39, the leaf level 1.11 against 1.06, shrubs level with the fallback**: the
+  alpha-to-coverage class that every card module recorded is mostly gone; what is left is near the fallback's own.
+- **The start views: 0.010-0.013 against 0.001-0.002.** WebGPU's frame from the air is now within hundredths.
+
+**Not done.** The rest of the senses (`sniff`, `forage`, `quarry`, `carrion`) and the games' overlays (`acorns`,
+`roads`, `first`, `highlights`, `carcass`) were not run under the flip: their quads are `scent.js`'s `quadCorner`, the
+dig's `spotQuad` (view space, right as it is) and view-space billboards, which need nothing. `closelife` and `dens`
+(`treeLife.js` on `lambert.js`, a wire list) were not run; neither reads the screen's y. The micro patch was off
+throughout (`micro.js` and `treeLife.js` belong to another lane; `micro.js`'s bakes are render targets read by texel,
+so they need nothing under the flip, and the patch's fragment is `terrain.js`'s, already done). The start page
+(`webgpu-title.html`: `bodyRing.js`'s flat normal) does not take `?flipy`. A material drawn both to the canvas and to
+a render target would take the flipped sign in both; none is on the page. No frame times.
+
+**The animals' files** (another lane's) take the same edit as a patch, `scratch/webgpu-port/flipy-animals.patch`
+(`animals.js` and `animalParts.js` import `dFdy` from `gpu/flipy.js`), to apply after that lane merges; its figures
+are in its header and the table above. Without it under the flip the flat-shaded bodies are lit from behind (the
+ground squirrel's body 37.5 levels off).
+
+### The orchestrator's check of the checking mode (2026-12-20, at the merge)
+
+Staged on main after the animals' residues (6104f04): one block in `docs/decisions.md`, both sides kept; no file under
+`client/` outside `client/src/gpu/`. `scratch/webgpu-port/flipy-animals.patch` applied at the merge as the lane left it
+(`git apply`, clean on the merged `animals.js` and `animalParts.js`): the animals' flat-shaded normal now takes `dFdy`
+from `gpu/flipy.js`, so the checking mode covers every module. Every changed module passes the syntax check; the 506
+unit tests pass. My own Chrome, two lanes running.
+
+**The upright page is unchanged, shown my own way:** `shaderhash.sh` on the staged merge with the patch, then with the
+17 changed `gpu/` files swapped for the previous commit's (put back after): 646 materials, 390 names, the same hash
+(2996343399), no name differing. A first load of the staged code gave another hash in eight grass and shrub field
+programs and nothing else: the load-to-load buffer ids the lane described.
+
+**Frames** (`QS='- flipy=1 gl=1' NOMODS= ./whole.sh`; the whole frame against the game):
+
+| Pose | WebGPU upright | WebGPU `flipy=1` | Fallback |
+|---|---|---|---|
+| home_start, December | 0.051 | **0.013** | 0.002 |
+| lamar_start, December | 0.085 | **0.010** | 0.001 |
+| home, eye level at (4650, -5250), yaw 1.0, July (mine) | 8.17, 32 % over 8 | **0.33**, 1.2 % over 8 | 0.18 |
+| Lamar, eye level by the bison at (2420, -7790), July (mine) | 2.47 | **0.59** | 0.15 |
+
+The home pose is the one that read 8.2 at the whole page's merge; what is left under the flip there is grass blades and
+a few twigs (`captures/flipy_home_eye_mine_orchestrator.jpg`), the lane's first finding, seen at a pose it did not run.
+
+**The animals' patch** (`MODS=animals` at my Lamar pose, the herd 12 m off, the animals' change over its own pixels):
+7.9 upright, **1.02** under the flip, 0.05 on the fallback. The player's ground squirrel (`XQ='flipy=1' ./player.sh
+home_rodent`, over the body): 2.43 upright, **1.16** under the flip, 1.05 on the fallback. A first try with `REUSE=1`
+captured nothing for the module and did not count.
+
+**Three overlays the lane had not run under the flip** (`XQ='flipy=1'`; record `same` on all three loads; the module's
+change over its pixels, upright / flipped / fallback): the sniff wave at `home_eye` 0.033 / **0.003** / 0.000; carrion
+at `home_eye` 1.8 / **0.19** / 0.66; the highlights by the deer at (5736, -6156) 0.78 / **0.42** / 0.33. Not run by
+either of us under the flip: `forage`, `quarry`, `acorns`, `roads`, `first`, `carcass`, `closelife`, `dens`, the micro
+patch, the start page.
+
+**What the mode is for now.** The eye-level figures on WebGPU are read under `?flipy=1` from here on; the upright page
+is what ships. The lane's findings stand as the list of real WebGPU-only differences that the ground's noise hid: the
+grass (2.2 against the fallback's 0.7 to 1.1), the forbs at Lamar, the animals' outline (1.0 against 0.05 at my pose),
+the water at Lamar. None hunted.
+
 
 ## The eye-level ground on WebGPU, traced (2026-12-20)
 

@@ -3,9 +3,10 @@ import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Discard, float, int, uint, vec2, vec3, vec4, mat4, attribute, instancedBufferAttribute, varyingProperty, uniform,
   positionGeometry, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, normalize, dot, cross, max, min,
-  clamp, mix, smoothstep, step, distance, length, fract, floor, pow, exp2, abs, sign, select, saturate, dFdx, dFdy, fwidth,
+  clamp, mix, smoothstep, step, distance, length, fract, floor, pow, exp2, abs, sign, select, saturate, dFdx, fwidth,
   uvec3, ivec3, renderGroup,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { uniforms as atmo } from '../atmosphere.js';
 import { LOOK, PEB_LOOK, STRIKE_DEG, NEAR_R, NEAR_W, FAR_R0, FAR_R1, CLOSE_R, CLOSE_W, BCLOSE_R, BCLOSE_W } from '../rocks.js';
 import { su } from './shared.js';
