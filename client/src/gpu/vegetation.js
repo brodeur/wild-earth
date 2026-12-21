@@ -46,6 +46,9 @@ export function instanceColumns(attr) {
 // leaves the uuid out of the key of a material marked userData.gpuNamedInst whose mesh's geometry carries its own
 // columns (gpu/game.js; docs/webgpu-port.md, "The entry page: the load and the black stretch"). A geometry drawn with
 // two meshes' matrices keeps the first's; the second's graph then binds its buffer and keeps the uuid in its key.
+// the world's end (gpu/game.js dropRenderObjects): its matrices' entries go, the arrays and GPU buffers they held with them
+// (the map is the page's and was walked by every sync after: each world's trees, rocks and casters stood in it)
+export function forgetInstances() { INST.clear(); }
 const NAMED = new WeakMap();
 export function namedInst(object, geometry = object?.geometry) {
   const a = object?.instanceMatrix;

@@ -33,6 +33,10 @@ const base = `http://127.0.0.1:${SP}/${page}`;
 await send('Page.navigate', { url: `${base}?tile=${H}${QS}` }); await wait(1500);
 log('signup', await ev(`(async () => { const a = new Uint8Array(12); crypto.getRandomValues(a); const hx = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); const r = await fetch('/api/hub/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 't' + hx.slice(0, 10), password: hx + hx }) }); return r.status; })()`));
 await send('Page.navigate', { url: `${base}?tile=${H}${QS}` }); await wait(1500);
+// the entry page: every GPU buffer made from here on watched (a WeakRef, its label, destroyed or not; play.mjs exit's way)
+if (page.includes('webgpu')) { await until(`window.__weGpuState?.renderer ? 1 : 0`, 60, 500); log('gpu watch', await ev(`(() => { const d = __weGpuState.renderer.backend.device, L = window.__gl = { refs: [] };
+  const f0 = d.createBuffer.bind(d); d.createBuffer = desc => { const o = f0(desc); const e = { w: new WeakRef(o), dead: false, bytes: desc.size || 0, world: window.__glWorld || 0, label: String(desc.label || '').slice(0, 60) }; const x0 = o.destroy.bind(o); o.destroy = () => { e.dead = true; return x0(); }; L.refs.push(e); return o; };
+  return 'watching'; })()`)); }
 await until(`window.__weTitle && (__weTitle.phase === 'lit' || __weTitle.phase === 'list') ? 1 : 0`, 120, 2000);
 log('choose', await ev(`(__weTitle.choose('${H}'), 'chose ' + __weTitle.sel)`));
 await until(`__weTitle.ready ? 1 : 0`, 300, 2000);
@@ -46,6 +50,7 @@ log('watch', await ev(`(() => { window.__fin = { freed: [] }; const reg = new Fi
   for (const [k, v] of Object.entries(o)) { if (!v) continue; reg.register(v, k); v['__leakTag_' + k + '_${rand}'] = { leakTag: k }; }
   return Object.keys(o).join(' '); })()`));
 if (E.PRE) log('pre', await ev(readFileSync(E.PRE, 'utf8')));
+await ev(`(window.__glWorld = 1, 1)`);
 log('exit', await ev(`(document.getElementById('exitBtn').click(), 'exit')`));
 await wait(8000);
 if (E.POST) log('post', await ev(readFileSync(E.POST, 'utf8')));
@@ -56,8 +61,15 @@ for (let i = 0; i < 15; i++) {
   last = JSON.parse(await ev(`JSON.stringify({ freed: __fin.freed, heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6), we: !!window.__we })`));
   log('poll ' + i, last); if (last.freed.length >= want) break;
 }
-const res = { page, QS, last };
-if (E.SNAP && last.freed.length < want) {
+// the GPU buffers made before the Exit (the title's and the world's) still live: by label, and TAGBUF=n tags n of them
+// (`__leakTag_buf<i>_<label>`) for the snapshot
+const gpu = await ev(`(() => { if (!window.__gl) return null; const by = {}; let n = 0, mb = 0; const tag = ${+(E.TAGBUF || 0)}; let t = 0;
+  for (const e of __gl.refs) { if (e.world !== 0 || e.dead) continue; const o = e.w.deref(); if (!o) continue; n++; mb += e.bytes / 1e6; const k = e.label.replace(/[0-9]+/g, '#') || '(none)'; const b = by[k] ||= [0, 0]; b[0]++; b[1] += e.bytes / 1e6;
+    if (t < tag && e.bytes > 4096 && Math.random() < 0.15) { o['__leakTag_buf' + t + '_' + k.replace(/[^a-z#]/gi, '')] = { buf: 1 }; t++; } }
+  return { live: n, liveMB: +mb.toFixed(1), tagged: t, top: Object.entries(by).sort((x, y) => y[1][1] - x[1][1]).slice(0, 15).map(([k, v]) => k + ' x' + v[0] + ' ' + v[1].toFixed(1) + ' MB') }; })()`);
+log('gpu live from before the Exit', gpu);
+const res = { page, QS, last, gpu };
+if (E.SNAP && (last.freed.length < want || E.TAGBUF)) {
   await send('Debugger.enable'); await wait(500); await send('Debugger.disable');
   writeFileSync(`${out}/scripts.json`, JSON.stringify(scripts));
   await send('HeapProfiler.enable');

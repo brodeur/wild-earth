@@ -1,4 +1,4 @@
-// node --max-old-space-size=8192 heappath.mjs <snap.heapsnapshot> [--tag <substr>] [--id <nodeId>]... [--cut <fromId>:<edgeName>]... [--cutnode <id>]... [--paths N] [--scripts scripts.json]
+// node --max-old-space-size=8192 heappath.mjs <snap.heapsnapshot> [--tag <substr>] [--id <nodeId>]... [--hist N] [--cut <fromId>:<edgeName>]... [--cutnode <id>]... [--paths N] [--scripts scripts.json]
 // The shortest retaining path, GC root to an object tagged before Exit (leak.mjs sets `__leakTag_<what>_<rand>` = {} on
 // the world's scene, terrain, veg and animals): reads a V8 heap snapshot (DevTools' format: snapshot.meta, then the flat
 // nodes, edges, ..., strings arrays) without JSON.parse of the whole file, builds the reverse edges, and walks retainers
@@ -19,6 +19,7 @@ for (let i = 1; i < argv.length; i++) {
   else if (a === '--cutnode') opt.cutnodes.push(+argv[++i]);
   else if (a === '--paths') opt.paths = +argv[++i];
   else if (a === '--id') (opt.ids ||= []).push(+argv[++i]);
+  else if (a === '--hist') opt.hist = +argv[++i];
   else if (a === '--scripts') opt.scripts = JSON.parse(readFileSync(argv[++i], 'utf8'));
 }
 const t0 = Date.now();
@@ -130,6 +131,12 @@ for (const si of tagIdx) {
   for (let e = 0; e < edgeCount; e++) if (edges[e * EF + eT] === PROP && edges[e * EF + eN] === si) targets.push([name, owner[e]]);
 }
 for (const id of opt.ids || []) targets.push(['node @' + id, idToIdx.get(id)]);
+// --hist N: the N largest kinds of what is reachable, by type and name (constructor), count and self size
+if (opt.hist) {
+  mark(); const by = new Map();
+  for (let i = 0; i < nodeCount; i++) { if (!marked[i]) continue; const k = nodeType(i) + ' ' + (nodeType(i) === 'object' || nodeType(i) === 'native' || nodeType(i) === 'closure' ? nodeName(i).slice(0, 50) : ''); const e = by.get(k) || [0, 0]; e[0]++; e[1] += nodes[i * NF + fSize]; by.set(k, e); }
+  for (const [k, [n, b]] of [...by].sort((x, y) => y[1][1] - x[1][1]).slice(0, opt.hist)) console.log(`${(b / 1e6).toFixed(1).padStart(8)} MB ${String(n).padStart(9)}  ${k}`);
+}
 if (!targets.length) { console.log('no tagged object found (all freed?)', tagIdx.map(str)); process.exit(0); }
 
 cutNode = new Set(opt.cutnodes.map(id => idToIdx.get(id)));

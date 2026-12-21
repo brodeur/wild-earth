@@ -13,7 +13,7 @@ import { syncShared } from './shared.js';
 import { portTerrain, portSkyDome, portSpiritControl, portSpiritWisp, portPrecip } from './portWorld.js';
 import { groundMaterial } from './terrain.js';
 import { portMicro, microTargets } from './micro.js';
-import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights, namedInst } from './vegetation.js';
+import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights, namedInst, forgetInstances } from './vegetation.js';
 import { portLeaves } from './leaves.js';
 import { portFar, farCasterMaterial } from './impostors.js';
 import { portShrubs, shrubShadowMaterials } from './shrubfield.js';
@@ -84,7 +84,7 @@ TitleScreen.prototype.choose = function (id) {
 };
 const titleSyncs = () => {
   for (const T of G.titles) {
-    if (T.closed) { G.titles.delete(T); continue; }
+    if (T.closed) { G.titles.delete(T); T.gpuPort = null; continue; }   // (its ring's ported materials hold the bodies' buffers)
     for (const f of T.gpuPort.syncs) f();
     T.gpuPort.ring?.sync();
   }
@@ -454,6 +454,7 @@ function dropRenderObjects(next) {
   for (const g of [...r._geometries._geometryDisposeListeners.keys()]) if (!kept.has(g)) { g.dispose(); geos++; }
   for (const n of matRefs) n.reference = null;
   bgKeys = new WeakMap();
+  forgetInstances();
   return { renderObjects: gone.length, geometries: geos, at: Math.round(performance.now()) };
 }
 
