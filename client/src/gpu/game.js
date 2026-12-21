@@ -185,6 +185,12 @@ export async function renderer() {
   At.delete = a => {
     const g = disposing;
     if (g && a !== g.index && !Object.values(g.attributes).includes(a)) { G.keptAttrs++; return null; }
+    // An interleaved buffer: often shared by more than the geometry disposed (three's sprite quad, 80 bytes, is one
+    // geometry module-wide; the trees' instance columns by name, vegetation.js namedInst, are views of one buffer; drawn with the transparents after Start at Lamar: "[Buffer] used in submit while destroyed", 26-454
+    // device errors a step). WebGL makes a buffer again at its next draw; three's WebGPU path makes an interleaved
+    // attribute's buffer once only (Geometries.updateAttribute) and looks at the geometry only on a full refresh, so the
+    // destroyed one stays bound. Kept, as the node attributes above are (a buffer of a few bytes a geometry)
+    if (g && a.isInterleavedBufferAttribute) { G.keptAttrs++; return null; }
     return del0(a);
   };
   // What the frames do with pipelines (docs/webgpu-port.md, "The entry page: the load and the black stretch"): three

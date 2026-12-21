@@ -1202,6 +1202,87 @@ lamar_eye`, 0 device errors at every pose): 0.049, 0.037, 1.631, 1.898 (runs A a
 looked at) still build per material. The deferral makes a newly shown thing appear a few frames late; how late, in
 play, is not measured. The jay and hawk flights (item D) follow.
 
+## The entry page: the spirit's view, the flights and the note in play (2026-12-20)
+
+**The black species picture (item C) is the asset.** The near bar's pictures are `<img>` elements (nearBar.js,
+stills.js), the same file and the same CSS on both pages; nothing of the renderer is in them. The black bird beside the
+count in the orchestrator's capture is `client/assets/opening/corvus_corax.webp` itself: a raven still whose wings are
+drawn as two dark slabs (and the darkest of the 132 stills, mean brightness 22 under its alpha; the crow's is 13). The
+game shows the same picture wherever a raven is near. Moved near the page's animals on the entry, the bar showed the
+vole's still, brown, with its count. **For Aaron:** the raven's still looks broken (pipeline/stills.py's output).
+
+**The spirit's view at a held state.** `home_start` (the spirit's view from 150 m) reads 0.049 against the game, its
+row means 0.00-0.07: at one state the frame is neither darker nor greener at the horizon; the orchestrator's pair was
+two live frames (other hours or weather). Near an animal (`ALT=15 PITCH=-0.25 ./game.sh compare home_souls`, the
+spirit 50 m from the first listed animal) the pages read 1.23 (edges of branches; the camera stood inside a crown, the
+animal behind it, so the souls and glows were not in the frame: not compared yet).
+
+**The flights (item D)** (`node load/fly.mjs <url> <out> 180 [bird]`: W held, steered every 4 s toward the nearest
+listed animal, a screenshot and the build counters every 0.5 s; home):
+
+| | Hawk (`?as=hawk`) | Jay (playAs 5 s after ready) |
+|---|---|---|
+| ready | 23.2 s | 23.7 s |
+| tasks over 500 ms after ready | the first frame, 601 ms | the first frame, 606 ms |
+| dark frames (mean under 30) | 1, at ready +0.8 s (the entry's fade) | 1, at ready +0.8 s |
+| in a body | never: spirit all 3 minutes | at ready +12.8 s |
+| draws deferred / pipelines made async | 383 / 233 | 612 / 383 |
+| device errors | 0 | 0 |
+
+Built in play, by material: the rocks' casters and pictures (78 + 40 + 18 + 14 builds as the jay flew), 45 sprites, 28
+`MeshPhongMaterial`, the grass bakes; none of it in a frame (all deferred). **`?as=hawk` staying the spirit:** the
+page was a mirror of the hub's animals (`__we.animals.mirror` true, 0-6 animals listed, as in every run on my server
+today) and no hawk was listed; the game's own log in the orchestrator's run says the same (`playAs: no hawk found`). It
+is the animals the page has, not the renderer: in a run where the page held the animals (the first-frames run above)
+`?as=hawk` was the hawk by ready +0.65 s (the first sample). Why one tab on my server is a mirror is not traced (memory: another tab on the
+tile may be the host).
+
+**The note that stood through play (item 5).** `MeshLambertMaterial: animal path without a node form here` was made 1.2 s
+after ready for a mesh with no parent: not in any scene, never drawn (a model's mesh met by the sweep before it was
+placed). A note now holds a WeakRef to its object and is dropped once the object is in no scene (`pruneNotes`, every
+120 frames; what it dropped in `__weGpuState.prunedNotes`), and a loose animal ported later drops its note by the key it
+was made under (the old key was rebuilt from the material, by then the node form's, and never matched).
+
+(The note can still show in the step it was made in, as in `game.sh play`'s `04_start`; it is gone by the next.)
+
+**The device's errors in play (item 4).** None at home, on any compare pose, any load timing or either flight. At Lamar
+`game.sh play utm12n_557_4964` counted them after Start: 0 to the ring, then 2-8 at Start, 26-152 in the flight in and
+86-454 in the spirit's view, all `[Buffer (unlabeled)] used in submit while destroyed`, and none once in a body. A watch
+on `GPUBuffer.destroy` and the passes' `setVertexBuffer` (scratch, not kept) found one buffer: 80 bytes, vertex slot 0,
+drawn with the transparents, destroyed by a `BufferGeometry.dispose` through three's attribute disposal: the interleaved
+quad three's `Sprite` shares among every sprite. One sprite's geometry disposed destroys it under all the others. On
+WebGL the next draw makes the buffer again; three's WebGPU path makes an interleaved attribute's buffer once only
+(`Geometries.updateAttribute` keeps it in `attributeCall` for good) and looks at a render object's geometry only on a
+full refresh, so the destroyed buffer stays bound to every sprite after (on WebGPU the sprites so drawn are dropped
+from the frame by the device: play could hit it wherever main.js disposes a sprite while others draw). Destroying it
+later, after the task, with its entry cleared, was tried and was not enough (the other sprites' render objects never
+looked again). The entry now keeps an interleaved attribute's buffer when a geometry is disposed, as it keeps the node
+attributes (`disposing`): Lamar's play reads 0 at every step. The cost is a few bytes a geometry disposed, kept on the
+GPU until the page closes (the trees' instance columns by name are interleaved views too, and are now also kept when
+a geometry is disposed; what that holds across a world switch is not measured). The five errors seen while a world builds in the earlier
+session are taken to be this and the two draw faults; not proven one by one.
+
+**The sniff and the dig at Lamar (item 3)**, on the entry and on the game (`GP=client/`), the same steps
+(`game.sh play utm12n_557_4964`): the same report on both, the sniff's ring drawn and its wave empty (`n 0, prey 0,
+reach 160`), the dig not playing (`plays false, pits 0, regions 6, mode ground`: the coyote on the harness's spot has no
+dig there, on both). The pictures are not a pair: a live play, with the hour, the weather and the coyote's spot its own
+on each (the entry in a grey haze, the game under broken cloud), so they say only that each page drew its frame. A
+held compare of the sniff (state.js does not hold the sense's wave) is not done.
+
+**The compare after these** (`./game.sh compare home_start lamar_start home_eye lamar_eye`, twice; 0 device errors),
+with the test page (`NOMODS= QS='- flipy=1' ./whole.sh <pose>`, upright, then flipped) beside them:
+
+| Pose | entry, run D | entry, run E | test page | test page flipped |
+|---|---|---|---|---|
+| home_start | 0.052 | 0.052 | 0.051 | 0.013 |
+| lamar_start | 0.086 | 0.086 | 0.040 | 0.007 |
+| home_eye | 1.377 | 2.188 | 1.627 | 0.095 |
+| lamar_eye | 1.821 | 1.851 | 4.724 | 1.384 |
+
+`lamar_start` read 0.037 on the entry at the load-time commit; the same commit's `game.js` put back reads 0.086 now
+(and f4f8053's 0.084), so the rise is in the held state of this run (tree crowns' edges from above), not in the entry's
+code since. `home_eye` moves by 0.8 between two runs of the same code (the live herd near the camera).
+
 ## The checking mode: the page drawn upside down (2026-12-20)
 
 `?flipy=1` is now the page's checking mode (the decision of 2026-12-20: the upright page stays the default). Under it
