@@ -17,7 +17,7 @@ next module's plan. Update it with every commit of the port.
 | 7 | grass | Stock taken ("Module 7, grass: the stock, taken first"). Part 1 done: the client's own `Grass` built on the page (`?grass=1`), its season by its own `applyLook` and its frame by its own `update` (every one of its 41 uniforms equal to the game's at held poses, the per-frame fades included), and the shrub field grass's own ("Module 7, part 1", "parts 1 and 2"). Part 2 done: the sward shells on a node material (`gpu/grass.js`, `&shells=0`): grids equal, the fallback matched (under shrub shadows at home too since the cast shadow went per vertex, "Task 1": 0.09-1.0 levels over the shells' pixels before, 0.000 after), WebGPU the alpha-to-coverage grain | Part 3 done: the card atlas baked on the page by the client's own `Grass.bake` with its four programs in TSL (`gpu/grassBake.js`): the fallback's atlas equal to the game's to the bit at every level (two texels of 4.2 M by 1 at Lamar), WebGPU's level 0 off on 1.7-2.3 % of texels at blades' edges ("Module 7, part 3"). Part 4 done: the cards and the tussocks' casters (`gpu/grassCards.js`, `&cards=0`): records equal at four poses on both dates, the fallback matched, WebGPU the alpha-to-coverage class; the atlas's own differences a sixth of WebGPU's over the cards ("Module 7, part 4"). Part 6 done: the sward sheets (`gpu/grassSheets.js`, `&sheets=0`): records equal at both home eye-level poses on both dates, the fallback the game's (exact where no body blade stands in front), WebGPU the alpha-to-coverage class, the sheets free on both renderers ("Module 7, part 6"). Module 7 is in whole. Part 5 done: the near blades and the body tier (`gpu/grassBlades.js`, `&blades=0`): records equal at four poses on both dates; the fallback's near tiers matched, its body ring off by a pixel on a share of blades, traced to grass's `sin` hash rounding apart under the two compilers (a smooth stand-in in both matches the silhouettes); WebGPU the edge class, ahead of the game with the blades at both eye-level grassland poses ("Module 7, part 5") |
 | 8 | rocks | Done: the client's own `Rocks` on the page (`?rocks=1`, `&rkc=0` without their casters), every rock mesh on a node material (`gpu/rocks.js`), its casters through a `caster` seam in `Shadows.addCaster`; records equal to the bit at six poses on both dates; the fallback the game's but for a pixel's shift at the patterns' hard edges at close range (32-bit world positions rounded apart by the two compilers), WebGPU that and the edge class; WebGPU ahead of the game with the rocks ("Module 8, rocks: the stock, taken first", "Module 8: the rocks on the page") |
 | 9 | water | Done: the client's own `Water` on the page (`?water=1`; `&ponds=0`, `&streams=0`, `&falls=0`), the ponds and their dry pans, the streams with their white water and the dry beds, and the falls on node materials (`gpu/water.js`), records summed before upload (`gpu/waterSums.js`); records equal to the bit at seven poses on both dates; the fallback exact from the air and within 0.005 levels over the frame at eye level (the ripple normal's last bit through the glint), WebGPU 0.02-0.30 levels over the water; WebGPU ahead of the game with the water; two of the port's own bugs found by the checks (TSL's `mat2` order, the drape flag) ("Module 9", parts 1-3, "Module 9: time") |
-| 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them ("Module 10, part 1"). Part 2 done: their casters through the caster seam (cascade 0, `&acast=0`) and the skin models' planar shadows (`&aplanar=0`); casters equal at seven poses, the fallback within 0.15 levels over their shadows, WebGPU within 0.9; the fallback's eye-level 0.5 levels traced to the herds' trails, which the game paints on the GPU alone (the harness paints them out; the page cannot paint them yet); time not measured (load 11). Part 3 done: the part rig, the wings and the procedural bodies with their casters and planar shadows (`&arig=0`); records equal at seven poses (a hawk in flight, from below, a rodent close), the fallback within 0.7 levels over the animals, WebGPU the outline grain; the planar shadows' WebGPU tone traced to the depth test against the ground ("Module 10, part 3"). Part 4: the hero pool's caster proxies found keeping the disposed pre-hero geometry (a game bug, recorded, not fixed); the hero tier not ported ("Module 10, part 4"). Part 5 done: the textured tiers (the hero pool's and the ground raven's, `gpu/animalHero.js`, `&ahero=0`) with their casters, the hero pool's stale proxies copied as the game draws them; records and stale casters equal at two poses, the fallback within 0.03 levels over the animals, WebGPU the outline grain; what the stale proxy does to the game's frame captured (a running herd casts a standing pose) ("Module 10, part 5"). Part 6 done: the reptiles and the snakes (`gpu/animalReptiles.js`, `&areptile=0`) on part 3's materials, the hooded display and the player's path not ported; records equal at a lizard and a garter snake in July, the fallback the seam class, WebGPU the outline grain ("Module 10, part 6"). Part 7 done: the herd silhouettes (`gpu/animalSil.js`, `&asil=1`, the page's stencil buffer) with the stencil marks, the fallback within noise, WebGPU the same shape ("Module 10, part 7"). Part 8 done: the player's body from a held state (`gpu/playerState.js`, `gpu/player.js`), its head (`PLAYER_HEAD`), the hero's fur shells, the snake's path (`SN_PATH`) and the raven (`gpu/ravenState.js`, patched Lambert as a node material `gpu/lambert.js`); records the same at seven poses (puma, ground squirrel, coyote, garter snake, raven perched and flying), the fallback 0 to 1.05 levels over the body, WebGPU the outline grain; the close layer not done ("Module 10, part 8: the player's body, the held state"); follow-up: the hooded display in (the player's king cobra, the fallback exact), the player's lizard's fallback residue traced to the game's own float32 noise 5.7 km out (0.58 levels near the origin), not fixable on the page ("Module 10, part 8, follow-up"). Part 9: the planar shadows' depth bias swept, the mean shift removable (-16, -1) but the fringe not, so left at the game's (-2, -2) ("Module 10, part 9"). Next: the player's body with the switch, the close layer on the page, the rings' hooded bodies, the depth format |
+| 10 | animals | Stock taken ("Module 10, animals: the stock, taken first"). Part 1 done: the client's own `Animals` on the page (`?animals=1`), the skinned herds with vertex colours (every lod and the far herds) on node materials (`gpu/animals.js`), checked by `gpu/animalSums.js`; kinds, program keys, geometry, records and live rows equal at eight poses on both tiles and dates; the fallback within 0.007 levels over the frame (face-seam pixels), WebGPU the outline and seam grain with no shift, 0.3-0.4 ms ahead of the game with them ("Module 10, part 1"). Part 2 done: their casters through the caster seam (cascade 0, `&acast=0`) and the skin models' planar shadows (`&aplanar=0`); casters equal at seven poses, the fallback within 0.15 levels over their shadows, WebGPU within 0.9; the fallback's eye-level 0.5 levels traced to the herds' trails, which the game paints on the GPU alone (the harness paints them out; the page cannot paint them yet); time not measured (load 11). Part 3 done: the part rig, the wings and the procedural bodies with their casters and planar shadows (`&arig=0`); records equal at seven poses (a hawk in flight, from below, a rodent close), the fallback within 0.7 levels over the animals, WebGPU the outline grain; the planar shadows' WebGPU tone traced to the depth test against the ground ("Module 10, part 3"). Part 4: the hero pool's caster proxies found keeping the disposed pre-hero geometry (a game bug, recorded, not fixed); the hero tier not ported ("Module 10, part 4"). Part 5 done: the textured tiers (the hero pool's and the ground raven's, `gpu/animalHero.js`, `&ahero=0`) with their casters, the hero pool's stale proxies copied as the game draws them; records and stale casters equal at two poses, the fallback within 0.03 levels over the animals, WebGPU the outline grain; what the stale proxy does to the game's frame captured (a running herd casts a standing pose) ("Module 10, part 5"). Part 6 done: the reptiles and the snakes (`gpu/animalReptiles.js`, `&areptile=0`) on part 3's materials, the hooded display and the player's path not ported; records equal at a lizard and a garter snake in July, the fallback the seam class, WebGPU the outline grain ("Module 10, part 6"). Part 7 done: the herd silhouettes (`gpu/animalSil.js`, `&asil=1`, the page's stencil buffer) with the stencil marks, the fallback within noise, WebGPU the same shape ("Module 10, part 7"). Part 8 done: the player's body from a held state (`gpu/playerState.js`, `gpu/player.js`), its head (`PLAYER_HEAD`), the hero's fur shells, the snake's path (`SN_PATH`) and the raven (`gpu/ravenState.js`, patched Lambert as a node material `gpu/lambert.js`); records the same at seven poses (puma, ground squirrel, coyote, garter snake, raven perched and flying), the fallback 0 to 1.05 levels over the body, WebGPU the outline grain; the close layer not done ("Module 10, part 8: the player's body, the held state"); follow-up: the hooded display in (the player's king cobra, the fallback exact), the player's lizard's fallback residue traced to the game's own float32 noise 5.7 km out (0.58 levels near the origin), not fixable on the page ("Module 10, part 8, follow-up"). Part 9: the planar shadows' depth bias swept, the mean shift removable (-16, -1) but the fringe not, so left at the game's (-2, -2) ("Module 10, part 9"). The WebGPU-only residues traced: the planar shadows' tone to their clip position's depth arithmetic (on WebGPU the GL projection and ANGLE's conversion, `gpu/shadows.js` `planarClip`, home -4 to -0.6), the far herds' pixels to the raster's direction (not the animals'), successive captures to a first frame after the state that differs (the harness now draws and drops it) ("The animals' WebGPU-only residues, traced"). Next: the player's body with the switch, the close layer on the page, the rings' hooded bodies, the depth format |
 | spirit | the spirit's view (`spirit.js`) | Stock taken ("The spirit's view: the stock, taken first"). Part 1 done: the client's own `SpiritControl` on the page (`?spirit=1`), the veil, glows, columns, ribbons, mist (points as quads) and core on node materials (`gpu/spirit.js`), its frame through its own `render`; records equal at three air poses on both dates, the fallback the game's, WebGPU the veil's edge on the ridge ("The spirit's view, part 1"). Part 2 done: the post pass (`postMaterial`: the copy by `viewportTexture` inside the post render, `&post=0`): the fallback the game's to two levels, WebGPU adding nothing of its own; its copy about 0.5 ms on WebGPU (indicative, other lanes running) ("The spirit's view, part 2"). Waits on the animals lane: the playable species' layer-1 redraw beyond the skin path |
 | 5, 11 | impostors (done with module 4's far tier) | |
 | title | the start screen (`title.js`, `mapGlobe.js`, `relief.js`, `bodyRing.js`) | Stock taken ("The start screen: the stock, taken first"). Parts 1-4 done on a page of its own (`client/webgpu-title.html`, the client's `TitleScreen` with the stub hub): the globe, stars and dots (points as quads), the map and outlines, the relief, the rings (tracks, halo, beams, shadows, the wisp, the skin path's bodies through `gpu/animals.js`) on node materials; records, state and map pictures `same` on both backends at rest, hovered and chosen; the fallback the game's to 0.000-0.001 levels on average over the frame, WebGPU the edge and facet class; no WebGL-client line changed. Part 5 done: the rings' part-rig and procedural bodies through `gpu/animalParts.js` with the rings' fragment and the underwing light; home 76 of 83 bodies drawn, Lamar 70 of 74; the fallback the game's to 0.001 with the reptiles hidden, WebGPU the edge and facet class. Part 6 done: the reptiles and snakes on the rings through `gpu/animalReptiles.js`'s bodies; 83 of 83 drawn at home, 74 of 74 at Lamar, the fallback the game's to 0.001 over the frame with nothing hidden, WebGPU the edge and facet class ("The start screen, part 6"). No hero model draws on the rings ("The start screen, parts 1-6") |
@@ -1090,6 +1090,200 @@ a pixel aside), more of them on WebGPU, where the dig's own glow under them carr
     ./treelife.sh dens home
 
 No WebGL-client line changed for this part.
+
+## The animals' WebGPU-only residues, traced (2026-12-20)
+
+Three differences of module 10 that the page's WebGL2 fallback did not show: the planar shadows' tone, the far herds'
+few pixels at the start views, and successive WebGPU captures of one held frame. Each traced on held states of my own
+(lane ports 8796 and 9389), the game, the page on WebGPU and the page on the fallback open in three tabs holding the
+same dump, so a change could be tried on the page and measured against the same game frame.
+
+### 1. The planar shadows' tone: the depth arithmetic of their clip position (fixed in the mean; the fringe left)
+
+**Cause.** The planar shadow's clip position is `projectionMatrix * viewMatrix * w` with `w` in world coordinates
+kilometres from the origin; GLSL evaluates `(P * V) * w`, so clip z is kilometres cancelled down to the eye distance in
+float32, and each vertex's depth carries several depth steps of rounding. Which fringe fragments pass the ground's depth
+(the plane is 8 cm over the feet and the ground crosses it) is decided by that rounding and by the polygon offset's
+slope term, which over the squashed body's sliver triangles multiplies it. The game's rounding is that of three's WebGL
+projection matrix followed by ANGLE's `(z + w) / 2` into Metal's 0..1 depth; on WebGPU three's camera holds a 0..1
+projection whose z row rounds otherwise, so more of the shadow passed and the shadows came out darker.
+
+**Evidence** (home, `home_pair`'s pose: 130 m up, 60 m from the deer; one held state in three tabs). The tools are
+the page's and the game's own materials changed live in the tab (nothing committed for them):
+- *Fragments, not tone.* With the shadow's colour replaced by an additive 16 levels per fragment, the shadows draw 316.5
+  fragment-pixels in the game, 311.0 on the fallback and **344.8 on WebGPU** (+9 %). With the depth test off the raster
+  is the same within 1 % (801.4, 801.5, 808.3); with the depth write off as well, the same 801. So WebGPU let more of
+  each shadow through the depth test; the blend was not it.
+- *The blend.* The fragment is the raw `vec4(0.02, 0.025, 0.02, a)`, normal blending, not premultiplied, into the 8-bit
+  canvas holding the materials' own encoded colour on both backends (the page renders with `NoToneMapping` and a linear
+  output, so three draws straight to the canvas with no target and no output pass on either backend).
+- *No double draw.* The game's overlap trick is the depth write (`LessDepth` on the flat plane), not a stencil: with the
+  depth write off the fragments rise from 316.5 to 439.4 in the game and from 344.8 to 476.5 on WebGPU, the same share
+  (0.72) on both, so overlapping parts draw once on both. The planar material has no stencil state on either renderer.
+- *The depth format is not it.* With `&asil=1` (three asks for `depth24plus-stencil8` instead of `depth24plus`) every
+  WebGPU figure below is the same to the last digit. Apple GPUs have no 24-bit depth, so both are likely 32-bit float
+  on Metal, as the game's default framebuffer under ANGLE; I did not read Dawn's or ANGLE's mapping.
+- *The depths themselves*, read back as `gl_FragCoord.z` into a float target (400 x 400 px about the shadows), in steps
+  of float32 at the shadows' depth (one step is 2.3 mm at 139 m): the bare terrain on WebGPU is one step deeper than the
+  game's (mean +0.94; 65 % one step deeper, 5 % shallower), the fallback exact on 89 %. The planar shadows with their
+  polygon offset zeroed: WebGPU median -3 steps, mean -4.1, mean |d| 6.1, max 24; the fallback -1, -1.4, 2.2, max 8.
+  The polygon offset's own push: the game median -52 steps (10th percentile -80), the fallback -50 (-74), WebGPU -59
+  (-133). The plane fitted to each shadow's depth leaves 6.6 steps rms in the game itself (a flat plane in exact
+  arithmetic): the noise is the game's own, and WebGPU's is another draw of it.
+- *A test with no animal in it.* Two big planes 57 m under the camera, one flat and one tilted by 0.03 and 0.02 rad, drawn with
+  `MeshBasicMaterial` in each: their crossing line sits 0.35 px off the game's on WebGPU, 0.09 px on the fallback; a flat
+  plane at the deer's foot height against the ground shows 700 to 800 more pixels on WebGPU than in the game at every
+  height tried (-4 to +10 cm), 100 to 300 on the fallback. The depth arithmetic, not the planar shadow's code.
+
+**The change** (`gpu/shadows.js` `planarClip`, used by `gpu/animals.js` `planarMaterial` and `gpu/animalParts.js`
+`planarPartMaterial`, so the skin models', part models', reptiles' and snakes' planar shadows): on the WebGPU backend
+the clip position is `(P_gl * V) * w` with `P_gl` three's own `makePerspective` z row for `WebGLCoordinateSystem`
+(`-(f + n) / (f - n)`, `-2 f n / (f - n)`; every other element the camera's), then `z = (z + w) * 0.5`, as the game's
+program runs on ANGLE. A `renderGroup` uniform set per render. The fallback's expression is unchanged (the helper
+returns it when three's coordinate system is GL's). `?aplz=0` keeps three's own matrix, for comparison. No frame time
+taken; the cost is one mat4 uniform and an add.
+
+| Pose (one held state each) | | Planar shadows' change against the game's: touched, signed | Fragments (game 316.5 / 20 736) |
+|---|---|---|---|
+| home, `home_pair` (0.01 % of the frame) | fallback | 1.05, -0.08 / -0.02 / -0.01 (unchanged) | 311.0 |
+| | WebGPU before (`&aplz=0`) | 12.4, **-3.9 / -4.3 / -4.0** | 344.8 |
+| | WebGPU after | 10.5, **-0.61 / -0.68 / -0.60** | 315.8 |
+| Lamar, 130 m over a marmot 45 m off (0.7 % of the frame) | fallback | 8.5, -0.01 (unchanged) | 20 619 |
+| | WebGPU before | 17.2, -0.91 / -0.83 / -0.73 | 20 952 |
+| | WebGPU after | 16.4, +0.03 / +0.03 / +0.05 | 20 618 |
+
+The `home_pair` rows are `animals.sh home_pair` (deterministic across loads: the same deer, the same figures on two
+loads before and after); the planar depth after the change: median -2 steps, mean -1.3, mean |d| 3.0 against the game
+(the fallback's -1, -1.4, 2.2). **What is left** is the fringe: which pixels at the plane's crossing with the ground
+pass, at twice the fallback's figure, with no mean shift. It is the remaining difference in the depth arithmetic
+(Tint's MSL against ANGLE's from the same expression, both compiled with fast math: an add of 8700 and 0.0123 then a
+subtract of 8700 returns 0.0123 exactly on both backends, and `p * p + q` comes out fused), and the terrain's one step
+(the ground is `terrain.js`, the eye-level ground lane's file: on WebGPU its `P * (V * x)` with the 0..1 matrix sits one
+step deeper; the same GL matrix and conversion there would likely take the rest of the shadows' mean, not tried by
+me). Not adopted: a larger polygon offset or a depth bias in the shader (part 9 showed a bias moves the mean, not the
+fringe, and the game's own offset is the target).
+
+Part of the fringe is the raster's direction (residue 2 below, the ground lane's finding): at `home_pair` with the
+WebGPU frame drawn upside down and flipped back (so it rasterises as ANGLE does), the shadows' change against the game
+goes from 10.5 to **6.4** over the touched pixels (signed -0.3 / -0.0 / +0.1); the fallback drawn the same way goes from
+1.05 to 9.0. Like for like, 6.4 against the fallback's 1.05 is what the depth arithmetic still leaves. These figures,
+and the table's, are on later frames, not the first after the state (residue 3): at `home_pair` the two are the same.
+
+Command lines (lane ports): `CDP_PORT=9389 PORT=8796 OUT=<scratch>/cmp ./animals.sh lamar_pair home_pair`; the
+three-tab held state and the live material swaps were scratch scripts (not kept): the counts by an additive
+`vec4(16/255)` fragment, the depths by a `fragCoord.z` output into a `FloatType` target read back.
+
+### 2. The far herds' few pixels at the start views: the raster's orientation (not a fault of the port; left)
+
+**Cause.** ANGLE draws the game's frame upside down into Metal and flips it at the end; Dawn draws WebGPU's upright.
+The multisample positions and the raster's tie-breaking are therefore mirrored between the two, and a far body only
+2 to 50 pixels big, made of sliver triangles, covers other samples: its pixels are lighter or darker and its edge
+moves by 0.1 to 0.8 px. It is the same finding as the eye-level ground lane's ("The eye-level ground on WebGPU,
+traced" on main); the far herds are where the animals show it.
+
+**Evidence** (`home_start`'s view held in three tabs: the start pose, all eight kinds, `trees=0&animals=1`; 35
+clusters of animal pixels that differ, each 2 to 53 px):
+- On WebGPU the clusters differ from the game by 17 to 43 levels over their own pixels; on the fallback by exactly 0.
+- *Not the ground.* With the animals' depth function set to always, no ground can hide any of a body: the same
+  clusters, the same figures.
+- *Not shading.* Every animal material replaced by an opaque white output (the game's program and the page's
+  materials alike): the clusters still differ on WebGPU (7 to 32 levels, a pixel more or less, the centroid moved 0.1
+  to 0.5 px) and the fallback still matches exactly. Coverage, not colour.
+- *Not the animals' code.* A fan of 70 slanted triangles 2 to 30 mm wide, 10 m before the camera, `MeshBasicMaterial`
+  white on black, drawn alone on each backend of the page: WebGPU and the fallback differ on 12 356 of its 78 648
+  pixels (mean 10.2 levels, the 64-level steps of 4x multisampling). WebGPU's frame drawn upside down (the fan's y
+  negated) and flipped back against the fallback: 4 607 (mean 3.8). The fallback drawn upside down against itself:
+  13 213. The sample pattern mirrors with the raster's direction.
+- *The frame drawn upside down.* The whole start view on WebGPU with clip y negated (the projection's y row negated,
+  every one-sided material's side swapped so the faces stay, the capture flipped back): the animals' change against the
+  game goes from 22.5 levels over the touched pixels (85 % over 2) to **0.66** (6 % over 2), the frame's largest
+  difference from 86 to 21. The fallback drawn the same way goes the other way, from 0 to 22.5.
+
+**Left.** Nothing in the animals' files makes it: the bodies, their skinning, their shading and their fading are the
+game's to the pixel once the raster runs the same way. The remedy is frame-wide (the ground lane's `?flipy=1`
+prototype on main draws the WebGPU frame upside down), not the animals'. The far herds' share is about 0.01 % of the
+start view.
+
+### 3. Successive captures of one held frame: the first WebGPU frame after the state (harness fixed; its cause not found)
+
+**What it is.** Not a moving thing: after `applyState` the *first* WebGPU frame differs from every later one, and
+the later ones agree with each other. The harness's frame "with" a module is always that first frame and every frame
+"without" one (`noAnimals`, `noPlanar`, the whole page's knock-outs) a later one, so on WebGPU each module's change
+carried it; that is the 0.06 % the trees' leaf level found at `lamar_eye` with modules that drew nothing there.
+
+**Evidence** (`lamar_eye`'s pose held, the bison 142 m off and the pronghorn among them; `trees=0&animals=1`):
+- Three captures in a row: on WebGPU the first against the second differs on 4 545 pixels (0.20 %, up to 107
+  levels), the second against the third on 0 to 10; on the fallback 60 to 116 between any two (its own small noise,
+  far bodies at rows 2 to 280). The game's two captures differ on 5.
+- *Where.* Speckle over the skinned bodies (the pronghorn's flanks, the bison's legs), lighter and darker.
+- *Which term.* With the cascades' strength set to 0 the first and later frames agree (11 px); with the skinned bodies
+  hidden 1 293 remain; with the planar shadow meshes hidden, 17. With the planar meshes on a plain node material that
+  draws nothing (no colour, no depth, none of the animals' nodes) the difference stays (4 562): the planar meshes'
+  presence matters, not what they draw; they share their body's geometry. Their own pixels (drawn opaque red, depth
+  test off) are the same in both frames (2 356 each); the differing pixels are on the bodies.
+- *Not these.* Between the first and second frame nothing changes on the CPU (every shared uniform, the skinned meshes'
+  instance matrices and instance attributes, their bone and live textures, every mesh's attribute versions) nor on the
+  GPU where it can be read back (the instance buffers equal their arrays; the bone textures' contents; the cascades'
+  depth maps sampled into a float target, the same; no texture reallocated; the uniform buffers' copies the same; the
+  same pipelines, no rebuild); no shadow map is drawn between them, the page's loop draws nothing while held, and both
+  cascade 0's buffers give the second frame. Rebuilding the bodies' materials gives the second frame, not the first;
+  forcing three's full refresh on every draw changes nothing; 15 s of waiting does not end it; any render, even of an
+  empty scene, does. It is also not every load (two of about twenty loads started on the second frame).
+- *Which is right.* The planar shadows' change against the game's (with them, without them): the first frame 7.2
+  levels over the touched pixels and 3.7 times the game's pixels; every later frame 0.74 and the game's pixels; the
+  fallback 0.4. The later frames are the right ones, and they are what play shows (every frame of play follows another).
+- At `home_pair` the first and later frames are the same, and part 1's table above stands as read on later frames
+  (`&aplz=0` 12.4 and -3.9; with the change 10.5 and -0.6).
+
+**The change** (the page's harness, `gpu/main.js` `applyState`, the one block of this lane there): on WebGPU, one
+frame is drawn at the held state and thrown away after the shadows' last update. After it, three loads with three
+captures each: WebGPU first against second 3, 17, 19 pixels, second against third 10, 0, 3; the fallback is not drawn
+by it (its frames as before: 73 to 110 pixels from the earlier load, its own noise).
+
+**Left.** The cause inside three or Dawn is not found: something set by `applyState` and spent by the next render,
+seen only through the skinned bodies' cascade shadows and only with the planar meshes that share their geometry.
+`whole.sh lamar_eye` was not re-run after the change.
+
+### The orchestrator's check of the animals' residues (2026-12-20, at the merge)
+
+Staged on main after the seam (295c7e8): `gpu/main.js` merged without overlap, the two documents one block each, both
+sides kept. No file under `client/` outside `client/src/gpu/`. At the merge I added `export` to `SIL_ATTRS` and `STATE`
+in `gpu/animalSil.js` and made `gpu/sight.js` import them in place of its two copies (the games' lane had left that
+owed); every changed module passes the syntax check and the 506 unit tests pass. My own Chrome, three lanes running.
+
+**The planar shadows' fix, at a pose of mine** (Lamar, the herd by (2420, -7790), from 130 m, December; the planar
+shadows' change over its own pixels, 1.2 % of the frame; `C_x="'lod',60,130" ./animals.sh x`, then with
+`WQ='trees=0&animals=1&aplz=0'`):
+
+| | WebGPU: mean, signed | Fallback: mean, signed |
+|---|---|---|
+| the fix on (as merged) | 17.5, **-0.08** | 8.8, -0.09 |
+| three's own matrix (`&aplz=0`) | 18.4, **-0.85** | 9.0, +0.03 |
+
+The tone is the fallback's with the fix (the lane's finding, confirmed); the fringe is what the lane said is left, and
+the fallback's own 8.8 here is the game's rounding of that depth test from one load to the next
+(`captures/animals_lamar_planar_fix_webgpu_orchestrator.jpg`). **Poses of mine that did not count:** two from 60 m
+(Lamar and home) where the record shows the planar shadows changing 0 pixels, and a home pose from 130 m with under
+0.001 % of the frame in shadow (signed -2.4 with the fix, -5.3 without: the same direction, too few pixels to stand on).
+
+**The highlights after the import change:** home, the deer by (5736, -6156): record `same` on both backends, 25 bodies
+drawn, the module's change 0.21 on the fallback and 0.51 on WebGPU (0.20 and 0.47 at the games' merge, another pose).
+
+**The start views, and a figure that was mine to explain.** `NOMODS= ./whole.sh home_start lamar_start`: home 0.051 /
+0.001 as before; Lamar **0.084 to 0.085** / 0.001, where my three readings of the afternoon (13:46 to 16:02) were
+0.037. Not this merge: the same 0.085 with `WQ=aplz=0`, and with the dropped frame kept (a temporary edit of
+`applyState`, put back); the checking mode's lane reads 0.085 upright on a branch without this merge, and the whole
+page's lane recorded 0.085 with the trees and 0.037 without them. So the trees' share of that frame comes and goes with
+the held state and it is not the code: the hour is set (10) and the tile the same, which leaves the day's weather the
+page loads (cloud cover 1.1 in this evening's state; I did not keep the afternoon's). Not hunted. The difference is
+grain on the edges of trees, rocks and shrubs (0.31 % of the frame over 8), the raster's direction as everywhere at the
+start views (0.010 under `?flipy=1`, the checking mode's figure).
+
+**The dropped first frame** is accepted as the lane wrote it: the page's captures are now later frames, which is what
+play shows; the cause inside three or Dawn is not found, and every WebGPU figure "with a module" taken before today may
+carry it where planar shadows are in the frame. Not re-measured by me: the lane's Lamar marmot rows, `whole.sh
+lamar_eye`.
+
 
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 

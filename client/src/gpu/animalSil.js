@@ -16,8 +16,8 @@ import { partConsts } from './animalParts.js';
 // state only when stencilWrite is true (the GL backend enables the test on the same flag) and the renderer needs
 // `stencil: true` (the page's &asil=1).
 
-const SIL_ATTRS = ['position', 'normal', 'color', 'skinIndex', 'skinWeight', 'aAntler', 'aTine', 'aPart', 'aPivot', 'aPartW', 'aColorB', 'aBlue'];
-const STATE = ['depthFunc', 'depthWrite', 'transparent', 'blending', 'side', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits',
+export const SIL_ATTRS = ['position', 'normal', 'color', 'skinIndex', 'skinWeight', 'aAntler', 'aTine', 'aPart', 'aPivot', 'aPartW', 'aColorB', 'aBlue'];
+export const STATE = ['depthFunc', 'depthWrite', 'transparent', 'blending', 'side', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits',
   'stencilWrite', 'stencilRef', 'stencilFunc', 'stencilFail', 'stencilZFail', 'stencilZPass', 'stencilFuncMask', 'stencilWriteMask'];
 
 export function silhouetteMaterial(mesh, model, src) {

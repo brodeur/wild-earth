@@ -483,10 +483,11 @@ browser stays the renderer.
      the largest difference left. The games' overlays merged that evening (`?dig=1`, `?acorns=1`, `?roads=1`, `?first=1`, `?highlights=1`, the carcass): every
      overlay a player meets now draws on the page. The eye-level ground traced: float32 rounding that differs because ANGLE rasterises upside down (`?flipy=1` brings the bare ground
      to 0.01); the micro patch's clip order fixed (exact at Lamar, still open at home). The trees' last pieces merged (`?closelife=1`, `?sqcut=1`, `?dens=1`): the census is ported but for the entry page. The seam is in the game's
-     `main.js` (Aaron's yes, 2026-12-20; the game unchanged, shown); next the entry page `client/webgpu-game.html`. Running: the animals' WebGPU-only residues. The ship gate's
+     `main.js` (Aaron's yes, 2026-12-20; the game unchanged, shown); next the entry page `client/webgpu-game.html`. The animals' WebGPU-only residues traced and merged (the planar shadows' tone fixed; the far herds are the raster's direction;
+     the first WebGPU frame after a state is wrong and the harness drops it). The ship gate's
      frame, timed at last (a lane holding its drawing): home 16.2 ms on WebGPU against the game's 17.4, Lamar 14.5 to 15.6 against 12.3:
      the gate passes at home and not yet at Lamar. Lamar's 2.5 ms are the trees (1.5), the animals (0.8) and the shrub field (0.5): a speed lane to
-     come, alone on the GPU. Running besides the animals' residues: the checking mode (`?flipy=1` across every module) and three
+     come, alone on the GPU. Running: the entry page, the checking mode (`?flipy=1` across every module) and three
      differences left on the fallback (the micro patch at home, the granary holes' rims, the dens' wire).
 
 ## The acorn game, version two

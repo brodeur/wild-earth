@@ -11919,3 +11919,39 @@ poses (0 levels; 1 level at most with the trees' wind). Next: `client/webgpu-gam
 so the game itself can be played on the ported renderer behind its own address; the game's default stays WebGL until
 Aaron says otherwise. Rejected: a query parameter on `index.html` (it would put WebGPU code on the game's own page
 before it is proven) and a copy of `main.js` for the entry page (two game loops to keep alike).
+
+## 2026-12-20: the animals' WebGPU-only residues traced (planar shadows, far herds, successive captures)
+
+The planar shadows' darker tone on WebGPU was the depth arithmetic of their clip position, not the depth format, the
+blend or a stencil: `(P * V) * w` in world coordinates carries several depth steps of rounding per vertex in the game
+itself, and WebGPU's 0..1 projection rounded otherwise, letting 9 % more fragments through the ground's depth at
+`home_pair`. Decided: on the WebGPU backend the planar shadows take three's GL projection matrix and ANGLE's
+`(z + w) / 2`, as the game's program runs (`gpu/shadows.js` `planarClip`); the mean shift goes (-4 to -0.6 at home,
+-0.9 to 0 at Lamar), the fallback unchanged. Rejected: a larger offset or a shader depth bias (they move the mean,
+not the fringe, and the game's offset is the target); computing the position camera-relative (it would be more exact
+than the game and so no nearer it). Left: the fringe at twice the fallback's figure (two compilers' fast-math
+arithmetic), and the terrain's one step deeper on WebGPU, which is the eye-level ground lane's file.
+
+The far herds' few pixels at the start views are the raster's direction: ANGLE draws the game upside down and Dawn
+draws WebGPU upright, so a body of a few pixels covers other samples; drawn upside down, WebGPU's frame takes the far
+herds from 22.5 levels off the game to 0.66, and the fallback drawn so goes from 0 to 22.5. Decided: nothing in the
+animals' files changes for it; it is the frame-wide question the eye-level ground lane raised (`?flipy=1`). The same
+direction explains part of the planar shadows' fringe (10.5 to 6.4 at `home_pair` drawn upside down).
+
+Successive WebGPU captures of one held frame differed because the first WebGPU frame after `applyState` differs from
+every later one (0.2 % at `lamar_eye`, on the skinned bodies' cascade shadows, only while the planar meshes that share
+their geometry are drawn), and the harness's frames "with" a module were always that first frame. The later frames
+match the game's planar change (0.74 levels, the game's pixels; the first 7.2 and 3.7 times them) and are what play
+shows. Decided: the page's `applyState` draws one frame on WebGPU and drops it (`gpu/main.js`), so every capture is a
+later frame; the fallback is not touched. Rejected: reading the first frame as the page's picture. Left: the cause
+inside three or Dawn, not found after ruling out uniforms, buffers, textures, pipelines, shadow maps and time.
+
+## 2026-12-20: the animals' residues merged; the orchestrator's check
+
+Merged after my own check: at a Lamar herd from 130 m the planar shadows' tone on WebGPU is -0.08 with the lane's
+depth arithmetic and -0.85 with three's own matrix (the fallback -0.09). `SIL_ATTRS` and `STATE` are exported from
+`gpu/animalSil.js` and `gpu/sight.js` imports them (one list, not two). Lamar's start view reads 0.085 from the game on
+WebGPU where it read 0.037 in the afternoon: shown not to be this merge (two controls, and another lane's branch
+without it), left as the held state's weather, not hunted. Accepted: the first WebGPU frame after a state is dropped
+by the harness; its cause inside the library is not found. Rejected: a lane to hunt that cause now (play never shows
+the frame; the speed lane and the entry page come first).

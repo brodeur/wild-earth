@@ -53,9 +53,7 @@ import { buffers as bodyBuffers, syncBuffers as bodySyncBuffers, worldOf as body
 import { partConsts as bodyPartConsts } from './animalParts.js';
 import { positionLocal as hlPositionLocal, varyingProperty as hlVarying, cameraViewMatrix as hlView } from 'three/tsl';
 import { su as hlSu } from './shared.js';
-const HL_ATTRS = ['position', 'normal', 'color', 'skinIndex', 'skinWeight', 'aAntler', 'aTine', 'aPart', 'aPivot', 'aPartW', 'aColorB', 'aBlue'];   // (gpu/animalSil.js's)
-const HL_STATE = ['depthFunc', 'depthWrite', 'transparent', 'blending', 'side', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits',
-  'stencilWrite', 'stencilRef', 'stencilFunc', 'stencilFail', 'stencilZFail', 'stencilZPass', 'stencilFuncMask', 'stencilWriteMask'];
+import { SIL_ATTRS as HL_ATTRS, STATE as HL_STATE } from './animalSil.js';
 export function highlightMaterial(mesh, model, src) {
   const vs = src.vertexShader || '', fs = src.fragmentShader || '', skin = /#define ANIM_SKIN\b/.test(vs);
   let K = null, PK = null;

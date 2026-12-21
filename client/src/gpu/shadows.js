@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { NodeMaterial } from 'three/webgpu';
-import { float, vec2, vec3, vec4, texture, If, select, smoothstep, mix, abs, max, uv, uniform } from 'three/tsl';
+import { float, vec2, vec3, vec4, texture, If, select, smoothstep, mix, abs, max, uv, uniform, renderGroup, cameraProjectionMatrix, cameraViewMatrix } from 'three/tsl';
 import { uniforms as atmo } from '../atmosphere.js';
 import { su, st } from './shared.js';
 
@@ -19,6 +19,29 @@ let z01 = true;
 export function shadowCoordinates(renderer) { z01 = renderer.coordinateSystem === THREE.WebGPUCoordinateSystem; }
 // a csmMatrix point's z as the GLSL has it (the map's stored depth): 2 z - 1 on the WebGPU backend, z on the fallback
 export const csmDepth = z => (z01 ? z.mul(2.0).sub(1.0) : z);
+
+// The planar shadows' clip position (animalModels.js planarShadowMaterial: gl_Position = projectionMatrix * viewMatrix * w,
+// w the posed point dropped onto the plane in world coordinates, kilometres from the origin). (P * V) * w in float32
+// cancels kilometres down to the eye distance in clip z, so each vertex's depth carries several depth steps of rounding
+// (a centimetre or two at 130 m), and the polygon offset's slope term, taken over the squashed body's sliver triangles, multiplies
+// that noise; which fringe fragments pass the ground's depth is decided by it. The game's noise is that of its own matrix:
+// three's WebGL projection, then ANGLE's (z + w) / 2 to Metal's 0..1 depth. On the WebGPU backend three's camera holds a
+// 0..1 projection, whose z row rounds otherwise, so the fringe came out otherwise (docs/webgpu-port.md, "The animals'
+// WebGPU-only residues"). Here the WebGPU backend takes the GL matrix (three's own formula with WebGLCoordinateSystem,
+// every other element the camera's) and the same conversion, as the game's program runs; the fallback is unchanged.
+// ?aplz=0 on the page: three's own matrix, as before (to compare).
+const PLZ = typeof location === 'undefined' || new URLSearchParams(location.search).get('aplz') !== '0';
+const PGL = new THREE.Matrix4();
+const glProjection = uniform(PGL).setGroup(renderGroup).onRenderUpdate(({ camera }) => {
+  PGL.copy(camera.projectionMatrix); const e = PGL.elements, n = camera.near, f = camera.far;
+  if (camera.isPerspectiveCamera) { e[10] = -(f + n) / (f - n); e[14] = (-2 * f * n) / (f - n); } else { e[10] = -2 / (f - n); e[14] = -(f + n) / (f - n); }
+  return PGL;
+});
+export function planarClip(w) {
+  if (!z01 || !PLZ) return cameraProjectionMatrix.mul(cameraViewMatrix).mul(w);
+  const c = glProjection.mul(cameraViewMatrix).mul(w).toVar();
+  return vec4(c.x, c.y, c.z.add(c.w).mul(0.5), c.w);
+}
 
 const BAND = 0.12;
 const M = [0, 1, 2].map(i => su({ value: atmo.csmMatrix.value[i] }, 'mat4'));   // (the array's matrices are copied into, never replaced)
