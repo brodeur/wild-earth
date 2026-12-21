@@ -12000,3 +12000,27 @@ where it read 3.0. Accepted: the held frame takes the game's micro nodes from th
 recorded against them), since the game's nodes depend on what its litter has shown, which no fresh build reproduces.
 For Aaron, not done: whether the game's micro relief should carry duff under the crowns for every body (it does only
 after the litter has shown); it changes the game's picture.
+
+## 2026-12-20: the game plays on WebGPU behind client/webgpu-game.html
+
+The entry page sets `window.__weGpu` for the seam in `main.js` and loads the game unchanged: start screen, a place, the
+bodies' ring, Start and the flight in, the spirit's view, a body, walking, the sniff, rain, the dig and Exit all draw
+with no exception and nothing left on a material WebGPU cannot draw (`scratch/webgpu-port/game.sh play`). Against the
+game from one dumped state the frames sit at the test page's own figures from the air at both tiles and at eye level
+at home; Lamar at eye level is 2 levels worse than the test page (the near shrubs), left open. Decided: every piece of
+the port is applied from the entry side, by the test page's own port functions (the terrain's swap moved into
+`gpu/portWorld.js` so both pages call it, the test page's frames unchanged) and by import-map swaps of `shadows.js`,
+`impostors.js` and `gpuTimer.js`; no further line in `main.js` or any WebGL-client file was needed. Rejected: porting
+inside the game's modules (each would carry WebGPU code on `index.html`). The page is linked from nowhere; the game's
+default stays WebGL until Aaron says otherwise.
+
+## 2026-12-20: the WebGPU entry page merged; the orchestrator's check
+
+`client/webgpu-game.html` is on main: the game's own `main.js` on the ported renderer through the seam, unlinked and
+`noindex`, falling back to `index.html` where there is no WebGPU adapter. Merged after playing it myself on home and
+Lamar (start screen to Exit, nothing left undrawn) and comparing it with the game (start views 0.051 and 0.085). The
+game's default stays WebGL: the switch is Aaron's, and before it stand Lamar's 2.5 ms, a texture asked for after its
+bytes were dropped (the harness's first held draw fails on it; Lamar at eye level is unmeasured because of it), and
+the WebGPU-only differences the checking mode lists. `game.sh play` runs on the viewer only with `VIEWER_OK=1`.
+Rejected: holding the merge until the eye-level figure is in (the page is reachable only by its address and changes
+nothing of the game).

@@ -1,0 +1,432 @@
+// The game on WebGPU (client/webgpu-game.html; docs/webgpu-port.md, "The entry page"): what window.__weGpu holds for
+// main.js's two-line seam. renderer() builds the WebGPURenderer main.js draws with, with what main.js reads of a
+// WebGLRenderer filled in; port(w, renderer) puts the world main.js has just built on node materials, by the same port
+// functions the test page (gpu/main.js) calls on its own instances (shared through gpu/portWorld.js where a block moved).
+// What the game makes later (the player's body, the souls, other players' wisps, the beacons, the silhouettes, a region
+// of the dig, a ring on the start screen) is ported when it appears: at the next frame's sync, or when main.js's
+// compileNew hands it to compileAsync. Nothing here sends anything anywhere or keeps a position.
+import * as THREE from 'three';
+import { WebGPURenderer } from 'three/webgpu';
+import { TitleScreen } from '../title.js';
+import { groundUniforms } from '../terrain.js';
+import { syncShared } from './shared.js';
+import { portTerrain, portSkyDome, portSpiritControl, portSpiritWisp, portPrecip } from './portWorld.js';
+import { groundMaterial } from './terrain.js';
+import { portMicro, microTargets } from './micro.js';
+import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
+import { portLeaves } from './leaves.js';
+import { portFar, farCasterMaterial } from './impostors.js';
+import { portShrubs, shrubShadowMaterials } from './shrubfield.js';
+import { portGrass } from './grass.js';
+import { portCards } from './grassCards.js';
+import { portBlades } from './grassBlades.js';
+import { portSheets } from './grassSheets.js';
+import { portRocks, rockShadowMaterials } from './rocks.js';
+import { portWater } from './water.js';
+import { portAnimals, animalShadowMaterials, syncBuffers } from './animals.js';
+import { animalKind } from './animalSums.js';
+import { silhouetteMaterial } from './animalSil.js';
+import { shadowCoordinates } from './shadows.js';
+import { portForbs } from './forbs.js';
+import { portEmergents } from './emergents.js';
+import { portLitter } from './litter.js';
+import { portFruit } from './fruit.js';
+import { portScent } from './scent.js';
+import { portSniff } from './sniffWave.js';
+import { portForage } from './forage.js';
+import { portQuarry } from './quarry.js';
+import { portSight, portHighlights } from './sight.js';
+import { portCarrion } from './carrion.js';
+import { portDig, plainLambert } from './dig.js';
+import { portAcorns, basicNodeMaterial, spriteNodeMaterial } from './acorns.js';
+import { portRoads } from './roads.js';
+import { portCloseLife, portDens } from './treeLife.js';
+import { portCut } from './squirrelCut.js';
+import { beamMaterial } from './first.js';
+import { portLambert, lambertNodeMaterial } from './lambert.js';
+import { TrailWriter, paintTrails } from './trails.js';
+import { releaseUploaded } from './release.js';
+import { portTitle } from './title.js';
+import { portMap } from './mapGlobe.js';
+import { portRelief } from './relief.js';
+import { portRing } from './bodyRing.js';
+
+const P = new URLSearchParams(location.search);
+const KINDS = ['skin', 'planar', 'rig', 'part', 'planarPart', 'hero', 'reptile', 'snake'];   // every path gpu/animals.js ports
+const TRAIL_PAINT_S = 2;   // animals.js's own (TRAIL_PAINT_S there, not exported): s between paints of the changed cells
+const NOOP_COMPILE = THREE.Material.prototype.onBeforeCompile;
+
+// the state the entry keeps: the renderer, the world ported last (its scene, modules and ports), the open start screens
+const G = {
+  renderer: null, world: null, ports: null, titles: new Set(), dirty: true, inSpirit: false,
+  unported: new Map(),   // material type + name -> what was left on a material WebGPURenderer cannot draw as the game does
+  lost: null,
+};
+window.__weGpuState = G;   // debugging and the harness (scratch/webgpu-port/game.sh): no position or player state in it
+
+// ---- the start screen (title.js TitleScreen): its globe, map and relief on node materials before its first frame, its
+// rings (bodyRing.js) when a place is chosen; their syncs run at every render while the screen is open
+const frame0 = TitleScreen.prototype.frame, choose0 = TitleScreen.prototype.choose;
+TitleScreen.prototype.frame = function (now) {
+  if (G.renderer && this.renderer === G.renderer && !this.gpuPort) {
+    this.gpuPort = { syncs: [portTitle(this), portMap(this), portRelief(this)], ring: null, ringOf: null };
+    G.titles.add(this);
+  }
+  return frame0.call(this, now);
+};
+TitleScreen.prototype.choose = function (id) {
+  const r = choose0.call(this, id);
+  const T = this.gpuPort;
+  if (T && this.ring && T.ringOf !== this.ring) { T.ring = portRing(this.ring); T.ringOf = this.ring; }
+  return r;
+};
+const titleSyncs = () => {
+  for (const T of G.titles) {
+    if (T.closed) { G.titles.delete(T); continue; }
+    for (const f of T.gpuPort.syncs) f();
+    T.gpuPort.ring?.sync();
+  }
+};
+
+// a property the renderer must keep at one value whatever main.js sets (the page's output: the materials' own transform)
+const pin = (o, k, v) => Object.defineProperty(o, k, { get: () => v, set: () => {}, configurable: true });
+
+// ---- the renderer
+export async function renderer() {
+  const r = G.renderer = new WebGPURenderer({ antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance', trackTimestamp: P.get('gpu') === '1' });
+  await r.init();
+  // the output: every node material ends in the game's own tone map and encode (gpu/output.js clientOutput), so the
+  // renderer adds neither; main.js's ACES and sRGB assignments fall on the pins
+  pin(r, 'toneMapping', THREE.NoToneMapping); pin(r, 'outputColorSpace', THREE.LinearSRGBColorSpace);
+  // what main.js and the modules it builds read of a WebGLRenderer (docs/webgpu-port.md, "The entry page: the stock"):
+  // the warm-up's program lists (none: WebGPU compiles pipelines, compileAsync awaited), the program of a material
+  // (none), the render lists' disposal (three's own on WebGPU are freed with the scene), the anisotropy limit
+  // (title.js, mapGlobe.js), and the one raw GL query weather.js's Precip makes at construction (the point size range:
+  // gpu/weather.js draws its points as quads, so the game's own clamp of 511 px is what it should read)
+  r.info.programs = [];
+  r.properties = { get: () => ({}) };
+  r.renderLists = { dispose() {} };
+  r.capabilities = { getMaxAnisotropy: () => r.getMaxAnisotropy() };
+  const ctx = r.getContext();
+  ctx.ALIASED_POINT_SIZE_RANGE = 0x846D;
+  ctx.getParameter = p => (p === 0x846D ? new Float32Array([1, 511]) : null);
+  // every render: the shared uniforms (gpu/shared.js) and, once a frame and at each draw of the world to the screen,
+  // every port's sync; the start screen's syncs while it is open
+  const render0 = r.render.bind(r);
+  r.render = (scene, camera) => {
+    if (G.ports && !G.world.scene) forget();   // (main.js disposeWorld has emptied the world: back on the start screen)
+    if (G.ports && (G.dirty || (scene === G.world.scene && !G.inSpirit && r.getRenderTarget() === null))) { G.dirty = false; frameSync(); }
+    if (G.titles.size) titleSyncs();
+    syncShared();
+    return render0(scene, camera);
+  };
+  const tick = () => { G.dirty = true; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  // the spirit's post pass reads the frame by viewportTexture inside its own render (gpu/spirit.js postMaterial): the
+  // client's copy outside a render (r186.1's copyFramebufferToTexture fails there) is passed over
+  const copy0 = r.copyFramebufferToTexture.bind(r);
+  r.copyFramebufferToTexture = (t, rect) => (t === G.world?.m?.spirit?.view?.post.tex ? undefined : copy0(t, rect));
+  // pipelines for what main.js compiles: the start screen's rings swapped first, and what is new to the world ported
+  const compile0 = r.compileAsync.bind(r);
+  r.compileAsync = (o, camera, scene) => {
+    for (const T of G.titles) T.gpuPort.ring?.swapItems();
+    G.ports?.shrubs?.sync();   // (a twig species' meshes made since the last frame: on the twig node material first)
+    if (G.ports && o !== G.world.scene) o.traverse?.(x => { leftover(x); if (x.material?.isShaderMaterial) note(x, x.material, 'compiled while still GLSL'); });
+    return compile0(o, camera, scene);
+  };
+  // the device lost (three does not report a destroyed one: docs/webgpu-port.md, part c): main.js's own listener holds
+  // the frames and says so, then the page reloads on the same tile and day (the place within it is not carried)
+  r.backend.device.lost.then(info => {
+    G.lost = { reason: info?.reason ?? null, at: Math.round(performance.now()) };
+    r.domElement.dispatchEvent(new Event('webglcontextlost'));
+    if (info?.reason === 'destroyed' && G.leaving) return;
+    const q = new URLSearchParams(location.search), id = G.world?.tileId;
+    if (id) q.set('tile', id);
+    q.set('skip', '1');
+    setTimeout(() => location.replace(`${location.pathname}?${q}`), 1500);
+  });
+  addEventListener('pagehide', () => { G.leaving = true; });
+  return r;
+}
+
+// the world let go of (disposed by main.js, or replaced by the next port): no sync or sweep holds it
+function forget() { clearInterval(G.sweep); G.world = null; G.ports = null; G.syncs = null; G.seams.rock = G.seams.animal = null; }
+
+// ---- what is left on a material WebGPURenderer cannot draw as the game does: the plain ones by their node forms (the
+// same the ported modules use; a material the client puts on again later is ported again), an animal body outside the
+// animals' group (a player's: the woodpecker's procedural one, say) through the animals' port; the rest is what
+// G.report() lists, never guessed at
+const generic = new WeakMap();
+G.sweepNow = () => G.world?.scene.traverse(leftover);   // (the harness: the sweep at once)
+// The game writes the uniforms of some ported objects' materials every frame (sight.js: marks.points.material.uniforms):
+// a node material that stands in for a GLSL one keeps the GLSL one's uniforms object (the shared quads-in-place stand-in,
+// gpu/scent.js NOTHING and its like, never drawn, cloned per object first, so no two objects' uniforms meet)
+function keepUniforms(o) {
+  const mt = o.material, src = o.userData.gpuSrcMaterial;
+  if (!mt?.isNodeMaterial || !src?.uniforms || mt.uniforms === src.uniforms) return;
+  if (mt.uniforms) return;   // (a port that kept its own)
+  if (mt.visible === false) { const c = mt.clone(); c.name = mt.name; o.material = c; }
+  o.material.uniforms = src.uniforms;
+}
+function leftover(o) {
+  if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
+  const mt = o.material;
+  if (mt?.isNodeMaterial) { keepUniforms(o); return; }
+  if (!mt || Array.isArray(mt)) return;
+  const A = G.ports?.animals;
+  if (A && o.isMesh && mt.type !== 'ShaderMaterial' && animalKind(o) !== 'other') { looseAnimal(o, A); return; }
+  const nm = nodeFor(mt);
+  if (nm) { o.userData.gpuSrcMaterial = mt; o.material = nm; }
+}
+// a plain material's node form, made once per material (its userData kept: a tag's aspect, say); null for none
+function nodeFor(mt) {
+  let nm = generic.get(mt);
+  if (nm === undefined) {
+    const patched = mt.onBeforeCompile !== NOOP_COMPILE;
+    nm = null;
+    if (mt.isMeshLambertMaterial) nm = patched ? lambertNodeMaterial(mt) : plainLambert(mt);
+    else if (mt.isMeshBasicMaterial && !patched && !mt.map && mt.colorWrite !== false) nm = basicNodeMaterial(mt);
+    else if (mt.isSpriteMaterial && mt.map && !patched) nm = spriteNodeMaterial(mt);
+    if (nm) for (const [k, v] of Object.entries(mt.userData)) if (!(k in nm.userData)) nm.userData[k] = v;
+    generic.set(mt, nm);
+  }
+  return nm;
+}
+// the name tags (animals.js and identify.js tagMaterial): the material handed out is the node form, so the client's own
+// `if (sp.material !== m) sp.material = m` each frame keeps the node one
+function portTags(mod) {
+  if (!mod || typeof mod.tagMaterial !== 'function' || mod.tagMaterial.gpu) return;
+  const t0 = mod.tagMaterial.bind(mod);
+  mod.tagMaterial = (...a) => { const mt = t0(...a); return (mt && !mt.isNodeMaterial && nodeFor(mt)) || mt; };
+  mod.tagMaterial.gpu = true;
+}
+// an animal path's mesh: under the animals' group the port's swap() takes it; outside (a player's body) it is made a root
+// of the caster seam and its caster made again
+function looseAnimal(o, A) {
+  for (let p = o; p; p = p.parent) if (p === A.A.group) return;
+  A.roots.add(o);
+  if (!A.material(o)) { if (!o.userData.gpuWaiting) note(o, o.material, 'animal path without a node form here'); o.userData.gpuWaiting = true; return; }
+  A.casters.delete(o);
+  for (const p of G.world.m.shadows?.casters.get(o) || []) { const mat = A.caster(o, p); if (mat) p.material = mat; }
+}
+// what is drawn now on a material WebGPURenderer cannot draw as the game does (a GLSL or patched one, or a built-in one
+// without the game's output transform): by material type and name, with a count and whether any is shown
+G.report = () => {
+  const out = {}, W = G.world; if (!W) return out;
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const roots = [W.scene, W.m.shadows?.scene, W.m.shadows?.ao?.scene].filter(Boolean);
+  for (const R of roots) R.traverse(o => {
+    if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
+    for (const mt of [o.material].flat()) {
+      if (!mt || mt.isNodeMaterial) continue;
+      const builtinOk = (mt.isMeshBasicMaterial || mt.isMeshDepthMaterial) && mt.colorWrite === false && mt.onBeforeCompile === NOOP_COMPILE;   // (depth only: three's own form draws the same)
+      if (builtinOk) continue;
+      const k = `${R === W.scene ? '' : 'shadow: '}${mt.type} ${mt.name || o.name || ''}`.trim(), e = out[k] ||= { n: 0, shown: 0 };
+      e.n++; if (shown(o)) e.shown++;
+    }
+  });
+  return out;
+};
+function note(o, mt, why) {
+  const k = `${mt.type} ${mt.name || o.name || ''}`.trim();
+  if (!G.unported.has(k)) G.unported.set(k, { why, object: o.name || o.type, at: Math.round(performance.now()) });
+}
+
+// ---- the port of a built world (main.js, before its compile step)
+export async function port(w, renderer) {
+  const m = w.m, H = w.handle, scene = w.scene, camera = H.camera, tile = w.tile, shadows = m.shadows;
+  const syncs = [], ports = {};
+  forget(); G.world = w;
+  // the ground: its chunks, the fine mesh's attributes, the micro patch (its bakes and its mesh; gpu/micro.js)
+  portTerrain(m.terrain);
+  if (m.terrain.micro) await portMicro(m.terrain.micro, renderer, camera, groundMaterial(m.terrain.uniforms, { micro: microTargets(m.terrain.micro) }));
+  // the sky and the cloud shadows' bake
+  portSkyDome(H.sky, m.atmosphere);
+  // the trees, every species planted, every tier, the leaf level; the far tier; the squirrel's cut
+  const veg = m.veg, ids = Object.keys(veg.meshes);
+  ports.veg = portVegetation(veg, ids, { mid: 'draw', close: true });
+  ports.leaves = portLeaves(veg, ids);
+  ports.cut = portCut(veg, ports.veg); syncs.push(ports.cut.sync);
+  ports.far = portFar(H.far); syncs.push(ports.far.sync);
+  // the shrub field (its twig pictures baked in a WebGL context of its own, as the test page bakes them) and grass
+  const grass = m.grass;
+  const twigGL = grass.shrubs?.twigs ? new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false, alpha: true, powerPreference: 'high-performance' }) : null;
+  ports.shrubs = portShrubs(grass.shrubs, { bakeRenderer: twigGL }); syncs.push(ports.shrubs.sync);
+  ports.grass = portGrass(grass, { renderer, shells: true }); syncs.push(ports.grass.sync);
+  ports.cards = portCards(grass); syncs.push(ports.cards.sync);
+  ports.blades = portBlades(grass); syncs.push(ports.blades.sync);
+  ports.sheets = portSheets(grass); syncs.push(ports.sheets.sync);
+  // the rocks, the water, the animals (every path), and the casters' seam both answer through
+  ports.rocks = portRocks(H.rocks); ports.rocks.shadows = shadows; syncs.push(ports.rocks.sync);
+  ports.water = portWater(H.water);
+  ports.animals = portAnimals(H.animals, { kinds: KINDS }); ports.animals.shadows = shadows;
+  G.seams.rock = rockShadowMaterials(ports.rocks); G.seams.animal = animalShadowMaterials(ports.animals);
+  ports.animals.swap();
+  // the casters added before the seam could answer, made again through it (the options each was added with)
+  for (const o of [...shadows.casters.keys()]) { const opts = shadows.gpuOpts?.get(o); if (opts && !opts.simple) shadows.addCaster(o, opts); }
+  // the ground cover
+  syncs.push(portForbs(m.forbs).sync, portEmergents(m.emergents).sync);
+  ports.litter = portLitter(m.litter); syncs.push(ports.litter.sync);
+  ports.fruit = portFruit(m.fruit); syncs.push(ports.fruit.sync);
+  // the spirit's view (its look, glows, columns, the player's wisp and the souls'), the day's rain or snow
+  ports.spirit = portSpiritControl(m.spirit); syncs.push(ports.spirit.sync);
+  const sr0 = m.spirit.render.bind(m.spirit);
+  m.spirit.render = (r, s, c) => { G.inSpirit = false; frameSync(); G.dirty = false; G.inSpirit = true; try { return sr0(r, s, c); } finally { G.inSpirit = false; } };
+  if (m.weather?.precip) syncs.push(portPrecip(m.weather.precip));
+  // the senses' overlays and the highlighted bodies
+  syncs.push(portScent(m.scent), portSniff(m.sniffWave), portForage(m.forage), portQuarry(m.quarry), portSight(m.sight), portCarrion(m.carrion), portHighlights(m.sight));
+  // the games: the dig (its regions, trail, glows, fade, specks, roots), the acorns, the roads, the close life, the dens
+  ports.dig = portDig(m.dig, renderer, camera);
+  ports.acorns = portAcorns(m.acorns, camera); syncs.push(ports.acorns.sync);
+  if (H.roads) portRoads(H.roads);
+  portCloseLife(m.life); syncs.push(lifeArrays(m.life));
+  if (m.dig.dens) portDens(m.dig.dens);
+  // the name tags (the animals' and the field guide's identify)
+  for (const mod of new Set([...Object.values(m), ...Object.values(H)])) if (mod && typeof mod === 'object') portTags(mod);
+  // the player's raven (its flying model on the patched Lambert's node form)
+  if (H.raven?.group) portLambert(H.raven.group);
+  // the herds' trails into the ground data texture, by the writer (gpu/trails.js) in place of paintTrails' GL program
+  const writer = new TrailWriter(renderer), A = H.animals;
+  A.paintTrails = function (dt) {
+    const F = this.fields, tex = groundUniforms.roads.value;
+    if (!F || !F.trailDirty.size || !tex) return;
+    if ((this._ptT = (this._ptT || 0) - dt) > 0) return;
+    this._ptT = TRAIL_PAINT_S;
+    paintTrails(F, writer, tex, tile.size);
+  };
+  // gpuRelease.js's job (three's WebGPU path never calls onUploadCallback): a sweep a second, the CPU copies of what is
+  // on the GPU dropped (gpu/release.js: an empty array in place of gpuRelease's null), and the leftovers looked for
+  clearInterval(G.sweep);
+  const seen = new WeakSet();
+  G.sweep = setInterval(() => {
+    const W = G.world; if (!W || W !== w || !W.scene) return;
+    releaseUploaded(renderer, [W.scene, shadows.scene, shadows.ao?.scene].filter(Boolean), { drop: true, seen });
+    W.scene.traverse(leftover);
+  }, 1000);
+  G.syncs = syncs; G.ports = ports;
+  scene.traverse(leftover);
+  frameSync();
+}
+
+// the close life's meshes (closeLife.js ensure) get new instance arrays as they outgrow theirs: a node material binds the
+// arrays it was first drawn with (the GPU buffer kept its first size: "Instance range ... requires a larger buffer"), so
+// a mesh whose arrays were replaced gets its node material made again, as gpu/litter.js and gpu/fruit.js do for theirs
+function lifeArrays(L) {
+  const meshes = [L.holes, L.butts, L.galls].filter(Boolean), seen = new Map(meshes.map(x => [x, [x.instanceMatrix, x.instanceColor]]));
+  return () => {
+    for (const x of meshes) {
+      const [M, C] = seen.get(x); if (x.instanceMatrix === M && x.instanceColor === C) continue;
+      const src = x.userData.gpuSrcMaterial, old = x.material, nm = lambertNodeMaterial(src);
+      for (const k of ['polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits']) nm[k] = src[k];
+      nm.name = old.name; x.material = nm; old.dispose(); seen.set(x, [x.instanceMatrix, x.instanceColor]);
+    }
+  };
+}
+
+// ---- before a frame's renders: what the game made since (the bodies, silhouettes, beacons, other players' wisps),
+// then every port's sync, the instance buffers and the trees' lights, as the test page's sync() does
+function frameSync() {
+  const w = G.world, m = w.m, H = w.handle, ports = G.ports, camera = H.camera;
+  const A = ports.animals;
+  A.swap();
+  latePlayers(w, A);
+  lateSilhouettes(m, A);
+  lateBeacons(m.first);
+  lateWisps(m.players);
+  A.sync();
+  syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera);
+  for (const f of G.syncs) f();
+}
+// the player's body: any controller holding one (a body { mesh, model }, or a mesh with its model) is ported through the
+// animals' port, its mesh a root of the caster seam, its caster made again
+const playerPorted = new WeakSet();
+function latePlayers(w, A) {
+  for (const c of Object.values(w.m).concat(Object.values(w.handle))) {
+    if (!c || typeof c !== 'object') continue;
+    const b = c.body?.mesh?.isMesh && c.body.model ? c.body : c.mesh?.isMesh && c.model && c.mesh.customDepthMaterial ? c : null;
+    for (const [mesh, model] of [b ? [b.mesh, b.model] : null, b?.hero?.shell ? [b.hero.shell, b.model] : null, c.ground?.isMesh && c.groundModel ? [c.ground, c.groundModel] : null].filter(Boolean)) {
+      if (!mesh || playerPorted.has(mesh)) continue;
+      A.models.set(mesh, model); A.roots.add(mesh);
+      if (A.made.has(mesh) && !A.made.get(mesh)) { A.made.delete(mesh); delete mesh.userData.gpuWaiting; G.unported.delete(`${mesh.material.type} ${mesh.material.name || mesh.name || ''}`.trim()); }   // (the sweep met it before its model was known)
+      if (!A.material(mesh)) note(mesh, mesh.material, 'player body path not ported');
+      A.casters.delete(mesh);
+      const S = w.m.shadows;
+      for (const p of S?.casters.get(mesh) || []) { const mat = A.caster(mesh, p); if (mat) p.material = mat; }
+      playerPorted.add(mesh);
+    }
+  }
+}
+// the herd's silhouettes (herdSilhouette.js, on a walker's controller): each species' mesh on gpu/animalSil.js's form
+function lateSilhouettes(m, A) {
+  for (const c of Object.values(m)) {
+    const sil = c?.sil; if (!sil?.meshes || !(sil.meshes instanceof Map)) continue;
+    for (const [k, mesh] of sil.meshes) {
+      if (!mesh.userData.gpuSrcMaterial && !mesh.userData.gpuNoPort) {
+        const S = sil.animals, st = S.drawn?.[k], model = S.meshOn(k) && st?.tiers?.[0] ? st.model : S.speciesList()[k].model;
+        const nm = silhouetteMaterial(mesh, model, mesh.material);
+        if (nm) { mesh.userData.gpuSrcMaterial = mesh.material; mesh.material = nm; } else { mesh.userData.gpuNoPort = true; note(mesh, mesh.material, 'silhouette path not ported'); }
+      }
+      if (mesh.visible && mesh.material.isNodeMaterial) syncBuffers(mesh);
+    }
+  }
+}
+// the first session's beacons (firstSession.js Beam): its own shader, by gpu/first.js's node form, as each is made
+function lateBeacons(F) {
+  if (!F) return;
+  for (const b of [...(F.beams || []), F.treeBeam]) if (b?.mesh && !b.mesh.material.isNodeMaterial) { b.mesh.userData.gpuSrcMaterial = b.mesh.material; b.mesh.material = beamMaterial(b.mat || b.mesh.material); }
+}
+// the other players' wisps (players.js): each wisp by the spirit's own port, its mist's sync kept
+const wispSyncs = new WeakMap();
+function lateWisps(players) {
+  for (const s of players?.slots || []) {
+    const W = s?.wisp; if (!W) continue;
+    let f = wispSyncs.get(W); if (!f) { f = portSpiritWisp(W); wispSyncs.set(W, f); }
+    f();
+  }
+}
+
+// ---- the Shadows' node materials (gpu/gameShadows.js asks for them as main.js builds the Shadows): the trees' and the
+// shrubs' as the test page gives them, and the casters' seam, which answers once port() has made the rocks' and the
+// animals' ports (until then a caster keeps its own depth material, and port() adds it again)
+G.seams = { rock: null, animal: null };
+export function shadowMaterials() {
+  shadowCoordinates(G.renderer);
+  return { ...shadowNodeMaterials(), ...shrubShadowMaterials(),
+    caster: (material, src) => G.seams.rock?.caster(material, src) || G.seams.animal?.caster(material, src) || null };
+}
+// the cascade cameras in the renderer's coordinates from the start (three sets a camera's system on its first render,
+// after Shadows.update has made the matrix), as the test page does
+export function madeShadows(S) {
+  for (const c of [...S.cascades.map(c => c.cam), S.ao.cam]) { c.coordinateSystem = G.renderer.coordinateSystem; c.updateProjectionMatrix(); }
+}
+export { farCasterMaterial };
+// Shadows.sync has just pointed each instanced caster proxy at its source's instance array (gameShadows.js): a proxy
+// whose array was replaced since its node material was built (the rocks' fill grows its sets) has it made again, by the
+// rocks' port (its check reads the source's array, which the proxy did not yet hold when it last ran); any other is
+// reported
+const proxyArrays = new WeakMap();
+export function shadowSynced(S) {
+  if (!G.ports) return;
+  let rocks = false;
+  for (const proxies of S.casters.values()) for (const p of proxies) {
+    if (!p.isInstancedMesh || !p.material?.isNodeMaterial) continue;
+    const e = proxyArrays.get(p);
+    if (!e || e.mat !== p.material) { proxyArrays.set(p, { mat: p.material, im: p.instanceMatrix }); continue; }
+    if (e.im === p.instanceMatrix) continue;
+    if (p.material.userData.rockRole) { p.material.userData.attr = null; rocks = true; }
+    else note(p, p.material, 'a caster whose instance array was replaced, its material kept');
+    e.im = p.instanceMatrix;
+  }
+  if (rocks) {
+    G.ports.rocks?.sync();
+    for (const proxies of S.casters.values()) for (const p of proxies) if (p.material?.userData.rockRole) proxyArrays.set(p, { mat: p.material, im: p.instanceMatrix });
+  }
+}
+
+// ---- for the harness (scratch/webgpu-port/game.sh): the world's frame drawn now and the canvas read in the same task
+export function capture() {
+  const w = G.world, H = w.handle, r = G.renderer;
+  G.dirty = true;
+  H.spirit.render(r, w.scene, H.camera); H.dig.xray(r);
+  return r.domElement.toDataURL('image/png');
+}

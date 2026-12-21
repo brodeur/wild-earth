@@ -489,7 +489,9 @@ browser stays the renderer.
      the gate passes at home and not yet at Lamar. Lamar's 2.5 ms are the trees (1.5), the animals (0.8) and the shrub field (0.5): a speed lane to
      come, alone on the GPU. The checking mode merged (`?flipy=1` across every module: home's eye-level frame 0.33 from the game where upright
      reads 8.2; it uncovers the grass, the forbs, the animals' outline and Lamar's water as the real WebGPU-only differences). The three differences left on the fallback are fixed and merged
-     (the micro patch at home, the granary holes' rims, the dens' wire: each 0.00 at the poses that failed). The entry page is built in its lane and waits for its merge.
+     (the micro patch at home, the granary holes' rims, the dens' wire: each 0.00 at the poses that failed). The entry page is merged:
+     `client/webgpu-game.html` plays the game itself on WebGPU (played on home and Lamar, start screen to Exit; unlinked, the game's default still WebGL).
+     Next: the texture asked for after its bytes were dropped, Lamar at eye level, then the speed lane.
 
 ## The acorn game, version two
 

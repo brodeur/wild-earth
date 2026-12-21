@@ -14,6 +14,7 @@ import { Terrain } from '../terrain.js';
 import { SEASON_LOOK, seasonOfDate, sunDirection, parseDate, setSeasonMonths } from '../season.js';
 import { syncShared } from './shared.js';
 import { groundMaterial } from './terrain.js';
+import { portTerrain } from './portWorld.js';
 import { portMicro, microTargets } from './micro.js';
 import { SkyDomeGPU } from './sky.js';
 import { Shadows, forgetQueuedCasters } from '../shadows.js';
@@ -245,19 +246,14 @@ async function main() {
   if (rockPort) rockPort.shadows = shadows;
   if (animalPort) animalPort.shadows = ANIMAL_CASTERS ? shadows : null;
   if (shadows) for (const c of [...shadows.cascades.map(c => c.cam), shadows.ao.cam]) { c.coordinateSystem = renderer.coordinateSystem; c.updateProjectionMatrix(); }
-  // the node materials, over terrain.uniforms (the GLSL ShaderMaterials' own uniform objects)
-  const mats = new Map([[terrain.material, groundMaterial(terrain.uniforms, { output: OUT })]]);
-  if (terrain.materialNoCliff) mats.set(terrain.materialNoCliff, groundMaterial(terrain.uniforms, { noCliff: true, output: OUT }));
-  terrain.group.traverse(o => { if (o.isMesh && mats.has(o.material)) o.material = mats.get(o.material); });
+  // the node materials, over terrain.uniforms (the GLSL ShaderMaterials' own uniform objects), and the fine mesh's
+  // attributes as static (?dyn=1 keeps three's way): gpu/portWorld.js portTerrain, as the game's entry page does
+  portTerrain(terrain, { output: OUT, dyn: P.get('dyn') === '1' });
   // the micro patch (terrain.js MicroPatch, its CPU side unchanged): its bakes and its mesh on node materials, and the
   // renderer and camera handed in (gpu/micro.js). ?micro=0 parks it, so the fine mesh shows beneath
   // (after the camera, below)
   const microOn = !!terrain.micro && P.get('micro') !== '0';
   if (!microOn) terrain.setMicro(false);
-  // the fine mesh's attributes as static: r186.1's WebGPU path re-uploads a DynamicDrawUsage attribute on every render
-  // (Attributes.update), 414 KB a frame here, where WebGL uploads on a version change only; the fine mesh sets
-  // needsUpdate when it rebuilds, so static draws the same (docs/webgpu-port.md, "The CPU side"). ?dyn=1 keeps three's way
-  if (P.get('dyn') !== '1') for (const a of Object.values(terrain.fine?.geo.attributes ?? {})) a.setUsage(THREE.StaticDrawUsage);
   const sky = new SkyDomeGPU(scene, renderer, atmosphere, { output: OUT });
   if (shrubs) {
     // the twig shrubs' pictures: the client's own bake (TwigShrubs.bake) in a WebGL context of the page's own, kept for the
