@@ -348,6 +348,17 @@ async function main() {
       for (let n = 0; n < 2000 && (B.reseat || B.work || (G.tile.heights.micro?.version ?? 0) !== B.microV); n++) G.bodySeat(1e9); }
     for (const s of Object.values(G.sets)) s.sig = NaN;
   };
+  // the micro patch's nodes against the game's (state.js microNodes): the record, then the game's put in J
+  const microNodes = (J, D) => {
+    if (!D) return null;
+    const sum = a => { let t = 0; for (let i = 0; i < a.length; i++) t += a[i] * (1 + (i % 97)); return t; };
+    let nodes = 0, maxd = 0;
+    for (let k = 0; k < J.mat.length; k += 4) { let d = 0; for (let c = 0; c < 4; c++) d = Math.max(d, Math.abs(J.mat[k + c] - D.mat[k + c])); if (d > 0) nodes++; maxd = Math.max(maxd, d); }
+    const rec = { nodes: nodes ? { differ: nodes, max: +maxd.toPrecision(3) } : 'same', base: sum(J.base) === D.base ? 'same' : 'differs', nrm: sum(J.nrm) === D.nrm ? 'same' : 'differs',
+      origin: J.Ox === D.Ox && J.On === D.On && J.nNodes === D.nNodes ? 'same' : 'differs' };
+    J.mat.set(D.mat);
+    return rec;
+  };
   const setSum = S => { const a = S.buf.array, n = S.n * 8; let t = 0; for (let i = 0; i < n; i++) t += a[i] * (1 + (i % 97)); return { n: S.n, sum: t }; };
   const setValue = (obj, v) => {
     const cur = obj.value;
@@ -391,7 +402,12 @@ async function main() {
       // page's default body is 24 m on 0.25 m) and its centre (built where the camera was then; it recentres only after
       // a tenth of its side). Built here about the held camera at the default scale, it sampled the same relief on
       // another grid, and the frames differed by ~2 levels of speckle in the near ground's grain
-      if (s.micro?.cx !== undefined && terrain.micro) { const M = terrain.micro; M.setScale((s.micro.L / 24) ** 2); const J = M.start(s.micro.cx, s.micro.cn); M.run(J, Infinity); M.commit(J); M.job = null; }
+      if (s.micro?.cx !== undefined && terrain.micro) { const M = terrain.micro; M.setScale((s.micro.L / 24) ** 2); const J = M.start(s.micro.cx, s.micro.cn); M.run(J, Infinity);
+        // its material nodes as the game's (state.js microNodes): MicroPatch.run reuses a node from the patch before, so the
+        // game's carry the duff under the near crowns as litter.js had them when each node was first made, which no fresh
+        // build reproduces (docs/webgpu-port.md, "Three differences on the fallback"); the page's own checked against them first
+        this.microCheck = microNodes(J, s.micro.nodes);
+        M.commit(J); M.job = null; }
       for (const [k, v] of Object.entries(s.uniforms)) if (terrain.uniforms[k] && !terrain.uniforms[k].value?.isTexture) setValue(terrain.uniforms[k], v);
       for (const [k, v] of Object.entries(s.sky)) if (sky.uniformsDict[k]) setValue(sky.uniformsDict[k], v);
       atmosphere.exposure = s.exposure; renderer.toneMappingExposure = s.exposure;

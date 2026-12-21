@@ -94,6 +94,7 @@ run() {
     echo "page$S ($(ev '__wg.backend')) $( $N "$C" evalf "$OUT/${NAME}_apply.js")"
     $N "$C" evalf "$HERE/whole_wg.js" >/dev/null
     echo "records$S: $(ev 'JSON.stringify(__wg.whole.records())')"
+    [ -n "$MICRO" ] && echo "micro nodes$S: $(ev 'JSON.stringify(__wg.microCheck ?? null)')"
     evo "$OUT/${NAME}_records$S.json" "JSON.stringify(__wg.whole.raw())"
     [ -n "$HIDE" ] && ev "__wg.whole.hide('$HIDE')" >/dev/null
     evo "$OUT/${NAME}_wg$S.txt" "__wg.capture()"

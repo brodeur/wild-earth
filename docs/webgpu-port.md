@@ -953,6 +953,183 @@ grass (2.2 against the fallback's 0.7 to 1.1), the forbs at Lamar, the animals' 
 the water at Lamar. None hunted.
 
 
+## Three differences on the fallback, traced (2026-12-20)
+
+The three modules the orchestrator found inexact on the WebGL2 fallback (`?gl=1`), where every other module matches the
+game. Each had a cause in the port or the harness; none in the WebGL client, whose files are untouched. Own lane: server
+8797, Chrome 9391, two other lanes drawing; no frame times.
+
+### 1. The micro patch at home: two causes, the patch's material nodes and the relief bake's rounding
+
+**The causes.** (a) The patch's material nodes (`MicroPatch.node`: the four amplitudes and the fall line on a 1 m
+lattice) take the duff under the near crowns as litter (`tile.closeDuff`), and `tile.closeDuff` exists only once
+`Litter.update` has run `buildCrowns`, which it does only while the litter shows (a body under scale 0.6). The game at a
+coyote's or raven's eye has never shown its litter, so its patch has no duff; the page's own `Litter` (`?litter=1`,
+drawn at scale 0.39 from the first frame) built crowns, so the page's rebuild of the patch in `applyState` put duff into
+the nodes under the oaks: 484 of the nodes at the orchestrator's home pose, up to 4.2 cm of amplitude. Whether the page's
+crowns existed when `applyState` built the patch depended on how many frames it had run: the two runs' 3.76 and 5.3.
+And `MicroPatch.run` copies a node from the patch before wherever it covers the same world node, so a game's nodes in
+general carry the inputs of whichever patch first made them: no fresh build can be relied on to reproduce them. (b) Once
+the nodes matched, a second, smaller difference showed at a pose of mine: the page's relief bake (`gpu/micro.js`) differed
+from the game's in the last bits of 5,897 of 9,409 texels (max 4.3e-7 m), enough to flip a vertex's raised height by one
+float32 step (3e-5 m at 470 m) in a few triangles, which the ground's footprint terms turn into speckle over just those
+triangles (a sharp-edged parallelogram near the bottom of the frame). The TSL wrote two products in another order than
+`MICRO_GLSL`: `M.x * pl.x + M.y * pl.y` for `dot(M.xy, pl)`, and `r0 * r0 * 0.52` for `0.52 * r0 * r0` (and `r1`'s).
+
+**Evidence.** The patch's nodes read back from the game and compared with the page's own build of the same patch
+(`__wg.microCheck`): at (5125, -5040) 484 nodes differ, max 0.0418; base heights, normals, origin and node count the
+same. On the game, a fresh `run` of its patch with and without `tile.closeDuff` both equal its nodes, and
+`tile.closeDuff` is undefined after `prep` (its litter never updated). Lamar's pose has no oaks within reach: nodes
+`same`, 0.000 before and after. The bakes read back from both renderers (the page's rows bottom-up, as three stores a
+render target on GL): relief texels differing 5,897 -> 1,554 after the reorder, max 4.3e-7 -> 1.5e-8 m.
+
+**The change.** `state.js` dumps the patch's nodes (`microNodes`: the node array and sums of the base heights and
+normals); `gpu/main.js` `applyState` builds the patch as before, records its own nodes against the game's
+(`__wg.microCheck`, printed by `whole.sh` with `MICRO=1`) and draws the game's. `gpu/micro.js` writes the two products
+in the GLSL's order (`dot`; `0.52 * r0 * r0`). Three more reorders tried (the smoothsteps' `3 - 2f`) changed no bit and
+were left out. The remaining 1,554 last-bit texels (1.5e-8 m) move nothing at the poses below.
+
+| Pose (July, every module hidden, the patch on) | Fallback before | Fallback after | WebGPU after (for the record) |
+|---|---|---|---|
+| home (5125, -5040), yaw 0.7 (the orchestrator's) | 5.30, 24 % over 8, max 134 (nodes the page's own) | **0.000**, max 1 | 0.683 |
+| home (4650, -5250), yaw 1.0 (mine; nodes `same` there) | 0.153, 0.37 % over 8, max 93 | **0.061** (the pose without the patch: 0.051) | 7.79 |
+| home (4704, -5192), yaw 0 (mine) | | 0.029, max 76 | 7.08 |
+| Lamar (5221, -4839), yaw 1.2 | 0.000 | **0.000**, max 2 | 1.06 |
+| `home_start`, every module, December | 0.001 | **0.001** | 0.051 |
+
+The "before" at home is the same game frame with the page given the state without the nodes (a fresh page); at (4650,
+-5250) it is the run before the bake's reorder. The 0.051-0.061 left at (4650, -5250) is that pose's own difference with
+the patch off as well (single pixels, not the patch). WebGPU's figures carry the eye-level ground's raster difference
+(traced below). Command lines (from `scratch/webgpu-port`, `PORT=8797 CDP_PORT=9391`, the lane's `OUT`):
+
+    MICRO=1 GLQ='&date=2026-07-15' TAG=mic NOMODS= HIDE='trees,shrubs,grass,rocks,water,animals,forbs,emergents,litter,fruit,weather' P_h1="utm10n_680_4280 eye 5125 -5040 0.7 w_o_h1" ./whole.sh h1
+    (the same with P_h2="utm10n_680_4280 eye 4650 -5250 1.0 w_o_h2", P_h3="utm10n_680_4280 eye 4704 -5192 0 w_o_h3", P_l1="utm12n_557_4964 eye 5221 -4839 1.2 w_o_l1")
+    NOMODS= ./whole.sh home_start
+
+**For the game, not the port (Aaron's call):** the micro relief's duff depends on whether the litter has shown since the
+near set last changed. A small body (under 0.6) gets duff hummocks under the oaks; a larger body that never played small
+does not, and one that played small keeps the crowns of when it last did (litter's `update` returns before
+`buildCrowns` while hidden), until the patch's nodes are made again elsewhere.
+
+### 2. The close life's rims: the instance's product cut to xyz before the model-view
+
+**The cause.** The game's `project_vertex` for an instanced mesh multiplies `instanceMatrix * vec4(transformed, 1.0)` and
+hands that whole vec4 on to `modelViewMatrix *` and `projectionMatrix *`; three's node instancing (r186.1 `instance()`)
+keeps only its `.xyz` as `positionLocal` and the model-view product rebuilds `vec4(xyz, 1.0)`, so the shader compiler
+folds the clip position in another order. The holes sit 4.6 km out (a float32 step of 0.5 mm) and their 2 cm decals are
+seen from a metre, so a last-bit change in the clip position moves each decal's sharp edges by a fraction of a pixel:
+the ring at each rim.
+
+**Evidence.** The GL state at the draw is the same in both renderers (polygon offset -1 / -4, `LEQUAL`, depth write on,
+blend and alpha-to-coverage off, back faces culled, 4 samples, 24-bit depth), and r186.1's `setPolygonOffset` calls
+`gl.polygonOffset` as `WebGLRenderer` does. Not depth ties: units of -400 on both sides moved nothing. Not the draw order
+(the page drew butts, galls, holes; the game, by material id, holes, butts, galls): giving the page the game's order moved
+nothing. With everything else hidden and the holes alone over black, the frames still differed (0.069 over the frame,
+max 181), all at the decals' edges. Written into the colour as the low bits of a float, the view position
+(`modelViewMatrix * instanceMatrix * p`) was bit-identical in the two renderers and `gl_Position` was not (1.4 % of the
+frame). A uniform 1 in place of the rebuilt w, and the CPU's model-view, each gave a frame bit-identical to before; the
+instance's product kept whole as a vec4 took the holes alone to 0.000 (max 1). Built with the camera's view matrix in
+float32 instead of the CPU's model-view, it was 0.085 again: both halves are needed.
+
+**The change.** `gpu/treeLife.js` `portCloseLife`: each of the three materials' `vertexNode` is `cameraProjectionMatrix *
+(highpModelViewMatrix * (instanceMatrix * vec4(positionGeometry, 1.0)))`, the instance's columns read from the mesh's own
+attribute (`gpu/vegetation.js` `instanceColumns`, kept current each frame by `syncInstances`); three's instancing still
+runs for the normal and the world position the lighting reads. `CloseLife.ensure` replaces a mesh's instance attribute
+when its capacity grows, so the page's CloseLife has `ensure` wrapped to give that mesh a material built anew (the client's
+class is untouched).
+
+| Pose (`treelife.sh closelife`, `LOOK=0.9`, records `same`) | Fallback before: over the game's changed pixels | after | WebGPU before / after (for the record) |
+|---|---|---|---|
+| home (4650, -5250), yaw 0 (the orchestrator's) | 4.98, 18 % over 8, max 182 | **0.006**, 0.01 % over 8 | 5.56 / 2.35 |
+| home (`treelife.sh closelife home`, mine) | 2.91, 18 % over 8 | **0.000**, 0 % | 3.23 / 1.01 |
+
+The "before" at the orchestrator's pose is with differences 1 and 3 already fixed (it was 4.7 in the orchestrator's run).
+WebGPU's figures carry the eye-level ground's raster difference behind the decals. Command lines
+(`PORT=8797 CDP_PORT=9391`, the lane's `OUT`; "before" with `HEAD`'s `treeLife.js` swapped in):
+
+    LOOK=0.9 SUF=_look P_a="utm10n_680_4280 4650 -5250 0 o_tl_a" ./treelife.sh closelife a
+    LOOK=0.9 SUF=_look ./treelife.sh closelife home
+
+### 3. The dens' wire: the model-view matrix multiplied on the GPU
+
+**The cause.** A node material's clip position is `cameraProjectionMatrix * (modelViewMatrix * position)` with
+r186.1's default `modelViewMatrix` = `cameraViewMatrix * modelWorldMatrix` multiplied in the shader in float32
+(`mediumpModelViewMatrix`), where `WebGLRenderer` uploads `object.modelViewMatrix` multiplied on the CPU in double. A
+den's meshes sit at their world position (`Dens.grid`: `mesh.position.set(S.x, S.yC, S.z)`, 2-5 km from the origin),
+so the view's and the model's translations cancel in the product and its last bits go, and the one-pixel lines land a
+pixel aside here and there.
+
+**Evidence.** The edge list is not it: r186.1's `getWireframeIndex` (WebGPU backend) and `WebGLRenderer`'s wireframe
+attribute both push `a, b, b, c, c, a` per triangle, Uint16 under 65,535 vertices; blending, depth test and write are
+copied (both off), and the fill and wire are drawn in the same order (render order 8, the transparent queue). The fix
+alone takes the difference to nothing (below).
+
+**The change.** `gpu/treeLife.js` `denMaterial`: `vertexNode = cameraProjectionMatrix * (highpModelViewMatrix *
+position)`, the CPU's model-view as the game's (three's `highpModelViewMatrix`, as `bodyRing.js`, `mapGlobe.js` and
+`title.js` already use). The game's `MeshBasicMaterial` has no morph or skin here, so `positionGeometry` is its
+`transformed`.
+
+| Pose (`treelife.sh dens`, the underground view, records `same`) | Fallback before: over its pixels (own.py) | after | WebGPU before / after |
+|---|---|---|---|
+| Lamar (2420, -7790), yaw 0.5 (the orchestrator's) | 3.87, 18 % over 8 | **0.000**, 0 % (max 1 over the change) | 7.97 / 7.31 |
+| home dig pose (4704, -5192), yaw 0 (`treelife.sh dens home`) | 2.64, 8.7 % over 8 | **0.007**, 0 % (max 4) | 8.90 / 9.39 |
+
+WebGPU's figures carry the dig's own glow residue and the eye-level ground's raster difference under the wire. Command
+lines (`PORT=8797 CDP_PORT=9391`, the lane's `OUT`; "before" with `HEAD`'s `treeLife.js` swapped in):
+
+    P_c="utm12n_557_4964 2420 -7790 0.5 o_tl_c" ./treelife.sh dens c
+    ./treelife.sh dens home
+
+### The orchestrator's check of the three fallback differences (2026-12-20, at the merge)
+
+Staged on main after the checking mode (b70450d): `gpu/main.js` and `whole.sh` merged without overlap, the two
+documents one block each, both sides kept. No file under `client/` outside `client/src/gpu/`; the changed modules and
+`state.js` pass the syntax check; the 506 unit tests pass. My own Chrome, no lane drawing. Every figure with the
+checking mode beside it, which the lane did not have.
+
+**1. The micro patch** (bare ground, patch on, July; `MICRO=1 ... QS='- flipy=1 gl=1' ./whole.sh`; the whole frame):
+
+| Pose | Node record | WebGPU upright | WebGPU `flipy=1` | Fallback |
+|---|---|---|---|---|
+| home (5125, -5040), yaw 0.7: 3.76 and 5.3 on the fallback at the ground's merge | 484 differ, max 0.042 | 0.68 | 0.043 | **0.000**, and 0.000 on a second run |
+| home (4690, -5200), yaw 2.6 (new) | same | 4.2 | 0.125 | 0.027 |
+| home (5736, -6156), yaw 0.8 (new) | same | 0.45 | 0.095 | 0.000 |
+| Lamar (5221, -4839), yaw 1.2 | same | 1.32 | 0.013 | 0.000 |
+
+The two runs that disagreed now agree at zero. **What the fix is, said plainly:** the held frame takes the game's
+patch nodes from the dump, and the record (`484 differ`) is the page's own build against them; the page's build is not
+wrong, the game's nodes carry its own history (duff under the crowns only if the litter has shown since the near set
+changed: the lane's note for Aaron). The patch on WebGPU under the flip is 0.01 to 0.13, the first reading of the
+patch on WebGPU that is not the ground's noise.
+
+**2. The close life** (October, `LOOK=0.9`, `XQ='flipy=1' ./treelife.sh closelife`; over the game's own changed pixels;
+record `same` on the three loads):
+
+| Pose | Drawn | WebGPU upright | WebGPU `flipy=1` | Fallback |
+|---|---|---|---|---|
+| the stash tree by (4650, -5250): 4.7 on the fallback at the trees' merge | 3,493 holes, 2,443 acorns, 95 galls | 2.3 | 0.53 | **0.005** |
+| by (5736, -6156) (new) | 1,000 holes, 695 acorns | 1.4 | 0.25 | 0.000 |
+| by (5125, -5040) (new) | 249 holes, 177 acorns, 68 galls | 1.0 | 0.075 | 0.000 |
+
+(`captures/treelife_closelife_fallback_fixed_orchestrator.jpg`.)
+
+**3. The dens' wire** (`XQ='flipy=1' ./treelife.sh dens`; over the module's pixels; record `same`):
+
+| Pose | WebGPU upright | WebGPU `flipy=1` | Fallback |
+|---|---|---|---|
+| Lamar (2420, -7790), yaw 0.5: 3.0 on the fallback at the trees' merge | 8.0 | 0.18 | **0.000** |
+| Lamar (5221, -4839), yaw 1.2 (new) | 7.9 | 0.28 | 0.000 |
+
+(`captures/treelife_dens_fallback_fixed_orchestrator.jpg`.) A home pose of mine did not count: the game's own prep
+gave up on the dig there (`the carve still meshing after 60 s`), nothing was captured.
+
+**Nothing that matched has moved:** `home_start` 0.051 / 0.001, `lamar_start` 0.086 / 0.001.
+
+**Not checked by me:** the close life's `ensure` when its capacity grows in play (the lane's wrap; the entry page is
+where it will run), frame times. With this merge no difference of the port on the fallback is left unexplained at the
+poses run; what is left is on WebGPU only and read under `?flipy=1`.
+
+
 ## The eye-level ground on WebGPU, traced (2026-12-20)
 
 **The cause.** ANGLE on Metal rasterises every WebGL draw upside down (GL's bottom-up rows in Metal's top-down

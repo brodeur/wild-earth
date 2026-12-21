@@ -11979,3 +11979,24 @@ unchanged (646 materials, one hash, against the previous commit). Rejected again
 (a CSS-mirrored canvas and a reversed front face under every future module, to match rounding noise). The differences
 the mode uncovers (grass, forbs, the animals' outline, Lamar's water) are the port's real WebGPU-only list; they wait
 behind the entry page and the speed lane.
+
+## 2026-12-20: the fallback's three differences traced to the port; the game's micro duff left to Aaron
+
+The micro patch at home, the close life's rims and the dens' wire, the three modules left inexact on the WebGL2 fallback,
+each had its cause on the page, not in the WebGL client, which is untouched (`docs/webgpu-port.md`, "Three differences
+on the fallback, traced"). The micro patch: the page rebuilt the patch's material nodes with duff the game never had
+(the game's litter had not shown), so the page now draws the game's dumped nodes and records its own against them, and
+the relief bake follows `MICRO_GLSL`'s order of products. The close life and the dens: their clip positions are built
+as the game's are (the CPU's model-view; for the close life the instance's product kept whole as a vec4), and both are
+now exact on the fallback. Chosen: match the game's arithmetic order in the port's shaders, not loosen the measure.
+For Aaron, not taken: the game's micro relief puts duff under the oaks only if the litter has shown since the near set
+changed, so a large body that never played small sees none, and one that did keeps old crowns.
+
+## 2026-12-20: the three fallback differences merged; the orchestrator's check
+
+Merged after my own check at the poses that failed before and at new ones: the micro patch at home 0.000 on the
+fallback twice where two runs read 3.76 and 5.3; the granary holes 0.005 where they read 4.7; the dens' wire 0.000
+where it read 3.0. Accepted: the held frame takes the game's micro nodes from the dump (the page's own build is
+recorded against them), since the game's nodes depend on what its litter has shown, which no fresh build reproduces.
+For Aaron, not done: whether the game's micro relief should carry duff under the crowns for every body (it does only
+after the litter has shown); it changes the game's picture.
