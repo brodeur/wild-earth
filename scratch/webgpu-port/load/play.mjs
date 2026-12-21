@@ -10,8 +10,9 @@
 //   walk   TILE= as the coyote (?as=coyote): W held (Shift too with RUN=1) on one heading for <secs>, then turned about
 //          and the same back (BACK=1)
 //   drop   home for secs, Exit, the title left alone a minute: which of the world's objects are finalized
-//   exit   (PROF=1: a CPU profile of the second place's load) home a minute, Exit, Lamar chosen on the title and Started, a minute, Exit, home again (secs per place);
-//          FinalizationRegistry on the first world's scene, renderer-side objects counted at each step
+//   exit   (PROF=1: a CPU profile of the second place's load) home a minute, Exit, Lamar chosen on the title and Started, a minute, Exit, home again (secs per place),
+//          Exit to the title; FinalizationRegistry on each world's scene, terrain, veg, animals and port (suffixed 0, 1, 2),
+//          renderer-side objects counted at each step; POST=<file.js> evaluated after each Exit
 // Extra query: QS= appended to the page's query (e.g. '&nodefer=1', '&date=2026-07-15'). A screenshot every 0.5 s with
 // the page's counters (no position kept: the terrain chunk index and the metres walked only); result.json with the rows,
 // the long tasks over 250 ms, the device's errors, the notes, the deferral's lateness (late.js) on the entry.
@@ -164,8 +165,11 @@ if (scen === 'ring') {
   await titleTo(H, null);
   await until(`window.__we && (!window.__weTitle || __weTitle.closed) ? 1 : 0`, 300, 2000);
   note('late', await lateOn());
-  // the first world's scene and its renderer-side objects watched for collection
-  note('watch', await ev(`(() => { window.__fin = { freed: [] }; const reg = new FinalizationRegistry(k => __fin.freed.push(k)); window.__finReg = reg; const W = __we; reg.register(W.scene, 'scene'); reg.register(W.terrain, 'terrain'); reg.register(W.veg, 'veg'); reg.register(W.animals, 'animals'); if (window.__weGpuState?.world) { reg.register(__weGpuState.world, 'gpu world'); if (__weGpuState.ports) reg.register(__weGpuState.ports, 'gpu ports'); } return 'registered'; })()`));
+  // each world's scene and its renderer-side objects watched for collection (watch(k): the world played now, labels
+  // suffixed k); POST=<file.js> is evaluated after each Exit (a proposed main.js change applied at run time)
+  const watch = async k => note('watch ' + k, await ev(`(() => { window.__fin ||= { freed: [] }; const reg = window.__finReg ||= new FinalizationRegistry(x => __fin.freed.push(x)); const W = __we; for (const [n, o] of [['scene', W.scene], ['terrain', W.terrain], ['veg', W.veg], ['animals', W.animals], ['gpu world', window.__weGpuState?.world], ['gpu ports', window.__weGpuState?.ports]]) if (o) reg.register(o, n + ${k}); return 'registered'; })()`));
+  const post = async () => { if (E.POST) note('post', await ev(readFileSync(E.POST, 'utf8'))); };
+  await watch(0);
   const mem = async label => { for (let i = 0; i < 5; i++) { await send('HeapProfiler.collectGarbage'); await wait(2000); } note('mem ' + label, await ev(`(async () => {
     const R = window.__we?.renderer || window.__weRenderer, o = { geo: R?.info?.memory?.geometries, tex: R?.info?.memory?.textures, freed: window.__fin?.freed.slice(), heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) };
     if (window.__gl) { const by = {}; for (const e of __gl.refs) { const k = e.kind + ' w' + e.world; const b = by[k] ||= { made: 0, destroyed: 0, liveReachable: 0, liveMB: 0 }; b.made++; if (e.dead) b.destroyed++; else if (e.w.deref()) { b.liveReachable++; b.liveMB += e.bytes / 1e6; } } for (const b of Object.values(by)) b.liveMB = +b.liveMB.toFixed(1); o.gpu = by; }
@@ -175,22 +179,30 @@ if (scen === 'ring') {
   await mem('home');
   await ev(`(window.__glWorld = 1, 1)`);
   note('exit', await ev(`(document.getElementById('exitBtn').click(), 'exit')`));
-  await sample(8, null, 'title');
+  await sample(8, null, 'title'); await post();
   // PROF=1: a CPU profile of the second place's load and first frames (prof.json in the out folder)
   if (E.PROF) { await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 1000 }); await send('Profiler.start'); }
   await titleTo(LM, null);
   await sample(10, null, 'to lamar');
   if (E.PROF) { await until(`performance.getEntriesByName('we:frame1').length > 1 ? 1 : 0`, 300, 1000); const p = await send('Profiler.stop'); writeFileSync(`${out}/prof.json`, JSON.stringify({ marks: JSON.parse(await ev(`JSON.stringify(performance.getEntriesByType('mark').filter(m => m.name.startsWith('we:')).map(m => [m.name.slice(3), Math.round(m.startTime)]))`)), profile: p.result.profile })); }
   await until(`window.__we && (!window.__weTitle || __weTitle.closed) ? 1 : 0`, 300, 2000);
+  await watch(1);
   await key('keydown', 'KeyW'); await sample(secs, null, 'lamar'); await key('keyup', 'KeyW');
   await mem('lamar');
   await ev(`(window.__glWorld = 2, 1)`);
   note('exit2', await ev(`(document.getElementById('exitBtn').click(), 'exit')`));
-  await sample(8, null, 'title2');
+  await sample(8, null, 'title2'); await post();
   await titleTo(H, null);
   await until(`window.__we && (!window.__weTitle || __weTitle.closed) ? 1 : 0`, 300, 2000);
+  await watch(2);
   await key('keydown', 'KeyW'); await sample(secs, null, 'home2'); await key('keyup', 'KeyW');
   await mem('home2');
+  // and a third Exit: the title alone, every world gone (all three worlds' objects finalized when none is kept)
+  await ev(`(window.__glWorld = 3, 1)`);
+  note('exit3', await ev(`(document.getElementById('exitBtn').click(), 'exit')`));
+  await sample(8, null, 'title3'); await post();
+  await wait(20000);
+  await mem('title3');
 } else if (scen === 'drop') {
   // the first world's teardown alone: home for secs, its objects registered, Exit, then the title left to itself and
   // polled every 4 s for a minute (one GC first): what has been finalized

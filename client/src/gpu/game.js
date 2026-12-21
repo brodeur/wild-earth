@@ -6,7 +6,7 @@
 // of the dig, a ring on the start screen) is ported when it appears: at the next frame's sync, or when main.js's
 // compileNew hands it to compileAsync. Nothing here sends anything anywhere or keeps a position.
 import * as THREE from 'three';
-import { WebGPURenderer } from 'three/webgpu';
+import { WebGPURenderer, MaterialNode, NodeBuilder } from 'three/webgpu';
 import { TitleScreen } from '../title.js';
 import { groundUniforms } from '../terrain.js';
 import { syncShared } from './shared.js';
@@ -89,6 +89,31 @@ const titleSyncs = () => {
     T.gpuPort.ring?.sync();
   }
 };
+
+// three's material property nodes (MaterialNode getCache: one MaterialReferenceNode per property name for the page's
+// life, in a module-level Map) each keep the last material they were read for as their reference; one a world drew last
+// held that world (dropRenderObjects lets them go: each is read again from the material drawn before any use)
+const matRefs = new Set();
+{
+  const gc0 = MaterialNode.prototype.getCache;
+  MaterialNode.prototype.getCache = function (property, type) { const n = gc0.call(this, property, type); matRefs.add(n); return n; };
+}
+
+// three's shared bind groups (NodeBuilder._getBindGroup: a module-level WeakMap by render context, or by the renderer
+// for a graph built outside a render, of a Map by the group's uniform node ids) are kept for the context's life, and the
+// screen's context and the renderer live as long as the page: a world's light and camera uniforms stood in them after it
+// went, the world with them. Each context's groups are kept under a stand-in key of the world's time instead, let go at
+// the world's end (dropRenderObjects), so its Map goes with it; within a world they are shared as before
+let bgKeys = new WeakMap();
+{
+  const gb0 = NodeBuilder.prototype._getBindGroup;
+  NodeBuilder.prototype._getBindGroup = function (groupName, bindings) {
+    const r = this.renderer, ctx0 = r._currentRenderContext, ctx = ctx0 || r;
+    let k = bgKeys.get(ctx); if (!k) bgKeys.set(ctx, k = {});
+    r._currentRenderContext = k;
+    try { return gb0.call(this, groupName, bindings); } finally { r._currentRenderContext = ctx0; }
+  };
+}
 
 // the geometry being disposed now (BufferGeometry.dispose), for the renderer's attribute disposal (renderer())
 let disposing = null;
@@ -396,8 +421,41 @@ export async function renderer() {
   return r;
 }
 
-// the world let go of (disposed by main.js, or replaced by the next port): no sync or sweep holds it
-function forget() { clearInterval(G.sweep); G.later = []; G.laterRun = null; G.world = null; G.ports = null; G.syncs = null; G.seams.rock = G.seams.animal = null; }
+// the world let go of (disposed by main.js, or replaced by the next port): no sync or sweep holds it, nor three's renderer
+function forget(next = null) {
+  const had = G.world;
+  clearInterval(G.sweep); G.later = []; G.laterRun = null; G.world = null; G.ports = null; G.syncs = null; G.seams.rock = G.seams.animal = null;
+  if (had) G.dropped = dropRenderObjects(next);
+}
+// Three's WebGPU renderer keeps every render object it made (RenderObjects._renderObjects, with its object, material,
+// geometry and scene) until that material or object is disposed, and each geometry's dispose listener
+// (Geometries._geometryDisposeListeners, a closure holding the render object that first drew it) until the geometry is;
+// WebGLRenderer keeps the same state in WeakMaps. main.js's teardown disposes what is in the world's scenes when it goes,
+// so whatever the world took out of them while played and did not dispose (casters of rock sets and animals put away,
+// a body's parts, the wisp, the title's own stars on their node forms) kept a render object, and each held its scene,
+// the whole world with it, for the page's life (docs/webgpu-port.md, "The exited world: what kept it"). At the world's
+// end every render object whose scene is not live (an open start screen's earth and ring, the world main.js holds now
+// or the one being ported, if not this one) is disposed, and each geometry it drew that no live render object draws is
+// disposed (its GPU buffers destroyed, its listener gone); one drawn again is made again, as after any dispose
+function dropRenderObjects(next) {
+  const r = G.renderer; if (!r?._objects?._renderObjects) return null;
+  const live = new Set();
+  for (const T of G.titles) if (!T.closed) for (const s of [T.scene, T.ring?.scene]) if (s) live.add(s);
+  const cur = typeof window.__weWorld === 'function' ? window.__weWorld() : null;
+  for (const w of [cur, next]) {
+    if (!w?.scene) continue;
+    const m = w.m || {};
+    for (const s of [w.scene, m.shadows?.scene, m.shadows?.ao?.scene, m.grass?.bakeScene, m.grass?.copyScene, m.spirit?.view?.post?.scene, m.atmosphere?.cloudBake?.scene]) if (s) live.add(s);
+  }
+  const kept = new Set(), gone = [];
+  for (const ro of r._objects._renderObjects) { if (live.has(ro.scene)) kept.add(ro.geometry); else gone.push(ro); }
+  for (const ro of gone) ro.dispose();
+  let geos = 0;
+  for (const g of [...r._geometries._geometryDisposeListeners.keys()]) if (!kept.has(g)) { g.dispose(); geos++; }
+  for (const n of matRefs) n.reference = null;
+  bgKeys = new WeakMap();
+  return { renderObjects: gone.length, geometries: geos, at: Math.round(performance.now()) };
+}
 
 // ---- what is left on a material WebGPURenderer cannot draw as the game does: the plain ones by their node forms (the
 // same the ported modules use; a material the client puts on again later is ported again), an animal body outside the
@@ -498,7 +556,7 @@ export async function port(w, renderer) {
   const m = w.m, H = w.handle, scene = w.scene, camera = H.camera, tile = w.tile, shadows = m.shadows;
   performance.mark('we:gpu.port');   // (main.js marks its phases 'we:<phase>': the port runs from here to its 'we:compile')
   const syncs = [], ports = {};
-  forget(); G.world = w;
+  forget(w); G.world = w;
   // the ground: its chunks, the fine mesh's attributes, the micro patch (its bakes and its mesh; gpu/micro.js)
   portTerrain(m.terrain);
   if (m.terrain.micro) await portMicro(m.terrain.micro, renderer, camera, groundMaterial(m.terrain.uniforms, { micro: microTargets(m.terrain.micro) }));
