@@ -7,14 +7,17 @@
 #         view, a body by ?as= (the coyote, as load.sh and player.sh choose it; playable.js playAs if ?as= gives up), walking
 #         (W held), the senses' keys (L, the sniff), the day's weather (rain forced into the weather's effects, as
 #         weather.sh does on the test page: no forecast fetched), the dig (Q held), and Exit to the start screen.
-#         GP=client/ plays the same steps on the WebGL game (its report then reads "no entry state").
+#         GP=client/ plays the same steps on the WebGL game (its report then reads "no entry state"). PICK=1 keeps the body
+#         picked on the ring (Start arrives in it; load/play.mjs ring is the longer run of that). QS= is added to the
+#         play's queries (e.g. '&date=2026-07-15', '&net=0').
 #   compare: the same held frame from the game (client/?...) and from the entry page, from one state the game dumps
 #         (state.js: prep, dump, then apply and capture on each side, as unchanged.sh does), compared by compare.py.
 #         Poses: home_start, lamar_start (the start view: the tile's centre, 150 m, north, pitch -0.08), home_eye and
 #         lamar_eye (the coyote's camera at whole.sh's eye poses). PREP= state.js prep's options (default: terrain, sky,
 #         shadows and every tree tier; the eye poses add the micro patch). EQ='&flipy=1': added to the entry's query
 #         (the checking mode). SKIPGAME=1 keeps the game's last dump and frame; XPRE=<file> is evaluated on the entry after
-#         the settle, XPOST=<expr> after its capture (watches while tracing).
+#         the settle, XPOST=<expr> after its capture (watches while tracing). CQ= is added to both sides' queries (a date:
+#         CQ='&date=2026-07-15').
 # Defaults: PORT 8795, CDP_PORT 9388, OUT this lane's scratch folder. Takes no frame times unless TIME= is set (above).
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"; H="$HERE/../quick-wins/harness"
 N=~/.nvm/versions/node/v24.13.0/bin/node; C="$H/cdp.mjs"; PY="arch -arm64 ../../.venv/bin/python"
@@ -48,16 +51,16 @@ play() {
   # its name and password random and never printed; the session cookie stays in the harness's own Chrome profile
   # (the viewer, 8781, only when asked: VIEWER_OK=1 puts the throwaway account in the main checkout's local hub)
   case "$PORT" in 8781) [ -n "$VIEWER_OK" ] || { echo "game.sh: not on the viewer's port (VIEWER_OK=1 to allow)"; exit 1; } ;; esac
-  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T" >/dev/null
+  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T$QS" >/dev/null
   SIGNUP="(async () => { const a = new Uint8Array(12); crypto.getRandomValues(a); const hx = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); const r = await fetch('/api/hub/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 't' + hx.slice(0, 10), password: hx + hx }) }); return r.status; })()"
   r=$(ev "$SIGNUP"); echo "  sign-in on the local hub: $r"
-  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T" >/dev/null
+  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T$QS" >/dev/null
   for i in $(seq 1 40); do r=$(ev "window.__weTitle ? __weTitle.phase : 'none'"); [ "$r" = lit ] || [ "$r" = list ] && break; pump 3; done
   step 01_title
   step 02_place "(__weTitle.choose('$T'), 'chose ' + __weTitle.sel)"
   for i in $(seq 1 20); do r=$(ev "!!(__weTitle.ring && __weTitle.ring.items.size)"); [ "$r" = true ] && break; pump 2; done
   step 03_ring_body "(() => { const R = __weTitle.ring, c = [...R.items.keys()][0]; R.select(c); return 'picked a body on the ring: ' + (__weTitle.body !== 'spirit') + ', rings drawn ' + R.items.size; })()"
-  ev "__weTitle.ring.select('spirit')" >/dev/null
+  [ -z "$PICK" ] && ev "__weTitle.ring.select('spirit')" >/dev/null   # (PICK=1: the body kept, Start arrives in it)
   for i in $(seq 1 60); do r=$(ev "!!__weTitle.ready"); [ "$r" = true ] && break; pump 3; done
   step 04_start "(__weTitle.begin(), 'begun')"
   for i in $(seq 1 100); do r=$(ev "!!(window.__we && window.__weGpuState && __weGpuState.ports && (!window.__weTitle || __weTitle.closed))"); [ "$r" = true ] && break; pump 3; done
@@ -65,7 +68,7 @@ play() {
   key KeyX keydown >/dev/null; key KeyX keyup >/dev/null; pump 6
   step 06_spirit "JSON.stringify({ form: __we.playerSpecies || 'spirit', look: +__we.spirit.view.k.toFixed(2) })"
   # a body by ?as= (the coyote: the harness's usual), then walking, the senses, the weather, the dig
-  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T&skip=1&as=coyote" >/dev/null
+  $N "$C" nav "http://127.0.0.1:$PORT/${GP:-client/webgpu-game.html}?tile=$T&skip=1&as=coyote$QS" >/dev/null
   for i in $(seq 1 30); do r=$(ev "!!(window.__we && __we.ground && __we.ground.on)"); [ "$r" = true ] && break; pump 3; done
   if [ "$r" != true ]; then echo "  ?as= gave up: playAs again, 5 min"
     ev "import(new URL('src/playable.js', location.href).href).then(m => m.playAs('coyote', { animals: __we.animals, spirit: __we.spirit, x: __we.flight.pos.x, z: __we.flight.pos.z, timeout: 300000 })).then(String)" >/dev/null
@@ -93,7 +96,7 @@ compare() {
   for side in game entry; do
     [ $side = game ] && [ -n "$SKIPGAME" ] && [ -s "$OUT/${NAME}_gapply.js" ] && { echo "game: the last dump and frame kept (SKIPGAME)"; continue; }
     local PAGE=$([ $side = game ] && echo "client/" || echo "client/webgpu-game.html")
-    local Q=$([ $side = entry ] && echo "$EQ")
+    local Q=$([ $side = entry ] && echo "$EQ")$CQ
     $N "$HERE/clearcache.mjs" >/dev/null
     if [ $V = eye ]; then $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1&as=coyote$Q" >/dev/null
       for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.ground && __we.ground.on)"); [ "$r" = true ] && break; pump 3; done

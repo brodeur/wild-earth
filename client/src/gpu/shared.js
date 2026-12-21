@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { uniform, uniformArray, texture, int, renderGroup } from 'three/tsl';
-import { TextureNode } from 'three/webgpu';
+import { TextureNode, WGSLNodeBuilder } from 'three/webgpu';
 
 // three r186.1's TextureNode.clone (every texture(node, uv), .sample, .grad, .level, .compare, textureLoad of a node makes
 // one) builds the clone with a null uv, so it applies the texture's uv matrix again whatever the node it is made from was
@@ -66,6 +66,19 @@ export function blank(kind = '2d') {
 // later does not change that. So a node starts on a filterable blank whenever the object holds a Nearest one then
 // (groundDetail.js's 1x1 stand-ins), and sync swaps the object's texture in.
 const nearest = t => t && t.minFilter === THREE.NearestFilter && t.magFilter === THREE.NearestFilter;
+// A node's material can be built after sync has put a Nearest texture in: a material made later (the next world's
+// ground after an Exit, whose node was made in the first world and holds groundDetail.js's Nearest stand-in again by
+// then, resetDetailUniforms), or one compiled after a render of the title screen synced it. Built so, its WGSL had no
+// sampler while its textureGrad names one ("unresolved value 'nodeUniform49_sampler'": the ground's pipeline invalid in
+// every world after the first, docs/webgpu-port.md, "The entry page: the play not yet run"). A Nearest 8-bit texture
+// that sync puts in a node is marked, and three's builder counts a marked one as filterable, as the blank it was made
+// on: a sampler is bound, and it samples by the texture's own Nearest filters as the first world's did after its sync
+const SAMPLED = new WeakSet();
+{
+  const P = WGSLNodeBuilder.prototype, iu0 = P.isUnfilterable;
+  if (!P.gpuSampled) { P.gpuSampled = true; P.isUnfilterable = function (t) { return SAMPLED.has(t) ? false : iu0.call(this, t); }; }
+}
+const markSampled = t => { if (nearest(t) && t.type === THREE.UnsignedByteType) SAMPLED.add(t); return t; };
 // The node is made without three's uv transform (setUpdateMatrix(false)): a texture node made with no uv applies the
 // texture's matrix (offset, repeat) to every fetch made from it, a mat3 uniform times vec3(uv, 1) per tap in the WGSL and a
 // node update per draw on the CPU, where the GLSL samples its uniforms' textures at the uv it is given (docs/webgpu-port.md,
@@ -105,6 +118,6 @@ export class Table {
 export function syncShared() {
   for (const [obj, n] of U) { const v = obj.value; if (typeof v === 'number' || typeof v === 'boolean') n.value = +v; else if (v !== n.value && v) n.value = v; }
   for (const [obj, n] of A) if (n.array !== obj.value) n.array = obj.value;
-  for (const [obj, e] of T) { const v = obj.value || blank(e.kind); if (e.node.value !== v) e.node.value = v; }
+  for (const [obj, e] of T) { const v = obj.value || blank(e.kind); if (e.node.value !== v) e.node.value = markSampled(v); }
   for (const t of TABLES) t.sync();
 }

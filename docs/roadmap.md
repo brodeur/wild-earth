@@ -498,6 +498,7 @@ browser stays the renderer.
      texture fetches; Lamar's start view 10.4 ms on the entry page against the game's 10.1 (was 1.5-2.5 behind), home 12.7 against 14.9,
      both eye poses ahead. Left: 0.3 ms at Lamar over four programs, untraced. Next: Aaron's call on whether that passes the ship gate
      and on the switch of the default; the play items not run.
+     The play items run (2026-12-21, lane on the worktree branch, not merged): a ring-picked start, many animals at Lamar, a chunk walk, two seasons, Exit and a second place; fixed the herd silhouettes left GLSL, the ground invalid and a frame of 7-11 s in every place after an Exit; open: a 3-4 s black arrival after an Exit, the exited world kept (on the game too), the owner's black frame not reproduced.
 
 ## The acorn game, version two
 

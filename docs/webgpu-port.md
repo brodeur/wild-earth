@@ -915,6 +915,93 @@ machine's load average 4.8-6.5 throughout (other processes, not ours).
   timing on any other machine or GPU. The play's items the lane did not run (a start as a body picked on the ring, three minutes across a chunk
   boundary, a season change, a second place after Exit) are still not run.
 
+## The entry page: the play not yet run (2026-12-21)
+
+The lane: the entry page played in the ways nobody had (a start as a body picked on the ring, many animals on screen, a
+walk across chunk boundaries, a season change, Exit and a second place in the same page), each with the same steps on
+the WebGL game, a canvas frame every 0.5-0.8 s looked at, device errors, notes, long tasks over 250 ms and frames darker
+than 8/255. Headless Chrome on CDP 9387, the lane's server on 8796, `&net=0` on both sides (each page its own animal
+host: without it the game page mirrored a stale host with 1-2 animals). Load average 5-9 through the runs (other lanes
+on the machine). Tools: `scratch/webgpu-port/load/play.mjs` (scenarios `ring`, `herd`, `walk`, `exit`, `drop`),
+`load/late.js` (how late a deferred draw appears, per render object), `load/dark.py` (dark frames, contact sheets),
+`load/rows.py`; `game.sh` gained `PICK=1` (keep the ring's body), `QS=` on play and `CQ=` on both sides of compare.
+
+**What was found and fixed (three faults, all in `client/src/gpu/`):**
+
+1. *The herd silhouettes stayed GLSL.* A turkey picked on the ring at Lamar joins a flock; the flock's luminous
+   silhouettes (GroundControl's HerdSilhouette, a ShaderMaterial) stood all run as the note "compiled while still GLSL"
+   and were not drawn. Cause: `lateSilhouettes` looked for them in the world's modules (`w.m`), and GroundControl lives
+   in `w.handle`. Fixed: the late ports (players, silhouettes, beacons, wisps) run as one `lateNew`, from each frame's
+   sync and from a compile asked for after the world is ready, over `w.m` and `w.handle`; a note is dropped once its
+   object is on a node material. After: no note, 0 device errors, the silhouettes drawn as on the game
+   (`captures/play_silhouettes_entry.jpg`, `play_silhouettes_game.jpg`).
+2. *The ground invalid in every world after the first.* Home, Exit, Lamar: "unresolved value 'nodeUniform49_sampler'"
+   in `fragment_ground`'s `textureSampleGrad`, the ground and groundNoCliff pipelines never ready (the late report's
+   oldest skip 3155 frames), again on the third world. Cause: `st()` keeps one texture node per shared `{ value }`
+   object for the page's life; a node made on a Nearest object starts on a filterable blank (so three binds a sampler),
+   but by the next world sync has put groundDetail.js's Nearest 1x1 stand-in in it (`resetDetailUniforms` at the
+   teardown), and three's `WGSLNodeBuilder.isUnfilterable` then left the sampler out while the node's `.grad()` named
+   it. Fixed in `shared.js`: a Nearest 8-bit texture that sync puts in an `st` node is marked, and the builder counts a
+   marked texture as filterable (a sampler bound, sampling by the texture's own Nearest filters). A first try (the node
+   put back on the blank when met again) did not reach it: the material is built after the frame's sync. After: 0
+   device errors through home, Lamar and home again.
+3. *A frame of 7-11 s at the start of every place after an Exit.* The second world's frame 1 came 11.0 s after frame
+   0 (the third's 7.3 s; the first world's 0.9 s); the game's 0.5 s. Profiled: main.js's `compileNew` meets 509-674
+   new objects in that frame (the animals' tiers and casters, which in the first world were in the scene by the
+   compile step: 642 animal objects compiled at the first world's load, 322 at the third's, 397 more after it was ready,
+   up to 3.6 s after), and three's `compileAsync` builds the start of each new graph before its first await (17-240
+   ms), through `compileWhole` with every hidden tier forced shown. Fixed in `game.js`: after the world is ready a
+   compile asked for goes as at the load: shown and in the frustum, started one a task (its own promise returned);
+   the rest joins the background compile (`compileLater`, now one run that takes in what is pushed while it runs,
+   skipping objects taken out of the world; `forget()` empties it). After: the longest task through three places 747 ms
+   (was 11,715 and 7,366), frame 1 of the third world 0.56 s after frame 0.
+
+Picture A/B on one dump (`SKIPGAME=1`): the new `game.js` and `shared.js` against HEAD's, home_start and lamar_start,
+the entry's frames identical (mad 0.000, max 1); the entry against the game 0.100 and 0.093 on that dump.
+
+**The figures, by item** (entry / game):
+
+- *1. Start as a body picked on the ring.* Home, a wren: 1-2 dark frames at Start on both (the arrival fade), 0
+  device errors, no notes; the entry's late draws a median 1 frame late, worst 5 (185 ms). Lamar, a turkey joining a
+  flock: 2 dark frames on both (the fade), the silhouettes' note (fault 1, fixed). The pictures the same (dusk, snow).
+- *2. Many models at Lamar, 180 s each, a frame every 0.5 s.* The spirit orbiting the densest group with a herd alarmed
+  at each re-aim: 0 dark frames on both, up to 229 animals in view (game 225), 0 device errors, long tasks 625 (the
+  first frame), 346, 492; the game's longest 407. Deferred draws: a median 17 frames late, worst 36 (about 2 s), all in
+  the first minute (some 100 new graphs built one at a time: each species' tiers have graphs of their own). The hawk
+  flown at the group: 0 dark, up to 192 in view (game 128), worst 27 frames late in the first minute, at most 6 after.
+  `?nodefer=1`: nothing late, but tasks of 1236 and 1204 ms (spirit) and 1385, 896, 1715 ms (hawk) after ready.
+  Skipped and never drawn: none, apart from rock casters in a shadow cascade, which wait for that cascade's next
+  render (up to 6-10 s; minor).
+- *3. The coyote 3 minutes east and back, home.* Placed 60 m west of a terrain chunk's edge: chunk 4,5 to 5,5 at 61 m
+  walked (36 s), 5,5 to 6,5 at 1065 m (171 s), back into 5,5 at 1582 m (255 s); the game the same crossings (61, 1061,
+  1597 m); 2263 m, 10 rebuilds of the mid set on each. 0 dark frames, 0 device errors, no notes; one task of 422 ms at
+  262 s (no build then; untraced). Geometries 1193 to 1743 on the entry (the background compile registers hidden
+  objects), 1001 to 1200 on the game, flat on the way back.
+- *4. Seasons.* `game.sh compare` with the date on both sides: 2026-07-15 home 0.063, Lamar 0.009; 2026-02-15 home
+  0.181, Lamar 0.042 (the same picture side by side; February's home is thin bare twigs everywhere, the differences
+  scattered). The play in July on both (`game.sh play`, `PICK=1`): 13 steps, 0 device errors and no note at any step
+  on the entry, no dark frame on either (the darkest step a mean of 22.7/255 inside a shrub; the two plays' poses differ).
+- *5. Exit and a second place.* Home 30-60 s, Exit, Lamar, Exit, home. Before the fixes: 2 device errors (fault 2),
+  tasks of 11.7 and 7.4 s (fault 3). After: 0 device errors, no notes, longest task 747 ms. Dark frames: 6 on the title
+  after each Exit, on both pages alike (the earth's fade-in); at the arrival in the second and third places the entry
+  holds 4-5 frames (3-4 s) black where the game holds 0-1: main.js's arrival gate (no draw while `compileNew` has
+  compiles pending, up to 3 s a batch) waits on the in-view animals that came after ready, each a real build on WebGPU
+  (fault 3's residue; main.js's own rule, not changed). The first world is not freed: after an Exit and a minute on
+  the title with a forced GC, the FinalizationRegistry on scene, terrain, veg, animals and the port's world reports
+  none of them (the port's `ports` object is freed) and 2585 of the first world's GPU buffers (about 255 MB) stay
+  reachable on the entry; **the WebGL game keeps its world the same way** (nothing finalized, 868 MB heap after a
+  minute idle), so the retainer is on the shared side, not the port's. `window.__weAn` (animalNet.js) still holds the
+  old world's AnimalNet, and with it the animals; deleting it did not free the world, so there is another. Heap after
+  each place: entry 1189, 2455, 3304 MB; game 1051, 2158, 2907. The second place's start view against a fresh load:
+  not compared by figure (the poses differ in play); looked at, the same.
+
+**The black frame Aaron reported** ("embodying a bird", "too many models"): not reproduced as he described it. Tried:
+a wren and a turkey picked on the ring at home and Lamar, the hawk flown at Lamar's densest group for 3 minutes with up
+to 192 animals in view, the spirit among 229, both with and without deferral, the herd alarmed. The only dark frames in
+those were the arrival's fade, as on the game. What was found that would read as black or frozen: the ground invalid
+and an 11 s frozen first frame in any place after an Exit (faults 2 and 3, fixed), and the 3-4 s black arrival after an
+Exit (open, above).
+
 ## The entry page: the stock, taken first (2026-12-20)
 
 The piece: `client/webgpu-game.html`, the game itself on the ported renderer, through the two-line seam in `main.js`

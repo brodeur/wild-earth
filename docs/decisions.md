@@ -12085,3 +12085,16 @@ and my run at the merge reads 0.099, 1.79 and 1.63. From now a lane's picture ch
 after), not a fixed figure. Left for Aaron: whether 0.0-0.4 ms behind at Lamar's start view, with the other three poses
 ahead, passes the ship gate ("at least as fast as the game on the start view"); it is inside the game's own run-to-run
 spread (0.3-0.6 ms) but it is not ahead.
+
+## 2026-12-21: the entry page's play items, run
+
+The play items nobody had run on `client/webgpu-game.html` were played against the WebGL game (docs/webgpu-port.md,
+"The entry page: the play not yet run"). Three faults fixed in the port, each by its rule, none naming a species: the
+late ports search the world's controllers as well as its modules (the herd silhouettes had stayed GLSL); a Nearest
+texture put into a shared texture node is counted filterable by three's builder, so a material built in a later world
+keeps its sampler (the ground's pipeline was invalid in every place after an Exit); and after a world is ready the
+compiles main.js asks for go as at the load, in view one a task and the rest to the background compile (a frame of
+7-11 s at each later place). The entry's frames are unchanged on one dump at both start views (mad 0.000). Left open,
+with their causes written: a 3-4 s black arrival after an Exit (main.js's arrival gate waits on the in-view animals,
+which in later worlds arrive after ready; main.js not changed); the exited world is never freed, on the game as well as
+the entry (a shared-side retainer, `window.__weAn` one of them); the owner's black frame was not reproduced.

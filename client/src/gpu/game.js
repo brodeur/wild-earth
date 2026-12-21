@@ -253,7 +253,7 @@ export async function renderer() {
   r.compileAsync = (o, camera, scene) => {
     for (const T of G.titles) T.gpuPort.ring?.swapItems();
     G.ports?.shrubs?.sync();   // (a twig species' meshes made since the last frame: on the twig node material first)
-    if (G.ports && o !== G.world.scene) o.traverse?.(x => { leftover(x); if (x.material?.isShaderMaterial) note(x, x.material, 'compiled while still GLSL'); });
+    if (G.ports && o !== G.world.scene) { if (G.world.ready) lateNew(G.world, G.ports.animals); o.traverse?.(x => { leftover(x); if (x.material?.isShaderMaterial) note(x, x.material, 'compiled while still GLSL'); }); }
     // Three's compileAsync builds a material's graph (its WGSL, in JS: some 18 ms each) only for what is shown and in the
     // camera's frustum; the rest it skips, and their first draw builds them inside a frame. While a world loads (main.js's
     // compile step and the shadows' precompile, before w.ready), what is shown and in the frustum is compiled now, as
@@ -266,7 +266,28 @@ export async function renderer() {
       if (inView(o, camera)) return compile0(o, camera, scene);
       G.later.push([o, camera, scene, r.getRenderTarget()]); return Promise.resolve();
     }
-    return compileWhole(o, camera, scene);
+    if (inView(o, camera)) return queued(W, o, camera, scene);
+    G.later.push([o, camera, scene, r.getRenderTarget()]); if (W.gpuLater) G.compileLater(W);
+    return Promise.resolve();
+  };
+  // After the world is ready the objects main.js compiles (animals, their casters, rock sets: compileNew, a frame at a
+  // time) go as at the load: what is shown and in the frustum is started one a task, the rest joins the background
+  // compile. Three's compileAsync builds the start of each new material's graph before its first await (17-240 ms each),
+  // and a world whose animals all came after it was ready (every place after an Exit: 509-674 objects, their hidden
+  // tiers with them, in its first frame) held that frame 7-11 s; compiled one a task but whole, the arrival stayed
+  // black 4 s (docs/webgpu-port.md, "The entry page: the play not yet run"). Each call gets the promise of its own compile
+  let chain = Promise.resolve();
+  const queued = (W, o, camera, scene) => {
+    const rt = r.getRenderTarget();
+    const start = chain.then(() => new Promise(res => setTimeout(res, 0))).then(() => {
+      if (G.world !== W) return null;
+      let top = o; while (top.parent) top = top.parent;
+      if (top !== scene) return null;   // (taken out of the world while it waited)
+      const prev = r.getRenderTarget();
+      try { r.setRenderTarget(rt); return { p: compileWhole(o, camera, scene) }; } catch (e) { return null; } finally { r.setRenderTarget(prev); }
+    });
+    chain = start.then(() => {}, () => {});
+    return start.then(x => x?.p);
   };
   const inView = (o, camera) => {
     for (let x = o; x; x = x.parent) if (!x.visible) return false;
@@ -285,12 +306,20 @@ export async function renderer() {
   const PS = new THREE.Matrix4(), FR = new THREE.Frustum();
   G.later = [];
   // the world's waiting compiles, after it is ready: one object at a time, each into the render target it was asked for
+  // (one run at a time: what is pushed while it runs is taken in by the same run)
   G.compileLater = async w => {
+    if (G.laterRun) return;
+    G.laterRun = w;
+    try { while (G.later.length && G.world === w) await laterList(w); } finally { if (G.laterRun === w) G.laterRun = null; }
+  };
+  const laterList = async w => {
     const list = G.later; G.later = [];
     G.laterLeft = list.length;
     for (const [o, camera, scene, rt] of list) {
       if (G.world !== w) return;
       G.laterLeft--;
+      let top = o; while (top.parent) top = top.parent;
+      if (top !== scene) continue;   // (taken out of the world while it waited)
       let p;
       const prev = r.getRenderTarget();
       try { r.setRenderTarget(rt); p = compileWhole(o, camera, scene); } catch (e) { p = null; } finally { r.setRenderTarget(prev); }
@@ -368,7 +397,7 @@ export async function renderer() {
 }
 
 // the world let go of (disposed by main.js, or replaced by the next port): no sync or sweep holds it
-function forget() { clearInterval(G.sweep); G.world = null; G.ports = null; G.syncs = null; G.seams.rock = G.seams.animal = null; }
+function forget() { clearInterval(G.sweep); G.later = []; G.laterRun = null; G.world = null; G.ports = null; G.syncs = null; G.seams.rock = G.seams.animal = null; }
 
 // ---- what is left on a material WebGPURenderer cannot draw as the game does: the plain ones by their node forms (the
 // same the ported modules use; a material the client puts on again later is ported again), an animal body outside the
@@ -450,17 +479,17 @@ G.report = () => {
 };
 function note(o, mt, why) {
   const k = `${mt.type} ${mt.name || o.name || ''}`.trim();
-  if (!G.unported.has(k)) G.unported.set(k, { why, object: o.name || o.type, parent: o.parent ? o.parent.name || o.parent.type : null, at: Math.round(performance.now()), ref: new WeakRef(o) });
+  if (!G.unported.has(k)) G.unported.set(k, { why, object: o.name || o.type, parent: o.parent ? o.parent.name || o.parent.type : null, at: Math.round(performance.now()), ref: new WeakRef(o), node: !!mt.isNodeMaterial });
   return k;
 }
-// a note whose object has left every scene since (a body put down, a model swapped) is dropped: it no longer stands in
-// play (docs/webgpu-port.md, "The entry page: the note that stood through play")
+// a note whose object has left every scene since (a body put down, a model swapped), or has been put on its node form
+// since, is dropped: it no longer stands in play (docs/webgpu-port.md, "The entry page: the note that stood through play")
 G.prunedNotes = [];
 function pruneNotes() {
   for (const [k, v] of G.unported) {
     const o = v.ref?.deref(); if (!v.ref) continue;
     let r = o; while (r?.parent) r = r.parent;
-    if (!o || !r?.isScene) { G.unported.delete(k); if (G.prunedNotes.length < 20) G.prunedNotes.push([k, v.why, v.object, v.parent, v.at, Math.round(performance.now())]); }
+    if (!o || !r?.isScene || (!v.node && o.material?.isNodeMaterial)) { G.unported.delete(k); if (G.prunedNotes.length < 20) G.prunedNotes.push([k, v.why, v.object, v.parent, v.at, Math.round(performance.now())]); }
   }
 }
 
@@ -559,16 +588,22 @@ function lifeArrays(L) {
 // ---- before a frame's renders: what the game made since (the bodies, silhouettes, beacons, other players' wisps),
 // then every port's sync, the instance buffers and the trees' lights, as the test page's sync() does
 function frameSync() {
-  const w = G.world, m = w.m, H = w.handle, ports = G.ports, camera = H.camera;
+  const w = G.world, H = w.handle, ports = G.ports, camera = H.camera;
   const A = ports.animals;
   A.swap();
-  latePlayers(w, A);
-  lateSilhouettes(m, A);
-  lateBeacons(m.first);
-  lateWisps(m.players);
+  lateNew(w, A);
   A.sync();
   syncInstances(); camera.updateMatrixWorld(); updateTreeLights(camera);
   for (const f of G.syncs) f();
+}
+// what the game made since, on its node forms; also run when main.js's compileNew hands a new drawable to compileAsync,
+// which comes before the frame's first render: without it a silhouette or beacon made in the frame's update was compiled
+// on its GLSL material first (docs/webgpu-port.md, "The entry page: the play not yet run")
+function lateNew(w, A) {
+  latePlayers(w, A);
+  lateSilhouettes(w, A);
+  lateBeacons(w.m.first);
+  lateWisps(w.m.players);
 }
 // the player's body: any controller holding one (a body { mesh, model }, or a mesh with its model) is ported through the
 // animals' port, its mesh a root of the caster seam, its caster made again
@@ -589,9 +624,12 @@ function latePlayers(w, A) {
     }
   }
 }
-// the herd's silhouettes (herdSilhouette.js, on a walker's controller): each species' mesh on gpu/animalSil.js's form
-function lateSilhouettes(m, A) {
-  for (const c of Object.values(m)) {
+// the herd's silhouettes (herdSilhouette.js, on a walker's controller): each species' mesh on gpu/animalSil.js's form.
+// The walker's controller (GroundControl, which holds them) is in the world's handle, not its modules: looked for in
+// both, as latePlayers does (looked for in the modules alone, a herd's silhouettes stayed on their GLSL material, for
+// which three's library has no node form: never drawn as the game draws them; "The entry page: the play not yet run")
+function lateSilhouettes(w, A) {
+  for (const c of Object.values(w.m).concat(Object.values(w.handle))) {
     const sil = c?.sil; if (!sil?.meshes || !(sil.meshes instanceof Map)) continue;
     for (const [k, mesh] of sil.meshes) {
       if (!mesh.userData.gpuSrcMaterial && !mesh.userData.gpuNoPort) {
