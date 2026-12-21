@@ -1123,6 +1123,85 @@ The test page at the same hour (`NOMODS= QS='- flipy=1' ./whole.sh` at the four 
 orchestrator's timing; not rerun yet. Its eye poses are not `game.sh`'s (it stands the body 14-16 m from the nearest
 herd animal), so its rows read beside these, not against them.
 
+## The entry page: the load and the black stretch (2026-12-20)
+
+The orchestrator measured the entry ready at 63-90 s against the game's 21.7 s (home, `?skip=1&as=hawk`), then a black
+frame and one task of 19-20 s, and found the cost in three's JS node builder, the same graphs built three times. All
+of it is fixed inside `client/src/gpu` (no line of `main.js`). The tools are in `scratch/webgpu-port/load/`
+(`loadtime.mjs`, `prof.mjs` + `profread.py`, `sheet.py`, `jay.mjs` from the orchestrator; `first.mjs` and `cast.mjs`
+new; `before/` the orchestrator's two `result.json`; its 19 MB CPU profile is not kept).
+
+**Why three built each graph again.** A watch on `Nodes.getForRender` logging each cache miss with its key's parts (a
+scratch script, not kept) gave 2,472 builds to ready + 30 s at home, and five causes:
+
+1. **The upload step.** main.js renders each part of the scene once into a 1 x 1 scissor with every other part
+   hidden, the sun and sky lights among them, so WebGL uploads buffers a task at a time. On WebGPU it uploads nothing
+   ahead, and the hidden lights change every render object's key (the lights node is in it): every material was built
+   again without lights (the upload's 11 s), and a third time with them in the first frame (the 15.7 s task). The
+   entry passes that render over (`r.render`: the world's scene, the screen, a scissor of 1 x 1).
+2. **Instanced meshes keyed by uuid.** `RenderObject.getMaterialCacheKey` adds the mesh's uuid for an InstancedMesh,
+   since three's instancing binds the mesh's own buffer in the graph. The ported trees bind theirs by hand
+   (`instanceColumns`), so each of 107 chunks' trunks, crowns and casters had its own build. Now the columns come by
+   name (`gpuInst0-3`, attributes set on the geometry over the same buffer: `gpu/vegetation.js namedInst`), and on a
+   material marked `userData.gpuNamedInst` whose mesh's geometry carries its own, the entry leaves the uuid out
+   (`gpu/game.js`, a wrap of the render object's prototype). A geometry drawn with two meshes' matrices keeps the
+   first's, and the second keeps its uuid.
+3. **Async builds not shared while in flight.** `compileAsync` caches a node state only when its build ends, so every
+   render object with the same key met meanwhile built it again (the 107 casters with one key: 107 builds). The entry
+   makes a render object whose key is being built wait for that build (`ND.getForRender`).
+4. **One graph per species.** A node's cache key is its id, so materials share a build only when they share node
+   objects: the 55 species at home built 55 trunks, 55 casters and some 150 card crowns. The near trunk, the near
+   casters and the cards (near, mid, close, every light and the squirrel's cut) are now built once per kind
+   (`sharedOf`), their species' values read per draw from the drawn material's `userData.gpuSrc` (object-group
+   uniforms and textures set by `onObjectUpdate`: `pu`, `pt`). The rest (rocks, sprites, animals) are not shared yet.
+5. **What three does not compile.** compileAsync builds only what is shown and in the camera's frustum; the rest
+   (hidden tiers, the close crowns) built synchronously in its first frame. Compiling it with the load made the load
+   16 s longer, so the entry compiles during the load only what is shown and in view (as main.js asks), queues the
+   rest and compiles it whole after ready, an object at a time; and a draw after ready whose graph is not built (or
+   whose pipeline is new) is passed over in that frame and built in the background, one build at a time, the pipeline
+   made by `createRenderPipelineAsync` (as three's `getForRenderDeferred` does). Never the ground, the sky or the water,
+   and only in the world's scene and its shadow passes. `?nodefer=1` restores three's way for the measure.
+
+Also: `animalKind` keeps its answer per material (its RegExp tests on the compiled text were 1.1 s of a load).
+
+**Figures** (`CDP_PORT=9388`, my server on 8795, `cd scratch/webgpu-port/load; node loadtime.mjs
+"http://127.0.0.1:8795/<page>?skip=1&tile=<tile>&as=hawk" <out> 30`; ready = the `we:ready` mark, ms):
+
+| | Game (WebGL) | Entry before | Entry after |
+|---|---|---|---|
+| home ready | 15,889 (the orchestrator's: 21,656) | 54,729 (orchestrator: 63-90 s) | **23,234** (1.46x) |
+| home, longest task after ready | 409 | 19-20 s | **739** (the first frame) |
+| home, compile step (`compile` to `textures`) | 261 | 20.6 s | 6.3 s |
+| Lamar ready | 10,971 | not measured before | **20,059** (1.83x) |
+| Lamar, longest task after ready | 413 | | 589 |
+
+Steps on the way, home: the upload's render passed over 54.7 s to 37.9 s; out-of-view compiles after ready 37.7 s (but a
+2.3 s task after it); uuid out of the key 33.7 s; builds shared in flight 28.1 s (a 1 s frame left); deferred draws and
+async pipelines 28.1 s with no task over 636 ms; the shared trunk and casters 25.7 s; the shared cards 23.2 s. Node
+states built to ready + 30 s: 2,472 misses before, 863 builds after.
+
+**Lamar's 1.83x.** The CPU profile (`node prof.mjs ... profL.json 5; python3 profread.py profL.json gpu.port:compile`)
+puts 3.5 s of the 5.1 s between the port and the compile step in `animalModels.js eatReach` (its `solve` and `turn`),
+the client's own work on each animal model as it loads. The game runs the same work after its ready (a CPU profile of
+the game at Lamar: 2.9 s of `eatReach` between 11.7 s and 16 s, after ready at 11.7 s); the entry's port waits for
+two pipelines (the micro patch's bakes) while the models arrive, so it pays it before. Without it Lamar would be near
+16.5 s (1.5x). Not changed: the work is the client's, and its order is main.js's.
+
+**The black stretch (item B).** The black after ready is the game's own: `html.arriving` and `#enterFade` hold black
+over an entry until "a few frames have been drawn with nothing left compiling" (main.js `stepEntry`). A screencast of
+every presented frame (`node cast.mjs <url> <out> 5`) at home: the game black from ready to +2.10 s, the picture at
++2.35 s; the entry black to +1.84 s, the picture at +2.35 s. Before the fix the first frame was the 15.7 s build task,
+so the black stood through it. The first frame itself is still a 600-740 ms task on the entry (the post pass and the
+rest of the screen's first draw; the game's is 210-310 ms).
+
+**Checked against the game** after all of it (`OUT=<scratch>/cmpC ./game.sh compare home_start lamar_start home_eye
+lamar_eye`, 0 device errors at every pose): 0.049, 0.037, 1.631, 1.898 (runs A and B before: 0.051/0.051,
+0.037/0.037, 1.669/1.957, 1.923/1.898).
+
+**Not done.** The rocks, the sprites (44 builds), the animals' casters and 28 `MeshPhongMaterial`s (what those are not
+looked at) still build per material. The deferral makes a newly shown thing appear a few frames late; how late, in
+play, is not measured. The jay and hawk flights (item D) follow.
+
 ## The checking mode: the page drawn upside down (2026-12-20)
 
 `?flipy=1` is now the page's checking mode (the decision of 2026-12-20: the upright page stays the default). Under it

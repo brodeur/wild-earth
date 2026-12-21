@@ -10,7 +10,7 @@ import { uniforms as atmo } from '../atmosphere.js';
 import { LOD_BAND, CLOSE_BAND, handover } from '../vegetation.js';
 import { barkUniforms } from '../treegen.js';
 import { SPECIES } from '../trees.js';
-import { su, st } from './shared.js';
+import { su, st, blank } from './shared.js';
 import { clientOutput } from './output.js';
 import { atmosphereApply, cloudOnly } from './atmosphere.js';
 import { csmShadow, aoDiscMaterial } from './shadows.js';
@@ -40,6 +40,26 @@ export function instanceColumns(attr) {
   }
   return e.cols;
 }
+// The columns by name instead (gpuInst0-3: attributes over the same buffer, set on the mesh's geometry), so the graph holds
+// no one mesh's buffer and every mesh drawn with it can share one build: three keys a render object's node graph by
+// the mesh's uuid when it is instanced (each of 107 chunks' trunks was built anew, some 18 ms each), and the entry
+// leaves the uuid out of the key of a material marked userData.gpuNamedInst whose mesh's geometry carries its own
+// columns (gpu/game.js; docs/webgpu-port.md, "The entry page: the load and the black stretch"). A geometry drawn with
+// two meshes' matrices keeps the first's; the second's graph then binds its buffer and keeps the uuid in its key.
+const NAMED = new WeakMap();
+export function namedInst(object, geometry = object?.geometry) {
+  const a = object?.instanceMatrix;
+  if (!a || !geometry || a.itemSize !== 16) return false;
+  const had = NAMED.get(geometry);
+  if (had) return had === a;
+  if (geometry.attributes.gpuInst0) return false;
+  let e = INST.get(a);
+  if (!e) { instanceColumns(a); e = INST.get(a); }
+  for (let i = 0; i < 4; i++) geometry.setAttribute('gpuInst' + i, new THREE.InterleavedBufferAttribute(e.ib, 4, i * 4));
+  NAMED.set(geometry, a);
+  return true;
+}
+const NAMED_COLS = [0, 1, 2, 3].map(i => attribute('gpuInst' + i, 'vec4'));
 export function syncInstances() {
   for (const e of INST.values()) {
     if (e.ib.array !== e.attr.array) throw new Error('gpu/vegetation: an instance matrix array was replaced');
@@ -48,11 +68,11 @@ export function syncInstances() {
 }
 // three's own instancing off on these materials (NodeMaterial.setupPosition would bind its copy of the matrices as four
 // more vertex attributes, emitted though unused: the trunk then needs ten vertex buffers, past WebGPU's eight)
-const noInstancing = m => { m.setupPosition = () => positionLocal; return m; };
+const noInstancing = m => { m.setupPosition = () => positionLocal; m.userData.gpuNamedInst = true; return m; };
 const inst = builder => {
   const a = builder.object.instanceMatrix;
   if (!a) throw new Error('gpu/vegetation: a tree material on a mesh without instances');
-  const I = instanceColumns(a);
+  const I = namedInst(builder.object, builder.geometry) ? NAMED_COLS : instanceColumns(a);
   // a var at the stage's top: a plain node first used inside an If gets its temp declared and assigned there, and a
   // sibling If (the trunk's lean after its flare) then reads it unassigned (r186.1; docs/webgpu-port.md)
   return { I, IM: mat4(I[0], I[1], I[2], I[3]).toVar() };
@@ -73,6 +93,16 @@ const RECIPROCAL_PI = 0.3183098861837907;
 // a `{ value }` whose value is a property of an object (a material's color, map, alphaTest), for su and st
 const refs = new WeakMap();
 const ref = (o, k) => { let m = refs.get(o); if (!m) refs.set(o, m = {}); return m[k] ||= { get value() { return o[k]; } }; };
+// Values read per draw from the source material of the node material drawn (its userData.gpuSrc), so one graph serves
+// every species' material of a kind: three builds a graph anew for each set of node objects (a node's cache key is its
+// id), and the 55 species of a tile built 55 copies of the trunk's and the casters' (docs/webgpu-port.md, "The entry
+// page: the load and the black stretch"). An object-group uniform or texture, set before each draw; get(src) gives the
+// value (a texture null shows the blank)
+const srcOf = f => f.material.userData.gpuSrc;
+const pu = (first, get) => uniform(get(first)).onObjectUpdate(f => get(srcOf(f)));
+const pt = (first, get) => texture(get(first) || blank()).onObjectUpdate(f => get(srcOf(f)) || blank());
+const shared = new WeakMap();   // L or U: { key: built graph }
+const sharedOf = (o, key, make) => { let e = shared.get(o); if (!e) shared.set(o, e = new Map()); let g = e.get(key); if (!g) e.set(key, g = make()); return g; };
 
 // ---- the vertex stage's shared pieces
 // view-space normal of an instance's normal attribute (three's defaultnormal_vertex with USE_INSTANCING, then normalMatrix;
@@ -164,13 +194,24 @@ export function canopyCards(mat, spec, L, tier = 'near', { cut = false } = {}) {
   if (whole !== key.includes('-whole')) throw new Error(`gpu/vegetation: the whole-plant hand-over (${key}) disagrees with spec.shrub`);
   if (key.includes('-thin') !== mid) throw new Error(`gpu/vegetation: the mid cards' thinning expected on the mid tier only (${key})`);
   const cv = spec.foliage.color_var || [0, 0], vary = !!(cv[0] || cv[1] || spec.foliage.leaf_on_var);   // (treegen.js canopyMaterial's `vary`)
+  if (close !== !!mat.alphaToCoverage) throw new Error('gpu/vegetation: alpha to coverage expected on the close cards only');
+  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = `gpu canopy ${tier} ${light}${whole ? ' whole' : ''}${cut ? ' cut' : ''}`;
+  m.alphaToCoverage = !!mat.alphaToCoverage;
+  // (the species' tint spread as the GLSL prints it, toFixed(4))
+  m.userData.gpuSrc = { mat, cv2: [+(2 * cv[0]).toFixed(4), +(2 * cv[1]).toFixed(4)] };
+  const g = sharedOf(L, `cards ${tier} ${light} ${whole} ${vary} ${cut ? 'cut' : ''}`, () => canopyCardsGraph(m.userData.gpuSrc, L, tier, cut, light, whole, vary));
+  m.vertexNode = g.vertexNode; m.outputNode = g.outputNode;
+  return m;
+}
+// the cards' graph, one per kind (tier, light, whole plant, varied, cut); the species' values per draw from the drawn
+// material's userData.gpuSrc ({ mat: the client's material, cv2: the tint spread })
+function canopyCardsGraph(first, L, tier, cut, light, whole, vary) {
+  const close = tier === 'close', mid = tier === 'mid';
   const vUv = varyingProperty('vec2', 'vMapUv'), vColor = varyingProperty('vec3', 'vColor'), vNormal = varyingProperty('vec3', 'vNormal');
   const vView = varyingProperty('vec3', 'vViewPosition'), vAtmo = varyingProperty('vec3', 'vAtmoPos'), vLodT = varyingProperty('float', 'vLodT');
   const vRank = varyingProperty('float', 'vLeafRank'), vShim = varyingProperty('float', 'vShim'), vTint = varyingProperty('vec3', 'vPlantTint');
   const vLeafH = varyingProperty('float', 'vLeafH'), vLodH = varyingProperty('float', 'vLodH'), vLodD = varyingProperty('float', 'vLodD');
-  if (close !== !!mat.alphaToCoverage) throw new Error('gpu/vegetation: alpha to coverage expected on the close cards only');
-  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = `gpu canopy ${tier} ${light}${whole ? ' whole' : ''}${cut ? ' cut' : ''}`;
-  m.alphaToCoverage = !!mat.alphaToCoverage;
+  const m = {};
   m.vertexNode = Fn(builder => {
     const { I, IM } = inst(builder);
     vUv.assign(uv()); vColor.assign(attribute('color', 'vec3'));
@@ -184,9 +225,9 @@ export function canopyCards(mat, spec, L, tier = 'near', { cut = false } = {}) {
     }
     if (vary) {
       const pH = plantHash(I[3].xyz).toVar();
-      const pV = float(1.0).add(float(+(2 * cv[0]).toFixed(4)).mul(pH.x.sub(0.5))), pS = float(+(2 * cv[1]).toFixed(4)).mul(pH.y.sub(0.5)).toVar();
+      const pV = float(1.0).add(pu(first, s => s.cv2[0]).mul(pH.x.sub(0.5))), pS = pu(first, s => s.cv2[1]).mul(pH.y.sub(0.5)).toVar();
       vTint.assign(pV.mul(vec3(float(1.0).add(pS), 1.0, float(1.0).sub(pS))));
-      vRank.assign(mix(rank, pH.z, su(U.leafVar)));
+      vRank.assign(mix(rank, pH.z, pu(first, s => s.mat.userData.leafVar.value)));
     } else vRank.assign(rank);
     vShim.assign(shimmerSway(I, IM, t, rank, 1, mid));
     applySeat(L, I, t);
@@ -197,10 +238,10 @@ export function canopyCards(mat, spec, L, tier = 'near', { cut = false } = {}) {
     vLodT.assign(lod.T); vAtmo.assign(wp.xyz); vView.assign(mv.xyz.negate());
     return select(lod.collapse, OUTSIDE, cameraProjectionMatrix.mul(mv));
   })();
-  const diffuse = su(ref(mat, 'color')), map = st(ref(mat, 'map'));
+  const diffuse = pu(first, s => s.mat.color), map = pt(first, s => s.mat.map);
   m.outputNode = clientOutput(Fn(() => {
     if (cut) cutDiscard(vView, cut);   // (the GLSL's at clipping_planes_fragment, before the rest)
-    Discard(vRank.greaterThanEqual(su(U.leafOn)));
+    Discard(vRank.greaterThanEqual(pu(first, s => s.mat.userData.leafOn.value)));
     const lodN = whole ? vLodH : ditherN();
     if (close) {
       const leafR = su(L.leafR);
@@ -210,20 +251,20 @@ export function canopyCards(mat, spec, L, tier = 'near', { cut = false } = {}) {
     const tex = texture(map, vUv).toVar();
     const rgb = diffuse.mul(tex.rgb).mul(vColor).toVar(); if (vary) rgb.mulAssign(vTint);
     const a = tex.a.mul(float(1.0).sub(vShim.mul(0.5))).toVar();
-    const aT = su(ref(mat, 'alphaTest'));
+    const aT = pu(first, s => s.mat.alphaTest);
     const alpha = close ? smoothstep(aT, aT.add(fwidth(a)), a).toVar() : float(1.0);
     if (close) Discard(alpha.equal(0.0)); else Discard(a.lessThan(aT));
     const L0 = su(treeLights.sunView), C = su(atmo.sunLight), brdf = rgb.mul(RECIPROCAL_PI).toVar();
     const cl = cloudOnly(vAtmo).toVar();
     let N, direct, indirect;
     if (light === 'needle') {
-      const NL = su(U.needleLight), tint = su(U.needleTint);
-      const nd = needleNormal(normalize(vNormal), vView, vUv, st(U.needleAux), NL), thin = nd.thin.toVar(); N = nd.normal.toVar();
+      const NL = pu(first, s => s.mat.userData.needleLight.value), tint = pu(first, s => s.mat.userData.needleTint.value);
+      const nd = needleNormal(normalize(vNormal), vView, vUv, pt(first, s => s.mat.userData.needleAux.value), NL), thin = nd.thin.toVar(); N = nd.normal.toVar();
       const dotNL = saturate(dot(N, L0).add(NL.y).div(float(1.0).add(NL.y)));
       const back = saturate(dot(normalize(vView), L0).negate()).toVar(), b2 = back.mul(back).toVar();
       const tr = NL.z.mul(thin).mul(back.mul(0.25).add(float(0.75).mul(b2).mul(b2)));
       direct = C.mul(brdf).mul(dotNL.add(tr.mul(tint))).toVar();
-      const scatter = C.mul(brdf).mul(su(U.needleScatterK).mul(b2).mul(thin.mul(0.65).add(0.35))).mul(mix(vec3(1.0), tint, 0.6));
+      const scatter = C.mul(brdf).mul(pu(first, s => s.mat.userData.needleScatterK.value).mul(b2).mul(thin.mul(0.65).add(0.35))).mul(mix(vec3(1.0), tint, 0.6));
       indirect = hemi(N).mul(brdf).toVar();
       direct.mulAssign(cl.mul(csmShadow(null, vAtmo, worldNormal(N), 1.5, 1.5, 1.0)));
       indirect.addAssign(scatter.mul(cl));
@@ -231,7 +272,7 @@ export function canopyCards(mat, spec, L, tier = 'near', { cut = false } = {}) {
       N = normalize(vNormal).toVar();
       const dotNL = dot(N, L0).toVar();
       if (light === 'two') {   // RE_Direct_TwoSided; the hemisphere at N and, through the leaf, at -N
-        const LT = su(U.leafTrans);
+        const LT = pu(first, s => s.mat.userData.leafTrans.value);
         direct = C.mul(brdf).mul(saturate(dotNL).add(LT.mul(saturate(dotNL.negate())))).toVar();
         indirect = hemi(N).add(LT.mul(hemi(N.negate()))).mul(brdf).toVar();
       } else {   // RE_Direct_Lambert
@@ -288,10 +329,16 @@ export function twigsClose(mat, L, { cut = false } = {}) {
 
 // ---- the near trunks with the species' bark (trunkFlex(trunkMaterial(patch, spec)) + lodPatch near + patchLambert)
 export function trunkNear(mat, L) {
+  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = 'gpu trunk near'; m.userData.gpuSrc = mat;
+  const g = sharedOf(L, 'trunkNear', () => trunkNearGraph(mat, L));
+  m.vertexNode = g.vertexNode; m.outputNode = g.outputNode;
+  return m;
+}
+function trunkNearGraph(mat, L) {
   const vUv = varyingProperty('vec2', 'vMapUv'), vColor = varyingProperty('vec3', 'vColor'), vNormal = varyingProperty('vec3', 'vNormal');
   const vView = varyingProperty('vec3', 'vViewPosition'), vAtmo = varyingProperty('vec3', 'vAtmoPos');
   const vBarkMix = varyingProperty('float', 'vBarkMix'), vBarkI = varyingProperty('vec4', 'vBarkI');
-  const m = noInstancing(new MeshBasicNodeMaterial()); m.side = mat.side; m.name = 'gpu trunk near';
+  const m = {};
   m.vertexNode = Fn(builder => {
     const { I, IM } = inst(builder);
     vUv.assign(uv().mul(vec2(length(I[0].xyz), length(I[1].xyz))));
@@ -308,20 +355,20 @@ export function trunkNear(mat, L) {
     vAtmo.assign(wp.xyz); vView.assign(mv.xyz.negate());
     return select(lod.collapse, OUTSIDE, cameraProjectionMatrix.mul(mv));
   })();
-  const diffuse = su(ref(mat, 'color')), map = st(ref(mat, 'map')), nrm = st(ref(mat, 'normalMap'));
+  const diffuse = pu(mat, s => s.color), map = pt(mat, s => s.map), nrm = pt(mat, s => s.normalMap);
   m.outputNode = clientOutput(Fn(() => {
     // every derivative and implicit-lod sample here, in uniform control flow (WGSL); the GLSL takes them in its branches
     const q0 = dFdx(vView.negate()).toVar(), q1 = dFdy(vView.negate()).toVar(), s0 = dFdx(vUv).toVar(), s1 = dFdy(vUv).toVar();
     const mapN0 = texture(nrm, vUv).xyz.toVar();
     const col = diffuse.toVar(), barkW = vBarkMix.toVar();
-    const b = barkSurface(col, { vUv, vView, vNormal, vBarkI, barkW, diffuseR: diffuse.r, map, nrm, barkSp: su(mat.userData.barkSp),
+    const b = barkSurface(col, { vUv, vView, vNormal, vBarkI, barkW, diffuseR: diffuse.r, map, nrm, barkSp: pu(mat, s => s.userData.barkSp.value),
       barkWx: su(barkUniforms.barkWx), sunView: su(treeLights.sunView), viewMatrix: cameraViewMatrix, camera: cameraPosition, s0, s1, q0, q1 });
     col.mulAssign(vColor);
     const N0 = normalize(vNormal).toVar(), N = N0.toVar();
     const tbn = tangentFrame(q0, q1, s0, s1, N0);
     If(barkW.greaterThan(0.0), () => {
       const mapN = mapN0.mul(2.0).sub(1.0).toVar();
-      mapN.assign(vec3(mapN.xy.mul(su(ref(mat, 'normalScale'))), mapN.z));
+      mapN.assign(vec3(mapN.xy.mul(pu(mat, s => s.normalScale)), mapN.z));
       N.assign(normalize(mix(N0, normalize(tbn.mul(mapN)), barkW)));
     });
     const L0 = su(treeLights.sunView), C = su(atmo.sunLight), brdf = col.mul(RECIPROCAL_PI).toVar();
@@ -428,6 +475,38 @@ function ellipsoidDepth(side, U) {
   return m;
 }
 
+// the near casters' graph (one per kind: canopy or trunk, with the map's alpha test or without), its per-species values
+// from the drawn material's userData.gpuSrc ({ leafOn, map })
+function depthGraph(canopy, hasMap, first, U) {
+  const lodR = uniform(0).setGroup(renderGroup).onRenderUpdate(() => U.lodR.value), eye = uniform(U.lodEye.value).setGroup(renderGroup);
+  const m = {};
+  const vRank = varyingProperty('float', 'vRank'), vUv = varyingProperty('vec2', 'vUv');
+  m.vertexNode = Fn(builder => {
+    const { I, IM } = inst(builder);
+    const base = I[3].xyz.toVar(), drop = distance(base.xz, eye.xz).greaterThan(lodR).toVar();
+    const pos = positionGeometry.toVar();
+    if (canopy) { vRank.assign(attribute('leafRank', 'float')); vUv.assign(uv()); }
+    If(drop.not(), () => {   // the wind: as the lit near cards and trunks
+      const wp = IM.mul(vec4(positionGeometry, 1.0)).xyz.toVar(), rel = wp.sub(base).toVar();
+      const slow = windSlow(wp).toVar(), ph = plantPhase(base);
+      if (canopy) { const rank = attribute('leafRank', 'float'); pos.addAssign(crownLocal(I, crownSwayW(rel, crownMicro(rel, rank), slow, rank, 1).add(crownFlexW(rel, slow, ph)))); }
+      else pos.addAssign(crownLocal(I, crownFlexW(rel, slow, ph)));
+    });
+    return select(drop, OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(IM.mul(vec4(pos, 1.0))));
+  })();
+  // leafOn as an object-group uniform, not su's renderGroup one: read in this fragment stage, a renderGroup uniform
+  // cost about 4 ms of wall time over the three cascade renders on WebGPU (one Douglas-fir; docs/webgpu-port.md)
+  const leafOn = pu(first, s => s.leafOn.value);
+  // the map as the game's caster holds it: { value: src.map } taken when Shadows is built, before the season's
+  // swap (a deciduous crown's winter twigs or season texture are not its caster's; docs/webgpu-port.md step 7)
+  const map = hasMap ? pt(first, s => s.map) : null;
+  m.fragmentNode = Fn(() => {
+    if (canopy) { Discard(vRank.greaterThanEqual(leafOn)); if (map) Discard(texture(map, vUv).a.lessThan(0.5)); }
+    return vec4(1.0);
+  })();
+  return m;
+}
+
 // ---- shadows.js's casters and contact-AO discs as node materials, handed to its Shadows (the `nodeMaterials` seam):
 // depth(defines, src, side, U) for its DEPTH_VERT / DEPTH_FRAG ShaderMaterials (the near canopy and trunk, the mid
 // tier's ellipsoids; null for anything else), ao() for AO_VERT / AO_FRAG. U is the Shadows' own { lodEye, lodR,
@@ -439,33 +518,13 @@ export function shadowNodeMaterials() {
       const canopy = 'CANOPY' in defines, trunk = 'TRUNK' in defines;
       if ('LOD_MID' in defines && !canopy && !trunk && !('ALPHA' in defines)) return ellipsoidDepth(side, U);
       if (!('LOD_NEAR' in defines) || !(canopy || trunk)) return null;
-      const lodR = uniform(0).setGroup(renderGroup).onRenderUpdate(() => U.lodR.value), eye = uniform(U.lodEye.value).setGroup(renderGroup);
       const m = noInstancing(new NodeMaterial()); m.side = side; m.colorWrite = false; m.name = `gpu depth ${canopy ? 'canopy' : 'trunk'}`;
       m.polygonOffset = !!src.map; m.polygonOffsetFactor = 1.5; m.polygonOffsetUnits = 2;
-      const vRank = varyingProperty('float', 'vRank'), vUv = varyingProperty('vec2', 'vUv');
-      m.vertexNode = Fn(builder => {
-        const { I, IM } = inst(builder);
-        const base = I[3].xyz.toVar(), drop = distance(base.xz, eye.xz).greaterThan(lodR).toVar();
-        const pos = positionGeometry.toVar();
-        if (canopy) { vRank.assign(attribute('leafRank', 'float')); vUv.assign(uv()); }
-        If(drop.not(), () => {   // the wind: as the lit near cards and trunks
-          const wp = IM.mul(vec4(positionGeometry, 1.0)).xyz.toVar(), rel = wp.sub(base).toVar();
-          const slow = windSlow(wp).toVar(), ph = plantPhase(base);
-          if (canopy) { const rank = attribute('leafRank', 'float'); pos.addAssign(crownLocal(I, crownSwayW(rel, crownMicro(rel, rank), slow, rank, 1).add(crownFlexW(rel, slow, ph)))); }
-          else pos.addAssign(crownLocal(I, crownFlexW(rel, slow, ph)));
-        });
-        return select(drop, OUTSIDE, cameraProjectionMatrix.mul(cameraViewMatrix).mul(IM.mul(vec4(pos, 1.0))));
-      })();
-      // leafOn as an object-group uniform, not su's renderGroup one: read in this fragment stage, a renderGroup uniform
-      // cost about 4 ms of wall time over the three cascade renders on WebGPU (one Douglas-fir; docs/webgpu-port.md)
-      const LO = src.userData.leafOn || { value: 1 }, leafOn = uniform(LO.value).onObjectUpdate(() => LO.value);
-      // the map as the game's caster holds it: { value: src.map } taken when Shadows is built, before the season's
-      // swap (a deciduous crown's winter twigs or season texture are not its caster's; docs/webgpu-port.md step 7)
-      const map = src.map && 'ALPHA' in defines ? st({ value: src.map }) : null;
-      m.fragmentNode = Fn(() => {
-        if (canopy) { Discard(vRank.greaterThanEqual(leafOn)); if (map) Discard(texture(map, vUv).a.lessThan(0.5)); }
-        return vec4(1.0);
-      })();
+      // leafOn and the map read per draw from m.userData.gpuSrc (one graph for every species' caster of a kind)
+      const hasMap = !!src.map && 'ALPHA' in defines;
+      m.userData.gpuSrc = { leafOn: src.userData.leafOn || { value: 1 }, map: hasMap ? src.map : null };
+      const g = sharedOf(U, `depth ${canopy} ${hasMap}`, () => depthGraph(canopy, hasMap, m.userData.gpuSrc, U));
+      m.vertexNode = g.vertexNode; m.fragmentNode = g.fragmentNode;
       return m;
     },
     ao() {

@@ -13,7 +13,7 @@ import { syncShared } from './shared.js';
 import { portTerrain, portSkyDome, portSpiritControl, portSpiritWisp, portPrecip } from './portWorld.js';
 import { groundMaterial } from './terrain.js';
 import { portMicro, microTargets } from './micro.js';
-import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights } from './vegetation.js';
+import { portVegetation, shadowNodeMaterials, syncInstances, updateTreeLights, namedInst } from './vegetation.js';
 import { portLeaves } from './leaves.js';
 import { portFar, farCasterMaterial } from './impostors.js';
 import { portShrubs, shrubShadowMaterials } from './shrubfield.js';
@@ -124,8 +124,16 @@ export async function renderer() {
   // every render: the shared uniforms (gpu/shared.js) and, once a frame and at each draw of the world to the screen,
   // every port's sync; the start screen's syncs while it is open
   const render0 = r.render.bind(r);
+  const sc = new THREE.Vector4();
   r.render = (scene, camera) => {
-    if (G.ports && !G.world.scene) forget();   // (main.js disposeWorld has emptied the world: back on the start screen)
+    // main.js's upload step (each part of the scene rendered once into a 1 x 1 scissor with its counts 0 and every other
+    // part hidden, the sun and sky lights among them, so WebGL uploads the part's buffers a task at a time): on WebGPU it
+    // uploads nothing ahead (buffers go up at the first real draw either way) and the hidden lights change every render
+    // object's cache key, so three built every material's graph again without lights and then a third time, with them,
+    // in the first frame (docs/webgpu-port.md, "The entry page: the load and the black stretch"). Passed over
+    if (G.ports && scene === G.world?.scene && r.getRenderTarget() === null && r.getScissorTest() && r.getScissor(sc).z <= 1 && sc.w <= 1) return;
+    if (G.ports && !G.world.scene) forget();
+    if (G.ports && G.world.ready && !G.world.gpuLater) { G.world.gpuLater = true; G.compileLater(G.world); }   // (main.js disposeWorld has emptied the world: back on the start screen)
     if (G.ports && (G.dirty || (scene === G.world.scene && !G.inSpirit && r.getRenderTarget() === null))) { G.dirty = false; frameSync(); }
     if (G.titles.size) titleSyncs();
     syncShared();
@@ -137,6 +145,27 @@ export async function renderer() {
   // on a twig species first seen) has lost its bytes to releaseTexture, so the upload of the old one throws in writeTexture
   // and the frame is lost (docs/webgpu-port.md, "The entry page: the texture asked for after its bytes were dropped").
   // Each texture binding is pointed at its node's texture before the groups are made
+  // three keys an instanced mesh's node graph by the mesh's uuid (RenderObject.getMaterialCacheKey), so each chunk's
+  // trunks, crowns and their casters built the same graph again: on a material whose instance columns come by name from
+  // the geometry (userData.gpuNamedInst: gpu/vegetation.js namedInst), and a mesh whose geometry carries its own, the
+  // uuid is left out and the meshes share one build (docs/webgpu-port.md, "The entry page: the load and the black stretch")
+  const OB = r._objects, cro0 = OB.createRenderObject.bind(OB);
+  OB.createRenderObject = (...a) => {
+    const ro = cro0(...a), P = Object.getPrototypeOf(ro);
+    if (!P.gpuShared) {
+      P.gpuShared = true;
+      const k0 = P.getMaterialCacheKey;
+      P.getMaterialCacheKey = function () {
+        const o = this.object;
+        if (!o?.isInstancedMesh || !this.material?.userData?.gpuNamedInst || !namedInst(o, this.geometry)) return k0.call(this);
+        const c = o.count;
+        o.isInstancedMesh = false; o.count = 1;
+        try { return k0.call(this); } finally { o.isInstancedMesh = true; o.count = c; }
+      };
+    }
+    OB.createRenderObject = cro0;
+    return ro;
+  };
   const B = r._bindings, cb0 = B._createBindings.bind(B);
   B._createBindings = bindings => {
     for (const g of bindings) for (const b of g.bindings) {
@@ -164,11 +193,31 @@ export async function renderer() {
   // is not drawn (Pipelines.isReady false: the object is skipped, the frame drawn without it). Counted per frame drawn
   // to the screen (G.pipes: totals, and up to 600 frames with any of it as [t ms, states built, their ms, pipelines made
   // in the frame, their ms, draws skipped])
-  const PL = r._pipelines, ND = r._nodes, pipes = G.pipes = { states: 0, statesMs: 0, made: 0, madeMs: 0, skipped: 0, frames: [] };
+  const PL = r._pipelines, ND = r._nodes, pipes = G.pipes = { states: 0, statesMs: 0, made: 0, madeMs: 0, skipped: 0, frames: [], byName: {} };
   let fr = null;
   const frameOf = () => (fr ||= [Math.round(performance.now()), 0, 0, 0, 0, 0]);
   const ngr = ND.getForRender.bind(ND);
+  // three's async build (compileAsync) puts a node state in its cache only when the build ends, so every render object
+  // with the same key that compileAsync meets meanwhile builds it again (107 chunks' casters, each its own 18 ms): a
+  // render object whose key is being built waits for that build and shares its state
+  const building = new Map();
   ND.getForRender = (ro, useAsync) => {
+    if (useAsync) {
+      const d = ND.get(ro);
+      if (d.nodeBuilderState === undefined) {
+        const key = ND.getForRenderCacheKey(ro);
+        if (ND.nodeBuilderCache.get(key) === undefined) {
+          const p = building.get(key);
+          if (p) return p.then(st => { if (d.nodeBuilderState === undefined) { st.usedTimes++; d.nodeBuilderState = st; } return d.nodeBuilderState; });
+          const q = ngr(ro, true);
+          if (q?.then) {
+            building.set(key, q); q.then(() => building.delete(key), () => building.delete(key)); pipes.states++;
+            const n = ro.material?.name || ro.material?.type; pipes.byName[n] = (pipes.byName[n] || 0) + 1;
+          }
+          return q;
+        }
+      }
+    }
     const n0 = ND.nodeBuilderCache.size, t0 = performance.now(), out = ngr(ro, useAsync);
     if (ND.nodeBuilderCache.size !== n0) { const ms = performance.now() - t0; pipes.states++; pipes.statesMs += ms; if (r._compilationPromises === null) { const f = frameOf(); f[1]++; f[2] += ms; } }
     return out;
@@ -197,7 +246,96 @@ export async function renderer() {
     for (const T of G.titles) T.gpuPort.ring?.swapItems();
     G.ports?.shrubs?.sync();   // (a twig species' meshes made since the last frame: on the twig node material first)
     if (G.ports && o !== G.world.scene) o.traverse?.(x => { leftover(x); if (x.material?.isShaderMaterial) note(x, x.material, 'compiled while still GLSL'); });
-    return compile0(o, camera, scene);
+    // Three's compileAsync builds a material's graph (its WGSL, in JS: some 18 ms each) only for what is shown and in the
+    // camera's frustum; the rest it skips, and their first draw builds them inside a frame. While a world loads (main.js's
+    // compile step and the shadows' precompile, before w.ready), what is shown and in the frustum is compiled now, as
+    // main.js asks; the rest waits (compiled with it, the hidden tiers in the frustum made the load 16 s longer), and once
+    // the world is ready it is compiled whole (shown or not, wherever it stands) an object at a time in the background
+    // (three's build yields between the stages of each) (docs/webgpu-port.md, "The entry page: the load and the black stretch")
+    if (o?.isScene || !o?.traverse) return compile0(o, camera, scene);
+    const W = G.world;
+    if (W && !W.ready) {
+      if (inView(o, camera)) return compile0(o, camera, scene);
+      G.later.push([o, camera, scene, r.getRenderTarget()]); return Promise.resolve();
+    }
+    return compileWhole(o, camera, scene);
+  };
+  const inView = (o, camera) => {
+    for (let x = o; x; x = x.parent) if (!x.visible) return false;
+    if (!o.frustumCulled || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return true;
+    camera.updateMatrixWorld(); PS.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    FR.setFromProjectionMatrix(PS, camera.coordinateSystem, camera.reversedDepth);
+    return FR.intersectsObject(o);
+  };
+  // o and everything under it built: the frustum and the visibility flags set aside while three projects it (synchronously,
+  // before its first await) and put back at once
+  const compileWhole = (o, camera, scene) => {
+    const flags = [];
+    o.traverse(x => { if (x.frustumCulled || !x.visible) { flags.push([x, x.frustumCulled, x.visible]); x.frustumCulled = false; x.visible = true; } });
+    try { return compile0(o, camera, scene); } finally { for (const [x, f, v] of flags) { x.frustumCulled = f; x.visible = v; } }
+  };
+  const PS = new THREE.Matrix4(), FR = new THREE.Frustum();
+  G.later = [];
+  // the world's waiting compiles, after it is ready: one object at a time, each into the render target it was asked for
+  G.compileLater = async w => {
+    const list = G.later; G.later = [];
+    G.laterLeft = list.length;
+    for (const [o, camera, scene, rt] of list) {
+      if (G.world !== w) return;
+      G.laterLeft--;
+      let p;
+      const prev = r.getRenderTarget();
+      try { r.setRenderTarget(rt); p = compileWhole(o, camera, scene); } catch (e) { p = null; } finally { r.setRenderTarget(prev); }
+      try { await p; } catch (e) { /* (an object since disposed: its build is three's to drop) */ }
+      await new Promise(res => setTimeout(res, 0));
+    }
+  };
+  // A draw in a frame whose graph is not built (a level of detail first shown, a body or a caster new to the world) is
+  // passed over in that frame and its graph built in the background, as three's own getForRenderDeferred does: drawn a
+  // few frames late instead of a frame of a second or more (docs/webgpu-port.md, "The entry page: the load and the black
+  // stretch"). Only once the world is ready, only the world's scene and its shadow passes, and never the ground, the
+  // sky or the water (a post pass is in a scene of its own): their absence would be a hole in the frame
+  // (one build at a time: each build's first stage runs before it yields, and a frame's hundred started at once were a
+  // task of 1.3 s)
+  const buildQ = [];
+  let pumping = false;
+  const pump = async () => {
+    if (pumping) return;
+    pumping = true;
+    try {
+      while (buildQ.length) {
+        const [ro, d] = buildQ.shift();
+        if (d.nodeBuilderState === undefined) try { await ND.getForRender(ro, true); } catch (e) { /* (a render object since disposed) */ }
+        d.gpuQueued = false;
+      }
+    } finally { pumping = false; }
+  };
+  const rod0 = r._renderObjectDirect, KEEP = /^(ground|sky|gpu water)/;
+  G.deferred = 0;
+  const NODEFER = P.get('nodefer') === '1';   // (?nodefer=1: built in the frame, as three does, for the measure)
+  const deferOK = (material, scene) => {
+    const W = G.world, S = W?.m?.shadows;
+    return !NODEFER && !!W?.ready && r._compilationPromises === null && !KEEP.test(material.name) && (scene === W.scene || scene === S?.scene || scene === S?.ao?.scene);
+  };
+  r._renderObjectDirect = function (object, material, scene, camera, lightsNode, group, clippingContext, passId) {
+    if (deferOK(material, scene)) {
+      const ro = this._objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId);
+      const d = ND.get(ro);
+      if (d.nodeBuilderState === undefined && ND.nodeBuilderCache.get(ND.getForRenderCacheKey(ro)) === undefined) {
+        if (!d.gpuQueued) { d.gpuQueued = true; buildQ.push([ro, d]); pump(); }
+        G.deferred++;
+        return;
+      }
+    }
+    return rod0.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId);
+  };
+  // and its pipeline made as compileAsync makes one (createRenderPipelineAsync), the draw passed over until it is ready
+  // (made in the frame, the GPU's compile of a hundred new pipelines held the frames for seconds)
+  const pur0 = PL.updateForRender.bind(PL);
+  G.asyncPipes = 0;
+  PL.updateForRender = ro => {
+    if (PL.get(ro).pipeline === undefined && deferOK(ro.material, ro.scene)) { PL.getForRender(ro, []); G.asyncPipes++; return; }
+    return pur0(ro);
   };
   // the device lost (three does not report a destroyed one: docs/webgpu-port.md, part c): main.js's own listener holds
   // the frames and says so, then the page reloads on the same tile and day (the place within it is not carried)
