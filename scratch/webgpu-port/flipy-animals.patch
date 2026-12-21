@@ -1,0 +1,41 @@
+flipy-animals.patch: the checking mode's edits to the animals lane's files (docs/webgpu-port.md, "The checking mode: the
+page drawn upside down"), to apply after that lane merges: `git apply scratch/webgpu-port/flipy-animals.patch`.
+The flat-shaded normal (cross(dFdx(vView), dFdy(vView)), the game's FLAT_SHADED) takes dFdy from gpu/flipy.js, which is
+TSL's own when the page is upright (the WGSL unchanged) and its negation under ?flipy=1. Nothing else in animals.js,
+animalParts.js, animalHero.js, animalReptiles.js, animalSil.js, animalSums.js or shadows.js reads the screen's y.
+Figures with it applied locally (WebGPU under ?flipy=1; over the module's or body's own pixels):
+  whole.sh lamar_eye (July), the animals' change: 5.50 without the patch, 1.14 with it (upright 5.96, fallback 0.04)
+  whole.sh home_eye (July), the animals' change: 7.09 without, 0.38 with (upright 11.63, fallback 0.03)
+  player.sh home_rodent (the ground squirrel, part rig): over the body 37.5 without, 0.95 with (upright 2.42, fallback 0.85)
+  player.sh home_coyote (skinned, smooth normals): 0.34 with (upright 1.00, fallback 0.20)
+
+diff --git a/client/src/gpu/animalParts.js b/client/src/gpu/animalParts.js
+index 8ca1992..bb3377b 100644
+--- a/client/src/gpu/animalParts.js
++++ b/client/src/gpu/animalParts.js
+@@ -2,8 +2,9 @@ import * as THREE from 'three';
+ import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
+ import {
+   Fn, If, float, int, vec3, vec4, mat4, varyingProperty, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionLocal,
+-  normalize, dot, cross, max, min, clamp, mix, smoothstep, step, floor, cos, sin, abs, saturate, dFdx, dFdy, select, length,
++  normalize, dot, cross, max, min, clamp, mix, smoothstep, step, floor, cos, sin, abs, saturate, dFdx, select, length,
+ } from 'three/tsl';
++import { dFdy } from './flipy.js';
+ import { uniforms as atmo } from '../atmosphere.js';
+ import { SELF_LIT } from '../animals.js';
+ import { underwingLight } from '../animalModels.js';
+diff --git a/client/src/gpu/animals.js b/client/src/gpu/animals.js
+index 2011f6b..55ec3b7 100644
+--- a/client/src/gpu/animals.js
++++ b/client/src/gpu/animals.js
+@@ -3,8 +3,9 @@ import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
+ import {
+   Fn, If, float, int, ivec2, ivec4, vec3, vec4, mat3, mat4, bufferAttribute, instancedBufferAttribute, varyingProperty, uniformArray, texture, textureLoad,
+   cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionLocal, normalize, dot, cross, abs, max, min, clamp, mix, smoothstep, step, floor, cos, sin,
+-  saturate, dFdx, dFdy, select,
++  saturate, dFdx, select,
+ } from 'three/tsl';
++import { dFdy } from './flipy.js';
+ import { uniforms as atmo } from '../atmosphere.js';
+ import { SELF_LIT } from '../animals.js';
+ import { su } from './shared.js';
