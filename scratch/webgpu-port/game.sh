@@ -102,7 +102,7 @@ compare() {
     $N "$C" evalf "$H/h.js" >/dev/null
     [ $side = entry ] && [ -n "$XPRE" ] && echo "entry pre: $($N "$C" evalf "$XPRE" | head -c 400)"
     [ "$X" = c ] && X="__we.tile.size / 2"; [ "$Z" = c ] && Z="-__we.tile.size / 2"
-    if [ $V = eye ]; then ev "__h.eye($X,$Z,$Y)" >/dev/null; else ev "__we.setHour(10); __h.air($X,$Z,150,$Y); setInterval(() => { __we.flight.pitch = -0.08; }, 10)" >/dev/null; fi
+    if [ $V = eye ]; then ev "__h.eye($X,$Z,$Y)" >/dev/null; else ev "__we.setHour(10); __h.air($X,$Z,${ALT:-150},$Y); setInterval(() => { __we.flight.pitch = ${PITCH:--0.08}; }, 10)" >/dev/null; fi
     pump ${SETTLE:-$([ $V = eye ] && echo 10 || echo 20)}
     $N "$C" evalf "$HERE/state.js" >/dev/null
     # (state.js prep bakes the twig shrubs' pictures with the page's renderer: on the entry page the twigs' own bake
@@ -127,6 +127,8 @@ compare() {
 }
 P_home_start="utm10n_680_4280 air c c 0 g_home_start"; P_lamar_start="utm12n_557_4964 air c c 0 g_lamar_start"
 P_home_eye="utm10n_680_4280 eye 5736.3 -6156.6 0.805 g_home_eye"; P_lamar_eye="utm12n_557_4964 eye 2468 -7822 0 g_lamar_eye"
+# the spirit's view 50 m south of the page's first listed animal, ALT=15 m up (souls, glows and the near bar's subjects close)
+P_home_souls="utm10n_680_4280 air __we.animals.list[0].x __we.animals.list[0].z+50 0 g_home_souls"
 
 case $1 in
   play) play "$2" ;;

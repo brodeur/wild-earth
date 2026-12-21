@@ -231,7 +231,9 @@ export async function renderer() {
   };
   const prd = PL.isReady.bind(PL);
   PL.isReady = ro => { const ok = prd(ro); if (!ok && r._compilationPromises === null) { pipes.skipped++; frameOf()[5]++; } return ok; };
+  let ticks = 0;
   const tick = () => {
+    if (++ticks % 120 === 0) pruneNotes();
     if (fr) { if (pipes.frames.length < 600) pipes.frames.push(fr.map(v => Math.round(v * 10) / 10)); fr = null; }
     G.dirty = true; requestAnimationFrame(tick);
   };
@@ -415,7 +417,10 @@ function portTags(mod) {
 function looseAnimal(o, A) {
   for (let p = o; p; p = p.parent) if (p === A.A.group) return;
   A.roots.add(o);
-  if (!A.material(o)) { if (!o.userData.gpuWaiting) note(o, o.material, 'animal path without a node form here'); o.userData.gpuWaiting = true; return; }
+  if (!A.material(o)) { if (!o.userData.gpuWaiting) o.userData.gpuWaiting = note(o, o.material, 'animal path without a node form here'); return; }
+  // (a mesh met before its model was known, ported since: its note goes, by the key it was made under; the material's
+  // type and name now are the node form's)
+  if (typeof o.userData.gpuWaiting === 'string') { G.unported.delete(o.userData.gpuWaiting); delete o.userData.gpuWaiting; }
   A.casters.delete(o);
   for (const p of G.world.m.shadows?.casters.get(o) || []) { const mat = A.caster(o, p); if (mat) p.material = mat; }
 }
@@ -439,7 +444,18 @@ G.report = () => {
 };
 function note(o, mt, why) {
   const k = `${mt.type} ${mt.name || o.name || ''}`.trim();
-  if (!G.unported.has(k)) G.unported.set(k, { why, object: o.name || o.type, at: Math.round(performance.now()) });
+  if (!G.unported.has(k)) G.unported.set(k, { why, object: o.name || o.type, parent: o.parent ? o.parent.name || o.parent.type : null, at: Math.round(performance.now()), ref: new WeakRef(o) });
+  return k;
+}
+// a note whose object has left every scene since (a body put down, a model swapped) is dropped: it no longer stands in
+// play (docs/webgpu-port.md, "The entry page: the note that stood through play")
+G.prunedNotes = [];
+function pruneNotes() {
+  for (const [k, v] of G.unported) {
+    const o = v.ref?.deref(); if (!v.ref) continue;
+    let r = o; while (r?.parent) r = r.parent;
+    if (!o || !r?.isScene) { G.unported.delete(k); if (G.prunedNotes.length < 20) G.prunedNotes.push([k, v.why, v.object, v.parent, v.at, Math.round(performance.now())]); }
+  }
 }
 
 // ---- the port of a built world (main.js, before its compile step)
@@ -558,7 +574,7 @@ function latePlayers(w, A) {
     for (const [mesh, model] of [b ? [b.mesh, b.model] : null, b?.hero?.shell ? [b.hero.shell, b.model] : null, c.ground?.isMesh && c.groundModel ? [c.ground, c.groundModel] : null].filter(Boolean)) {
       if (!mesh || playerPorted.has(mesh)) continue;
       A.models.set(mesh, model); A.roots.add(mesh);
-      if (A.made.has(mesh) && !A.made.get(mesh)) { A.made.delete(mesh); delete mesh.userData.gpuWaiting; G.unported.delete(`${mesh.material.type} ${mesh.material.name || mesh.name || ''}`.trim()); }   // (the sweep met it before its model was known)
+      if (A.made.has(mesh) && !A.made.get(mesh)) { A.made.delete(mesh); G.unported.delete(typeof mesh.userData.gpuWaiting === 'string' ? mesh.userData.gpuWaiting : `${mesh.material.type} ${mesh.material.name || mesh.name || ''}`.trim()); delete mesh.userData.gpuWaiting; }   // (the sweep met it before its model was known)
       if (!A.material(mesh)) note(mesh, mesh.material, 'player body path not ported');
       A.casters.delete(mesh);
       const S = w.m.shadows;
