@@ -88,6 +88,7 @@ compare() {
   local SP=$([ $V = air ] && echo true || echo false)
   local PR=${PREP:-"{shadows:true,micro:$([ $V = eye ] && echo true || echo false),trees:'all',mid:true,far:'all',farCasters:true,close:true,shrubs:true,shrubCasters:true,grass:{shells:true,cards:true,blades:true,sheets:true},rocks:true,rockCasters:true,water:true,animals:{kinds:['skin','planar','rig','part','planarPart','hero','reptile','snake']},forbs:true,emergents:true,litter:true,fruit:true,weather:true,trails:true,spirit:$SP}"}
   for side in game entry; do
+    [ $side = game ] && [ -n "$SKIPGAME" ] && [ -s "$OUT/${NAME}_gapply.js" ] && { echo "game: the last dump and frame kept (SKIPGAME)"; continue; }
     local PAGE=$([ $side = game ] && echo "client/" || echo "client/webgpu-game.html")
     $N "$HERE/clearcache.mjs" >/dev/null
     if [ $V = eye ]; then $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1&as=coyote" >/dev/null
@@ -95,14 +96,14 @@ compare() {
     else $N "$C" nav "http://127.0.0.1:$PORT/$PAGE?skip=1&tile=$T&gpu=1" >/dev/null
       for i in $(seq 1 60); do r=$(ev "!!(window.__we && __we.gpu && __we.gpu.stats().passes.main)"); [ "$r" = true ] && break; pump 3; done; fi
     $N "$C" evalf "$H/h.js" >/dev/null
+    [ $side = entry ] && [ -n "$XPRE" ] && echo "entry pre: $($N "$C" evalf "$XPRE" | head -c 400)"
     [ "$X" = c ] && X="__we.tile.size / 2"; [ "$Z" = c ] && Z="-__we.tile.size / 2"
     if [ $V = eye ]; then ev "__h.eye($X,$Z,$Y)" >/dev/null; else ev "__we.setHour(10); __h.air($X,$Z,150,$Y); setInterval(() => { __we.flight.pitch = -0.08; }, 10)" >/dev/null; fi
     pump ${SETTLE:-$([ $V = eye ] && echo 10 || echo 20)}
     $N "$C" evalf "$HERE/state.js" >/dev/null
     # (state.js prep bakes the twig shrubs' pictures with the page's renderer: on the entry page the twigs' own bake
-    # renderer, the WebGL one the entry gave them, as the game's own bakes there use; the atlases keep their bytes: on this
-    # page a later draw uploads them again after the first upload dropped them, docs/webgpu-port.md "The entry page")
-    [ $side = entry ] && ev "(() => { const T = __we.grass.shrubs?.twigs; if (!T) return 'no twigs'; const b = T.bake.bind(T); T.bake = r => { const out = b(r?.isWebGPURenderer ? T.renderer : r); for (const t of T.atlas || []) if (t.isTexture) t.onUpdate = null; return out; }; return 'twig bake'; })()" >/dev/null
+    # renderer, the WebGL one the entry gave them, as the game's own bakes there use)
+    [ $side = entry ] && ev "(() => { const T = __we.grass.shrubs?.twigs; if (!T) return 'no twigs'; const b = T.bake.bind(T); T.bake = r => b(r?.isWebGPURenderer ? T.renderer : r); return 'twig bake'; })()" >/dev/null
     echo "$side prep: $(ev "__p.prep($PR)" | head -c 300)"; ev "__p.loadTreeMats()" >/dev/null
     if [ $side = game ]; then evo "$OUT/${NAME}_gstate.json" "__p.dump().then(JSON.stringify)"
       { printf '(__p.apply('; cat "$OUT/${NAME}_gstate.json"; printf '), __p.capture())'; } > "$OUT/${NAME}_gapply.js"
@@ -111,9 +112,11 @@ compare() {
       LEFT="(() => { const n = {}; __p.scene.traverse(o => { for (const m of [o.material].flat()) if (m && !m.isNodeMaterial && (o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.visible && m.colorWrite !== false) n[m.type + ' ' + (m.name || o.name)] = (n[m.type + ' ' + (m.name || o.name)] || 0) + 1; }); return JSON.stringify(n); })()"
       r=$(ev "$LEFT" | head -c 600); echo "entry left on a GLSL material in the held scene: $r"; fi
     $N "$C" evalf "$OUT/${NAME}_gapply.js" > "$OUT/${NAME}_$side.txt"
-    # (the entry's first draw of the held scene can fail once: a texture uploaded and its bytes dropped is bound anew,
-    # docs/webgpu-port.md "The entry page"; the second draw is the frame)
-    if [ $side = entry ] && head -c 4 "$OUT/${NAME}_$side.txt" | grep -q EXC; then echo "entry: first draw failed ($(head -c 120 "$OUT/${NAME}_$side.txt" | tr '\n' ' ')), drawn again"; $N "$C" evalf "$OUT/${NAME}_gapply.js" > "$OUT/${NAME}_$side.txt"; fi
+    [ $side = entry ] && echo "entry device errors (validation, all load long): $(ev "JSON.stringify(__weGpuState.gpuErrors ? { n: __weGpuState.gpuErrors.n, first: __weGpuState.gpuErrors.first.slice(0, 2).map(e => e.msg.slice(0, 160)) } : 'none read')")"
+    [ $side = entry ] && [ -n "$XPOST" ] && echo "entry post: $(ev "$XPOST" | head -c 3000)"
+    # (a draw that throws is a fault, never drawn again: docs/webgpu-port.md, "The entry page: the texture asked for
+    # after its bytes were dropped")
+    if head -c 4 "$OUT/${NAME}_$side.txt" | grep -q EXC; then echo "$side: THE DRAW FAILED: $(head -c 300 "$OUT/${NAME}_$side.txt" | tr '\n' ' ')"; fi
   done
   echo "-- $NAME: the entry page (WebGPU) against the game (WebGL), one dumped state"
   $PY compare.py "$OUT/${NAME}_game.txt" "$OUT/${NAME}_entry.txt" "$OUT/${NAME}_cmp"

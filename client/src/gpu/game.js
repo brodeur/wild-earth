@@ -61,6 +61,7 @@ const G = {
   renderer: null, world: null, ports: null, titles: new Set(), dirty: true, inSpirit: false,
   unported: new Map(),   // material type + name -> what was left on a material WebGPURenderer cannot draw as the game does
   lost: null,
+  keptAttrs: 0,   // attributes a disposed geometry's render objects drew but it no longer holds, kept on the GPU (renderer())
 };
 window.__weGpuState = G;   // debugging and the harness (scratch/webgpu-port/game.sh): no position or player state in it
 
@@ -87,6 +88,13 @@ const titleSyncs = () => {
     T.gpuPort.ring?.sync();
   }
 };
+
+// the geometry being disposed now (BufferGeometry.dispose), for the renderer's attribute disposal (renderer())
+let disposing = null;
+{
+  const BG = THREE.BufferGeometry.prototype, dis0 = BG.dispose;
+  BG.dispose = function () { const prev = disposing; disposing = this; try { return dis0.call(this); } finally { disposing = prev; } };
+}
 
 // a property the renderer must keep at one value whatever main.js sets (the page's output: the materials' own transform)
 const pin = (o, k, v) => Object.defineProperty(o, k, { get: () => v, set: () => {}, configurable: true });
@@ -120,6 +128,33 @@ export async function renderer() {
     syncShared();
     return render0(scene, camera);
   };
+  // a render object's bind groups are cloned from its node state's, whose texture bindings hold the texture each node
+  // held when the state was built; three uploads that texture before the binding's own update moves it to the node's
+  // current one. A shared texture replaced and disposed since (the twig shrubs' atlases at each re-bake, TwigShrubs.bake
+  // on a twig species first seen) has lost its bytes to releaseTexture, so the upload of the old one throws in writeTexture
+  // and the frame is lost (docs/webgpu-port.md, "The entry page: the texture asked for after its bytes were dropped").
+  // Each texture binding is pointed at its node's texture before the groups are made
+  const B = r._bindings, cb0 = B._createBindings.bind(B);
+  B._createBindings = bindings => {
+    for (const g of bindings) for (const b of g.bindings) {
+      const v = b.isSampledTexture ? b.textureNode?.value : null;
+      if (v && b.texture !== v) b.texture = v;
+    }
+    return cb0(bindings);
+  };
+  // A disposed geometry's GPU buffers, three destroys at once: every attribute the geometry holds, and every attribute
+  // its render objects were last drawn with that it no longer holds (an InstancedMesh's instanceMatrix and instanceColor,
+  // an attribute moved to another geometry). hero.js swap gives a herd's mesh the hero geometry, moving its instance
+  // attributes (aAnim, ...) over, and disposes the old one: the mesh's own instanceMatrix and the moved attributes are
+  // destroyed under the live mesh, which goes on drawing them. WebGL uploads such an attribute again; on WebGPU every later
+  // submit that draws it is refused and the frame is black (docs/webgpu-port.md, "The entry page: Lamar's black frame").
+  // So of a disposed geometry only what it holds itself is destroyed; the rest stays with the mesh, as on WebGL, where a geometry's dispose leaves them
+  const At = r._attributes, del0 = At.delete.bind(At);
+  At.delete = a => {
+    const g = disposing;
+    if (g && a !== g.index && !Object.values(g.attributes).includes(a)) { G.keptAttrs++; return null; }
+    return del0(a);
+  };
   const tick = () => { G.dirty = true; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   // the spirit's post pass reads the frame by viewportTexture inside its own render (gpu/spirit.js postMaterial): the
@@ -146,6 +181,13 @@ export async function renderer() {
     setTimeout(() => location.replace(`${location.pathname}?${q}`), 1500);
   });
   addEventListener('pagehide', () => { G.leaving = true; });
+  // the device's own errors (a validation error drops that submit's frame: three reports none of them), counted, the
+  // first few kept by their message (WebGPU's, naming the buffer or pipeline; no position, nothing sent)
+  G.gpuErrors = { n: 0, first: [] };
+  r.backend.device.addEventListener('uncapturederror', e => {
+    G.gpuErrors.n++;
+    if (G.gpuErrors.first.length < 8) G.gpuErrors.first.push({ at: Math.round(performance.now()), msg: String(e.error?.message).slice(0, 400) });
+  });
   return r;
 }
 

@@ -1022,6 +1022,73 @@ before it.
 errors the lane saw while a world builds (I did not read the device's error scope), frame times (the speed lane's
 work), a displayed window.
 
+## The entry page: the texture asked for after its bytes were dropped (2026-12-20)
+
+**The texture.** A watch on `WebGPUTextureUtils.updateTexture` for a texture whose image bytes are `null` caught one at
+every pose: a 2048 x 896 `DataTexture`, the twig shrubs' picture atlas (`TwigShrubs.bake`'s `twA`/`twB`), asked for by
+`Bindings._createBindings` for the shrub field's far mesh (`gpu shrubfield`) in the harness's held scene. Not the
+current atlas: the one the page baked first, which `state.js` prep's bake had replaced and disposed.
+
+**Who dropped its bytes, who asked again.** The page's first bake made atlas A; the first WebGPU draw uploaded it and
+`releaseTexture`'s `onUpdate` dropped its bytes (as it should). The harness's bake made B, set `twA.value = B`, and
+disposed A, which deletes three's record of it. The node materials read B from the next `syncShared` on. But three r186.1
+makes a render object's bind groups by cloning its node state's, and a cloned texture binding carries the texture the
+node held **when the state was built**; `_createBindings` uploads that texture first and only then lets the binding's
+`update()` move to the node's current one. The held scene is a new `Scene` (a new lights node, so new render objects on
+the cached state), and the state of the shrub field's material had been built while A was current: so A, disposed and
+without bytes, was made again and `writeTexture` was handed `null` (`Overload resolution failed`); the frame threw, and
+A's new GPU texture stayed empty. Not a `needsUpdate` (a setter watch saw none), not a new version (A was at 1).
+
+**Play reaches the broken state.** Without the harness, as the coyote at home, one re-bake of the twigs (what
+`bakeNew` does when a twig species is first seen while walking) leaves the shrub field's cached state holding the
+disposed atlas with no bytes (`nodeBuilderCache`: `tmpl 49460072 data:null`, the node on the new one). Any render object
+made later on that state throws its frame. In the steps I played (walking, the sniff, the dig, two hours, rain) none was
+made for the shrub field, so I saw no failed frame in play; the harness's held scene is one such maker, and stale
+templates are common on the page (29 counted in that short play, all the cascades' double-buffered targets, harmless
+because those keep their storage). So the fault is the page's, fixed in the entry: `gpu/game.js` `renderer()` wraps
+`renderer._bindings._createBindings` to point each texture binding at its node's current texture before the groups are
+made. The harness's two work-rounds are gone: the retry of a failed draw (a throw is now reported as a failure) and the
+atlases' `onUpdate = null` (no atlas is uploaded twice now).
+
+**Lamar's black frame, a second fault.** With the texture fixed, `lamar_eye` still came out wholly black, with no
+exception. The device's own errors (now counted by the page: `__weGpuState.gpuErrors`, `uncapturederror`) showed
+978 `[Buffer] used in submit while destroyed` over the hold, every submit of the main pass refused. A hook on
+`GPUBuffer.destroy` installed before the page loads (CDP `Page.addScriptToEvaluateOnNewDocument`) found the buffer
+(39,680 bytes: a 620-instance `instanceMatrix`) destroyed at load by `hero.js swap` disposing a herd's pre-hero
+geometry. Three's geometry disposal on WebGPU destroys every attribute the geometry holds **and every attribute its
+render objects were drawn with that it no longer holds** (`Geometries` `onDispose`, its "node attributes" loop): the
+InstancedMesh's own `instanceMatrix` (and `instanceColor`), and the instance attributes `swap` moved onto the hero
+geometry. The mesh lives on with the hero geometry and draws them; WebGL would upload them again, WebGPU refuses the
+submit. The fix, in the entry: `gpu/game.js` marks the geometry being disposed (a wrap of
+`BufferGeometry.prototype.dispose`, the entry page only) and its renderer's attribute disposal destroys only what that
+geometry still holds itself; the rest stays with its mesh (as on WebGL, where a geometry's dispose leaves them; freed
+with their objects). 60 attributes kept at Lamar's load (`keptAttrs`). After it: 0 device errors over the whole hold at
+all four poses, twice.
+
+Whether play hits the black frame I could not show: the four hero species' pools are swapped at Lamar's load in play
+too (`heroSettings.log`: bison, grizzly, puma, wolf), so the buffers are destroyed in play, but my server's page
+mirrored another host's animals (one animal, the player) and no herd came near, and one bison forced onto hero tier 0
+drew without an error with the fix turned off. The harness's state draws the game's own bison herd on those tiers.
+Treat it as reachable when a hero species' herd comes into range; unproven.
+
+**The figures** (`CDP_PORT=9388 PORT=8795 OUT=<scratch> ./game.sh compare home_start lamar_start home_eye lamar_eye`,
+twice, the evening of 20 December; the first draw succeeded at every pose, no retry; 0 device errors on the entry):
+
+| Pose | Before (the orchestrator's) | Run A | Run B |
+|---|---|---|---|
+| home_start | 0.051 | 0.051 | 0.051 |
+| lamar_start | 0.085 | 0.037 | 0.037 |
+| home_eye | 1.91 | 1.67 | 1.96 |
+| lamar_eye | black | **1.92** | **1.90** |
+
+Lamar from the air falls from 0.085 to the test page's 0.037: the harness's retry drew with the disposed atlas made
+again empty, so the twig shrubs' pictures were blank in the old figure (the lane's 0.085 too).
+
+**For Aaron, the `null` question.** Nothing here needed `gpuRelease.js` changed. The atlas's bytes were `null`
+because three asked for a disposed texture, not because the drop is wrong; with the binding fixed nothing is uploaded
+twice. An empty array in place of `null` would not have helped this one: the disposed atlas would have been made again
+empty all the same (not tried). It still matters for geometry (part b: three's WebGPU path reads `attribute.array`
+when it builds a pipeline); the entry's sweep already leaves empty arrays for what it drops itself.
 
 ## The checking mode: the page drawn upside down (2026-12-20)
 
