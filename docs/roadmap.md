@@ -485,7 +485,9 @@ browser stays the renderer.
      to 0.01); the micro patch's clip order fixed (exact at Lamar, still open at home). The trees' last pieces merged (`?closelife=1`, `?sqcut=1`, `?dens=1`): the census is ported but for the entry page (the seam is Aaron's
      call). Running: the animals' WebGPU-only residues. The ship gate's
      frame, timed at last (a lane holding its drawing): home 16.2 ms on WebGPU against the game's 17.4, Lamar 14.5 to 15.6 against 12.3:
-     the gate passes at home and not yet at Lamar.
+     the gate passes at home and not yet at Lamar. Lamar's 2.5 ms are the trees (1.5), the animals (0.8) and the shrub field (0.5): a speed lane to
+     come, alone on the GPU. Running besides the animals' residues: the checking mode (`?flipy=1` across every module) and three
+     differences left on the fallback (the micro patch at home, the granary holes' rims, the dens' wire).
 
 ## The acorn game, version two
 

@@ -11900,3 +11900,12 @@ the page except the entry page itself, which waits on the two-line seam in the g
 A question of the lane's for Aaron, not taken: the game never cuts the leaf level round the squirrel (the leaf level
 came after the cut), so leaf-level leaves stand in its view in a leafy crown on both renderers; fixing it changes the
 game's picture.
+
+## 2026-12-20: Lamar's start view is 2.5 ms behind on WebGPU, and it is the trees, the animals and the shrubs
+
+Timed a third time with the lane holding (11.9 ms the game, 14.5 WebGPU) and knocked out module by module (in
+`docs/webgpu-port.md`, under the orchestrator's check of the whole page): the trees cost 2.2 ms in the game and 3.7 on
+WebGPU, the animals 0.9 and 1.7, the shrub field 0.8 and 1.3; the ground and the spirit's view are level. Decided: the
+gate's Lamar frame is worked on as a speed lane of its own, run alone (no other lane drawing), trees first; not
+started while three lanes are tracing differences. Rejected: reading the gap as contention (three readings agree,
+and the game's time did not move).

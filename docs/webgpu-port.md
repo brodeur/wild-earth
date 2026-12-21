@@ -1876,6 +1876,27 @@ idle, and an earlier Lamar gap (the sagebrush) turned out to be contention, so t
 nothing else alive before work is spent on it; the game's own steadiness there argues it is real. The fallback is two
 to two and a half times the game's time; it left the gate on 2026-12-19.
 
+**Lamar's start view, module by module (16:22 to 16:46, the running lane holding, load 9 to 24).** `HIDE=<module> NOTIME=
+NOMODS= ./whole.sh lamar_start`, each module left out of both sides in turn; wall ms, the median with the minimum where
+the two part (the last four rows ran as two new lanes set themselves up):
+
+| Left out | Game | WebGPU | The module's cost: game / WebGPU |
+|---|---|---|---|
+| nothing | 11.9 | 14.5 | |
+| trees | 9.8 | 10.8 | 2.2 / 3.7 |
+| shrubs | 11.2 | 13.2 | 0.8 / 1.3 |
+| animals | 11.0 | 12.8 | 0.9 / 1.7 |
+| grass | 12.7 (11.9) | 17.8 (14.5) | none to see |
+| rocks | 12.2 | 17.8 (15.4) | none to see |
+| water | 11.7 | 17.0 (14.1) | none to see |
+| trees, shrubs, grass and rocks together | 7.5 (6.7) | 7.7 (7.4) | |
+
+The gap is real (11.9 against 14.5: the third reading of the same 2.5 ms) and it is not the ground or the spirit's
+view, which are level with everything planted hidden. It is the trees first (1.5 ms dearer on WebGPU from 150 m: the
+mid and far tiers of Lamar's conifers), then the animals (0.8) and the shrub field (0.5). Home's start view has the
+same modules and is ahead, so what differs is how much of each Lamar puts in view. That is where a speed lane goes
+next, alone on the GPU.
+
 Not re-run by me: the lane's own six poses in July, the frames without each module from the air, the lane's four trees.
 
 ## The weather: rain and snow on the page (2026-12-20)
