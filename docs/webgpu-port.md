@@ -836,6 +836,45 @@ near set last changed. A small body (under 0.6) gets duff hummocks under the oak
 does not, and one that played small keeps the crowns of when it last did (litter's `update` returns before
 `buildCrowns` while hidden), until the patch's nodes are made again elsewhere.
 
+### 2. The close life's rims: the instance's product cut to xyz before the model-view
+
+**The cause.** The game's `project_vertex` for an instanced mesh multiplies `instanceMatrix * vec4(transformed, 1.0)` and
+hands that whole vec4 on to `modelViewMatrix *` and `projectionMatrix *`; three's node instancing (r186.1 `instance()`)
+keeps only its `.xyz` as `positionLocal` and the model-view product rebuilds `vec4(xyz, 1.0)`, so the shader compiler
+folds the clip position in another order. The holes sit 4.6 km out (a float32 step of 0.5 mm) and their 2 cm decals are
+seen from a metre, so a last-bit change in the clip position moves each decal's sharp edges by a fraction of a pixel:
+the ring at each rim.
+
+**Evidence.** The GL state at the draw is the same in both renderers (polygon offset -1 / -4, `LEQUAL`, depth write on,
+blend and alpha-to-coverage off, back faces culled, 4 samples, 24-bit depth), and r186.1's `setPolygonOffset` calls
+`gl.polygonOffset` as `WebGLRenderer` does. Not depth ties: units of -400 on both sides moved nothing. Not the draw order
+(the page drew butts, galls, holes; the game, by material id, holes, butts, galls): giving the page the game's order moved
+nothing. With everything else hidden and the holes alone over black, the frames still differed (0.069 over the frame,
+max 181), all at the decals' edges. Written into the colour as the low bits of a float, the view position
+(`modelViewMatrix * instanceMatrix * p`) was bit-identical in the two renderers and `gl_Position` was not (1.4 % of the
+frame). A uniform 1 in place of the rebuilt w, and the CPU's model-view, each gave a frame bit-identical to before; the
+instance's product kept whole as a vec4 took the holes alone to 0.000 (max 1). Built with the camera's view matrix in
+float32 instead of the CPU's model-view, it was 0.085 again: both halves are needed.
+
+**The change.** `gpu/treeLife.js` `portCloseLife`: each of the three materials' `vertexNode` is `cameraProjectionMatrix *
+(highpModelViewMatrix * (instanceMatrix * vec4(positionGeometry, 1.0)))`, the instance's columns read from the mesh's own
+attribute (`gpu/vegetation.js` `instanceColumns`, kept current each frame by `syncInstances`); three's instancing still
+runs for the normal and the world position the lighting reads. `CloseLife.ensure` replaces a mesh's instance attribute
+when its capacity grows, so the page's CloseLife has `ensure` wrapped to give that mesh a material built anew (the client's
+class is untouched).
+
+| Pose (`treelife.sh closelife`, `LOOK=0.9`, records `same`) | Fallback before: over the game's changed pixels | after | WebGPU before / after (for the record) |
+|---|---|---|---|
+| home (4650, -5250), yaw 0 (the orchestrator's) | 4.98, 18 % over 8, max 182 | **0.006**, 0.01 % over 8 | 5.56 / 2.35 |
+| home (`treelife.sh closelife home`, mine) | 2.91, 18 % over 8 | **0.000**, 0 % | 3.23 / 1.01 |
+
+The "before" at the orchestrator's pose is with differences 1 and 3 already fixed (it was 4.7 in the orchestrator's run).
+WebGPU's figures carry the eye-level ground's raster difference behind the decals. Command lines
+(`PORT=8797 CDP_PORT=9391`, the lane's `OUT`; "before" with `HEAD`'s `treeLife.js` swapped in):
+
+    LOOK=0.9 SUF=_look P_a="utm10n_680_4280 4650 -5250 0 o_tl_a" ./treelife.sh closelife a
+    LOOK=0.9 SUF=_look ./treelife.sh closelife home
+
 ### 3. The dens' wire: the model-view matrix multiplied on the GPU
 
 **The cause.** A node material's clip position is `cameraProjectionMatrix * (modelViewMatrix * position)` with

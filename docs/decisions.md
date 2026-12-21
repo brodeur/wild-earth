@@ -11900,3 +11900,15 @@ the page except the entry page itself, which waits on the two-line seam in the g
 A question of the lane's for Aaron, not taken: the game never cuts the leaf level round the squirrel (the leaf level
 came after the cut), so leaf-level leaves stand in its view in a leafy crown on both renderers; fixing it changes the
 game's picture.
+
+## 2026-12-20: the fallback's three differences traced to the port; the game's micro duff left to Aaron
+
+The micro patch at home, the close life's rims and the dens' wire, the three modules left inexact on the WebGL2 fallback,
+each had its cause on the page, not in the WebGL client, which is untouched (`docs/webgpu-port.md`, "Three differences
+on the fallback, traced"). The micro patch: the page rebuilt the patch's material nodes with duff the game never had
+(the game's litter had not shown), so the page now draws the game's dumped nodes and records its own against them, and
+the relief bake follows `MICRO_GLSL`'s order of products. The close life and the dens: their clip positions are built
+as the game's are (the CPU's model-view; for the close life the instance's product kept whole as a vec4), and both are
+now exact on the fallback. Chosen: match the game's arithmetic order in the port's shaders, not loosen the measure.
+For Aaron, not taken: the game's micro relief puts duff under the oaks only if the litter has shown since the near set
+changed, so a large body that never played small sees none, and one that did keeps old crowns.
