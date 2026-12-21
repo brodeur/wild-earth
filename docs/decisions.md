@@ -11823,3 +11823,9 @@ itself, and WebGPU's 0..1 projection rounded otherwise, letting 9 % more fragmen
 not the fringe, and the game's offset is the target); computing the position camera-relative (it would be more exact
 than the game and so no nearer it). Left: the fringe at twice the fallback's figure (two compilers' fast-math
 arithmetic), and the terrain's one step deeper on WebGPU, which is the eye-level ground lane's file.
+
+The far herds' few pixels at the start views are the raster's direction: ANGLE draws the game upside down and Dawn
+draws WebGPU upright, so a body of a few pixels covers other samples; drawn upside down, WebGPU's frame takes the far
+herds from 22.5 levels off the game to 0.66, and the fallback drawn so goes from 0 to 22.5. Decided: nothing in the
+animals' files changes for it; it is the frame-wide question the eye-level ground lane raised (`?flipy=1`). The same
+direction explains part of the planar shadows' fringe (10.5 to 6.4 at `home_pair` drawn upside down).

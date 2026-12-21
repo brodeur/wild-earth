@@ -786,9 +786,46 @@ step deeper; the same GL matrix and conversion there would likely take the rest 
 me). Not adopted: a larger polygon offset or a depth bias in the shader (part 9 showed a bias moves the mean, not the
 fringe, and the game's own offset is the target).
 
+Part of the fringe is the raster's direction (residue 2 below, the ground lane's finding): at `home_pair` with the
+WebGPU frame drawn upside down and flipped back (so it rasterises as ANGLE does), the shadows' change against the game
+goes from 10.5 to **6.4** over the touched pixels (signed -0.3 / -0.0 / +0.1); the fallback drawn the same way goes from
+1.05 to 9.0. Like for like, 6.4 against the fallback's 1.05 is what the depth arithmetic still leaves. These figures,
+and the table's, are on later frames, not the first after the state (residue 3): at `home_pair` the two are the same.
+
 Command lines (lane ports): `CDP_PORT=9389 PORT=8796 OUT=<scratch>/cmp ./animals.sh lamar_pair home_pair`; the
 three-tab held state and the live material swaps were scratch scripts (not kept): the counts by an additive
 `vec4(16/255)` fragment, the depths by a `fragCoord.z` output into a `FloatType` target read back.
+
+### 2. The far herds' few pixels at the start views: the raster's orientation (not a fault of the port; left)
+
+**Cause.** ANGLE draws the game's frame upside down into Metal and flips it at the end; Dawn draws WebGPU's upright.
+The multisample positions and the raster's tie-breaking are therefore mirrored between the two, and a far body only
+2 to 50 pixels big, made of sliver triangles, covers other samples: its pixels are lighter or darker and its edge
+moves by 0.1 to 0.8 px. It is the same finding as the eye-level ground lane's ("The eye-level ground on WebGPU,
+traced" on main); the far herds are where the animals show it.
+
+**Evidence** (`home_start`'s view held in three tabs: the start pose, all eight kinds, `trees=0&animals=1`; 35
+clusters of animal pixels that differ, each 2 to 53 px):
+- On WebGPU the clusters differ from the game by 17 to 43 levels over their own pixels; on the fallback by exactly 0.
+- *Not the ground.* With the animals' depth function set to always, no ground can hide any of a body: the same
+  clusters, the same figures.
+- *Not shading.* Every animal material replaced by an opaque white output (the game's program and the page's
+  materials alike): the clusters still differ on WebGPU (7 to 32 levels, a pixel more or less, the centroid moved 0.1
+  to 0.5 px) and the fallback still matches exactly. Coverage, not colour.
+- *Not the animals' code.* A fan of 70 slanted triangles 2 to 30 mm wide, 10 m before the camera, `MeshBasicMaterial`
+  white on black, drawn alone on each backend of the page: WebGPU and the fallback differ on 12 356 of its 78 648
+  pixels (mean 10.2 levels, the 64-level steps of 4x multisampling). WebGPU's frame drawn upside down (the fan's y
+  negated) and flipped back against the fallback: 4 607 (mean 3.8). The fallback drawn upside down against itself:
+  13 213. The sample pattern mirrors with the raster's direction.
+- *The frame drawn upside down.* The whole start view on WebGPU with clip y negated (the projection's y row negated,
+  every one-sided material's side swapped so the faces stay, the capture flipped back): the animals' change against the
+  game goes from 22.5 levels over the touched pixels (85 % over 2) to **0.66** (6 % over 2), the frame's largest
+  difference from 86 to 21. The fallback drawn the same way goes the other way, from 0 to 22.5.
+
+**Left.** Nothing in the animals' files makes it: the bodies, their skinning, their shading and their fading are the
+game's to the pixel once the raster runs the same way. The remedy is frame-wide (the ground lane's `?flipy=1`
+prototype on main draws the WebGPU frame upside down), not the animals'. The far herds' share is about 0.01 % of the
+start view.
 
 ## Module 10, part 8, follow-up: the player's lizard on the fallback, and the hooded display (2026-12-20)
 
