@@ -130,6 +130,7 @@ export async function renderer() {
   const compile0 = r.compileAsync.bind(r);
   r.compileAsync = (o, camera, scene) => {
     for (const T of G.titles) T.gpuPort.ring?.swapItems();
+    G.ports?.shrubs?.sync();   // (a twig species' meshes made since the last frame: on the twig node material first)
     if (G.ports && o !== G.world.scene) o.traverse?.(x => { leftover(x); if (x.material?.isShaderMaterial) note(x, x.material, 'compiled while still GLSL'); });
     return compile0(o, camera, scene);
   };
@@ -157,10 +158,21 @@ function forget() { clearInterval(G.sweep); G.world = null; G.ports = null; G.sy
 // G.report() lists, never guessed at
 const generic = new WeakMap();
 G.sweepNow = () => G.world?.scene.traverse(leftover);   // (the harness: the sweep at once)
+// The game writes the uniforms of some ported objects' materials every frame (sight.js: marks.points.material.uniforms):
+// a node material that stands in for a GLSL one keeps the GLSL one's uniforms object (the shared quads-in-place stand-in,
+// gpu/scent.js NOTHING and its like, never drawn, cloned per object first, so no two objects' uniforms meet)
+function keepUniforms(o) {
+  const mt = o.material, src = o.userData.gpuSrcMaterial;
+  if (!mt?.isNodeMaterial || !src?.uniforms || mt.uniforms === src.uniforms) return;
+  if (mt.uniforms) return;   // (a port that kept its own)
+  if (mt.visible === false) { const c = mt.clone(); c.name = mt.name; o.material = c; }
+  o.material.uniforms = src.uniforms;
+}
 function leftover(o) {
   if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
   const mt = o.material;
-  if (!mt || Array.isArray(mt) || mt.isNodeMaterial) return;
+  if (mt?.isNodeMaterial) { keepUniforms(o); return; }
+  if (!mt || Array.isArray(mt)) return;
   const A = G.ports?.animals;
   if (A && o.isMesh && mt.type !== 'ShaderMaterial' && animalKind(o) !== 'other') { looseAnimal(o, A); return; }
   const nm = nodeFor(mt);
@@ -335,6 +347,7 @@ function latePlayers(w, A) {
     for (const [mesh, model] of [b ? [b.mesh, b.model] : null, b?.hero?.shell ? [b.hero.shell, b.model] : null, c.ground?.isMesh && c.groundModel ? [c.ground, c.groundModel] : null].filter(Boolean)) {
       if (!mesh || playerPorted.has(mesh)) continue;
       A.models.set(mesh, model); A.roots.add(mesh);
+      if (A.made.has(mesh) && !A.made.get(mesh)) { A.made.delete(mesh); delete mesh.userData.gpuWaiting; G.unported.delete(`${mesh.material.type} ${mesh.material.name || mesh.name || ''}`.trim()); }   // (the sweep met it before its model was known)
       if (!A.material(mesh)) note(mesh, mesh.material, 'player body path not ported');
       A.casters.delete(mesh);
       const S = w.m.shadows;
@@ -387,6 +400,28 @@ export function madeShadows(S) {
   for (const c of [...S.cascades.map(c => c.cam), S.ao.cam]) { c.coordinateSystem = G.renderer.coordinateSystem; c.updateProjectionMatrix(); }
 }
 export { farCasterMaterial };
+// Shadows.sync has just pointed each instanced caster proxy at its source's instance array (gameShadows.js): a proxy
+// whose array was replaced since its node material was built (the rocks' fill grows its sets) has it made again, by the
+// rocks' port (its check reads the source's array, which the proxy did not yet hold when it last ran); any other is
+// reported
+const proxyArrays = new WeakMap();
+export function shadowSynced(S) {
+  if (!G.ports) return;
+  let rocks = false;
+  for (const proxies of S.casters.values()) for (const p of proxies) {
+    if (!p.isInstancedMesh || !p.material?.isNodeMaterial) continue;
+    const e = proxyArrays.get(p);
+    if (!e || e.mat !== p.material) { proxyArrays.set(p, { mat: p.material, im: p.instanceMatrix }); continue; }
+    if (e.im === p.instanceMatrix) continue;
+    if (p.material.userData.rockRole) { p.material.userData.attr = null; rocks = true; }
+    else note(p, p.material, 'a caster whose instance array was replaced, its material kept');
+    e.im = p.instanceMatrix;
+  }
+  if (rocks) {
+    G.ports.rocks?.sync();
+    for (const proxies of S.casters.values()) for (const p of proxies) if (p.material?.userData.rockRole) proxyArrays.set(p, { mat: p.material, im: p.instanceMatrix });
+  }
+}
 
 // ---- for the harness (scratch/webgpu-port/game.sh): the world's frame drawn now and the canvas read in the same task
 export function capture() {

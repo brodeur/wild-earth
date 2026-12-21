@@ -48,6 +48,7 @@ export class GpuTimer {
   frameEnd() {
     if (!this.on) return;
     if (this.active) this.end();
+    if (!this.timer && this.renderer.backend.trackTimestamp) { this.timer = FrameTimer.for(this.renderer); this.ext = !!this.timer; }   // (three makes its timestamp pool at the first timed pass)
     if (this.timer) {
       this.timer.frameEnd(); this.lastFrameMs = this.timer.lastFrameMs;
       if (this.lastFrameMs != null) { const p = this.pass('frame'); if (p.lastN !== this.timer.frames) { p.lastN = this.timer.frames; p.ms.push(this.lastFrameMs); if (p.ms.length > SAMPLES) p.ms.shift(); } }

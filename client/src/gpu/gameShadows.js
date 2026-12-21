@@ -14,5 +14,8 @@ export class Shadows extends Base {
     if (G) G.madeShadows(this);
   }
   addCaster(object3d, opts = {}) { (this.gpuOpts ||= new Map()).set(object3d, opts); return super.addCaster(object3d, opts); }
+  // (after the proxies have followed their sources' instance arrays: the entry makes a caster material again where its
+  // array was replaced, gpu/game.js shadowSynced; WebGPU binds the array a material was built with)
+  sync() { const out = super.sync(); window.__weGpu?.shadowSynced?.(this); return out; }
   removeCaster(object3d) { this.gpuOpts?.delete(object3d); return super.removeCaster(object3d); }
 }

@@ -5,6 +5,6 @@ const adapter = navigator.gpu ? await navigator.gpu.requestAdapter().catch(() =>
 if (!adapter) location.replace('index.html' + location.search);
 else {
   const G = await import('./game.js');
-  window.__weGpu = { renderer: G.renderer, port: G.port, shadowMaterials: G.shadowMaterials, madeShadows: G.madeShadows, farCasterMaterial: G.farCasterMaterial, capture: G.capture };
+  window.__weGpu = { renderer: G.renderer, port: G.port, shadowMaterials: G.shadowMaterials, madeShadows: G.madeShadows, farCasterMaterial: G.farCasterMaterial, capture: G.capture, shadowSynced: G.shadowSynced };
   await import('../main.js');
 }
