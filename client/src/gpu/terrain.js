@@ -3,9 +3,10 @@ import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Loop, Break, Continue, Discard, select, vec2, vec3, vec4, float, int, uint, ivec2, uvec4,
   abs, max, min, clamp, mix, smoothstep, step, floor, fract, sqrt, pow, exp, sin, cos, dot, cross, length, normalize, distance,
-  degrees, acos, dFdx, dFdy, fwidth, texture, textureLoad, textureSize, varying, attribute, uv, modelWorldMatrix,
+  degrees, acos, dFdx, fwidth, texture, textureLoad, textureSize, varying, attribute, uv, modelWorldMatrix,
   cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionGeometry, mod, vertexIndex, floatBitsToUint,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { clientOutput } from './output.js';
 import { su, st, Table } from './shared.js';
 import { atmosphereApply, cloudOnly } from './atmosphere.js';

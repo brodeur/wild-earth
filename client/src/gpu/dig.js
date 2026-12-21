@@ -4,6 +4,7 @@ import { Fn, If, Discard, float, int, uint, vec2, vec3, vec4, ivec2, ivec3, uvec
   cameraPosition, cameraViewMatrix, cameraProjectionMatrix, textureLoad, select, floor, fract, abs, max, min, clamp, mix, exp, sin, step, dot,
   cross, normalize, length, distance, smoothstep, saturate, normalView, diffuseColor } from 'three/tsl';
 import { su, sa } from './shared.js';
+import { clipDirect } from './flipy.js';
 import { clientOutput } from './output.js';
 import { copyState, live } from './scent.js';
 import { treeLights, updateTreeLights } from './vegetation.js';
@@ -159,7 +160,7 @@ export function glowsMaterial(src) {
 export function fadeMaterial(src) {
   const u = src.uniforms, m = copyState(new NodeMaterial(), src); m.name = 'gpu dig xray fade';
   const xrK = su(u.xrK), scr = su(u.scr), aspect = live(u.aspect), soil = su(u.soil, 'color'), vQ = varying(positionGeometry.xy, 'vQ');
-  m.vertexNode = vec4(positionGeometry.xy, 0.0, 1.0);
+  m.vertexNode = clipDirect(vec4(positionGeometry.xy, 0.0, 1.0));   // (mirrored under ?flipy=1, gpu/flipy.js)
   m.fragmentNode = Fn(() => {
     const d = vQ.sub(scr).mul(vec2(aspect, 1.0)).toVar(), f = exp(dot(d, d).mul(-1.5));
     return vec4(soil.mul(0.2), xrK.mul(float(0.5).add(f.mul(0.3))));

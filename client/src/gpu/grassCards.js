@@ -3,8 +3,9 @@ import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Discard, select, float, int, vec2, vec3, vec4, attribute, varyingProperty, positionGeometry, positionLocal, cameraPosition,
   cameraProjectionMatrix, cameraViewMatrix, texture, abs, max, min, clamp, mix, smoothstep, step, floor, fract, sqrt, inverseSqrt, pow,
-  sin, cos, atan, dot, cross, length, normalize, distance, exp, log2, mod, dFdx, dFdy,
+  sin, cos, atan, dot, cross, length, normalize, distance, exp, log2, mod, dFdx,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { IMP, CARD_RK, CARD_HK, TUFT_MIN, DEAD_SIZE_EXP } from '../grass.js';
 import { su, Table } from './shared.js';
 import { clientOutput } from './output.js';

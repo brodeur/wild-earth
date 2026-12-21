@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { NodeMaterial, MeshBasicNodeMaterial } from 'three/webgpu';
 import { Fn, If, Discard, float, vec2, vec3, vec4, attribute, positionGeometry, cameraProjectionMatrix, cameraViewMatrix, cameraPosition,
   modelWorldMatrix, normalize, cross, dot, sqrt, max, min, mix, clamp, pow, fract, sin, cos, atan, floor, mod, abs, length, distance,
-  smoothstep, select, int, texture, dFdx, dFdy, fwidth, frontFacing, uniform, varyingProperty } from 'three/tsl';
+  smoothstep, select, int, texture, dFdx, fwidth, frontFacing, uniform, varyingProperty } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { uniforms as atmo } from '../atmosphere.js';
 import { CROWN_FLEX } from '../treegen.js';
 import { VIEWS, SIDE_VIEWS, ALPHA_REF } from '../impostorBake.js';

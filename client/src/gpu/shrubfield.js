@@ -3,8 +3,9 @@ import { MeshBasicNodeMaterial, NodeMaterial } from 'three/webgpu';
 import {
   Fn, If, Discard, select, float, int, uint, vec2, vec3, vec4, ivec2, ivec3, uvec2, uvec3, tan, attribute, varyingProperty, positionGeometry, positionLocal,
   cameraPosition, cameraProjectionMatrix, cameraViewMatrix, texture, abs, max, min, clamp, mix, smoothstep, step, floor, fract, sqrt,
-  inverseSqrt, pow, sin, cos, atan, asin, dot, cross, length, normalize, distance, radians, dFdx, dFdy, fwidth, exp, log, mod,
+  inverseSqrt, pow, sin, cos, atan, asin, dot, cross, length, normalize, distance, radians, dFdx, fwidth, exp, log, mod,
 } from 'three/tsl';
+import { dFdy } from './flipy.js';
 import { FH, fhLook, FH_TWIG, porOf, tuftOf, TUFT_TILT_MEAN, VIS_W, TWIG_COPIES, TB_T, TB_AZ, TB_EL, TB_COLS } from '../shrubfield.js';
 import { SHRUB_AO_RING } from '../shadows.js';
 import { su, st, Table } from './shared.js';

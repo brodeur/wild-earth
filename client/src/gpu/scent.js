@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { NodeMaterial } from 'three/webgpu';
 import { Fn, float, vec2, vec4, uniform, attribute, varyingProperty, positionGeometry, cameraProjectionMatrix, modelViewMatrix, max, min, clamp, exp, smoothstep, length, screenSize } from 'three/tsl';
+import { clipOffset } from './flipy.js';
 
 // scent.js's smell wisps on the WebGPU page (docs/webgpu-port.md, "The senses' overlays"): the client's own Scent (its
 // query, slots, fades and the motes it writes into its Points' arrays each frame, unchanged) with its Points drawn as
@@ -39,7 +40,7 @@ export function pointQuads(points, mat, inst) {
 }
 // a quad's corner (positionGeometry.xy, -1..1) moved size / 2 drawing-buffer pixels out from the clip position, and its
 // gl_PointCoord
-export const quadCorner = (clip, size) => { const k = positionGeometry.xy; clip.xy.addAssign(k.mul(size).div(screenSize).mul(clip.w)); return vec2(float(0.5).add(float(0.5).mul(k.x)), float(0.5).sub(float(0.5).mul(k.y))); };
+export const quadCorner = (clip, size) => { const k = positionGeometry.xy; clip.xy.addAssign(clipOffset(k).mul(size).div(screenSize).mul(clip.w)); return vec2(float(0.5).add(float(0.5).mul(k.x)), float(0.5).sub(float(0.5).mul(k.y))); };
 
 // ---- scent.js VERT and FRAG
 export function wispMaterial(src) {
