@@ -51,7 +51,9 @@ export function sa(obj, type) {
 }
 const blanks = {};
 export function blank(kind = '2d') {
-  if (blanks[kind]) return blanks[kind];
+  return blanks[kind] || (blanks[kind] = makeBlank(kind));
+}
+function makeBlank(kind) {
   let t;
   if (kind === 'array') t = new THREE.DataArrayTexture(new Uint8Array([128, 128, 255, 255]), 1, 1, 1);
   else if (kind === 'float') t = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
@@ -59,8 +61,14 @@ export function blank(kind = '2d') {
   else t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   t.magFilter = t.minFilter = THREE.LinearFilter;   // filterable: a sampler is bound (see st)
   if (kind !== 'depth') t.needsUpdate = true;
-  return (blanks[kind] = t);
+  return t;
 }
+// Each st() node shows a blank of its own: three's builder binds texture nodes by their texture's uuid (TextureNode
+// getUniformHash), so two nodes holding the same blank when a material is built share one binding, and the material
+// samples the first's texture for both after sync has put two different ones in. The shrub field's twig pictures (twA,
+// twB: null until the first bake) did so whenever the far program was built before the pictures, the next place after an
+// Exit among them: its far sage drew twB's coverage from twA (docs/webgpu-port.md, "The exited world: what kept it")
+const ownBlank = e => e.blank || (e.blank = makeBlank(e.kind));
 // The shader a node material compiles to binds a sampler for a texture only if the texture it holds then is filterable
 // (WGSLNodeBuilder.isUnfilterable: Nearest min and mag, an integer format, a multisampled one); a texture swapped in
 // later does not change that. So a node starts on a filterable blank whenever the object holds a Nearest one then
@@ -85,7 +93,7 @@ const markSampled = t => { if (nearest(t) && t.type === THREE.UnsignedByteType) 
 // "The speed lane": 18 such products a ground pixel, 60 a skinned vertex)
 export function st(obj, kind = '2d') {
   let e = T.get(obj);
-  if (!e) { const v = obj.value; e = { node: texture(v && !nearest(v) ? v : blank(kind)).setUpdateMatrix(false), kind }; T.set(obj, e); }
+  if (!e) { const v = obj.value; e = { kind, blank: null }; e.node = texture(v && !nearest(v) ? v : ownBlank(e)).setUpdateMatrix(false); T.set(obj, e); }
   return e.node;
 }
 // Many small `{ value: [...] }` arrays packed into one uniform array of vec4 (WebGPU allows 12 uniform buffers a shader
@@ -118,6 +126,6 @@ export class Table {
 export function syncShared() {
   for (const [obj, n] of U) { const v = obj.value; if (typeof v === 'number' || typeof v === 'boolean') n.value = +v; else if (v !== n.value && v) n.value = v; }
   for (const [obj, n] of A) if (n.array !== obj.value) n.array = obj.value;
-  for (const [obj, e] of T) { const v = obj.value || blank(e.kind); if (e.node.value !== v) e.node.value = markSampled(v); }
+  for (const [obj, e] of T) { const v = obj.value || ownBlank(e); if (e.node.value !== v) e.node.value = markSampled(v); }
   for (const t of TABLES) t.sync();
 }

@@ -462,8 +462,14 @@ function forget(next = null) {
 // a body's parts, the wisp, the title's own stars on their node forms) kept a render object, and each held its scene,
 // the whole world with it, for the page's life (docs/webgpu-port.md, "The exited world: what kept it"). At the world's
 // end every render object whose scene is not live (an open start screen's earth and ring, the world main.js holds now
-// or the one being ported, if not this one) is disposed, and each geometry it drew that no live render object draws is
-// disposed (its GPU buffers destroyed, its listener gone); one drawn again is made again, as after any dispose
+// or the one being ported, if not this one) and whose object is not in a live scene either is disposed. A geometry no
+// remaining render object draws is not disposed but let go of by three's geometries (its dispose listener taken off,
+// its record forgotten; its attributes' GPU buffers stay with the attributes, freed with them): a first form disposed
+// it, and a geometry the page keeps across worlds (its CPU arrays dropped after their upload, gpu/release.js; or one
+// whose first render object brought node attributes another world binds) was then drawn from buffers destroyed or
+// uploaded again empty: the place entered after an Exit drew its far sage wrong (docs/webgpu-port.md, "The exited
+// world: what kept it"). Drawn again, three takes it up afresh. An object drawn or compiled by itself has three's one
+// placeholder scene for the page as its render object's scene: its own place decides
 function dropRenderObjects(next) {
   const r = G.renderer; if (!r?._objects?._renderObjects) return null;
   const live = new Set();
@@ -474,11 +480,13 @@ function dropRenderObjects(next) {
     const m = w.m || {};
     for (const s of [w.scene, m.shadows?.scene, m.shadows?.ao?.scene, m.grass?.bakeScene, m.grass?.copyScene, m.spirit?.view?.post?.scene, m.atmosphere?.cloudBake?.scene]) if (s) live.add(s);
   }
+  const top = o => { while (o.parent) o = o.parent; return o; };
   const kept = new Set(), gone = [];
-  for (const ro of r._objects._renderObjects) { if (live.has(ro.scene)) kept.add(ro.geometry); else gone.push(ro); }
+  for (const ro of r._objects._renderObjects) { if (live.has(ro.scene) || live.has(top(ro.object))) kept.add(ro.geometry); else gone.push(ro); }
   for (const ro of gone) ro.dispose();
   let geos = 0;
-  for (const g of [...r._geometries._geometryDisposeListeners.keys()]) if (!kept.has(g)) { g.dispose(); geos++; }
+  const GS = r._geometries;
+  for (const [g, f] of [...GS._geometryDisposeListeners]) if (!kept.has(g)) { g.removeEventListener('dispose', f); GS._geometryDisposeListeners.delete(g); GS.delete(g); GS.info.memory.geometries--; geos++; }
   for (const n of matRefs) n.reference = null;
   bgKeys = new WeakMap();
   forgetInstances();
