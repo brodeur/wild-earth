@@ -836,6 +836,36 @@ near set last changed. A small body (under 0.6) gets duff hummocks under the oak
 does not, and one that played small keeps the crowns of when it last did (litter's `update` returns before
 `buildCrowns` while hidden), until the patch's nodes are made again elsewhere.
 
+### 3. The dens' wire: the model-view matrix multiplied on the GPU
+
+**The cause.** A node material's clip position is `cameraProjectionMatrix * (modelViewMatrix * position)` with
+r186.1's default `modelViewMatrix` = `cameraViewMatrix * modelWorldMatrix` multiplied in the shader in float32
+(`mediumpModelViewMatrix`), where `WebGLRenderer` uploads `object.modelViewMatrix` multiplied on the CPU in double. A
+den's meshes sit at their world position (`Dens.grid`: `mesh.position.set(S.x, S.yC, S.z)`, 2-5 km from the origin),
+so the view's and the model's translations cancel in the product and its last bits go, and the one-pixel lines land a
+pixel aside here and there.
+
+**Evidence.** The edge list is not it: r186.1's `getWireframeIndex` (WebGPU backend) and `WebGLRenderer`'s wireframe
+attribute both push `a, b, b, c, c, a` per triangle, Uint16 under 65,535 vertices; blending, depth test and write are
+copied (both off), and the fill and wire are drawn in the same order (render order 8, the transparent queue). The fix
+alone takes the difference to nothing (below).
+
+**The change.** `gpu/treeLife.js` `denMaterial`: `vertexNode = cameraProjectionMatrix * (highpModelViewMatrix *
+position)`, the CPU's model-view as the game's (three's `highpModelViewMatrix`, as `bodyRing.js`, `mapGlobe.js` and
+`title.js` already use). The game's `MeshBasicMaterial` has no morph or skin here, so `positionGeometry` is its
+`transformed`.
+
+| Pose (`treelife.sh dens`, the underground view, records `same`) | Fallback before: over its pixels (own.py) | after | WebGPU before / after |
+|---|---|---|---|
+| Lamar (2420, -7790), yaw 0.5 (the orchestrator's) | 3.87, 18 % over 8 | **0.000**, 0 % (max 1 over the change) | 7.97 / 7.31 |
+| home dig pose (4704, -5192), yaw 0 (`treelife.sh dens home`) | 2.64, 8.7 % over 8 | **0.007**, 0 % (max 4) | 8.90 / 9.39 |
+
+WebGPU's figures carry the dig's own glow residue and the eye-level ground's raster difference under the wire. Command
+lines (`PORT=8797 CDP_PORT=9391`, the lane's `OUT`; "before" with `HEAD`'s `treeLife.js` swapped in):
+
+    P_c="utm12n_557_4964 2420 -7790 0.5 o_tl_c" ./treelife.sh dens c
+    ./treelife.sh dens home
+
 ## The eye-level ground on WebGPU, traced (2026-12-20)
 
 **The cause.** ANGLE on Metal rasterises every WebGL draw upside down (GL's bottom-up rows in Metal's top-down

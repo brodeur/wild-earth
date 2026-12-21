@@ -1,5 +1,5 @@
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import { vec4, diffuseColor } from 'three/tsl';
+import { vec4, diffuseColor, cameraProjectionMatrix, highpModelViewMatrix, positionGeometry } from 'three/tsl';
 import { lambertNodeMaterial } from './lambert.js';
 import { clientOutput } from './output.js';
 
@@ -29,6 +29,12 @@ export function denMaterial(src) {
   const m = new MeshBasicNodeMaterial(); m.name = `gpu den ${src.wireframe ? 'wire' : 'fill'}`;
   for (const k of ['transparent', 'opacity', 'depthTest', 'depthWrite', 'wireframe', 'side', 'blending']) m[k] = src[k];
   m.color.copy(src.color); m.fog = false; m.userData.gpuSrcMaterial = src;
+  // the clip position as the game's MeshBasicMaterial makes it: projectionMatrix * (modelViewMatrix * position), with the
+  // model-view matrix the renderer multiplies on the CPU in double precision. Node materials multiply cameraViewMatrix by
+  // modelWorldMatrix in float32 on the GPU, and a den's mesh sits at its world position (2-5 km from the origin): the two
+  // translations cancel there, the product loses its last bits and the one-pixel lines land a pixel aside
+  // (docs/webgpu-port.md, "Three differences on the fallback")
+  m.vertexNode = cameraProjectionMatrix.mul(highpModelViewMatrix.mul(vec4(positionGeometry, 1.0)));
   m.outputNode = clientOutput(vec4(diffuseColor.rgb, diffuseColor.a));
   return m;
 }
