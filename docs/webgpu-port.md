@@ -915,6 +915,109 @@ machine's load average 4.8-6.5 throughout (other processes, not ours).
   timing on any other machine or GPU. The play's items the lane did not run (a start as a body picked on the ring, three minutes across a chunk
   boundary, a season change, a second place after Exit) are still not run.
 
+## The arrival after an Exit (2026-12-21)
+
+The lane: on the entry page an arrival at a second or third place (Exit, a place chosen, Start) stayed black about 3-4 s
+where the game's is a fraction of a second. Fixed wholly in `client/src/gpu/game.js` (option (a): no line of `main.js`,
+the game's own code path untouched). Headless Chrome on CDP 9387, the lane's server on 8798, `&net=0` on every play;
+the load average on the machine 6-25 through the runs (other lanes running; each figure below with its run's).
+
+**The measure.** `play.mjs` samples a frame every 0.6-0.8 s, too coarse for this, so a new tool,
+`scratch/webgpu-port/load/arrive.js`, runs in the page from before its own scripts (play.mjs injects it on both pages;
+`res.arr` in result.json, a line `arr` on the console): for each stretch of `html.arriving` (main.js enterWorld's black,
+lifted by stepEntry), its milliseconds, the animation frames in it and how many drew the world to the canvas, the first
+drawn frame, every `renderer.compileAsync` asked for in it (its object, whether that object draws anything now, whether
+the entry sent it to the background list, when its promise settled), the compiles asked for since ready that were still
+unsettled when the black began, and the long tasks inside it. `CLOG=1` on play.mjs (the play lane's) gives the
+compiles per world before and after ready.
+
+**Before (HEAD b70ab32), `play.mjs exit`: home, Exit, Lamar, Exit, home, 40 s a place.** Black ms (frames drawn of
+animation frames, first drawn frame):
+
+| run (load) | first place, home | second, Lamar | third, home |
+|---|---|---|---|
+| entry, run 1 (11.6-16) | 542 (3 of 4, 209 ms) | 3,275 (2 of 122, 3,003 ms) | 4,068 (0 of 177: lifted by ENTER_MAX_MS) |
+| entry, run 2, traced (8-11) | 405 (2 of 5, 249) | 3,272 (2 of 125, 3,008) | 4,058 (0 of 176) |
+| game (10-12) | 406 (2 of 10, 253) | 477 (2 of 11, 251) | 314 (2 of 9, 199) |
+
+Dark frames (mean under 8/255) on the exit run's samples at the arrival: the entry 5 at Lamar and 5 at the second home
+in both runs (an earlier run before arrive.js: 4 and 2); the game 2 at Lamar (the fade's first frames, means 4.1 and
+7.0) and 0 at the second home. The title after each Exit: 6 on both pages alike (the earth's fade-in), unchanged.
+
+**What the gate waited on (the traced run).** main.js draws a gated frame (under an entry's black, behind the start
+screen) only when its `compileNew()` has nothing pending: it waits on the promise of every compile it asked for, raced
+against 3,000 ms, and asks again for whatever is new when that settles. When the black began at Lamar, 256 compiles
+asked for since ready were still unsettled, every one in the entry's in-view queue (`queued`, one started a task), and
+**235 of the 256 were of objects that draw nothing**: an instanced mesh with `count` 0, the animals' tiers, planar
+shadows and caster proxies as `Animals.buildTiers` makes them (the frames fill their instances later; a tier is
+`frustumCulled = false`, so the entry's frustum test counts it in view wherever it is). The race ran out at 3,000 ms
+and the first frame drew at 3,008. At the second home, 159 unsettled at the start (158 drawing nothing) and 202 more
+asked for inside the black (39 drawing nothing): a second batch, and the black stood until ENTER_MAX_MS (4,058 ms)
+with no frame drawn. On WebGL each of those compiles settles in a millisecond or two (the program is in three's cache
+from the first place: the game's arrivals ask for 1-9 compiles, settled within 6 ms); on WebGPU each is a node build of its
+own (17-240 ms of JS before its first await; a node's cache key is its id, and every world makes new materials).
+
+**Why the first place differs.** Compiles per world, CLOG=1, traced run: the first home 642 animal objects compiled
+at the load (before ready) and 18 after; Lamar 339 at the load and 629 after, the last 3.4 s after ready; the second
+home 322 and 397, the last 3.7 s after. In the first place the animals were in the scene by the compile step, so they
+were compiled with the load; in later places most of them arrive after ready, behind the start screen, and the
+arrival meets their compiles. Why they come later is not proven: each world loads its animal models afresh
+(`Animals.setMesh` calls the model's `load()`, not kept between worlds: fetch, parse and the client's `eatReach`), and
+in the first world the port waits on the micro patch's new pipelines while they land (the Lamar account in "The entry
+page: the load and the black stretch"); in a later world those pipelines are already made and the compile step comes
+first. Not changed: the order is main.js's and the models' work the client's.
+
+**The fix** (`gpu/game.js`, the `compileAsync` wrap): after ready, an object that draws nothing now (`drawsNothing`: no
+children, and an instanced mesh with `count` 0, an instanced geometry with `instanceCount` 0 or a `drawRange.count` of
+0) is still compiled one a task as before, but on a second line behind the compiles of what draws (`queued` now keeps
+two lines, `qFront` and `qBack`, one start a task between them), and main.js is handed a settled promise for it. So the
+gate waits only on what the first frames draw. If such an object gets instances before its build ends, its draw is
+passed over and built in the background as any draw new to the world is (`_renderObjectDirect`, unchanged). Nothing
+else moves: before ready (the load) the in-view rule is the same, and what is out of view still joins the background
+compile. A first try sent the objects that draw nothing to that background list instead (`G.compileLater`, one at a
+time awaiting each build): the arrival was as short, but a draw that came before its build was late up to 106 frames
+(6.7 s, a caster in shadow) where HEAD's worst was 16, so it was rejected for the two lines, which keep HEAD's build
+order and pace.
+
+**After, the same runs.** Black ms (frames drawn of animation frames, first drawn frame):
+
+| run (load) | first place, home | second, Lamar | third, home |
+|---|---|---|---|
+| entry, run 1 (8-11) | 428 (2 of 4, 246) | 373 (2 of 3, 226) | 412 (2 of 3, 217) |
+| entry, run 2 (6-15) | 484 (2 of 3, 251) | 393 (2 of 3, 227) | 422 (2 of 4, 291) |
+| game, unchanged code (12-25) | 277 (2 of 6, 113) | 606 (2 of 17, 352) | 262 (3 of 8, 101) |
+
+No compile was pending when any black began; the longest task inside a black 138 ms. Dark frames at the arrivals: the
+entry 1 at Lamar (the fade's first frame, mean 3.8 and 3.8 in the two runs) and 0 at the second home, the game 2 and 0;
+the title's 6 after each Exit on both. The longest task through the later places (title, Lamar, title, home): before
+766 and 633 ms, after 581 and 554, the game 539 and 534 (the first place's load, before the first sample, holds tasks of
+623-862 ms on every run, before and after, and 457-719 on the game). Device errors 0 and no note in both after runs.
+How late a deferred draw appears (`late.js`, over the whole run, the stretches seen without a break): HEAD's worst 16
+frames (946 ms) and 7 (993 ms), the median 1 frame; after, 7 (638 ms) and 10 (684 ms), the median 1. The sheets show
+Lamar and the second home drawn whole (ground, water, trees, the spirit's lights) from the frame after the fade's first.
+
+**Also checked.** A start in a body picked on the ring (`PICK=1 QS='&net=0' ./game.sh play`): home a gray squirrel,
+Lamar a turkey; every step drawn, 0 device errors and no note at each of the 13 steps, Exit and the title again. The
+four poses held from one dumped state (`game.sh compare`, the game dumped once; the entry on HEAD's `game.js`, then on
+the new with `SKIPGAME=1`; load 8-27): the entry old against new, home_start 0.000 (max 1), lamar_start 0.000 (max 1),
+home_eye 0.007, lamar_eye 1.869. Lamar's eye pose is not steady on HEAD itself: a second capture on HEAD's `game.js`
+read 1.813 from its first and 1.718 from the new one, while two captures on the new code read 0.001 from each other,
+so the 1.87 is the pose's own spread, not the change. The entry against the game on that dump: 0.100, 0.085, 1.184,
+6.43 on HEAD and 0.100, 0.085, 1.183, 6.34 on the new code (Lamar's eye reads 1.73 in the play lane's check: this
+dump's frame differs in the shrubs' and grasses' sway, on both codes alike); 0 device errors and nothing left on a
+GLSL material at every pose on both. The unit
+tests: 505 of 506 pass; the one error, `test_model_acceptance.Library.test_the_pronghorn_passes_...` (a `KeyError`
+on the provenance stage's `use`), is the same with or without this change (no Python or library file changed; it
+errors alone too, in this worktree's cloned library).
+
+**Not run, not changed.** The first session's hold (`first.holdBlack`, `?first=1`) and a group's join (`ent.lead`)
+were not played: neither is touched (main.js unchanged; they hold the black in stepEntry, which the change does not
+reach). The black at a first place was not the lane's (405-542 ms before, 428-484 after). One device error was seen on
+an earlier HEAD run (`unresolved value 'nodeUniform18_sampler'` in a `textureSampleCompare`, on the title just after
+the first Exit, about 100 ms after the click): not seen on the four runs after, nor on the traced HEAD run; not traced
+(a depth texture's sampler in a material built as the world was torn down, by the look of it: the teardown lane's
+side). A displayed window was not used.
+
 ## The entry page: the play not yet run (2026-12-21)
 
 The lane: the entry page played in the ways nobody had (a start as a body picked on the ring, many animals on screen, a

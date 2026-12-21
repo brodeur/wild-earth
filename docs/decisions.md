@@ -12110,3 +12110,18 @@ page (main.js holds the arrival while the animals that came after ready compile)
 freed, on the game as well (the heap grew by 1.3 and then 0.8 GB over the two later places). Aaron's black frame "with many models" was not
 reproduced in 229 animals in view; the faults that would have looked black or frozen to a player were all after an
 Exit, and those are fixed but for the arrival.
+
+## 2026-12-21: the arrival after an Exit no longer black on the entry page, with no change to main.js
+
+The entry page's arrival at a second or third place was black 3.3-4.1 s where the game's is 0.3-0.6 s
+(docs/webgpu-port.md, "The arrival after an Exit"). Measured in the page: main.js's gate waited on hundreds of
+compiles the port had queued behind the start screen, and 235 of the 256 pending at Lamar's arrival were of objects
+that draw nothing yet (the animals' tiers and casters with no instances); on WebGL such a compile settles at once from
+three's program cache, on WebGPU each is a node build. Aaron had allowed an edit of main.js's arrival gate for this
+("Yes, edit main.js"), but it was not needed: the port now compiles an object that draws nothing after the compiles of
+what draws, one a task as before, and hands main.js a settled promise for it, so the gate waits only on what the first
+frames draw. After: 373-484 ms at all three places on the entry page (the game 262-606 on the same runs), no dark
+frame but the fade's first, no task over 581 ms after the first place, 0 device errors, deferred draws no later than
+before (worst 10 frames). A first form, which sent those objects to the background list, was rejected: draws up to
+6.7 s late. Left: why the animals arrive after ready in later worlds is not proven (each world loads its models afresh);
+the first session's hold and a group's join were not played (their code is untouched).

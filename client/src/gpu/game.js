@@ -266,28 +266,55 @@ export async function renderer() {
       if (inView(o, camera)) return compile0(o, camera, scene);
       G.later.push([o, camera, scene, r.getRenderTarget()]); return Promise.resolve();
     }
-    if (inView(o, camera)) return queued(W, o, camera, scene);
+    if (inView(o, camera)) {
+      // (an object that draws nothing now: started after what draws, its promise not handed back, so main.js's arrival
+      // gate does not wait on it; see drawsNothing)
+      if (drawsNothing(o)) { queued(W, o, camera, scene, false).catch(() => {}); return Promise.resolve(); }
+      return queued(W, o, camera, scene, true);
+    }
     G.later.push([o, camera, scene, r.getRenderTarget()]); if (W.gpuLater) G.compileLater(W);
     return Promise.resolve();
+  };
+  // An object that draws nothing now: an instanced mesh with no instances, a geometry with no instance or no vertex
+  // drawn (an animal's tiers and their caster proxies as they are made: the client's frames fill them later). main.js
+  // waits on the promise of every compile it asks for while a frame is gated (behind the start screen, under an entry's
+  // black), and in a later world it asks for hundreds of these, so the arrival after an Exit stayed black 3-4 s where the
+  // game's is 0.3-0.5 s (docs/webgpu-port.md, "The arrival after an Exit"). Such a compile still starts one a task, as
+  // before, but after the compiles of what draws, and main.js is handed a settled promise for it: a draw it is asked for
+  // before its build ends is passed over in that frame as any draw new to the world is (_renderObjectDirect, below)
+  const drawsNothing = o => {
+    if (o.children?.length) return false;
+    if (o.isInstancedMesh && o.count === 0) return true;
+    const g = o.geometry;
+    return !!g && ((g.isInstancedBufferGeometry && g.instanceCount === 0) || g.drawRange?.count === 0);
   };
   // After the world is ready the objects main.js compiles (animals, their casters, rock sets: compileNew, a frame at a
   // time) go as at the load: what is shown and in the frustum is started one a task, the rest joins the background
   // compile. Three's compileAsync builds the start of each new material's graph before its first await (17-240 ms each),
   // and a world whose animals all came after it was ready (every place after an Exit: 509-674 objects, their hidden
   // tiers with them, in its first frame) held that frame 7-11 s; compiled one a task but whole, the arrival stayed
-  // black 4 s (docs/webgpu-port.md, "The entry page: the play not yet run"). Each call gets the promise of its own compile
-  let chain = Promise.resolve();
-  const queued = (W, o, camera, scene) => {
-    const rt = r.getRenderTarget();
-    const start = chain.then(() => new Promise(res => setTimeout(res, 0))).then(() => {
-      if (G.world !== W) return null;
-      let top = o; while (top.parent) top = top.parent;
-      if (top !== scene) return null;   // (taken out of the world while it waited)
-      const prev = r.getRenderTarget();
-      try { r.setRenderTarget(rt); return { p: compileWhole(o, camera, scene) }; } catch (e) { return null; } finally { r.setRenderTarget(prev); }
-    });
-    chain = start.then(() => {}, () => {});
-    return start.then(x => x?.p);
+  // black 4 s (docs/webgpu-port.md, "The entry page: the play not yet run"). Each call gets the promise of its own
+  // compile. Two lines, one a task between them: what draws (front) before what draws nothing yet (back)
+  const qFront = [], qBack = [];
+  let qRun = false;
+  const queued = (W, o, camera, scene, front) => new Promise(res => {
+    (front ? qFront : qBack).push([W, o, camera, scene, r.getRenderTarget(), res]);
+    qPump();
+  });
+  const qPump = async () => {
+    if (qRun) return;
+    qRun = true;
+    try {
+      while (qFront.length || qBack.length) {
+        await new Promise(res => setTimeout(res, 0));
+        const [W, o, camera, scene, rt, res] = (qFront.length ? qFront : qBack).shift();
+        if (G.world !== W) { res(null); continue; }
+        let top = o; while (top.parent) top = top.parent;
+        if (top !== scene) { res(null); continue; }   // (taken out of the world while it waited)
+        const prev = r.getRenderTarget();
+        try { r.setRenderTarget(rt); res(compileWhole(o, camera, scene)); } catch (e) { res(null); } finally { r.setRenderTarget(prev); }
+      }
+    } finally { qRun = false; }
   };
   const inView = (o, camera) => {
     for (let x = o; x; x = x.parent) if (!x.visible) return false;
