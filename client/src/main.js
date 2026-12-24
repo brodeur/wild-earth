@@ -240,11 +240,12 @@ async function disposeWorld(w, renderer) {
   if ($('time')) $('time').oninput = null;
   if (screen && w.onPoint && screen.onPoint === w.onPoint) screen.onPoint = null;
   if (window.__we && window.__we === w.handle) delete window.__we;
+  for (const [k, f] of [['__weTakeBody', w.takeBody], ['__weJoinAs', w.joinAs]]) if (f && window[k] === f) delete window[k];
   closeBitmaps(w.tile);
   w.disposeSyncMs = performance.now() - t0;   // the part inside the click that abandoned it
   // GPU objects
   await runSliced(disposeGpu(w, renderer), 'dispose');
-  w.m = {}; w.scene = null; w.tile = null; w.handle = null; w.enter = null;
+  w.m = {}; w.scene = null; w.tile = null; w.handle = null; w.enter = null; w.takeBody = w.joinAs = null;
   w.disposeMs = Math.round(performance.now() - t0);
 }
 function* disposeGpu(w, renderer) {
@@ -971,7 +972,7 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
     if (where === 'air') Object.assign(at, { speed: 8, pitch: 0 });
     return spirit.enter(best.id, at, { instant: true }) ? best.id : null;
   };
-  window.__weTakeBody = takeBody;   // debugging
+  window.__weTakeBody = w.takeBody = takeBody;   // debugging (let go at the teardown, disposeWorld: it closes over the world)
   // An animal of `code` summoned at `at` and entered there as the spirit enters any body (takeBody's end); a species
   // summon cannot make (the hawks: none came), the nearest one living on the tile, entered and put at `at`. Its id or null.
   const takeBodyAt = (code, at) => {
@@ -1038,7 +1039,7 @@ async function buildSteps(w, { params, pending, direct = false, arrive = null })
     }
     return plan;
   };
-  window.__weJoinAs = joinAs;   // debugging
+  window.__weJoinAs = w.joinAs = joinAs;   // debugging (let go at the teardown too)
   const known = new WeakSet(), used = new WeakSet(), drawable = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;   // meshes compiled ahead (below)
   // The rock plans around the bird (rocks.js warm), made in slices so the first frame's rock fill only places them.
   await w.next('rocks.warm');

@@ -1257,7 +1257,7 @@ frame against entry frame, mean of 0-255 channels; within = the largest between 
 Against the game the entry stays where it was (lamar_eye 3.519). 30 runs, device errors 0. Play after the fix: both pages 13 steps, every frame looked at (the Exit step's frame black on both, as before), the entry 0 device errors and no note; unit tests 506, OK. The small spread at the eye
 poses is one speck of the far field, seen on the new code's runs only once in three.
 
-**main.js, proposed (not edited):** the two debugging handles set in `buildSteps` keep the last exited world until the
+**main.js, proposed (made on 2026-12-24 on Aaron's yes, see "The last exited world" below):** the two debugging handles set in `buildSteps` keep the last exited world until the
 next is built (bounded to one world; on the entry with it its GPU buffers, 232 MB at the third Exit's title):
 
 - line 974 `  window.__weTakeBody = takeBody;   // debugging` becomes
@@ -1346,6 +1346,27 @@ headless Chrome (CDP 9390), `&net=0` on every run, load average 7-16.
   never had it. `FIRST=` goes through the start screen instead.
 - Not checked: the first-session hold, a group join, the network on, a displayed window, a second player, other
   tiles.
+
+### The last exited world: main.js's two handles let go (2026-12-24)
+
+Aaron's yes ("Yes, release them", to "May main.js let go of its two debugging handles at teardown so the last exited
+world is freed?"). The four lines of the proposal above, made as written, by the orchestrator: `buildSteps` keeps
+`takeBody` and `joinAs` on the world as well as on `window`, and `disposeWorld` deletes the two from `window` when they
+are still this world's and clears them from the world. Nothing else in the tree reads `__weTakeBody` or
+`__weJoinAs`; with no world they are now absent rather than a stale world's.
+
+Checked on main's working tree (viewer 8781, headless Chrome on CDP 9390, `&net=0`, load average 11-12): `main.js`
+passes the ES-module syntax check; 506 tests; `play.mjs exit` (home, Exit, Lamar, Exit, home, Exit, 40 s a place):
+
+| page | heap, MB (home / Lamar / home again / title) | finalized | black at each arrival, ms |
+|---|---|---|---|
+| game | 1002 / 1625 / 1046 / 294 | all 12 (964 MB and worlds 0-1 before) | 259 / 386 / 262 |
+| entry | 1172 / 1688 / 1260 / 372 | all 18 (1108 MB and world 2's `ports` alone before) | 479 / 458 / 465 |
+
+0 device errors and no note on the entry, longest task 874 ms (536 on the game); one dark sampled frame at the change
+into Lamar on each page, as before; the game's sheet of the third place looked at. The entry's figures equal the run
+with the change applied at run time (372 MB, all 18). Not run: a play of the 13 steps, the picture compare (the change
+is in the teardown alone).
 
 ## The entry page: the stock, taken first (2026-12-20)
 

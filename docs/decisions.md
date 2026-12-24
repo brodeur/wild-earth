@@ -12189,3 +12189,12 @@ old code's waited up to 0.75 s (not traced); main.js's two debugging handles sti
 the next is built (the four-line proposal waits for Aaron's yes). An incident in the lane's worktree is recorded with
 the check: a Location box lookup began a build of an unbuilt tile, which asked Planetary Computer and USGS for
 imagery before the lane stopped it; nothing of it reached main.
+
+## 2026-12-24: main.js lets go of its two debugging handles at teardown
+
+Aaron's yes ("Yes, release them"). `window.__weTakeBody` and `window.__weJoinAs` closed over the world that set them,
+so the last world left by Exit stayed until the next was built. `buildSteps` now keeps the two on the world too, and
+`disposeWorld` deletes them from `window` when they are still that world's (a later world's are left alone). After
+three places and a third Exit every world is finalized on both pages, and the heap at the title is 294 MB on the game
+(964 before) and 372 MB on the entry page (1108 before); 506 tests; the arrivals as before
+(docs/webgpu-port.md, "The last exited world"). This yes covered these four lines and nothing else in main.js.
